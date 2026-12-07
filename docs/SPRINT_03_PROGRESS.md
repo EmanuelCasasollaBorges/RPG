@@ -1,0 +1,64 @@
+# Andamento da Sprint 03 (03.4 a 03.8)
+
+Documento de retomada: o que está pronto, o que falta e por quê. Atualizado ao fim de cada etapa.
+Para continuar em outra sessão, leia este arquivo, `ARQUITETURA.md` e `git log`.
+
+## Situação
+
+| Etapa | Situação | Commit |
+| --- | --- | --- |
+| Ponto de partida | 98 testes, tag `v0.1.0` | `6387acf` |
+| 03.4 Objetos interativos | Pronta: 114 testes, janela real em 720p e 1080p | `feat: add interactive objects` |
+| 03.5 Mapas e interiores | Em andamento | |
+| 03.6 Missões | Pendente | |
+| 03.7 Mestre automático | Pendente | |
+| 03.8 Integração | Pendente | |
+
+## Regras desta sprint
+
+- Um commit por etapa validada. Nada é publicado em repositório remoto.
+- O Git não tem identidade configurada: use `git -c user.name=… -c user.email=…`, com a mesma
+  autoria do commit `6387acf`, sem mudar a configuração.
+- O personagem salvo em `user://characters` não pode mudar. Os testes gravam em `user://tests`.
+- Nada de combate, dados, magias, inventário, níveis, rede, IA externa, áudio ou *Lost Mine of
+  Phandelver*. Não avançar para a Sprint 04.
+
+## Decisões técnicas
+
+**Regras no `story`, desenho no `world`.** O nó do objeto só avisa que alguém o usou e mostra o
+estado atual. Quem decide se abre, o que muda e o que acontece é a `Story`, sem cena nenhuma.
+Assim o mestre e os jogadores passam pelas mesmas regras, e elas são testadas sem mapa.
+
+**Um só `MapObject` para todos os tipos.** A aparência é uma cena em `world/entities/looks`,
+escolhida pela campanha com `look`. Uma aparência nova é só uma cena nova.
+
+**Trancado não é um estado guardado.** É calculado das condições de `locked`, para a tranca e a
+história nunca discordarem. As condições podem citar a ficha de quem age; é o ponto em que
+entrarão os testes de habilidade.
+
+**Arte dos objetos e interiores:** [LPC Revised](https://github.com/ElizaWy/LPC), OGA-BY 3.0, a
+mesma escala e licença dos personagens. Créditos em `assets/CREDITS.md`.
+
+**NPCs em `World/Entities` e objetos em `World/Objects`.** Os dois nós ordenam pela altura.
+
+## Plano por etapa
+
+**03.5:** tipo `exit`; pedido de saída que espera o grupo chegar perto; viagem com fade em
+`World`; câmera em mapas menores que a tela; cenários `tavern`, `house`, `smithy`, `shop`,
+`forest` e `cave`.
+
+**03.6:** estados `locked` e `available`; `goal` nos objetivos; missões principais e secundárias;
+decisões; recompensas; diário, acompanhamento e notificação.
+
+**03.7:** módulo `game_master`: contrato `GameMaster`, `MasterDesk` (a única porta para o jogo, que
+valida tudo) e `ScriptedGameMaster`; janela e faixa de narração.
+
+**03.8:** campanha completa, teste do começo ao fim com 1 a 4 jogadores, capturas, documentação e
+tag `v0.2.0`.
+
+## Como testar
+
+```sh
+godot --headless --path . --import
+godot --headless --fixed-fps 60 --path . --quit-after 200000 res://tests/test_runner.tscn
+```

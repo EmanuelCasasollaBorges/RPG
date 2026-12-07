@@ -46,7 +46,8 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 | Mover e navegar | WASD ou setas | Analógico esquerdo ou direcional | Analógico esquerdo ou direcional |
 | Entrar na sala, confirmar | Enter | A | X |
 | Voltar, sair da vaga | Esc | B | Círculo |
-| Falar com alguém próximo, responder | Enter ou Espaço | A | X |
+| Falar, abrir, ler, examinar; responder | Enter ou Espaço | A | X |
+| Virar páginas | A e D, ou setas | Direcional ou analógico | Direcional ou analógico |
 | Continuar da sala, concluir o nome | Enter | Start | Options |
 | Pausar a aventura | Esc | Start | Options |
 
@@ -72,9 +73,8 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 ## Campanhas
 
 São pastas de arquivos JSON, sem código. A de demonstração está em
-`campaigns/missing_villager`: fale com a prefeita Helena, na praça, e depois com o guarda Ivo,
-perto das torres a leste do rio. Por enquanto a missão para aí, porque o próximo passo é abrir um baú,
-e os baús ainda não existem.
+`campaigns/missing_villager`: fale com a prefeita Helena, na praça, e depois com o guarda Ivo, no
+portão a leste do rio. Ele tem a chave do baú de Téo.
 
 Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
 campanhas ficam de fora.

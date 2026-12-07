@@ -56,7 +56,7 @@ func _find_nearest() -> Interactable:
 	var nearest: Interactable = null
 	for area in get_overlapping_areas():
 		var candidate := area as Interactable
-		if candidate == null:
+		if candidate == null or not candidate.is_enabled:
 			continue
 		if nearest == null or (
 			origin.distance_squared_to(candidate.global_position)

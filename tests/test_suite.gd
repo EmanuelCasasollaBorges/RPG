@@ -131,6 +131,21 @@ func open_adventure(devices: Array[int]) -> World:
 	return current_screen() as World
 
 
+## Abre a aventura com a campanha de teste, antes alterada por `change`.
+func open_fixture(devices: Array[int], change := Callable()) -> World:
+	CampaignFixture.load_changed(change)
+	World.campaign_directory = CampaignFixture.DIRECTORY
+	return await open_adventure(devices)
+
+
+## Confirma com o dispositivo. No teclado, `key` é a tecla usada.
+func confirm(device: int, key := KEY_ENTER) -> void:
+	if device == InputDevice.KEYBOARD:
+		await press_key(key)
+	else:
+		await press(device, JOY_BUTTON_A)
+
+
 func get_characters(world: World) -> Array[PlayerCharacter]:
 	var party: Party = world.get_node("Party")
 	return party.get_characters()

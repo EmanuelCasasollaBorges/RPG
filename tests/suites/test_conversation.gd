@@ -11,7 +11,7 @@ func _exit_tree() -> void:
 
 
 func test_npcs_come_from_the_campaign() -> void:
-	var world := await _open([0], func(files: Dictionary) -> void:
+	var world := await open_fixture([0], func(files: Dictionary) -> void:
 		files["npcs/ana.json"].name = "Nome Inventado"
 		files["maps/village.json"].entities.append_array([
 			{"kind": "npc", "spot": "notice_board", "npc": "ana", "if": [{"flag": "has_key"}]},
@@ -33,20 +33,20 @@ func test_adventure_start_is_published() -> void:
 	var types: Array[String] = []
 	var observer := func(event: GameEvent) -> void: types.append(event.type)
 	GameEvents.published.connect(observer)
-	await _open([0])
+	await open_fixture([0])
 	GameEvents.published.disconnect(observer)
 	check(types == [GameEvent.ADVENTURE_STARTED, GameEvent.MAP_ENTERED], "eventos: %s" % [types])
 
 
 func test_invalid_campaign_returns_to_the_menu() -> void:
 	expected_error_count += 1
-	await _open([0], func(files: Dictionary) -> void: files["campaign.json"].erase("name"))
+	await open_fixture([0], func(files: Dictionary) -> void: files["campaign.json"].erase("name"))
 	await wait_frames(3)
 	check(current_screen().scene_file_path == SceneRouter.MAIN_MENU, "voltou ao menu")
 
 
 func test_prompt_appears_only_when_close() -> void:
-	var world := await _open([InputDevice.KEYBOARD, 1])
+	var world := await open_fixture([InputDevice.KEYBOARD, 1])
 	var prompts := world.get_node("AdventureUi/InteractionPrompts").get_children()
 	var marker: Sprite2D = _get_npcs(world)[0].get_node("TalkMarker")
 	check(not prompts[0].visible and not marker.visible, "longe, nada aparece")
@@ -67,7 +67,7 @@ func test_prompt_appears_only_when_close() -> void:
 
 
 func test_player_walks_to_the_npc_and_talks() -> void:
-	var world := await _open([InputDevice.KEYBOARD])
+	var world := await open_fixture([InputDevice.KEYBOARD])
 	var character := get_characters(world)[0]
 	var npc := _get_npcs(world)[0]
 	character.global_position = npc.global_position + Vector2(0.0, 100.0)
@@ -85,16 +85,16 @@ func test_each_device_can_interact() -> void:
 	for device: int in [InputDevice.KEYBOARD, 3]:
 		for key: Key in ([KEY_ENTER, KEY_SPACE] if device == InputDevice.KEYBOARD else [KEY_NONE]):
 			PlayerRoster.reset()
-			var world := await _open([device])
-			await _confirm(device, key)
+			var world := await open_fixture([device])
+			await confirm(device, key)
 			check(not _get_box(world).visible, "longe, confirmar não faz nada")
 			await _approach(world, 0)
-			await _confirm(device, key)
+			await confirm(device, key)
 			check(_get_box(world).visible, "dispositivo %d abre a conversa" % device)
 
 
 func test_facing_chooses_between_two_npcs() -> void:
-	var world := await _open([0], func(files: Dictionary) -> void:
+	var world := await open_fixture([0], func(files: Dictionary) -> void:
 		files["npcs/bia.json"] = files["npcs/ana.json"].duplicate()
 		files["npcs/bia.json"].merge({"id": "bia", "name": "Bia"}, true)
 		files["maps/village.json"].entities.append(
@@ -115,7 +115,7 @@ func test_facing_chooses_between_two_npcs() -> void:
 
 
 func test_only_the_responsible_player_answers() -> void:
-	var world := await _open([InputDevice.KEYBOARD, 1, 2])
+	var world := await open_fixture([InputDevice.KEYBOARD, 1, 2])
 	for index in 3:
 		await _approach(world, index)
 	await press(1, JOY_BUTTON_A)
@@ -141,7 +141,7 @@ func test_only_the_responsible_player_answers() -> void:
 
 
 func test_player_one_answers_with_any_of_their_devices() -> void:
-	var world := await _open([0])
+	var world := await open_fixture([0])
 	await _approach(world, 0)
 	await press(0, JOY_BUTTON_A)
 	var box := _get_box(world)
@@ -154,7 +154,7 @@ func test_player_one_answers_with_any_of_their_devices() -> void:
 
 
 func test_party_waits_during_the_conversation() -> void:
-	var world := await _open([0, 1])
+	var world := await open_fixture([0, 1])
 	await _approach(world, 0)
 	await press(0, JOY_BUTTON_A)
 	var characters := get_characters(world)
@@ -175,7 +175,7 @@ func test_party_waits_during_the_conversation() -> void:
 
 
 func test_held_direction_does_not_move_the_selection() -> void:
-	var world := await _open([0])
+	var world := await open_fixture([0])
 	await _approach(world, 0)
 	tilt(0, Vector2.DOWN)
 	await press(0, JOY_BUTTON_A)
@@ -199,7 +199,7 @@ func test_held_direction_does_not_move_the_selection() -> void:
 
 
 func test_pause_works_during_the_conversation() -> void:
-	var world := await _open([0, 1])
+	var world := await open_fixture([0, 1])
 	await _approach(world, 0)
 	await press(0, JOY_BUTTON_A)
 	var box := _get_box(world)
@@ -219,7 +219,7 @@ func test_pause_works_during_the_conversation() -> void:
 
 
 func test_lost_controller_can_be_replaced_during_the_conversation() -> void:
-	var world := await _open([0, 1])
+	var world := await open_fixture([0, 1])
 	await _approach(world, 1)
 	await press(1, JOY_BUTTON_A)
 	var box := _get_box(world)
@@ -238,7 +238,7 @@ func test_lost_controller_can_be_replaced_during_the_conversation() -> void:
 
 
 func test_taking_over_a_character_does_not_interact() -> void:
-	var world := await _open([0])
+	var world := await open_fixture([0])
 	await _approach(world, 0)
 	Input.joy_connection_changed.emit(0, false)
 	await press(5, JOY_BUTTON_A)
@@ -254,7 +254,7 @@ func test_taking_over_a_character_does_not_interact() -> void:
 
 func test_longest_content_fits_the_screen() -> void:
 	var words := "palavras compridas "
-	var world := await _open([InputDevice.KEYBOARD, 1, 2, 3], func(files: Dictionary) -> void:
+	var world := await open_fixture([InputDevice.KEYBOARD, 1, 2, 3], func(files: Dictionary) -> void:
 		files["npcs/ana.json"].name = words.repeat(3).left(CampaignSchema.MAX_NAME_LENGTH - 1)
 		var node: Dictionary = files["dialogues/ana.json"].nodes[0]
 		node.text = words.repeat(30).left(CampaignSchema.MAX_TEXT_LENGTH - 1)
@@ -293,13 +293,13 @@ func test_longest_content_fits_the_screen() -> void:
 
 func test_long_speech_is_split_into_pages() -> void:
 	var speech := "".join(range(80).map(func(number: int) -> String: return "p%d " % number))
-	var world := await _open([InputDevice.KEYBOARD, 1], func(files: Dictionary) -> void:
+	var world := await open_fixture([InputDevice.KEYBOARD, 1], func(files: Dictionary) -> void:
 		files["dialogues/ana.json"].nodes[0].text = speech + "\n\nFim?"
 	)
 	for device: int in [InputDevice.KEYBOARD, 1]:
 		var index := maxi(device, 0)
 		await _approach(world, index)
-		await _confirm(device, KEY_ENTER)
+		await confirm(device, KEY_ENTER)
 		var box := _get_box(world)
 		var text_label: Label = box.get_node("%TextLabel")
 		var options := box.get_node("%Options")
@@ -313,7 +313,7 @@ func test_long_speech_is_split_into_pages() -> void:
 			if options.get_child_count() > 1:
 				break
 			check(box.get_node("%PageLabel").text.begins_with("Página %d de" % page_count), "número")
-			await _confirm(device, KEY_ENTER)
+			await confirm(device, KEY_ENTER)
 		check(page_count > 1, "mais de uma página")
 		check(read.split(" ", false).size() == 81, "nenhuma palavra cortada: %s" % read)
 		check(read.contains("p79") and read.contains("Fim?"), "até o fim")
@@ -322,15 +322,15 @@ func test_long_speech_is_split_into_pages() -> void:
 			await press_key(KEY_DOWN)
 		else:
 			await press(device, JOY_BUTTON_DPAD_DOWN)
-		await _confirm(device, KEY_ENTER)
+		await confirm(device, KEY_ENTER)
 		check(_get_text(box) == "Até logo.", "responde depois de ler")
 		check(box.get_node("%PageLabel").text.is_empty(), "fala curta, sem número de página")
-		await _confirm(device, KEY_ENTER)
+		await confirm(device, KEY_ENTER)
 
 
 func test_pages_end_with_a_sentence() -> void:
 	var sentence := "Esta frase tem um tamanho comum para uma conversa na vila. "
-	var world := await _open([0], func(files: Dictionary) -> void:
+	var world := await open_fixture([0], func(files: Dictionary) -> void:
 		files["dialogues/ana.json"].nodes[0].text = sentence.repeat(6)
 	)
 	await _approach(world, 0)
@@ -380,13 +380,6 @@ func test_demo_conversations_follow_the_story() -> void:
 	check(_get_text(box).begins_with("Já contei"), "Ivo lembra da conversa")
 
 
-## Abre a aventura com a campanha de teste, antes alterada por `change`.
-func _open(devices: Array[int], change := Callable()) -> World:
-	CampaignFixture.load_changed(change)
-	World.campaign_directory = CampaignFixture.DIRECTORY
-	return await open_adventure(devices)
-
-
 func _get_npcs(world: World) -> Array[Npc]:
 	var npcs: Array[Npc] = []
 	npcs.assign(world.get_node("Entities").get_children())
@@ -420,7 +413,7 @@ func _skip_pages(device: int, box: DialogueBox) -> void:
 	for _page in 10:
 		if box.get_node("%Options").get_child_count() > 1:
 			return
-		await _confirm(device, KEY_ENTER)
+		await confirm(device, KEY_ENTER)
 
 
 ## Leva o jogador até o NPC com o nome e abre a conversa.
@@ -430,15 +423,8 @@ func _talk(world: World, index: int, npc_name: String) -> void:
 			for character in get_characters(world):
 				character.global_position = npc.global_position + Vector2(0.0, 100.0)
 			await _approach(world, index, npc)
-	await _confirm(PlayerRoster.get_slots()[index].device_id, KEY_ENTER)
+	await confirm(PlayerRoster.get_slots()[index].device_id, KEY_ENTER)
 	check(_get_box(world).visible, "conversa com %s" % npc_name)
-
-
-func _confirm(device: int, key: Key) -> void:
-	if device == InputDevice.KEYBOARD:
-		await press_key(key)
-	else:
-		await press(device, JOY_BUTTON_A)
 
 
 ## Repetição que o sistema envia enquanto a tecla é mantida.

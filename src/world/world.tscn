@@ -18,6 +18,9 @@ script = ExtResource("2_story")
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
+[node name="Objects" type="Node2D" parent="."]
+y_sort_enabled = true
+
 [node name="Party" type="Node2D" parent="."]
 y_sort_enabled = true
 script = ExtResource("3_party")

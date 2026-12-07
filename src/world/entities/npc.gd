@@ -12,7 +12,8 @@ var _sheet: CharacterSheet
 @onready var _interactable: Interactable = $Interactable
 
 
-func setup(definition: Dictionary, campaign: Campaign) -> void:
+func setup(definition: Dictionary, story: Story) -> void:
+	var campaign := story.campaign
 	_npc_id = definition.npc
 	_dialogue_id = campaign.npcs[_npc_id].dialogue
 	_sheet = campaign.create_npc_sheet(_npc_id)

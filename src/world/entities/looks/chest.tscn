@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/world/objects/chest.png" id="2_art"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("2_art")
+region = Rect2(34, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("2_art")
+region = Rect2(68, 0, 34, 34)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}],
+"loop": false,
+"name": &"closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}],
+"loop": false,
+"name": &"open",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}],
+"loop": false,
+"name": &"to_closed",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}],
+"loop": false,
+"name": &"to_open",
+"speed": 9.0
+}]
+
+[sub_resource type="RectangleShape2D" id="body_0"]
+size = Vector2(30, 16)
+
+[node name="Chest" type="Node2D"]
+script = ExtResource("1_look")
+reach_center = Vector2(0, -6)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"closed"
+centered = false
+offset = Vector2(-17, -33)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -9)
+shape = SubResource("body_0")

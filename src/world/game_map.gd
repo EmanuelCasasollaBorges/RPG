@@ -9,6 +9,7 @@ extends Node2D
 @onready var _ground: TileMapLayer = $Ground
 @onready var _entries: Node2D = $Entries
 @onready var _spots: Node2D = $Spots
+@onready var _light: MapLight = $Light
 
 
 ## Área do mapa em coordenadas globais, definida pelo chão pintado.
@@ -29,3 +30,8 @@ func get_entry_positions(entry: String) -> Array[Vector2]:
 ## Posição global de um ponto nomeado.
 func get_spot_position(spot: String) -> Vector2:
 	return (_spots.get_node(spot) as Marker2D).global_position
+
+
+## Ajusta à hora do dia do mapa as luzes de algo colocado nele.
+func light_up(root: Node) -> void:
+	_light.light_up(root)

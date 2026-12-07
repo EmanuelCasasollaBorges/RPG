@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/world/objects/papers.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://src/world/effects/glint.tscn" id="4_glint"]
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_art")
+}],
+"loop": false,
+"name": &"found",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_art")
+}],
+"loop": false,
+"name": &"hidden",
+"speed": 5.0
+}]
+
+[node name="CluePapers" type="Node2D"]
+script = ExtResource("1_look")
+reach = 20.0
+height = 11.0
+casts_shadow = false
+glints_in = Array[String](["hidden"])
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"hidden"
+centered = false
+offset = Vector2(-7, -10)
+
+[node name="Glint" parent="." instance=ExtResource("4_glint")]
+position = Vector2(0, -7)

@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/world/objects/campfire.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="3_lamp"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("2_art")
+region = Rect2(34, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("2_art")
+region = Rect2(68, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("2_art")
+region = Rect2(102, 0, 34, 34)
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("2_art")
+region = Rect2(136, 0, 34, 34)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_4")
+}],
+"loop": true,
+"name": &"lit",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}],
+"loop": false,
+"name": &"unlit",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="body_0"]
+size = Vector2(28, 14)
+
+[node name="Campfire" type="Node2D"]
+script = ExtResource("1_look")
+reach = 18.0
+reach_center = Vector2(0, -6)
+casts_shadow = false
+lit_in = Array[String](["lit"])
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"unlit"
+centered = false
+offset = Vector2(-17, -33)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -10)
+shape = SubResource("body_0")
+
+[node name="Lamp" parent="." instance=ExtResource("3_lamp")]
+position = Vector2(0, -14)
+energy = 0.9
+texture_scale = 1.3

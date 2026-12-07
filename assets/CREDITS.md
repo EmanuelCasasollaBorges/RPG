@@ -7,7 +7,8 @@ As fontes têm as próprias licenças, em `fonts/`.
 Autoria de Pixel Frog: <https://pixelfrog-assets.itch.io/tiny-swords>. São arquivos da versão antiga
 do pacote ("Update 010"), que o autor distribui como `TS_old version_CC0 Licensed`.
 
-Alterações: nomes dos arquivos, recorte das molduras, versões em cinza da fita e da placa, que
+Alterações: nomes dos arquivos, recorte das molduras, cerca e portão montados com as estacas da
+ponte, versões em cinza da fita e da placa, que
 recebem a cor de cada jogador, e placa selecionada com os cantos do ponteiro. `ui/village.png` é uma
 imagem da vila do jogo.
 
@@ -18,7 +19,8 @@ que proíbe redistribuir os arquivos.
 
 ## Feito para o projeto
 
-`placeholder/`, `ui/shield.png` e `world/collision.png`.
+`placeholder/`, `ui/shield.png`, `world/collision.png`, `world/glint.png` e
+`world/objects/padlock.png`.
 
 ## Liberated Pixel Cup (`characters/`)
 
@@ -135,3 +137,36 @@ recortado de `hair/afro/adult`.
 - `weapon/sword/dagger` (OGA-BY 3.0): bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
+
+## LPC Revised (`world/objects/` e `world/interior/`)
+
+Objetos, móveis, pisos e paredes do repositório <https://github.com/ElizaWy/LPC>, sob
+[OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt), que exige citar os autores. Alterações:
+recorte, cores aproximadas das da Tiny Swords, contorno escuro e sombras retiradas. A haste da
+alavanca foi desenhada para o projeto.
+
+- `Objects/Furniture/Chest` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Objects/Furniture/End Table` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Furniture/Smithing/Coal Piles` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Smithing/Workbench, Smith` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Stone Slab` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Small Items/Baskets A` (OGA-BY 3.0): BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-tailor>
+- `Objects/Small Items/Boxes` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Small Items/Fire, Camp` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-dungeon-elements>
+- `Objects/Small Items/Loose Paper` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Small Items/Lumber` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-woodshop>
+- `Objects/Small Items/Skeletons A` (OGA-BY 3.0): Lanea Zimmerman (Sharm).
+  <https://opengameart.org/content/lpc-dungeon-elements>
+- `Objects/Small Items/Tools, Smithing` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Structure/Doors/32x48px Doors/12 Panel Door A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-animated-doors>
+- `Structure/Doors/32x48px Doors/Barred Prison Door A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-animated-doors>

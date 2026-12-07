@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/world/objects/book_stand.png" id="2_art"]
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_art")
+}],
+"loop": false,
+"name": &"read",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_art")
+}],
+"loop": false,
+"name": &"unread",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="body_0"]
+size = Vector2(18, 12)
+
+[node name="Book" type="Node2D"]
+script = ExtResource("1_look")
+height = 31.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"unread"
+centered = false
+offset = Vector2(-11, -32)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -6)
+shape = SubResource("body_0")

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="PackedScene" path="res://src/world/effects/glint.tscn" id="4_glint"]
+
+[node name="Clue" type="Node2D"]
+script = ExtResource("1_look")
+reach = 20.0
+height = 20.0
+casts_shadow = false
+glints_in = Array[String](["hidden"])
+
+[node name="Glint" parent="." instance=ExtResource("4_glint")]
+position = Vector2(0, -6)

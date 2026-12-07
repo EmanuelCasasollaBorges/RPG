@@ -39,8 +39,13 @@ func _ready() -> void:
 	var map := get_parent()
 	color = _AMBIENT_COLORS[time_of_day]
 	cast_shadows.cast(map, _SHADOW_COLORS[time_of_day], _SHADOW_LENGTHS[time_of_day])
-	for lamp: Lamp in get_tree().get_nodes_in_group(_LAMP_GROUP):
-		if map.is_ancestor_of(lamp):
-			lamp.set_level(_LAMP_LEVELS[time_of_day])
+	light_up(map)
 	clouds.visible = time_of_day == TimeOfDay.DAY
 	fireflies.emitting = time_of_day == TimeOfDay.NIGHT
+
+
+## Ajusta à hora do dia todas as luzes dentro de `root`.
+func light_up(root: Node) -> void:
+	for lamp: Lamp in get_tree().get_nodes_in_group(_LAMP_GROUP):
+		if root.is_ancestor_of(lamp):
+			lamp.set_level(_LAMP_LEVELS[time_of_day])

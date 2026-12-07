@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/glint.png" id="1_glint"]
+
+[sub_resource type="CanvasItemMaterial" id="material"]
+light_mode = 1
+
+[sub_resource type="Curve" id="size"]
+_data = [Vector2(0, 0), 0.0, 4.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Glint" type="CPUParticles2D"]
+z_index = 4
+material = SubResource("material")
+amount = 3
+texture = ExtResource("1_glint")
+lifetime = 1.5
+randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(13, 8)
+gravity = Vector2(0, 0)
+scale_amount_min = 1.0
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("size")

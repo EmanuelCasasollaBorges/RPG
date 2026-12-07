@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/fence_side.png" id="1_fence"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(14, 84)
+
+[node name="FenceSide" type="Sprite2D" groups=["casts_shadow"]]
+texture = ExtResource("1_fence")
+centered = false
+offset = Vector2(-8, -107)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -42)
+shape = SubResource("body")

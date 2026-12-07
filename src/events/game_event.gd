@@ -9,6 +9,9 @@ extends RefCounted
 const ADVENTURE_STARTED := "adventure_started"
 const MAP_ENTERED := "map_entered"
 const OBJECT_USED := "object_used"
+const OBJECT_REFUSED := "object_refused"
+const OBJECT_STATE_CHANGED := "object_state_changed"
+const REWARD_GRANTED := "reward_granted"
 const DIALOGUE_STARTED := "dialogue_started"
 const DIALOGUE_OPTION_CHOSEN := "dialogue_option_chosen"
 const DIALOGUE_ENDED := "dialogue_ended"
@@ -25,6 +28,7 @@ const DIALOGUE_REQUESTED := "dialogue_requested"
 const READING_REQUESTED := "reading_requested"
 const NARRATION_REQUESTED := "narration_requested"
 const JOURNAL_REQUESTED := "journal_requested"
+const REST_REQUESTED := "rest_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
@@ -33,6 +37,13 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	MAP_ENTERED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	OBJECT_USED: {
 		"object": TYPE_STRING, "kind": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT
+	},
+	OBJECT_REFUSED: {
+		"object": TYPE_STRING, "kind": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT
+	},
+	OBJECT_STATE_CHANGED: {"object": TYPE_STRING, "state": TYPE_STRING, "map": TYPE_STRING},
+	REWARD_GRANTED: {
+		"source": TYPE_STRING, "gold": TYPE_INT, "experience": TYPE_INT, "items": TYPE_ARRAY
 	},
 	DIALOGUE_STARTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	DIALOGUE_OPTION_CHOSEN: {"dialogue": TYPE_STRING, "text": TYPE_STRING, "player": TYPE_INT},
@@ -50,6 +61,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	},
 	NARRATION_REQUESTED: {"title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL},
 	JOURNAL_REQUESTED: {},
+	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.
@@ -63,6 +75,11 @@ var data: Dictionary
 func _init(event_type: String, event_data: Dictionary) -> void:
 	type = event_type
 	data = PlainData.copy_read_only(event_data)
+
+
+## Verdadeiro se é algo que alguém quer, e não algo que já aconteceu.
+func is_request() -> bool:
+	return type.ends_with("_requested")
 
 
 ## Explica por que tipo e dados não formam um evento, ou retorna vazio se formarem.

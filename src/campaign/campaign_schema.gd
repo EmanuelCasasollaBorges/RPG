@@ -43,6 +43,18 @@ const _PLACE := {"required": {"map": Type.ID, "entry": Type.ID}, "optional": {}}
 ## Tranca: vale enquanto as condições forem verdade. Sem `if`, vale sempre.
 const _LOCK := {"required": {"text": Type.TEXT}, "optional": {"if": [_CONDITIONS, []]}}
 
+const _ITEM := {
+	"required": {"id": Type.ID, "name": Type.NAME}, "optional": {"count": [Type.COUNT, 1]}
+}
+
+## O que o grupo recebe. Por enquanto só fica anotado, à espera do inventário e dos níveis.
+const _REWARD := {
+	"required": {},
+	"optional": {
+		"gold": [Type.COUNT, 0], "experience": [Type.COUNT, 0], "items": [{"list_of": _ITEM}, []]
+	},
+}
+
 const _CHAPTER := {
 	"required": {
 		"id": Type.ID, "name": Type.NAME, "description": Type.TEXT, "quests": _IDS
@@ -157,46 +169,35 @@ const COLLECTIONS: Dictionary[String, Dictionary] = {
 	"narrations": _NARRATION,
 }
 
-## Objetos que podem ser colocados em um mapa, pelo valor de `kind`.
-const ENTITIES: Dictionary[String, Dictionary] = {
+## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.
+const OBJECT_STATES: Dictionary[String, Array] = {
+	"door": ["closed", "open"],
+	"chest": ["closed", "open"],
+	"sign": ["unread", "read"],
+	"book": ["unread", "read"],
+	"lever": ["off", "on"],
+	"clue": ["hidden", "found"],
+	"campfire": ["unlit", "lit"],
+}
+
+## O que pode ser colocado em um mapa, pelo valor de `kind`.
+static var ENTITIES: Dictionary[String, Dictionary] = {
 	"npc": {
 		"required": {"kind": Type.ID, "spot": Type.ID, "npc": Type.ID},
 		"optional": {"if": [_CONDITIONS, []]},
 	},
-	"door": {
-		"required": {"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME},
-		"optional": {
-			"if": [_CONDITIONS, []],
-			"to": [_PLACE, null],
-			"locked": [_LOCK, null],
-			"effects": [_EFFECTS, []],
-		},
-	},
-	"chest": {
-		"required": {
-			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
-		},
-		"optional": {
-			"if": [_CONDITIONS, []],
-			"locked": [_LOCK, null],
-			"effects": [_EFFECTS, []],
-			"empty_text": [Type.TEXT, "Está vazio."],
-		},
-	},
-	"sign": {
-		"required": {
-			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
-		},
-		"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []]},
-	},
-	"book": {
-		"required": {
-			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
-		},
-		"optional": {
-			"if": [_CONDITIONS, []], "locked": [_LOCK, null], "effects": [_EFFECTS, []]
-		},
-	},
+	"door": _create_object({}, {"pages": [_TEXTS, []], "to": [_PLACE, null]}),
+	"chest": _create_object(
+		{"pages": _TEXTS},
+		{"empty_text": [Type.TEXT, "Está vazio."], "loot": [_REWARD, null]}
+	),
+	"sign": _create_object({"pages": _TEXTS}),
+	"book": _create_object({"pages": _TEXTS}),
+	"lever": _create_object({}, {"pages": [_TEXTS, []], "effects_off": [_EFFECTS, []]}),
+	"clue": _create_object({"pages": _TEXTS}),
+	"campfire": _create_object({}, {
+		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."]
+	}),
 }
 
 ## Condições, pelo campo que identifica cada uma. Uma lista exige que todas sejam verdade.
@@ -206,6 +207,7 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	"objective": {
 		"required": {"objective": Type.ID, "of": Type.ID}, "optional": {"is": [Type.BOOL, true]}
 	},
+	"object": {"required": {"object": Type.ID, "is": Type.ID}, "optional": {}},
 	"race": {"required": {"race": Type.ID}, "optional": {}},
 	"class": {"required": {"class": Type.ID}, "optional": {}},
 	"attribute": {"required": {"attribute": Type.ID, "min": Type.COUNT}, "optional": {}},
@@ -222,6 +224,7 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"complete_objective": {
 		"required": {"complete_objective": Type.ID, "of": Type.ID}, "optional": {}
 	},
+	"set_object": {"required": {"set_object": Type.ID, "to": Type.ID}, "optional": {}},
 	"journal": {"required": {"journal": Type.TEXT}, "optional": {}},
 	"narrate": {
 		"required": {"narrate": Type.TEXT},
@@ -229,3 +232,20 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
 }
+
+
+## Campos comuns a todos os objetos, somados aos próprios de um tipo.
+static func _create_object(required := {}, optional := {}) -> Dictionary:
+	return {
+		"required": {
+			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME
+		}.merged(required),
+		"optional": {
+			"if": [_CONDITIONS, []],
+			"look": [Type.ID, ""],
+			"state": [Type.ID, ""],
+			"action": [Type.NAME, ""],
+			"locked": [_LOCK, null],
+			"effects": [_EFFECTS, []],
+		}.merged(optional),
+	}

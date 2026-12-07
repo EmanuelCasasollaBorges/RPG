@@ -4,10 +4,10 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** a aventura abre o mapa inicial da campanha, com NPCs, diálogos, missões e
-diário funcionando. Ainda não aparecem no jogo portas, baús, placas, livros, encontros,
-narrações, viagens nem a tela do diário. Para esses, os textos abaixo são o contrato que as
-próximas entregas devem cumprir.
+**Situação atual:** a aventura abre o mapa inicial da campanha, com NPCs, objetos, diálogos,
+missões e diário funcionando. Ainda não aparecem no jogo encontros, narrações, viagens nem a
+tela do diário. Para esses, os textos abaixo são o contrato que as próximas entregas devem
+cumprir.
 
 ## Pasta
 
@@ -120,23 +120,45 @@ Cenários disponíveis:
 
 | `scene` | Entradas | Pontos (`spot`) |
 | --- | --- | --- |
-| `village` | `start` | `plaza_center`, `notice_board`, `plaza_corner`, `forest_gate`, `forest_guard` |
+| `village` | `start` | `plaza_center`, `notice_board`, `plaza_corner`, `gate_tracks`, `forest_gate`, `forest_guard` |
 
 Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa,
 conferidas quando o grupo chega. Como ninguém age sozinho nesse momento, elas não podem citar
-raça, classe ou atributo. Os demais campos dependem do tipo:
+raça, classe ou atributo. Um `npc` só tem mais o campo **`npc`**. Os outros tipos são objetos.
 
-| `kind` | Campos |
+#### Objetos
+
+Campos comuns a todos:
+
+| Campo | Conteúdo |
 | --- | --- |
-| `npc` | **`npc`** |
-| `door` | **`id`**, **`name`**, `to` (`map` e `entry`), `locked`, `effects`. Sem `to`, `locked` é obrigatório |
-| `chest` | **`id`**, **`name`**, **`pages`**, `locked`, `effects`, `empty_text` (lido depois da primeira vez) |
-| `sign` | **`id`**, **`name`**, **`pages`**, `effects` |
-| `book` | **`id`**, **`name`**, **`pages`**, `locked`, `effects` |
+| **`id`**, **`name`** | Identificador e nome exibido |
+| `look` | Aparência, entre as do tipo. Sem ele, a comum |
+| `state` | Estado inicial, se não for o primeiro do tipo |
+| `action` | O que o aviso diz, como `"Abrir o baú de Téo"`. Sem ele, o verbo do tipo e o nome |
+| `locked` | Tranca: **`text`**, o que se lê ao tentar usar, e `if`. Vale enquanto as condições forem verdade; sem `if`, sempre |
+| `effects` | Efeitos do primeiro uso |
 
-- `locked` tem **`text`**, o que se lê ao tentar usar, e `if`. O objeto fica trancado
-  enquanto as condições forem verdade; sem `if`, sempre.
-- `effects` ocorrem só na primeira vez em que o objeto é usado.
+Campos, estados e aparências de cada tipo:
+
+| `kind` | Campos próprios | Estados | `look` |
+| --- | --- | --- | --- |
+| `door` | `to` (`map` e `entry`), `pages` (lido ao abrir). Sem `to`, `locked` é obrigatório | `closed`, `open` | `grate`, `fence` |
+| `chest` | **`pages`**, `empty_text` (lido depois da primeira vez), `loot` | `closed`, `open` | |
+| `sign` | **`pages`** | `unread`, `read` | `board` |
+| `book` | **`pages`** | `unread`, `read` | `table` |
+| `lever` | `pages`, `effects_off` | `off`, `on` | |
+| `clue` | **`pages`** | `hidden`, `found` | `papers`, `bones`, `charcoal`, `tools`, `basket`, `lumber`. Sem `look`, só o brilho |
+| `campfire` | `pages` (lido ao acender), `rest_text` (lido ao descansar) | `unlit`, `lit` | |
+
+- O estado de um objeto vale até o fim da aventura, mesmo que o grupo saia do mapa e volte.
+- As condições de `locked` podem citar o personagem de quem tenta: um baú pode abrir só para um
+  ladino ou para quem tem força 14.
+- `loot` é a recompensa do baú: `gold`, `experience` e `items`, uma lista de **`id`**, **`name`**
+  e `count`. Por enquanto, ela só fica registrada.
+- Uma alavanca com `effects_off` pode voltar atrás: cada movimento aplica `effects` ou
+  `effects_off`. Sem ele, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
+- Usar uma fogueira acesa pede um descanso, que ainda não tem efeito.
 
 ### `npcs`
 
@@ -211,6 +233,7 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | `{"flag": "has_key"}` | A marca existe. Com `"is": false`, quando não existe |
 | `{"quest": "find_key", "is": "active"}` | A missão está `inactive`, `active`, `completed` ou `failed` |
 | `{"objective": "open_box", "of": "find_key"}` | O objetivo foi concluído. Com `"is": false`, quando não foi |
+| `{"object": "box", "is": "open"}` | O objeto está nesse estado |
 | `{"race": "elf"}`, `{"class": "mage"}` | O personagem de quem age tem essa raça ou classe |
 | `{"attribute": "charisma", "min": 14}` | O atributo dele é ao menos esse. São `strength`, `dexterity`, `constitution`, `intelligence`, `wisdom` e `charisma` |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
@@ -223,6 +246,7 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | `{"set_flag": "has_key"}`, `{"clear_flag": "has_key"}` | Cria ou apaga uma marca |
 | `{"start_quest": "find_key"}`, `{"fail_quest": "find_key"}` | Inicia uma missão ou dá uma missão ativa como fracassada. Cada missão só começa uma vez |
 | `{"complete_objective": "open_box", "of": "find_key"}` | Conclui um objetivo |
+| `{"set_object": "gate", "to": "open"}` | Muda o estado de um objeto, em qualquer mapa |
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar |
@@ -237,6 +261,9 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `adventure_started` | `campaign` |
 | `map_entered` | `map`, `entry` |
 | `object_used` | `object`, `kind`, `map`, `player` |
+| `object_refused` | Os mesmos: alguém tentou usar um objeto trancado |
+| `object_state_changed` | `object`, `state`, `map` |
+| `reward_granted` | `source`, `gold`, `experience`, `items` |
 | `dialogue_started`, `dialogue_ended` | `dialogue`, `npc`, `player` |
 | `dialogue_option_chosen` | `dialogue`, `text`, `player` |
 | `flag_changed` | `flag`, `value` (`true` ou `false`) |

@@ -6,6 +6,7 @@ extends RefCounted
 ## estado da partida e nunca é guardado aqui. Criada pelo `CampaignLoader`, já conferida.
 
 const _SCENES_DIRECTORY := "res://src/world/maps"
+const _LOOKS_DIRECTORY := "res://src/world/entities/looks"
 
 var id: String:
 	get:
@@ -46,6 +47,9 @@ var narrations: Dictionary:
 var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}
 var _quests: Dictionary[String, Quest] = {}
+var _objects: Dictionary[String, Dictionary] = {}
+## Mapa de cada objeto.
+var _object_maps: Dictionary[String, String] = {}
 
 
 func _init(definition: Dictionary) -> void:
@@ -54,11 +58,24 @@ func _init(definition: Dictionary) -> void:
 		_dialogues[dialogue_id] = Dialogue.new(_definition.dialogues[dialogue_id])
 	for quest_id: String in _definition.quests:
 		_quests[quest_id] = Quest.new(_definition.quests[quest_id])
+	for map_id: String in _definition.maps:
+		for entity: Dictionary in _definition.maps[map_id].entities:
+			if entity.has("id"):
+				_objects[entity.id] = entity
+				_object_maps[entity.id] = map_id
 
 
 ## Caminho do cenário com o nome, que pode não existir.
 static func get_scene_path(scene_name: String) -> String:
 	return _SCENES_DIRECTORY.path_join(scene_name + ".tscn")
+
+
+## Caminho da aparência de um objeto, que pode não existir. Sem `look`, vale a do seu tipo.
+static func get_look_path(object: Dictionary) -> String:
+	var look: String = object.kind if object.look.is_empty() else object.look
+	if look != object.kind:
+		look = "%s_%s" % [object.kind, look]
+	return _LOOKS_DIRECTORY.path_join(look + ".tscn")
 
 
 ## Ficha nova com o nome e a aparência do NPC.
@@ -81,3 +98,13 @@ func find_dialogue(dialogue_id: String) -> Dialogue:
 ## Missão com o identificador, ou `null` se não existir.
 func find_quest(quest_id: String) -> Quest:
 	return _quests.get(quest_id)
+
+
+## Objeto de mapa com o identificador, ou um dicionário vazio se não existir.
+func find_object(object_id: String) -> Dictionary:
+	return _objects.get(object_id, {})
+
+
+## Mapa em que o objeto está.
+func get_object_map(object_id: String) -> String:
+	return _object_maps[object_id]

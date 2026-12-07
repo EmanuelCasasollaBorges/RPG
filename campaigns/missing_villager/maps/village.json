@@ -7,8 +7,10 @@
     {"kind": "npc", "spot": "forest_guard", "npc": "ivo"},
     {
       "kind": "sign",
+      "look": "board",
       "id": "notice_board",
       "name": "Mural de avisos",
+      "action": "Ler o mural de avisos",
       "spot": "notice_board",
       "pages": [
         "PROCURA-SE: Téo, aprendiz do ferreiro. Cabelo ruivo, avental de couro.",
@@ -19,6 +21,7 @@
       "kind": "chest",
       "id": "teo_chest",
       "name": "Baú de Téo",
+      "action": "Abrir o baú de Téo",
       "spot": "plaza_corner",
       "locked": {
         "if": [{"not": {"objective": "ask_guard", "of": "missing_teo"}}],
@@ -31,11 +34,27 @@
       ]
     },
     {
+      "kind": "clue",
+      "look": "charcoal",
+      "id": "gate_tracks",
+      "name": "Restos de carvão",
+      "action": "Examinar os restos de carvão",
+      "spot": "gate_tracks",
+      "pages": ["Pedaços de carvão de forja, ainda limpos. Alguém parou aqui para desenhar."],
+      "effects": [{"journal": "Alguém usou carvão de forja perto do portão leste."}]
+    },
+    {
       "kind": "door",
+      "look": "fence",
       "id": "forest_gate",
       "name": "Portão da floresta",
+      "action": "Abrir o portão",
       "spot": "forest_gate",
-      "locked": {"text": "O portão está fechado por ordem da prefeita."}
+      "locked": {
+        "if": [{"not": {"quest": "missing_teo", "is": "completed"}}],
+        "text": "O portão está fechado por ordem da prefeita."
+      },
+      "pages": ["A tranca cede. Do outro lado, a trilha some entre as árvores."]
     }
   ]
 }

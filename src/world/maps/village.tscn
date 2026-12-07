@@ -47,6 +47,7 @@
 [ext_resource type="Texture2D" path="res://assets/world/mushroom.png" id="45_0kjw1"]
 [ext_resource type="Shader" path="res://src/world/effects/clouds.gdshader" id="46_u6loe"]
 [ext_resource type="Script" path="res://src/world/light/map_light.gd" id="47_j4x84"]
+[ext_resource type="PackedScene" path="res://src/world/props/fence_side.tscn" id="p_fence_side"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7d2t6"]
 shader = ExtResource("2_hdv1a")
@@ -1521,6 +1522,12 @@ texture = ExtResource("32_f3jh6")
 centered = false
 offset = Vector2(-32, -48)
 
+[node name="FenceSide" parent="Props" instance=ExtResource("p_fence_side")]
+position = Vector2(1930, 784)
+
+[node name="FenceSide2" parent="Props" instance=ExtResource("p_fence_side")]
+position = Vector2(1930, 868)
+
 [node name="Plants" type="Node2D" parent="." unique_id=2089113278]
 y_sort_enabled = true
 
@@ -2185,13 +2192,6 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="GrassLarge28" type="Sprite2D" parent="Plants" unique_id=1953110416]
-material = ExtResource("36_xnrb1")
-position = Vector2(1932, 721)
-texture = ExtResource("40_c5i2x")
-centered = false
-offset = Vector2(-32, -48)
-
 [node name="Mushroom" type="Sprite2D" parent="Plants" unique_id=1188833620]
 position = Vector2(668, 158)
 texture = ExtResource("45_0kjw1")
@@ -2406,13 +2406,6 @@ offset = Vector2(-32, -48)
 [node name="StoneSmall12" type="Sprite2D" parent="Plants" unique_id=469012278]
 position = Vector2(408, 961)
 texture = ExtResource("38_hwwjr")
-centered = false
-offset = Vector2(-32, -48)
-
-[node name="Bush21" type="Sprite2D" parent="Plants" unique_id=1070396179]
-material = ExtResource("36_xnrb1")
-position = Vector2(1922, 750)
-texture = ExtResource("42_ha2rv")
 centered = false
 offset = Vector2(-32, -48)
 
@@ -3870,13 +3863,6 @@ texture = ExtResource("38_hwwjr")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="GrassLarge87" type="Sprite2D" parent="Plants" unique_id=534397240]
-material = ExtResource("36_xnrb1")
-position = Vector2(1924, 841)
-texture = ExtResource("40_c5i2x")
-centered = false
-offset = Vector2(-32, -48)
-
 [node name="GrassLarge88" type="Sprite2D" parent="Plants" unique_id=706086424]
 material = ExtResource("36_xnrb1")
 position = Vector2(1287, 390)
@@ -4194,12 +4180,6 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="StoneSmall26" type="Sprite2D" parent="Plants" unique_id=1564225729]
-position = Vector2(1920, 593)
-texture = ExtResource("38_hwwjr")
-centered = false
-offset = Vector2(-32, -48)
-
 [node name="GrassSmall111" type="Sprite2D" parent="Plants" unique_id=792536094]
 material = ExtResource("36_xnrb1")
 position = Vector2(82, 313)
@@ -4239,13 +4219,6 @@ offset = Vector2(-32, -48)
 material = ExtResource("36_xnrb1")
 position = Vector2(1743, 423)
 texture = ExtResource("39_11et8")
-centered = false
-offset = Vector2(-32, -48)
-
-[node name="Bush54" type="Sprite2D" parent="Plants" unique_id=177167251]
-material = ExtResource("36_xnrb1")
-position = Vector2(1932, 781)
-texture = ExtResource("42_ha2rv")
 centered = false
 offset = Vector2(-32, -48)
 
@@ -4476,10 +4449,13 @@ position = Vector2(1104, 528)
 position = Vector2(912, 752)
 
 [node name="forest_gate" type="Marker2D" parent="Spots" unique_id=198880937]
-position = Vector2(1968, 624)
+position = Vector2(1930, 632)
 
 [node name="forest_guard" type="Marker2D" parent="Spots" unique_id=267206698]
-position = Vector2(1936, 688)
+position = Vector2(1876, 690)
+
+[node name="gate_tracks" type="Marker2D" parent="Spots"]
+position = Vector2(1748, 596)
 
 [node name="Clouds" type="ColorRect" parent="." unique_id=898110653]
 z_index = 10

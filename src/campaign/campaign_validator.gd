@@ -5,14 +5,16 @@ extends RefCounted
 ## Percorre tudo duas vezes: primeiro anota o que os efeitos provocam, depois confere cada
 ## referência. Assim uma condição sobre algo que nunca acontece também é um problema.
 
-const _EFFECT_FIELDS: Array[String] = ["effects", "on_complete", "on_victory"]
+const _EFFECT_FIELDS: Array[String] = [
+	"effects", "effects_off", "on_complete", "on_victory"
+]
 const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
 
 var problems: Array[String] = []
 
 var _definition: Dictionary
-## Identificadores de objetos de todos os mapas, usados pelo evento `object_used`.
-var _object_ids: Dictionary[String, bool] = {}
+## Tipo de cada objeto de todos os mapas, pelo identificador.
+var _object_kinds: Dictionary[String, String] = {}
 var _set_flags: Dictionary[String, bool] = {}
 var _started_quests: Dictionary[String, bool] = {}
 ## Objetivos concluídos por efeitos, como `missão/objetivo`.
@@ -74,9 +76,9 @@ func _collect_objects(map_id: String) -> void:
 	for entity: Dictionary in _definition.maps[map_id].entities:
 		if not entity.has("id"):
 			continue
-		if _object_ids.has(entity.id):
+		if _object_kinds.has(entity.id):
 			_report("maps > %s" % map_id, "identificador de objeto repetido '%s'" % entity.id)
-		_object_ids[entity.id] = true
+		_object_kinds[entity.id] = entity.kind
 
 
 func _check_chapters() -> void:
@@ -108,11 +110,20 @@ func _check_map(map: Dictionary, path: String) -> void:
 			_report(entity_path, "'if' não pode citar raça, classe ou atributo: o grupo chega junto")
 		if entity.kind == "npc":
 			_check_reference("npcs", entity.npc, entity_path)
-		elif entity.kind == "door":
+			continue
+		_check_object(entity, entity_path)
+		if entity.kind == "door":
 			if entity.to != null:
 				_check_place(entity.to, entity_path)
 			elif entity.locked == null:
 				_report(entity_path, "uma porta sem 'to' precisa de 'locked'")
+
+
+func _check_object(object: Dictionary, path: String) -> void:
+	if not object.state.is_empty():
+		_check_object_state(object.id, object.state, path)
+	if not ResourceLoader.exists(Campaign.get_look_path(object)):
+		_report(path, "não existe a aparência '%s' para '%s'" % [object.look, object.kind])
 
 
 ## Verdadeiro se a condição depende da ficha de quem age.
@@ -216,6 +227,8 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 		_check_reference("quests", condition.quest, path)
 	elif condition.has("objective"):
 		_check_objective(condition.of, condition.objective, path)
+	elif condition.has("object"):
+		_check_object_state(condition.object, condition["is"], path)
 	elif condition.has("race"):
 		_check_race(condition.race, path)
 	elif condition.has("class"):
@@ -239,6 +252,8 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_reference("quests", effect.fail_quest, path)
 	elif effect.has("complete_objective"):
 		_check_objective(effect.of, effect.complete_objective, path)
+	elif effect.has("set_object"):
+		_check_object_state(effect.set_object, effect.to, path)
 	elif effect.has("travel"):
 		_check_place(effect.travel, path)
 
@@ -263,8 +278,12 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				if not CampaignSchema.ENTITIES.has(pattern.kind):
 					_report(path, "não existe o tipo de objeto '%s'" % pattern.kind)
 			"object":
-				if not _object_ids.has(pattern.object):
-					_report(path, "não existe o objeto '%s'" % pattern.object)
+				_check_object_exists(pattern.object, path)
+			"state":
+				if pattern.has("object"):
+					_check_object_state(pattern.object, pattern.state, path)
+				else:
+					_report(path, "'state' precisa vir com 'object'")
 	if pattern.has("objective"):
 		if pattern.has("quest"):
 			_check_objective(pattern.quest, pattern.objective, path)
@@ -280,6 +299,23 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 func _check_flag(flag: String, path: String) -> void:
 	if not _set_flags.has(flag):
 		_report(path, "nenhum efeito 'set_flag' cria a marca '%s'" % flag)
+
+
+func _check_object_exists(object_id: String, path: String) -> bool:
+	if _object_kinds.has(object_id):
+		return true
+	_report(path, "não existe o objeto '%s'" % object_id)
+	return false
+
+
+func _check_object_state(object_id: String, state: String, path: String) -> void:
+	if not _check_object_exists(object_id, path):
+		return
+	var states := CampaignSchema.OBJECT_STATES[_object_kinds[object_id]]
+	if state not in states:
+		_report(path, "o estado de '%s' deve ser %s, não '%s'" % [
+			object_id, " ou ".join(PackedStringArray(states)), state
+		])
 
 
 func _check_objective(quest_id: String, objective_id: String, path: String) -> void:

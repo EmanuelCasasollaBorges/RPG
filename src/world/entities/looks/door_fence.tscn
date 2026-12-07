@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/world/objects/gate.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/fence_post.png" id="5_post"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 0, 86, 116)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("2_art")
+region = Rect2(86, 0, 86, 116)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}],
+"loop": false,
+"name": &"closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}],
+"loop": false,
+"name": &"open",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="body_0"]
+size = Vector2(14, 72)
+
+[sub_resource type="RectangleShape2D" id="post"]
+size = Vector2(14, 14)
+
+[node name="DoorFence" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_look")
+reach = 34.0
+reach_center = Vector2(0, 30)
+height = 46.0
+casts_shadow = false
+passable_in = Array[String](["open"])
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"closed"
+centered = false
+offset = Vector2(-8, -45)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, 36)
+shape = SubResource("body_0")
+
+[node name="Post" type="Sprite2D" parent="."]
+position = Vector2(0, 70)
+texture = ExtResource("5_post")
+centered = false
+offset = Vector2(-8, -45)
+
+[node name="PostBody" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="PostBody"]
+position = Vector2(0, -6)
+shape = SubResource("post")
+
+[node name="Bottom" type="CollisionShape2D" parent="PostBody"]
+position = Vector2(0, 64)
+shape = SubResource("post")

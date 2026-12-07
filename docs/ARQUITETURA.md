@@ -41,15 +41,15 @@ pronta foram planejados neste documento, mas ainda não existem.
 - **03.2, motor de campanhas** (`campaign`): pronta. Lê e confere campanhas, com uma de
   demonstração.
 - **03.3, história, NPCs e diálogos** (`story`, `dialogue`, `interaction`,
-  `world/entities/npc` e a conversa em `ui/adventure`): pronta. A aventura abre o mapa
-  inicial da campanha, com seus NPCs. Ainda não existem portas, baús, placas, livros, troca
-  de mapa, tela do diário e narração. A história já publica os pedidos de viagem e de
-  narração, mas ninguém os atende.
+  `world/entities/npc` e a conversa em `ui/adventure`): pronta.
+- **03.4, objetos interativos** (`world/entities/map_object`, `story/object_log` e a leitura em
+  `ui/adventure`): pronta. Ainda não existem troca de mapa, tela do diário e narração. A
+  história já publica os pedidos de viagem e de narração, mas ninguém os atende.
 
 | Requisito | Onde fica |
 | --- | --- |
 | Interação genérica com objetos | `interaction` |
-| NPCs, portas, baús, placas e livros | `world/entities` |
+| NPCs e objetos | `world/entities` (presença), `story` (estado) |
 | Diálogos condicionais com opções | `dialogue` (regras), `ui/adventure` (tela) |
 | Transição entre mapas e interiores | `world` |
 | Missões com objetivos e estados | `story` |
@@ -263,12 +263,14 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
 ### `story`: estado da aventura
 
-`Story` (nó) e `QuestLog`
+`Story` (nó), `QuestLog` e `ObjectLog`
 
-- **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), missões e diário.
-  Responde se uma lista de condições é verdadeira, aplica listas de efeitos e conclui os
-  objetivos que esperavam por um evento. Publica cada mudança.
-- **`QuestLog` faz:** as regras de andamento das missões, sem publicar nada.
+- **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), missões, objetos usados,
+  recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
+  efeitos, decide o que acontece ao usar um objeto e conclui os objetivos que esperavam por um
+  evento. Publica cada mudança.
+- **`QuestLog` e `ObjectLog` fazem:** as regras de andamento das missões e dos objetos, sem
+  publicar nada.
 - **Não fazem:** desenhar ou ler a campanha do disco.
 
 Condições e efeitos são a linguagem comum de diálogos, objetos, missões e narrações. Um
@@ -303,8 +305,10 @@ atual na cena `World`.
   essas peças.
 - **`GameMap` faz:** informa os limites do mapa, as entradas e os pontos onde a campanha
   coloca coisas.
-- **`MapEntity` faz:** cada tipo (NPC, porta, baú, placa, livro) define o que ocorre ao ser
-  usado, publicando pedidos.
+- **`MapEntity` faz:** põe no mapa o que a campanha descreve. `Npc` pede uma conversa;
+  `MapObject`, um só para todos os tipos de objeto, avisa a `Story` de que foi usado e mostra o
+  estado que ela guarda.
+- **`ObjectLook` faz:** a aparência de um objeto: desenho de cada estado, corpo, luz e brilho.
 - **Não fazem:** regras de movimento, de câmera ou de associação.
 
 O mapa é só o cenário; quem o povoa é a campanha. Um mapa novo é uma cena em `world/maps`
@@ -320,8 +324,9 @@ com `GameMap` na raiz e:
 A raiz de um objeto do cenário é o próprio sprite, com a origem na base. No grupo `casts_shadow`,
 ele ganha uma sombra, criada por `CastShadows` ao abrir o mapa. Uma luz é uma cena `Lamp`.
 
-Um tipo novo de objeto da campanha é uma cena em `world/entities` com um script que estende
-`MapEntity`, incluída na lista do `World` e em `CampaignSchema.ENTITIES`.
+Uma aparência nova para um objeto é só uma cena em `world/entities/looks` com `ObjectLook` na raiz,
+chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um tipo novo entra em
+`CampaignSchema.ENTITIES` e `OBJECT_STATES`, com as regras de uso na `Story`.
 
 ### `ui`: telas, menus e avisos
 
@@ -353,8 +358,9 @@ Uma etapa nova é um script que estende `CreationStep`, incluído na lista do
 `CreationPanel`.
 
 Durante a aventura, `AdventureUi` garante que só uma janela fique aberta por vez e avisa o
-`World`, que para o grupo. Hoje a única janela é a conversa. Com a leitura, o diário e as
-narrações, os pedidos que chegarem nesse meio-tempo deverão esperar a vez.
+`World`, que para o grupo. O que chega nesse meio-tempo espera a vez, na ordem; só o pedido de
+conversa é descartado, porque não faria sentido minutos depois. Toda janela estende
+`AdventureWindow`, que cuida de quem comanda, da pausa e do controle perdido.
 
 Do botão à resposta, cada módulo conhece só o vizinho:
 
@@ -362,6 +368,14 @@ Do botão à resposta, cada módulo conhece só o vizinho:
 Interactor ─▶ Interactable ─▶ Npc ─▶ evento dialogue_requested ─▶ AdventureUi
                                                                       │
 Story ◀─ condições e efeitos ─ DialogueRunner ◀─ escolha ─ DialogueBox ◀┘
+```
+
+Com um objeto, quem decide é a história, e o mapa só mostra o resultado:
+
+```
+Interactor ─▶ Interactable ─▶ MapObject ─▶ Story.use_object
+                                  ▲             │
+                                  └─ eventos ◀──┴─▶ reading_requested ─▶ AdventureUi
 ```
 
 ## Regras de dependência
@@ -437,6 +451,13 @@ assumir a vaga, como acontece no mapa; os outros jogadores não respondem no lug
 preferência terminando em fim de frase, com as respostas na última página. O formato das
 campanhas limita a quantidade e o tamanho das respostas, para a janela sempre caber na tela.
 
+**Trancado não é um estado guardado.** É calculado das condições de `locked`, para a tranca e a
+história nunca discordarem. Elas podem citar a ficha de quem tenta: é por onde entrarão os testes
+de habilidade.
+
+**O conteúdo é entregue no uso, não na animação.** A `Story` marca o objeto como usado antes de
+aplicar os efeitos. Se dois jogadores abrirem um baú no mesmo quadro, só o primeiro recebe.
+
 **NPCs são sólidos, jogadores não.** Um NPC não sai do lugar, e quem desenha o mapa escolhe
 pontos que não atrapalham a passagem.
 
@@ -496,7 +517,9 @@ a estrutura atual não precise ser refeita.
 
 | Futuro | Encaixe |
 | --- | --- |
-| Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa |
+| Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
+| Descanso | Módulo que atende `rest_requested`, publicado pelas fogueiras acesas |
+| Testes de habilidade | Uma condição nova, avaliada pela `Story` com a ficha de quem age |
 | Combate por turnos | Módulo próprio, que lê as fichas e assume o comando dos personagens enquanto durar |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |

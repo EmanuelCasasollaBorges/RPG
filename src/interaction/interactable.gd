@@ -10,13 +10,26 @@ signal interacted(slot: PlayerSlot, from: Vector2)
 signal targeted_changed(is_targeted: bool)
 
 ## O que se faz, como em "Falar com Ana".
-var action: String
+var action: String:
+	set(value):
+		if action == value:
+			return
+		action = value
+		for interactor in _interactors:
+			interactor.target_changed.emit()
+## Enquanto falso, ninguém consegue usar.
+var is_enabled := true
 
 var _interactors: Array[Interactor] = []
 
 
 func interact(slot: PlayerSlot, from: Vector2) -> void:
 	interacted.emit(slot, from)
+
+
+## Verdadeiro se é o alvo de alguém.
+func is_targeted() -> bool:
+	return not _interactors.is_empty()
 
 
 ## Chamado pelo `Interactor` que o escolheu como alvo.

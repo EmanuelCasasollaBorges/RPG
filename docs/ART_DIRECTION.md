@@ -143,6 +143,7 @@ Os tons de pele, cabelo e roupa ficam em `assets/characters/palette.png`, nesta 
 | [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords), versão antiga | CC0, segundo o nome do arquivo do autor | **Adotado no cenário e na interface.** Os personagens ficam de fora: a caminhada só tem vista lateral e eles não permitem trocar pele, cabelo e roupa |
 | Tiny Swords, versão atual | Uso comercial livre; proíbe redistribuir os arquivos | Mais completo, mas os arquivos não podem ir para um repositório público |
 | [Liberated Pixel Cup](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) (LPC) | Varia por peça | **Adotado nos personagens.** São camadas, como no criador do jogo. Só usamos peças CC0 ou OGA-BY |
+| [LPC Revised](https://github.com/ElizaWy/LPC) | OGA-BY 3.0 | **Adotado nos objetos da campanha e nos interiores.** Tem a escala dos personagens. Ficam de fora as folhas sem autor e licença indicados |
 | [Mana Seed](https://selieltheshaper.weebly.com/user-license.html) | Uma compra por jogo | Excluído: a licença proíbe projetos com IA generativa, inclusive no código |
 | Cainos, Pixel Art Top Down – Village | Não confirmada | Pago (US$ 29,99 nos resultados de busca). Alternativa para mais construções |
 
@@ -166,7 +167,7 @@ Nada foi instalado nem contratado. Os preços são os encontrados na pesquisa.
 
 ## Lacunas
 
-- **Objetos da vila:** baú, mural, portão, cerca, poço, barris e barracas.
+- **Objetos da vila:** poço e barracas.
 - **Interiores:** taverna, ferreiro, prefeitura e loja.
 - **Inimigos:** o lobo da campanha. O pacote antigo só traz goblins.
 - **Personagens:** as peças de chapéu de mago e manto encontradas são CC-BY-SA, que obriga a

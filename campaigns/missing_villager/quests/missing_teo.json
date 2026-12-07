@@ -22,5 +22,5 @@
       "after": ["search_chest"]
     }
   ],
-  "on_complete": [{"journal": "Téo entrou na floresta. A prefeita vai mandar abrir o portão."}]
+  "on_complete": [{"journal": "Téo entrou na floresta. A prefeita mandou destrancar o portão."}]
 }
