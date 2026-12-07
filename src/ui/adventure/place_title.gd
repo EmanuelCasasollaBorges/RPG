@@ -2,6 +2,7 @@ class_name PlaceTitle
 extends PanelContainer
 ## Nome do lugar em que o grupo acabou de chegar. Some sozinho.
 
+const _MARGIN := 40
 const _FADE_DURATION := 0.4
 const _READING_TIME := 2.2
 
@@ -12,7 +13,8 @@ var _tween: Tween
 
 func announce(place_name: String) -> void:
 	_label.text = place_name
-	reset_size()
+	# Ajusta a fita ao nome e a centraliza de novo.
+	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, _MARGIN)
 	modulate.a = 0.0
 	show()
 	if _tween != null:

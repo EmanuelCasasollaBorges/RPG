@@ -47,8 +47,9 @@ pronta foram planejados neste documento, mas ainda não existem.
 - **03.5, transição entre mapas e interiores** (`world`, `world/maps` e os avisos em
   `ui/adventure`): pronta.
 - **03.6, missões** (`story/quest_log`, `story/quest_goal` e, em `ui/adventure`, o diário, o
-  acompanhamento e as notificações): pronta. Ainda não existe a narração. A história já publica os
-  pedidos, mas ninguém os atende.
+  acompanhamento e as notificações): pronta.
+- **03.7, mestre automático** (`game_master`, `world/entities/map_region` e a narração em
+  `ui/adventure`): pronta.
 
 | Requisito | Onde fica |
 | --- | --- |
@@ -58,14 +59,14 @@ pronta foram planejados neste documento, mas ainda não existem.
 | Transição entre mapas e interiores | `world` |
 | Missões com objetivos e estados | `story` |
 | Diário compartilhado | `story` (conteúdo), `ui/adventure` (tela) |
-| Narração para o mestre | `game_master` (interface), `ui/adventure` (tela) |
+| Mestre automático | `game_master` (contrato e regras), `story` (execução), `ui/adventure` (tela) |
 | Eventos centrais | `events` |
 | Campanhas em arquivos JSON | `campaign` (leitura), `campaigns` (conteúdo) |
 | Taverna, residência, ferraria, loja, floresta, caverna | `world/maps`, `campaigns/missing_villager` |
 | Missão do morador desaparecido | `campaigns/missing_villager` |
 
-Fora do escopo atual: combate, inventário, compra e venda, escolha entre campanhas, mestre
-automatizado, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
+Fora do escopo atual: combate, inventário, compra e venda, escolha entre campanhas, mestre por
+inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
 e rede. Raça, classe e atributos já abrem opções em diálogos; nada mais depende deles.
 
 ## Fluxo do jogo
@@ -143,7 +144,7 @@ Há dois grupos de eventos:
 
 Os dados são sempre simples (`PlainData`): textos, números, listas e dicionários, nunca nós
 ou objetos. Assim, um evento pode ser comparado com o conteúdo de uma campanha, gravado ou
-enviado ao futuro mestre automatizado.
+enviado a um futuro mestre por inteligência artificial.
 
 ### `settings`: preferências do computador
 
@@ -272,8 +273,8 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
 - **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), decisões, missões, objetos usados,
   recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
-  efeitos, decide o que acontece ao usar um objeto e conclui os objetivos que esperavam por um
-  evento. Publica cada mudança.
+  efeitos, decide o que acontece ao usar um objeto, conta narrações sem repetir as únicas e conclui os
+  objetivos que esperavam por um evento. Publica cada mudança.
 - **`QuestLog` e `ObjectLog` fazem:** as regras de andamento das missões e dos objetos, sem
   publicar nada.
 - **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
@@ -293,14 +294,30 @@ efeito novo é programado em um só lugar e passa a valer para todos.
 
 ### `game_master`: quem conduz a aventura
 
-`GameMaster` (base) e `ScriptedGameMaster`
+`GameMaster` (contrato), `MasterDesk` e `ScriptedGameMaster`
 
-- **`GameMaster` é o contrato do mestre:** observa todos os eventos em `observe()` e age só
-  por `narrate()` e `apply()`. Não altera os outros módulos diretamente.
-- **`ScriptedGameMaster` faz:** narra os trechos escritos na campanha e anuncia missões.
+- **`GameMaster` é o contrato do mestre:** recebe todos os eventos em `observe()` e tem uma só porta para
+  o jogo, a `desk`.
+- **`MasterDesk` faz:** mostra ao mestre a campanha, somente leitura, e um retrato da partida em dados
+  simples. Confere tudo o que ele pede e entrega à `Story`:
+  - `tell()` conta uma narração da campanha, se for a hora e ela não tiver sido contada;
+  - `request_encounter()` pede um encontro da campanha, com as mesmas regras;
+  - `act()` aplica efeitos criados pelo mestre, no formato das campanhas. São conferidos como se
+    estivessem nela, e com um só problema nada é aplicado.
+- **`ScriptedGameMaster` faz:** a cada evento, conta as narrações e pede os encontros que a campanha
+  escreveu para ele, na ordem que ela mandar.
+- **Não fazem:** alterar a `Story`, o mapa ou a interface. Decidir pelo grupo, concluir objetivos e dar
+  recompensas não estão entre os efeitos que `act()` aceita.
 
-O mestre automatizado será outra classe que estende `GameMaster`, colocada no lugar da
-atual na cena `World`.
+```
+eventos ─▶ GameMaster.observe ─▶ MasterDesk ─ confere ─▶ Story ─▶ narration_requested ─▶ AdventureUi
+                                                           └────▶ demais eventos ─────▶ World
+```
+
+Trocar de mestre é trocar o script do nó `GameMaster` na cena `World`. Um mestre por inteligência
+artificial estende `GameMaster`, envia `desk.get_snapshot()` e responde quando puder, com `desk.act()`: a
+conferência ocorre na chegada do pedido, então uma resposta atrasada não quebra nada. A lista de problemas
+devolvida serve para ele se corrigir.
 
 ### `world`: aventura, mapas e objetos
 
@@ -315,7 +332,7 @@ atual na cena `World`.
   coloca coisas.
 - **`MapEntity` faz:** põe no mapa o que a campanha descreve. `Npc` pede uma conversa;
   `MapObject`, um só para todos os tipos de objeto, avisa a `Story` de que foi usado e mostra o
-  estado que ela guarda.
+  estado que ela guarda; `MapRegion` avisa que o grupo chegou a uma área.
 - **`ObjectLook` faz:** a aparência de um objeto: desenho de cada estado, corpo, luz e brilho.
 - **Não fazem:** regras de movimento, de câmera ou de associação.
 
@@ -493,8 +510,19 @@ quem abriu comanda.
 **NPCs são sólidos, jogadores não.** Um NPC não sai do lugar, e quem desenha o mapa escolhe
 pontos que não atrapalham a passagem.
 
-**Presença decidida ao entrar no mapa.** As condições de um NPC ou objeto são conferidas
-na chegada, para ninguém sumir diante dos jogadores.
+**Presença acompanha a história.** As condições de um NPC ou objeto são conferidas a cada fato, para o
+mestre poder trazer alguém sem o grupo sair do mapa. A troca é aos poucos e só com o grupo livre: ninguém
+some no meio de uma conversa.
+
+**Duas formas de narrar.** O que o grupo não pode perder para a aventura em uma janela (`wait`); o resto
+passa em uma faixa, que espera se uma janela abrir. Uma página nova da janela ignora os botões por um
+instante, porque ela pode surgir no meio de um toque e quatro pessoas podem confirmar juntas.
+
+**Regras do mestre na campanha.** Uma narração sem texto é uma regra pura, de evento, condição e efeitos.
+Não há outra linguagem de regras.
+
+**Voz e música só têm o encaixe.** `narration_started` leva o texto exibido, e `narration_ended` diz quando
+parar. `mood_changed` leva o clima da cena. Um módulo de áudio só precisa ouvir esses três eventos.
 
 **Cor do jogador separada da aparência.** A roupa é escolha do personagem; quem identifica
 o jogador no mapa é o anel no chão e a cor do nome.
@@ -552,7 +580,9 @@ a estrutura atual não precise ser refeita.
 | Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
 | Descanso | Módulo que atende `rest_requested`, publicado pelas fogueiras acesas |
 | Testes de habilidade | Uma condição nova, avaliada pela `Story` com a ficha de quem age |
-| Combate por turnos | Módulo próprio, que lê as fichas e assume o comando dos personagens enquanto durar |
+| Combate por turnos | Módulo próprio, que atende `encounter_requested`, lê as fichas e assume o comando dos personagens enquanto durar |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
-| Mestre automatizado | Classe que estende `GameMaster`. Pode gerar conteúdo no mesmo formato das campanhas e conferi-lo com o `CampaignValidator` |
+| Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
+| Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
+| Trilha sonora dinâmica | Módulo que ouve `mood_changed` e `map_entered` |

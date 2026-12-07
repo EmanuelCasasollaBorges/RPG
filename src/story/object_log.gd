@@ -34,10 +34,11 @@ func mark_used(object_id: String) -> bool:
 	return true
 
 
-## Estado em que o objeto fica ao ser usado agora. Só uma alavanca com `effects_off` volta atrás.
+## Estado em que o objeto fica ao ser usado agora. Só uma alavanca com `toggles` ou `effects_off`
+## volta atrás.
 func get_next_state(object: Dictionary) -> String:
 	var states := CampaignSchema.OBJECT_STATES[object.kind]
-	if object.kind == "lever" and not object.effects_off.is_empty():
+	if object.kind == "lever" and (object.toggles or not object.effects_off.is_empty()):
 		return states[0] if get_state(object) == states[1] else states[1]
 	return states[1]
 

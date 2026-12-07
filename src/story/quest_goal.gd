@@ -16,6 +16,8 @@ static func is_reached(objective: Dictionary, story: Story) -> bool:
 	match kind:
 		"visit":
 			return story.current_map == target
+		"reach":
+			return story.has_reached(target)
 		"find":
 			return story.has_received(target)
 		"decide":

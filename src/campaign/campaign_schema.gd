@@ -12,9 +12,11 @@ enum Type {
 	TEXT,
 	OPTION_TEXT,
 	OBJECTIVE_TEXT,
+	NARRATION_TEXT,
 	VERSION,
 	COUNT,
 	BOOL,
+	MOOD,
 	QUEST_KIND,
 	QUEST_STATE,
 	## Evento esperado, conferido com `GameEvent.SCHEMA`.
@@ -35,6 +37,9 @@ const MAX_TEXT_LENGTH := 400
 ## Respostas de diálogo. Com estes limites, a conversa sempre cabe na tela.
 const MAX_OPTION_LENGTH := 90
 const MAX_OPTIONS := 5
+const MAX_NARRATION_LENGTH := 1200
+## Climas de uma cena, à espera da trilha sonora.
+const MOODS: Array[String] = ["calm", "cheerful", "mysterious", "tense", "sad", "triumphant"]
 ## Com estes limites, uma missão sempre cabe no diário.
 const MAX_OBJECTIVE_LENGTH := 90
 const MAX_OBJECTIVES := 10
@@ -92,7 +97,7 @@ const CAMPAIGN := {
 
 const _MAP := {
 	"required": {"id": Type.ID, "name": Type.NAME, "scene": Type.ID},
-	"optional": {"entities": [{"list_of": Type.ENTITY}, []]},
+	"optional": {"mood": [Type.MOOD, "calm"], "entities": [{"list_of": Type.ENTITY}, []]},
 }
 
 const _NPC := {
@@ -173,12 +178,16 @@ const _ENCOUNTER := {
 }
 
 const _NARRATION := {
-	"required": {"id": Type.ID, "when": Type.EVENT_PATTERN, "text": Type.TEXT},
+	"required": {"id": Type.ID, "when": Type.EVENT_PATTERN},
 	"optional": {
-		"title": [Type.NAME, ""],
 		"if": [_CONDITIONS, []],
+		"after": [_IDS, []],
+		"title": [Type.NAME, ""],
+		"text": [Type.NARRATION_TEXT, ""],
 		"wait": [Type.BOOL, false],
+		"record": [Type.BOOL, false],
 		"repeat": [Type.BOOL, false],
+		"effects": [_EFFECTS, []],
 	},
 }
 
@@ -210,6 +219,10 @@ static var ENTITIES: Dictionary[String, Dictionary] = {
 		"required": {"kind": Type.ID, "spot": Type.ID, "npc": Type.ID},
 		"optional": {"if": [_CONDITIONS, []]},
 	},
+	"region": {
+		"required": {"kind": Type.ID, "spot": Type.ID, "id": Type.ID},
+		"optional": {"if": [_CONDITIONS, []], "radius": [Type.COUNT, 96]},
+	},
 	"door": _create_object({}, {"pages": [_TEXTS, []], "to": [_PLACE, null]}),
 	"chest": _create_object(
 		{"pages": _TEXTS},
@@ -217,7 +230,9 @@ static var ENTITIES: Dictionary[String, Dictionary] = {
 	),
 	"sign": _create_object({"pages": _TEXTS}),
 	"book": _create_object({"pages": _TEXTS}),
-	"lever": _create_object({}, {"pages": [_TEXTS, []], "effects_off": [_EFFECTS, []]}),
+	"lever": _create_object({}, {
+		"pages": [_TEXTS, []], "toggles": [Type.BOOL, false], "effects_off": [_EFFECTS, []]
+	}),
 	"clue": _create_object({"pages": _TEXTS}),
 	"campfire": _create_object({}, {
 		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."]
@@ -258,9 +273,10 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"set_object": {"required": {"set_object": Type.ID, "to": Type.ID}, "optional": {}},
 	"journal": {"required": {"journal": Type.TEXT}, "optional": {}},
 	"narrate": {
-		"required": {"narrate": Type.TEXT},
+		"required": {"narrate": Type.NARRATION_TEXT},
 		"optional": {"title": [Type.NAME, ""], "wait": [Type.BOOL, false]},
 	},
+	"mood": {"required": {"mood": Type.MOOD}, "optional": {}},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
 }
 
@@ -273,6 +289,7 @@ const GOALS: Dictionary[String, Dictionary] = {
 	"open": {"required": {"open": Type.ID}, "optional": {}},
 	"activate": {"required": {"activate": Type.ID}, "optional": {}},
 	"visit": {"required": {"visit": Type.ID}, "optional": {}},
+	"reach": {"required": {"reach": Type.ID}, "optional": {}},
 	"decide": {"required": {"decide": Type.ID}, "optional": {}},
 }
 

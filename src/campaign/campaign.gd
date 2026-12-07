@@ -48,7 +48,7 @@ var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}
 var _quests: Dictionary[String, Quest] = {}
 var _objects: Dictionary[String, Dictionary] = {}
-## Mapa de cada objeto.
+## Mapa de cada objeto e de cada região.
 var _object_maps: Dictionary[String, String] = {}
 
 
@@ -60,8 +60,9 @@ func _init(definition: Dictionary) -> void:
 		_quests[quest_id] = Quest.new(_definition.quests[quest_id])
 	for map_id: String in _definition.maps:
 		for entity: Dictionary in _definition.maps[map_id].entities:
-			if entity.has("id"):
+			if CampaignSchema.OBJECT_STATES.has(entity.kind):
 				_objects[entity.id] = entity
+			if entity.has("id"):
 				_object_maps[entity.id] = map_id
 
 
@@ -100,6 +101,12 @@ func find_quest(quest_id: String) -> Quest:
 	return _quests.get(quest_id)
 
 
+## Problemas dos efeitos, já lidos pelo `CampaignReader`, como se fizessem parte da campanha. Serve
+## para conferir o que não veio dela.
+func find_effect_problems(effects: Array) -> Array[String]:
+	return CampaignValidator.new().find_effect_problems(_definition, effects)
+
+
 ## Identificadores de todas as missões, na ordem dos capítulos.
 func get_quest_ids() -> Array[String]:
 	var ids: Array[String] = []
@@ -113,6 +120,10 @@ func find_object(object_id: String) -> Dictionary:
 	return _objects.get(object_id, {})
 
 
-## Mapa em que o objeto está.
+func get_object_ids() -> Array[String]:
+	return _objects.keys()
+
+
+## Mapa em que o objeto ou a região está.
 func get_object_map(object_id: String) -> String:
 	return _object_maps[object_id]

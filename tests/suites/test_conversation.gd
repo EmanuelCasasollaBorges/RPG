@@ -35,7 +35,11 @@ func test_adventure_start_is_published() -> void:
 	GameEvents.published.connect(observer)
 	await open_fixture([0])
 	GameEvents.published.disconnect(observer)
-	check(types == [GameEvent.ADVENTURE_STARTED, GameEvent.MAP_ENTERED], "eventos: %s" % [types])
+	var expected: Array[String] = [
+		GameEvent.ADVENTURE_STARTED, GameEvent.NARRATION_REQUESTED, GameEvent.MAP_ENTERED,
+		GameEvent.NARRATION_STARTED,
+	]
+	check(types == expected, "eventos: %s" % [types])
 
 
 func test_invalid_campaign_returns_to_the_menu() -> void:

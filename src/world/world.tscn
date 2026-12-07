@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/adventure/adventure_ui.tscn" id="7_ui"]
 [ext_resource type="Script" path="res://src/world/group_exit.gd" id="8_exit"]
 [ext_resource type="PackedScene" path="res://src/ui/common/screen_fade.tscn" id="9_fade"]
+[ext_resource type="Script" path="res://src/game_master/scripted_game_master.gd" id="10_master"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -16,6 +17,9 @@ script = ExtResource("1_world")
 
 [node name="Story" type="Node" parent="."]
 script = ExtResource("2_story")
+
+[node name="GameMaster" type="Node" parent="."]
+script = ExtResource("10_master")
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true

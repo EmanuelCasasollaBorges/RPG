@@ -1,9 +1,13 @@
 class_name World
 extends Node2D
-## Cena da aventura: liga campanha, história, mapa, grupo, câmera e interface, e leva o grupo
-## de um mapa a outro.
+## Cena da aventura: liga campanha, história, mestre, mapa, grupo, câmera e interface, e leva o
+## grupo de um mapa a outro.
 
-const _NPC_SCENE := preload("res://src/world/entities/npc.tscn")
+## Cena de cada tipo de entidade. Os outros tipos são objetos.
+const _ENTITY_SCENES: Dictionary[String, PackedScene] = {
+	"npc": preload("res://src/world/entities/npc.tscn"),
+	"region": preload("res://src/world/entities/map_region.tscn"),
+}
 const _OBJECT_SCENE := preload("res://src/world/entities/map_object.tscn")
 const _TORCH_SCENE := preload("res://src/world/light/torch.tscn")
 
@@ -14,8 +18,11 @@ var _map: GameMap
 ## Destino pedido pela história, à espera de as janelas fecharem.
 var _next_place: Dictionary = {}
 var _is_travelling := false
+## Entidades no mapa, pela posição na lista da campanha.
+var _entities: Dictionary[int, MapEntity] = {}
 
 @onready var _story: Story = $Story
+@onready var _master: GameMaster = $GameMaster
 @onready var _npcs: Node2D = $Entities
 @onready var _objects: Node2D = $Objects
 @onready var _party: Party = $Party
@@ -47,11 +54,15 @@ func _ready() -> void:
 	_ui.window_closed.connect(_on_window_closed)
 	_ui.pause_requested.connect(_pause_menu.open)
 	GameEvents.published.connect(_on_event_published)
+	_master.setup(MasterDesk.new(_story))
+	GameEvents.published.connect(_master.observe)
 
+	_is_travelling = true
+	_ui.is_on_hold = true
+	_update_freeze()
 	_open_map(campaign.start)
 	GameEvents.publish(GameEvent.ADVENTURE_STARTED, {"campaign": campaign.id})
-	GameEvents.publish(GameEvent.MAP_ENTERED, campaign.start)
-	_fade.reveal()
+	_arrive(campaign.start)
 
 
 ## Troca o mapa com a tela escura. Um pedido feito no meio de uma viagem é ignorado: vale o
@@ -67,20 +78,28 @@ func _travel(place: Dictionary) -> void:
 	await _fade.cover()
 	_close_map()
 	_open_map(place)
+	_arrive(place)
+
+
+## Revela o mapa aberto e devolve o comando ao grupo.
+func _arrive(place: Dictionary) -> void:
 	GameEvents.publish(GameEvent.MAP_ENTERED, place)
 	await _fade.reveal()
 	_is_travelling = false
 	_ui.is_on_hold = false
 	_update_freeze()
+	_refresh_entities()
 
 
 func _open_map(place: Dictionary) -> void:
 	var definition: Dictionary = _story.campaign.maps[place.map]
+	_story.current_map = place.map
 	_map = (load(Campaign.get_scene_path(definition.scene)) as PackedScene).instantiate()
 	_map.name = "Map"
 	add_child(_map)
-	for entity: Dictionary in definition.entities:
-		_add_entity(entity)
+	for index: int in definition.entities.size():
+		if _story.is_met(definition.entities[index]["if"]):
+			_add_entity(index)
 	_party.place(_map.get_entry_positions(place.entry))
 	_update_torches()
 	_camera.follow(_party, _map.get_bounds())
@@ -88,21 +107,42 @@ func _open_map(place: Dictionary) -> void:
 
 ## O estado dos objetos continua na história; aqui só saem de cena.
 func _close_map() -> void:
+	_entities.clear()
 	for node: Node in [_map] + _npcs.get_children() + _objects.get_children():
 		node.get_parent().remove_child(node)
 		node.queue_free()
 
 
-func _add_entity(definition: Dictionary) -> void:
-	if not _story.is_met(definition["if"]):
-		return
-	var is_npc: bool = definition.kind == "npc"
-	var entity: MapEntity = (_NPC_SCENE if is_npc else _OBJECT_SCENE).instantiate()
-	var parent := _npcs if is_npc else _objects
+func _add_entity(index: int) -> void:
+	var definition: Dictionary = _get_entity_definitions()[index]
+	var scene: PackedScene = _ENTITY_SCENES.get(definition.kind, _OBJECT_SCENE)
+	var entity: MapEntity = scene.instantiate()
+	var parent := _npcs if entity is Npc else _objects
 	entity.setup(definition, _story)
 	entity.position = parent.to_local(_map.get_spot_position(definition.spot))
 	parent.add_child(entity)
 	_map.light_up(entity)
+	_entities[index] = entity
+
+
+func _get_entity_definitions() -> Array:
+	return _story.campaign.maps[_story.current_map].entities
+
+
+## Traz e leva entidades conforme a história mudou. Só com o grupo livre: ninguém some no meio de
+## uma conversa.
+func _refresh_entities() -> void:
+	if _party.is_frozen or _story.current_map.is_empty():
+		return
+	var definitions := _get_entity_definitions()
+	for index in definitions.size():
+		var is_wanted := _story.is_met(definitions[index]["if"])
+		if is_wanted and not _entities.has(index):
+			_add_entity(index)
+			_entities[index].appear()
+		elif not is_wanted and _entities.has(index):
+			_entities[index].leave()
+			_entities.erase(index)
 
 
 ## Nos lugares escuros, cada personagem carrega uma luz.
@@ -121,11 +161,16 @@ func _update_freeze() -> void:
 
 func _on_window_closed() -> void:
 	_update_freeze()
-	if not _next_place.is_empty():
+	if _next_place.is_empty():
+		_refresh_entities()
+	else:
 		_travel(_next_place)
 
 
 func _on_event_published(event: GameEvent) -> void:
+	if not event.is_request():
+		# Adiado, porque um fato pode chegar no meio de um passo da física.
+		_refresh_entities.call_deferred()
 	match event.type:
 		GameEvent.EXIT_REQUESTED:
 			var object := _story.campaign.find_object(event.data.object)

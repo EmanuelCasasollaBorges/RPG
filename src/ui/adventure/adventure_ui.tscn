@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/adventure/quest_tracker.tscn" id="7_tracker"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/quest_notice.tscn" id="8_notice"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/journal_window.tscn" id="9_journal"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/narration_banner.tscn" id="10_banner"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/narration_window.tscn" id="11_narration"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -36,6 +38,9 @@ mouse_filter = 2
 [node name="QuestNotice" parent="Notices" instance=ExtResource("8_notice")]
 visible = false
 
+[node name="NarrationBanner" parent="." instance=ExtResource("10_banner")]
+visible = false
+
 [node name="DialogueBox" parent="." instance=ExtResource("3_dialogue")]
 visible = false
 
@@ -43,4 +48,7 @@ visible = false
 visible = false
 
 [node name="JournalWindow" parent="." instance=ExtResource("9_journal")]
+visible = false
+
+[node name="NarrationWindow" parent="." instance=ExtResource("11_narration")]
 visible = false

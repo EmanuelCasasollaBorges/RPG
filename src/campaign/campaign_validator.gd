@@ -15,7 +15,7 @@ const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
 var problems: Array[String] = []
 
 var _definition: Dictionary
-## Tipo de cada objeto de todos os mapas, pelo identificador.
+## Tipo de cada objeto e região de todos os mapas, pelo identificador.
 var _object_kinds: Dictionary[String, String] = {}
 var _set_flags: Dictionary[String, bool] = {}
 var _started_quests: Dictionary[String, bool] = {}
@@ -51,9 +51,25 @@ func find_problems(definition: Dictionary) -> Array[String]:
 	for encounter_id: String in definition.encounters:
 		var encounter: Dictionary = definition.encounters[encounter_id]
 		_check_spot(encounter.map, encounter.spot, "encounters > %s" % encounter_id)
+	for narration_id: String in definition.narrations:
+		_check_narration(definition.narrations[narration_id], "narrations > %s" % narration_id)
 	for collection in CampaignSchema.COLLECTIONS:
 		for id: String in definition[collection]:
 			_check_rules(definition[collection][id], "%s > %s" % [collection, id])
+	return problems
+
+
+## Retorna os problemas de efeitos que não estão na definição. Eles só podem citar o que ela já tem:
+## uma marca que nenhuma condição espera não serviria para nada.
+func find_effect_problems(definition: Dictionary, effects: Array) -> Array[String]:
+	_definition = definition
+	_collect_outcomes(definition)
+	for map_id: String in definition.maps:
+		_collect_objects(map_id)
+	for effect: Dictionary in effects:
+		_check_effect(effect, "efeito")
+		if effect.has("set_flag"):
+			_check_flag(effect.set_flag, "efeito")
 	return problems
 
 
@@ -131,6 +147,8 @@ func _check_map(map: Dictionary, path: String) -> void:
 			_report(entity_path, "'if' não pode citar raça, classe ou atributo: o grupo chega junto")
 		if entity.kind == "npc":
 			_check_reference("npcs", entity.npc, entity_path)
+			continue
+		if entity.kind == "region":
 			continue
 		_check_object(entity, entity_path)
 		if entity.get("to") != null:
@@ -243,6 +261,8 @@ func _check_goal(goal: Dictionary, path: String) -> void:
 				_report(path, "nenhuma recompensa entrega o item '%s'" % target)
 		"decide":
 			_check_decision(target, path)
+		"reach":
+			_check_region(target, path)
 		_:
 			if not _check_object_exists(target, path):
 				return
@@ -278,6 +298,26 @@ func _list_cited_quests(conditions: Array) -> Array[String]:
 		elif condition.has("not"):
 			quest_ids.append_array(_list_cited_quests([condition["not"]]))
 	return quest_ids
+
+
+func _check_narration(narration: Dictionary, path: String) -> void:
+	if narration.text.is_empty() and narration.effects.is_empty():
+		_report(path, "precisa de 'text' ou de 'effects'")
+	# Um efeito repetido poderia provocar a própria narração, sem fim.
+	if narration.repeat and (narration.record or not narration.effects.is_empty()):
+		_report(path, "com 'repeat', não pode ter 'effects' nem 'record'")
+	if narration.repeat and narration.when.event.begins_with("narration_"):
+		_report(path, "com 'repeat', não pode esperar outra narração")
+	var pending: Array = narration.after.duplicate()
+	var earlier: Dictionary[String, bool] = {}
+	while not pending.is_empty():
+		var previous: String = pending.pop_back()
+		if earlier.has(previous) or not _check_reference("narrations", previous, path):
+			continue
+		earlier[previous] = true
+		pending.append_array(_definition.narrations[previous].after)
+	if earlier.has(narration.id):
+		_report(path, "'after' depende da própria narração")
 
 
 ## Confere condições, efeitos e padrões de evento, onde quer que estejam.
@@ -370,6 +410,13 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 					_report(path, "não existe o tipo de objeto '%s'" % pattern.kind)
 			"object":
 				_check_object_exists(pattern.object, path)
+			"region":
+				_check_region(pattern.region, path)
+			"narration":
+				_check_reference("narrations", pattern.narration, path)
+			"mood":
+				if pattern.mood not in CampaignSchema.MOODS:
+					_report(path, "não existe o clima '%s'" % pattern.mood)
 			"state":
 				if pattern.has("object"):
 					_check_object_state(pattern.object, pattern.state, path)
@@ -405,8 +452,13 @@ func _check_choice(decision: String, choice: String, path: String) -> void:
 	_report(path, "nenhum efeito 'decide' escolhe '%s' em '%s'" % [choice, decision])
 
 
+func _check_region(region_id: String, path: String) -> void:
+	if _object_kinds.get(region_id) != "region":
+		_report(path, "não existe a região '%s'" % region_id)
+
+
 func _check_object_exists(object_id: String, path: String) -> bool:
-	if _object_kinds.has(object_id):
+	if CampaignSchema.OBJECT_STATES.has(_object_kinds.get(object_id, "")):
 		return true
 	_report(path, "não existe o objeto '%s'" % object_id)
 	return false

@@ -1,0 +1,68 @@
+class_name MasterDesk
+extends RefCounted
+## Mesa do mestre: o que ele pode saber e fazer.
+##
+## O mestre não altera o jogo. Ele pede, e a mesa confere o pedido com as regras da campanha antes
+## de entregá-lo à `Story`. Decisões, objetivos concluídos e recompensas nunca são dele: pertencem
+## aos jogadores e ao que a campanha escreveu.
+
+## Efeitos que o mestre pode pedir por conta própria, além dos escritos nas narrações.
+const ALLOWED_EFFECTS: Array[String] = [
+	"narrate", "journal", "set_flag", "clear_flag", "start_quest", "reveal_objective",
+	"set_object", "mood", "travel",
+]
+
+## Definição da campanha, somente leitura.
+var campaign: Campaign:
+	get:
+		return _story.campaign
+
+var _story: Story
+
+
+func _init(story: Story) -> void:
+	_story = story
+
+
+## Retrato da partida em dados simples, que pode ser gravado ou enviado para fora.
+func get_snapshot() -> Dictionary:
+	return _story.get_snapshot()
+
+
+## Verdadeiro se todas as condições forem verdade. Ninguém age, então condições sobre um
+## personagem são falsas.
+func is_met(conditions: Array) -> bool:
+	return _story.is_met(conditions)
+
+
+func has_told(narration_id: String) -> bool:
+	return _story.has_told(narration_id)
+
+
+## Conta uma narração da campanha, com os efeitos dela. Retorna `false`, sem fazer nada, se ela não
+## existir, já tiver sido contada ou ainda não for a hora.
+func tell(narration_id: String) -> bool:
+	return campaign.narrations.has(narration_id) and _story.tell(narration_id)
+
+
+## Pede um encontro da campanha. Retorna `false` se ele não existir, já tiver sido pedido ou ainda
+## não for a hora.
+func request_encounter(encounter_id: String) -> bool:
+	return campaign.encounters.has(encounter_id) and _story.request_encounter(encounter_id)
+
+
+## Aplica efeitos criados pelo mestre, no mesmo formato das campanhas. Com qualquer problema, nada é
+## aplicado, e a lista do que corrigir é retornada.
+func act(effects: Array) -> Array[String]:
+	var reader := CampaignReader.new()
+	var type := {"list_of": CampaignSchema.Type.EFFECT}
+	var ready_effects: Variant = reader.read(effects, type, "mestre")
+	if not reader.problems.is_empty():
+		return reader.problems
+	var problems := campaign.find_effect_problems(ready_effects)
+	for effect: Dictionary in ready_effects:
+		if not ALLOWED_EFFECTS.any(func(kind: String) -> bool: return effect.has(kind)):
+			problems.append("mestre: '%s' não cabe ao mestre." % effect.keys()[0])
+	if problems.is_empty():
+		_story.apply(ready_effects)
+	return problems

@@ -117,8 +117,16 @@ func open_creation(devices: Array[int]) -> CharacterCreation:
 	return current_screen() as CharacterCreation
 
 
-## Abre a aventura diretamente, com um personagem pronto por dispositivo.
+## Abre a aventura com o grupo livre para andar, depois das narrações de abertura.
 func open_adventure(devices: Array[int]) -> World:
+	var world := await start_adventure(devices)
+	if world != null:
+		await finish_narrations(world)
+	return world
+
+
+## Abre a aventura diretamente, com um personagem pronto por dispositivo.
+func start_adventure(devices: Array[int]) -> World:
 	for device in devices:
 		PlayerRoster.claim(device)
 	for slot in PlayerRoster.get_occupied_slots():
@@ -129,6 +137,20 @@ func open_adventure(devices: Array[int]) -> World:
 	SceneRouter.go_to_world()
 	await wait_frames(3)
 	return current_screen() as World
+
+
+## Espera a viagem em curso e passa as narrações que param o grupo, até ele ficar livre.
+func finish_narrations(world: World) -> void:
+	var ui: AdventureUi = world.get_node("AdventureUi")
+	var window: NarrationWindow = ui.get_node("NarrationWindow")
+	var device := PlayerRoster.get_occupied_slots()[0].device_id
+	for _frame in 1200:
+		if window.visible:
+			await confirm(device)
+		elif not ui.is_on_hold:
+			break
+		await wait_frames(1)
+	await wait_physics(2)
 
 
 ## Abre a aventura com a campanha de teste, antes alterada por `change`.

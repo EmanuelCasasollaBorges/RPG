@@ -94,6 +94,7 @@ func test_goals() -> void:
 		"open:box": _use.bind("box"),
 		"activate:lever": _use.bind("lever"),
 		"visit:woods": _enter.bind("woods"),
+		"reach:glade": _reach.bind("glade"),
 		"decide:fate": func() -> void: _story.apply([{"decide": "fate", "as": "mercy"}]),
 	}
 	check(cases.size() == CampaignSchema.GOALS.size(), "todas as metas")
@@ -375,6 +376,7 @@ func _create_files(quests: Dictionary, extra: Array) -> Dictionary:
 		},
 		{"kind": "clue", "spot": "gate_tracks", "id": "note", "name": "Bilhete", "pages": ["Oi."]},
 		{"kind": "lever", "spot": "notice_board", "id": "lever", "name": "Alavanca"},
+		{"kind": "region", "spot": "forest_path", "id": "glade"},
 	]
 	var effects: Array = extra + [
 		{"decide": "fate", "as": "mercy"}, {"decide": "fate", "as": "justice"}
@@ -432,6 +434,12 @@ func _use(object_id: String) -> void:
 
 func _enter(map_id: String) -> void:
 	GameEvents.publish(GameEvent.MAP_ENTERED, {"map": map_id, "entry": "start"})
+
+
+func _reach(region_id: String) -> void:
+	GameEvents.publish(GameEvent.REGION_ENTERED, {
+		"region": region_id, "map": "village", "player": 0
+	})
 
 
 func _get_open(quest_id: String) -> Array:

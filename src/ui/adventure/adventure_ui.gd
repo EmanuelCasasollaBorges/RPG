@@ -16,11 +16,9 @@ signal pause_requested
 var is_on_hold := false:
 	set(value):
 		is_on_hold = value
-		if value:
-			_prompts.hide()
-		else:
+		_refresh_overlays()
+		if not value:
 			_open_next()
-			_refresh_overlays()
 
 var _story: Story
 ## Janela aberta, ou `null`.
@@ -34,13 +32,18 @@ var _waiting: Array[GameEvent] = []
 @onready var _tracker: QuestTracker = $QuestTracker
 @onready var _notices: Control = $Notices
 @onready var _notice: QuestNotice = $Notices/QuestNotice
+@onready var _banner: NarrationBanner = $NarrationBanner
 @onready var _dialogue_box: DialogueBox = $DialogueBox
 @onready var _reading_window: ReadingWindow = $ReadingWindow
 @onready var _journal_window: JournalWindow = $JournalWindow
+@onready var _narration_window: NarrationWindow = $NarrationWindow
+@onready var _windows: Array[AdventureWindow] = [
+	_dialogue_box, _reading_window, _journal_window, _narration_window
+]
 
 
 func _ready() -> void:
-	for window: AdventureWindow in [_dialogue_box, _reading_window, _journal_window]:
+	for window in _windows:
 		window.closed.connect(_on_window_closed)
 		window.pause_requested.connect(pause_requested.emit)
 	GameEvents.published.connect(_on_event_published)
@@ -87,8 +90,17 @@ func _on_event_published(event: GameEvent) -> void:
 			if not has_window() and not is_on_hold:
 				_open(event)
 		GameEvent.READING_REQUESTED:
-			_waiting.append(event)
-			_open_next()
+			_wait_turn(event)
+		GameEvent.NARRATION_REQUESTED:
+			if event.data.wait:
+				_wait_turn(event)
+			else:
+				_banner.announce(event.data)
+
+
+func _wait_turn(request: GameEvent) -> void:
+	_waiting.append(request)
+	_open_next()
 
 
 func _open_next() -> void:
@@ -109,6 +121,9 @@ func _open(request: GameEvent) -> void:
 		GameEvent.JOURNAL_REQUESTED:
 			_window = _journal_window
 			_journal_window.open(_story)
+		GameEvent.NARRATION_REQUESTED:
+			_window = _narration_window
+			_narration_window.open(request.data)
 	_refresh_overlays()
 	window_opened.emit()
 
@@ -118,6 +133,7 @@ func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
 	_tracker.visible = _window != _journal_window and not is_on_hold
 	_notices.visible = _window != _journal_window
+	_banner.is_on_hold = has_window() or is_on_hold
 
 
 func _open_dialogue(request: Dictionary) -> void:

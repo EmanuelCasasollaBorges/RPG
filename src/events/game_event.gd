@@ -8,6 +8,7 @@ extends RefCounted
 # Fatos.
 const ADVENTURE_STARTED := "adventure_started"
 const MAP_ENTERED := "map_entered"
+const REGION_ENTERED := "region_entered"
 const OBJECT_USED := "object_used"
 const OBJECT_REFUSED := "object_refused"
 const OBJECT_STATE_CHANGED := "object_state_changed"
@@ -24,6 +25,9 @@ const OBJECTIVE_COMPLETED := "objective_completed"
 const QUEST_COMPLETED := "quest_completed"
 const QUEST_FAILED := "quest_failed"
 const JOURNAL_ENTRY_ADDED := "journal_entry_added"
+const NARRATION_STARTED := "narration_started"
+const NARRATION_ENDED := "narration_ended"
+const MOOD_CHANGED := "mood_changed"
 
 # Pedidos. O nome sempre termina em `_requested`.
 const EXIT_REQUESTED := "exit_requested"
@@ -32,6 +36,7 @@ const DIALOGUE_REQUESTED := "dialogue_requested"
 const READING_REQUESTED := "reading_requested"
 const NARRATION_REQUESTED := "narration_requested"
 const JOURNAL_REQUESTED := "journal_requested"
+const ENCOUNTER_REQUESTED := "encounter_requested"
 const REST_REQUESTED := "rest_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
@@ -39,6 +44,7 @@ const REST_REQUESTED := "rest_requested"
 const SCHEMA: Dictionary[String, Dictionary] = {
 	ADVENTURE_STARTED: {"campaign": TYPE_STRING},
 	MAP_ENTERED: {"map": TYPE_STRING, "entry": TYPE_STRING},
+	REGION_ENTERED: {"region": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT},
 	OBJECT_USED: {
 		"object": TYPE_STRING, "kind": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT
 	},
@@ -62,14 +68,23 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	QUEST_COMPLETED: {"quest": TYPE_STRING},
 	QUEST_FAILED: {"quest": TYPE_STRING},
 	JOURNAL_ENTRY_ADDED: {"text": TYPE_STRING},
+	# O texto que está na tela, para quem for ler em voz alta. `narration` é vazio se ele não vier
+	# de uma narração da campanha.
+	NARRATION_STARTED: {"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING},
+	NARRATION_ENDED: {"narration": TYPE_STRING},
+	# O clima da cena, para quem for escolher a música.
+	MOOD_CHANGED: {"mood": TYPE_STRING},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	READING_REQUESTED: {
 		"title": TYPE_STRING, "pages": TYPE_ARRAY, "kind": TYPE_STRING, "player": TYPE_INT
 	},
-	NARRATION_REQUESTED: {"title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL},
+	NARRATION_REQUESTED: {
+		"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL
+	},
 	JOURNAL_REQUESTED: {},
+	ENCOUNTER_REQUESTED: {"encounter": TYPE_STRING, "map": TYPE_STRING, "spot": TYPE_STRING},
 	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 }
 

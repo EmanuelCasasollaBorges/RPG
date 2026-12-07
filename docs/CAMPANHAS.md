@@ -4,9 +4,9 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** mapas, viagens, NPCs, objetos, diálogos, missões e diário funcionam. Ainda não
-aparecem no jogo encontros nem narrações. Para esses, os textos abaixo são o contrato que as
-próximas entregas devem cumprir.
+**Situação atual:** tudo o que está abaixo funciona, menos três coisas, que só ficam registradas: os
+encontros são pedidos, mas não há combate; ouro, experiência e itens esperam o inventário e os níveis; e o
+clima das cenas espera a trilha sonora.
 
 ## Pasta
 
@@ -28,8 +28,8 @@ Regras gerais:
 
 - Identificadores têm só letras minúsculas sem acento, números e `_`, e começam por letra.
   Não se repetem no mesmo tipo de elemento. Os de objetos não se repetem na campanha toda.
-- Nomes e títulos têm até 40 letras; respostas de diálogo e objetivos, até 90; os demais textos, até
-  400. Só estes últimos podem ter quebra de linha.
+- Nomes e títulos têm até 40 letras; respostas de diálogo e objetivos, até 90; narrações, até 1200; os
+  demais textos, até 400. Só estes últimos podem ter quebra de linha.
 - Campos desconhecidos são recusados, para que um erro de digitação não passe despercebido.
 - Se um mesmo campo for escrito duas vezes em um objeto, vale o último, sem aviso.
 - Cada arquivo tem até 1 MB e até 32 níveis de listas e objetos, um dentro do outro.
@@ -113,6 +113,7 @@ Toda missão pertence a exatamente um capítulo.
 | --- | --- |
 | **`id`**, **`name`** | Identificador e nome exibido |
 | **`scene`** | Cenário do jogo. Vários mapas podem usar o mesmo |
+| `mood` | Clima ao chegar, para a futura trilha sonora: `calm`, `cheerful`, `mysterious`, `tense`, `sad` ou `triumphant`. Sem ele, `calm` |
 | `entities` | O que há no mapa |
 
 Cenários disponíveis:
@@ -127,9 +128,14 @@ Cenários disponíveis:
 | `forest` | `village`, `cave` | `village_exit`, `cave_mouth`, `signpost`, `riverbank`, `bridge_end`, `crossroads`, `camp_fire`, `camp_left`, `camp_right`, `camp_log`, `mushrooms`, `old_oak`, `cave_side`, `trail`, `hidden_glade` |
 | `cave` | `mouth` | `exit`, `gate`, `lever_left`, `lever_middle`, `lever_right`, `book`, `bones`, `alcove`, `hall`, `entrance`, `altar`, `captive`, `shrine_left`, `shrine_right` |
 
-Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa,
-conferidas quando o grupo chega. Como ninguém age sozinho nesse momento, elas não podem citar
-raça, classe ou atributo. Um `npc` só tem mais o campo **`npc`**. Os outros tipos são objetos.
+Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa. Se elas
+mudarem com o grupo ali, a entidade surge ou some aos poucos, assim que nenhuma janela estiver aberta.
+Como ninguém age sozinho nesse momento, elas não podem citar raça, classe ou atributo.
+
+- `npc` só tem mais o campo **`npc`**. Um NPC pode estar em vários lugares, com condições diferentes.
+- `region` é uma área invisível em volta do ponto, com **`id`** e `radius`, o raio em pixels (96, sem ele;
+  um personagem tem cerca de 20 de largura). Publica `region_entered` quando o primeiro do grupo chega.
+- Os outros tipos são objetos.
 
 #### Objetos
 
@@ -152,7 +158,7 @@ Campos, estados e aparências de cada tipo:
 | `chest` | **`pages`**, `empty_text` (lido depois da primeira vez), `loot` | `closed`, `open` | |
 | `sign` | **`pages`** | `unread`, `read` | `board` |
 | `book` | **`pages`** | `unread`, `read` | `table` |
-| `lever` | `pages`, `effects_off` | `off`, `on` | |
+| `lever` | `pages`, `toggles`, `effects_off` | `off`, `on` | |
 | `clue` | **`pages`** | `hidden`, `found` | `papers`, `bones`, `charcoal`, `tools`, `basket`, `lumber`. Sem `look`, só o brilho |
 | `campfire` | `pages` (lido ao acender), `rest_text` (lido ao descansar) | `unlit`, `lit` | |
 | `exit` | **`to`** (`map` e `entry`), `pages` (lido na primeira vez) | `unused`, `used` | Sem desenho |
@@ -165,7 +171,8 @@ Campos, estados e aparências de cada tipo:
   ladino ou para quem tem força 14.
 - `loot` é a [recompensa](#recompensas) do baú.
 - Uma alavanca com `effects_off` pode voltar atrás: cada movimento aplica `effects` ou
-  `effects_off`. Sem ele, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
+  `effects_off`. Com `"toggles": true`, também volta atrás, sem precisar de efeitos: serve para enigmas em
+  que o que importa é a posição de várias. Sem nenhum dos dois, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
 - Usar uma fogueira acesa pede um descanso, que ainda não tem efeito.
 
 ### `npcs`
@@ -234,6 +241,7 @@ efeito `complete_objective`.
 | `{"open": "box"}` | Abre o baú ou a porta |
 | `{"activate": "lever"}` | Aciona a alavanca ou acende a fogueira |
 | `{"visit": "forest"}` | Está no mapa |
+| `{"reach": "clearing"}` | Chega à região |
 | `{"decide": "fate"}` | Toma a decisão |
 
 Fora as conversas, vale o que já foi feito: se o baú já estava aberto quando o objetivo aparece, ele é
@@ -258,17 +266,36 @@ dos níveis.
 | **`enemies`** | Inimigos: **`name`** e **`count`** |
 | `on_victory` | Efeitos de vencer |
 
-O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
+O mestre pede cada encontro uma só vez, com o evento `encounter_requested`. O combate ainda não existe,
+então ninguém atende. Os atributos dos inimigos serão definidos com ele.
 
 ### `narrations`
 
 | Campo | Conteúdo |
 | --- | --- |
-| **`id`**, **`text`** | Identificador e o que o mestre narra |
+| **`id`** | Identificador |
 | **`when`**, `if` | Evento que a provoca e condições para isso |
-| `title` | Título |
-| `wait` | `true` para esperar alguém confirmar |
-| `repeat` | `true` para narrar todas as vezes, e não só na primeira |
+| `text`, `title` | O que o mestre narra e o título. Um texto longo é dividido em páginas |
+| `wait` | `true` para parar o grupo até alguém confirmar. Sem ele, o texto aparece em uma faixa e some sozinho |
+| `after` | Narrações que precisam vir antes. Se o evento ocorrer cedo demais, esta espera por elas |
+| `record` | `true` para copiar o texto no diário |
+| `effects` | Efeitos, aplicados quando ela é contada |
+| `repeat` | `true` para narrar todas as vezes, e não só na primeira. Não combina com `effects` nem `record` |
+
+São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo acontecer, aplique os
+`effects`. É assim que a campanha libera objetivos, muda objetos ou cobra o preço de uma decisão:
+
+```json
+{
+  "id": "flame_returns",
+  "when": {"event": "object_state_changed", "object": "altar", "state": "lit"},
+  "if": [{"decision": "stone", "is": "keep"}],
+  "text": "A chama sobe, azul.",
+  "wait": true,
+  "record": true,
+  "effects": [{"set_object": "grate", "to": "open"}, {"mood": "triumphant"}]
+}
+```
 
 ## Condições
 
@@ -299,6 +326,7 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | `{"set_object": "gate", "to": "open"}` | Muda o estado de um objeto, em qualquer mapa |
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
+| `{"mood": "tense"}` | Muda o clima, até o grupo trocar de mapa |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
@@ -310,6 +338,7 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | --- | --- |
 | `adventure_started` | `campaign` |
 | `map_entered` | `map`, `entry` |
+| `region_entered` | `region`, `map`, `player` |
 | `object_used` | `object`, `kind`, `map`, `player` |
 | `object_refused` | Os mesmos: alguém tentou usar um objeto trancado |
 | `object_state_changed` | `object`, `state`, `map` |
@@ -321,6 +350,9 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `quest_available`, `quest_started`, `quest_completed`, `quest_failed` | `quest` |
 | `objective_revealed`, `objective_completed` | `quest`, `objective` |
 | `journal_entry_added` | `text` |
+| `narration_started` | `narration`, `title`, `text`: o texto apareceu na tela |
+| `narration_ended` | `narration`: o grupo terminou de ler |
+| `mood_changed` | `mood` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com
 `decision`. `quest_available` só ocorre em missões com `requires`.

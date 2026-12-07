@@ -9,6 +9,8 @@ var campaign: Campaign
 
 ## Mapa em que o grupo está. Vazio antes da primeira chegada.
 var current_map := ""
+## Clima da cena, entre os de `CampaignSchema.MOODS`. O do mapa vale até um efeito mudá-lo.
+var mood := CampaignSchema.MOODS[0]
 
 var _flags: Dictionary[String, bool] = {}
 ## Escolha feita em cada decisão.
@@ -22,6 +24,10 @@ var _objects := ObjectLog.new()
 ## Tudo o que o grupo já recebeu, à espera do inventário e dos níveis.
 var _rewards: Array[Dictionary] = []
 var _journal: Array[String] = []
+## Narrações já contadas, encontros já pedidos e regiões já alcançadas.
+var _told: Dictionary[String, bool] = {}
+var _encounters: Dictionary[String, bool] = {}
+var _regions: Dictionary[String, bool] = {}
 
 
 func _ready() -> void:
@@ -105,6 +111,46 @@ func can_use_object(object_id: String) -> bool:
 	return true
 
 
+func has_told(narration_id: String) -> bool:
+	return _told.has(narration_id)
+
+
+## Verdadeiro se alguém do grupo já passou pela região.
+func has_reached(region_id: String) -> bool:
+	return _regions.has(region_id)
+
+
+## Retrato da partida, só com dados simples.
+func get_snapshot() -> Dictionary:
+	var quests := {}
+	for quest_id in campaign.get_quest_ids():
+		var objectives := campaign.find_quest(quest_id).objectives
+		quests[quest_id] = {
+			"state": get_quest_state(quest_id),
+			"open": get_open_objectives(quest_id).map(_get_id),
+			"done": objectives.map(_get_id).filter(
+				func(objective_id: String) -> bool: return is_objective_done(quest_id, objective_id)
+			),
+		}
+	var objects := {}
+	for object_id in campaign.get_object_ids():
+		objects[object_id] = get_object_state(object_id)
+	return {
+		"campaign": campaign.id,
+		"map": current_map,
+		"mood": mood,
+		"flags": _flags.keys(),
+		"decisions": _decisions.duplicate(),
+		"quests": quests,
+		"objects": objects,
+		"regions": _regions.keys(),
+		"narrations": _told.keys(),
+		"encounters": _encounters.keys(),
+		"rewards": get_rewards(),
+		"journal": get_journal(),
+	}
+
+
 ## Verdadeiro se todas as condições forem verdade. `sheet` é o personagem de quem age; sem
 ## ninguém agindo, condições sobre raça, classe ou atributo são falsas.
 func is_met(conditions: Array, sheet: CharacterSheet = null) -> bool:
@@ -115,6 +161,38 @@ func is_met(conditions: Array, sheet: CharacterSheet = null) -> bool:
 func apply(effects: Array) -> void:
 	for effect: Dictionary in effects:
 		_apply_effect(effect)
+
+
+## Conta uma narração: pede que seja exibida, anota o que for para anotar e aplica os efeitos.
+## Retorna `false`, sem fazer nada, se já foi contada ou se ainda não é a hora.
+func tell(narration_id: String) -> bool:
+	var narration: Dictionary = campaign.narrations[narration_id]
+	if has_told(narration_id) and not narration.repeat:
+		return false
+	if not narration.after.all(has_told) or not is_met(narration["if"]):
+		return false
+	_told[narration_id] = true
+	if not narration.text.is_empty():
+		GameEvents.publish(GameEvent.NARRATION_REQUESTED, {
+			"narration": narration_id, "title": narration.title, "text": narration.text,
+			"wait": narration.wait,
+		})
+	if narration.record:
+		_write_journal(narration.text)
+	apply(narration.effects)
+	return true
+
+
+## Pede um encontro, uma só vez. Retorna `false` se já foi pedido ou se ainda não é a hora.
+func request_encounter(encounter_id: String) -> bool:
+	var encounter: Dictionary = campaign.encounters[encounter_id]
+	if _encounters.has(encounter_id) or not is_met(encounter["if"]):
+		return false
+	_encounters[encounter_id] = true
+	GameEvents.publish(GameEvent.ENCOUNTER_REQUESTED, {
+		"encounter": encounter_id, "map": encounter.map, "spot": encounter.spot
+	})
+	return true
 
 
 ## Um jogador usa um objeto. `player` é a posição da vaga dele, e `sheet`, a ficha.
@@ -137,10 +215,12 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 		return
 
 	var is_new := _objects.mark_used(object_id)
-	var has_changed := _change_object(object, _objects.get_next_state(object))
-	GameEvents.publish(GameEvent.OBJECT_USED, use)
-	# O texto vem antes dos efeitos, que podem pedir narrações sobre o que foi lido.
+	var next_state := _objects.get_next_state(object)
+	var has_changed := next_state != get_object_state(object_id)
+	# O texto vem antes do resto, que pode provocar narrações sobre o que foi lido.
 	_request_reading(object, _get_pages(object, is_new, has_changed), player)
+	_change_object(object, next_state)
+	GameEvents.publish(GameEvent.OBJECT_USED, use)
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
@@ -205,14 +285,26 @@ func _apply_effect(effect: Dictionary) -> void:
 	elif effect.has("set_object"):
 		_change_object(campaign.find_object(effect.set_object), effect.to)
 	elif effect.has("journal"):
-		_journal.append(effect.journal)
-		GameEvents.publish(GameEvent.JOURNAL_ENTRY_ADDED, {"text": effect.journal})
+		_write_journal(effect.journal)
 	elif effect.has("narrate"):
 		GameEvents.publish(GameEvent.NARRATION_REQUESTED, {
-			"title": effect.title, "text": effect.narrate, "wait": effect.wait
+			"narration": "", "title": effect.title, "text": effect.narrate, "wait": effect.wait
 		})
+	elif effect.has("mood"):
+		_change_mood(effect.mood)
 	elif effect.has("travel"):
 		GameEvents.publish(GameEvent.TRAVEL_REQUESTED, effect.travel)
+
+
+func _write_journal(text: String) -> void:
+	_journal.append(text)
+	GameEvents.publish(GameEvent.JOURNAL_ENTRY_ADDED, {"text": text})
+
+
+func _change_mood(new_mood: String) -> void:
+	if mood != new_mood:
+		mood = new_mood
+		GameEvents.publish(GameEvent.MOOD_CHANGED, {"mood": mood})
 
 
 func _change_flag(flag: String, value: bool) -> void:
@@ -316,8 +408,12 @@ func _complete_objectives(pairs: Array[Array]) -> void:
 func _on_event_published(event: GameEvent) -> void:
 	if event.is_request():
 		return
-	if event.type == GameEvent.MAP_ENTERED:
-		current_map = event.data.map
+	match event.type:
+		GameEvent.MAP_ENTERED:
+			current_map = event.data.map
+			_change_mood(campaign.maps[current_map].mood)
+		GameEvent.REGION_ENTERED:
+			_regions[event.data.region] = true
 	_update_conversation_goals(event)
 	# A lista é feita antes, para um só evento não concluir também o objetivo seguinte.
 	_complete_objectives(_find_objectives(func(objective: Dictionary) -> bool:
@@ -334,6 +430,10 @@ func _find_objectives(is_wanted: Callable) -> Array[Array]:
 			if is_wanted.call(objective):
 				pairs.append([quest_id, objective.id])
 	return pairs
+
+
+func _get_id(element: Dictionary) -> String:
+	return element.id
 
 
 ## Só conta a conversa que começou depois de o objetivo aparecer. Ele é concluído no fim dela, para

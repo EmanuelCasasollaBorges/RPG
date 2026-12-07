@@ -32,6 +32,8 @@ func read(value: Variant, type: Variant, path: String) -> Variant:
 			return _read_line(value, CampaignSchema.MAX_OPTION_LENGTH, path)
 		_Type.OBJECTIVE_TEXT:
 			return _read_line(value, CampaignSchema.MAX_OBJECTIVE_LENGTH, path)
+		_Type.NARRATION_TEXT:
+			return _read_text(value, CampaignSchema.MAX_NARRATION_LENGTH, path)
 		_Type.VERSION:
 			if value is not String or _version_pattern.search(value) == null:
 				return _report(path, "deve ser uma versão como \"1.0.0\"")
@@ -40,6 +42,8 @@ func read(value: Variant, type: Variant, path: String) -> Variant:
 		_Type.BOOL:
 			if value is not bool:
 				return _report(path, "deve ser true ou false")
+		_Type.MOOD:
+			return _read_choice(value, CampaignSchema.MOODS, path)
 		_Type.QUEST_KIND:
 			return _read_choice(value, CampaignSchema.QUEST_KINDS, path)
 		_Type.QUEST_STATE:

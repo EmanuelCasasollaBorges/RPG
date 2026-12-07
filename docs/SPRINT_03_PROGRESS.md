@@ -11,15 +11,15 @@ Para continuar em outra sessão, leia este arquivo, `ARQUITETURA.md` e `git log`
 | 03.4 Objetos interativos | Pronta: 114 testes, janela real em 720p e 1080p | `feat: add interactive objects` |
 | 03.5 Mapas e interiores | Pronta: 128 testes, janela real em 720p e 1080p | `feat: add map travel and interiors` |
 | 03.6 Missões | Pronta: 143 testes, janela real em 720p e 1080p | `feat: expand quests and add the journal` |
-| 03.7 Mestre automático | Em andamento | |
-| 03.8 Integração | Pendente | |
+| 03.7 Mestre automático | Pronta: 160 testes, janela real em 720p e 1080p | `feat: add the rule-based game master` |
+| 03.8 Integração | Em andamento | |
 
 ## Regras desta sprint
 
 - Um commit por etapa validada. Nada é publicado em repositório remoto.
 - O Git não tem identidade configurada: use `git -c user.name=… -c user.email=…`, com a mesma
   autoria do commit `6387acf`, sem mudar a configuração.
-- O personagem salvo em `user://characters` não pode mudar. Os testes gravam em `user://tests`.
+- Os personagens salvos em `user://characters` não podem mudar. Os testes gravam em `user://tests`.
 - Nada de combate, dados, magias, inventário, níveis, rede, IA externa, áudio ou *Lost Mine of
   Phandelver*. Não avançar para a Sprint 04.
 
@@ -54,10 +54,14 @@ história a cada fato. `done_when` continua para os casos incomuns.
 **Verificações antigas que mudaram na 03.6:** quatro esperavam o estado `inactive`, que virou `locked` ou
 `available`, e uma, a recompensa sem o campo `text`.
 
-## Plano por etapa
+**O mestre só age pela `MasterDesk`.** As regras ficam em `narrations`, na campanha: evento, condições,
+texto e efeitos. Um mestre por IA troca só o script do nó `GameMaster`.
 
-**03.7:** módulo `game_master`: contrato `GameMaster`, `MasterDesk` (a única porta para o jogo, que
-valida tudo) e `ScriptedGameMaster`; janela e faixa de narração.
+**Verificações antigas que mudaram na 03.7:** o pedido de narração ganhou o campo `narration`, e a abertura
+da aventura publica também a narração inicial. `open_adventure`, nos testes, passa as narrações de abertura;
+`start_adventure` não passa.
+
+## Plano por etapa
 
 **03.8:** campanha completa, teste do começo ao fim com 1 a 4 jogadores, capturas, documentação e
 tag `v0.2.0`.

@@ -102,7 +102,9 @@ func test_single_player_goes_in_and_out() -> void:
 	check(_find(GameEvent.MAP_ENTERED) == {"map": "inn", "entry": "door"}, "lugar certo")
 	check(_is_at_entry(world, "door"), "na entrada pedida")
 	check(not _get_party(world).is_frozen, "livre para andar")
-	check(world.get_node("AdventureUi/PlaceTitle/Label").text == "Estalagem", "nome do lugar")
+	var title: Control = world.get_node("AdventureUi/PlaceTitle")
+	check(title.get_node("Label").text == "Estalagem", "nome do lugar")
+	check(absf(title.get_global_rect().get_center().x - 640.0) < 1.0, "centralizado")
 
 	# Pisar na saída basta, sem apertar nada.
 	tilt(0, Vector2.DOWN)

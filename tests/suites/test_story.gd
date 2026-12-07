@@ -125,7 +125,9 @@ func test_requests_are_published() -> void:
 		{"travel": {"map": "village", "entry": "start"}},
 	])
 	_check_events([
-		[GameEvent.NARRATION_REQUESTED, {"title": "", "text": "Anoitece.", "wait": true}],
+		[GameEvent.NARRATION_REQUESTED, {
+			"narration": "", "title": "", "text": "Anoitece.", "wait": true
+		}],
 		[GameEvent.TRAVEL_REQUESTED, {"map": "village", "entry": "start"}],
 	])
 
