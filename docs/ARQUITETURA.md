@@ -1,0 +1,503 @@
+# Arquitetura
+
+RPG 2D medieval, cooperativo local, para até quatro jogadores no mesmo computador.
+Este documento define os módulos, o que cabe a cada um e as regras de dependência
+entre eles. Mudou a responsabilidade de um módulo? Atualize aqui no mesmo commit.
+
+## Escopo
+
+### Sprint 01: base jogável
+
+| Requisito | Onde fica |
+| --- | --- |
+| Visão top-down | `characters`, `world` |
+| Até quatro jogadores locais | `players` |
+| Movimentação independente por controle | `input`, `characters` |
+| Câmera compartilhada | `party` |
+| Mapa medieval com colisões | `world` |
+| Detecção e associação de controles | `players`, `ui/lobby` |
+| Menu para iniciar a partida | `ui/main_menu`, `ui/lobby` |
+
+### Sprint 02: criação de personagens e acessibilidade
+
+| Requisito | Onde fica |
+| --- | --- |
+| Jogar com teclado (WASD ou setas) | `input`, `players` |
+| Entrar na sala com Enter | `ui/lobby` |
+| Menu de pausa com Esc | `ui/pause_menu` |
+| Tela cheia | `settings`, `ui/common` |
+| Nome, raça, classe, aparência e atributos | `character_sheet` (regras), `ui/character_creation` (telas) |
+| Descrições de raças e classes | `character_sheet/races`, `character_sheet/classes` |
+| Visualização prévia | `characters` (`CharacterVisual`) |
+| Salvar e selecionar personagens | `character_sheet` (`CharacterStore`) |
+| Estética medieval, legível na TV | `ui/ui_theme.tres`, `assets` |
+
+### Sprint 03: mundo interativo e exploração
+
+Dividida em entregas independentes. Os módulos da tabela que não estão em uma entrega
+pronta foram planejados neste documento, mas ainda não existem.
+
+- **03.1, central de eventos** (`events`): pronta.
+- **03.2, motor de campanhas** (`campaign`): pronta. Lê e confere campanhas, com uma de
+  demonstração.
+- **03.3, história, NPCs e diálogos** (`story`, `dialogue`, `interaction`,
+  `world/entities/npc` e a conversa em `ui/adventure`): pronta. A aventura abre o mapa
+  inicial da campanha, com seus NPCs. Ainda não existem portas, baús, placas, livros, troca
+  de mapa, tela do diário e narração. A história já publica os pedidos de viagem e de
+  narração, mas ninguém os atende.
+
+| Requisito | Onde fica |
+| --- | --- |
+| Interação genérica com objetos | `interaction` |
+| NPCs, portas, baús, placas e livros | `world/entities` |
+| Diálogos condicionais com opções | `dialogue` (regras), `ui/adventure` (tela) |
+| Transição entre mapas e interiores | `world` |
+| Missões com objetivos e estados | `story` |
+| Diário compartilhado | `story` (conteúdo), `ui/adventure` (tela) |
+| Narração para o mestre | `game_master` (interface), `ui/adventure` (tela) |
+| Eventos centrais | `events` |
+| Campanhas em arquivos JSON | `campaign` (leitura), `campaigns` (conteúdo) |
+| Taverna, ferreiro, prefeitura, loja, floresta | `world/maps`, `campaigns/missing_villager` |
+| Missão do morador desaparecido | `campaigns/missing_villager` |
+
+Fora do escopo atual: combate, inventário, compra e venda, escolha entre campanhas, mestre
+automatizado, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
+e rede. Raça, classe e atributos já abrem opções em diálogos; nada mais depende deles.
+
+## Fluxo do jogo
+
+```
+Menu principal ─Nova campanha─▶ Sala de jogadores ─▶ Personagens ─▶ Aventura
+      ▲                              │    ▲               │             │
+      ├───────────── voltar ─────────┘    └─── voltar ────┘             │
+      └──────────────────────── pausa: menu principal ──────────────────┘
+```
+
+1. **Menu principal**: nova campanha, tela cheia ou sair.
+2. **Sala de jogadores**: cada pessoa ocupa uma das quatro vagas com seu controle. O
+   jogador 1 também pode usar teclado e mouse.
+3. **Personagens**: todos ao mesmo tempo, cada um no seu painel, criam um personagem ou
+   escolhem um já salvo.
+4. **Aventura**: um personagem por vaga, no mesmo mapa e na mesma tela.
+
+## Estrutura de pastas
+
+```
+assets/               Origem e licenças em CREDITS.md
+  characters/         Camadas dos personagens e paleta
+  fonts/              Fontes livres (licença OFL)
+  placeholder/        Imagens provisórias
+  ui/                 Molduras, fitas e fundo dos menus
+  world/              Terreno, construções, plantas e animais
+campaigns/            Campanhas: só dados, sem código (ver CAMPANHAS.md)
+demos/                Demonstrações visuais, que o jogo não usa (ver ART_DIRECTION.md)
+docs/                 Documentação
+src/
+  core/               Troca de telas
+  events/             Central de eventos
+  settings/           Preferências do computador
+  input/              Leitura física de controles e teclado
+  character_sheet/    Ficha: raças, classes, atributos, aparência e gravação
+  players/            Vagas e associação dispositivo ↔ jogador ↔ ficha
+  interaction/        Quem pode interagir e com o quê
+  characters/         Desenho do personagem e presença no mapa
+  party/              Grupo de personagens e câmera compartilhada
+  campaign/           Leitura e conferência das campanhas
+  story/              Estado da aventura: marcas, missões e diário
+  dialogue/           Andamento de uma conversa
+  game_master/        Quem narra e conduz a aventura
+  world/              Cena da aventura, mapas, objetos e NPCs
+  ui/                 Telas, menus, avisos e tema
+tests/                Testes automatizados
+```
+
+Cada cena (`.tscn`) fica ao lado do seu script (`.gd`), dentro do módulo dono.
+
+## Módulos
+
+### `core`: troca de telas
+
+`SceneRouter` (autoload)
+
+- **Faz:** conhece o caminho das telas principais e troca de uma para outra.
+- **Não faz:** guardar estado de jogo ou decidir *quando* trocar.
+
+### `events`: central de eventos
+
+`GameEvents` (autoload), `GameEvent` (dados) e `PlainData`
+
+- **Faz:** recebe eventos de qualquer módulo e os entrega a todos, na ordem em que foram
+  publicados. `GameEvent.SCHEMA` lista todos os tipos e os dados de cada um.
+- **Não faz:** decidir nada. Publicar um evento não garante que alguém reaja.
+
+Há dois grupos de eventos:
+
+| Grupo | Significado | Exemplos |
+| --- | --- | --- |
+| Fatos | Algo aconteceu | `map_entered`, `object_used`, `quest_completed` |
+| Pedidos (`*_requested`) | Alguém quer que algo aconteça | `travel_requested`, `narration_requested` |
+
+Os dados são sempre simples (`PlainData`): textos, números, listas e dicionários, nunca nós
+ou objetos. Assim, um evento pode ser comparado com o conteúdo de uma campanha, gravado ou
+enviado ao futuro mestre automatizado.
+
+### `settings`: preferências do computador
+
+`DisplaySettings` (autoload)
+
+- **Faz:** liga e desliga a tela cheia, grava a escolha e a reaplica ao abrir o jogo.
+- **Não faz:** desenhar a opção. Os menus usam o botão `FullscreenToggle`, da `ui`.
+
+### `input`: leitura dos dispositivos
+
+`InputDevice`, `Gamepad` e `Keyboard` (classes estáticas) e `MenuInput` (nó)
+
+- **Faz:** é o único módulo que conhece botões, eixos e teclas.
+  - `InputDevice` identifica dispositivos e dá nome a eles e aos seus botões.
+  - `Gamepad` e `Keyboard` convertem o estado físico em vetor de movimento.
+  - `MenuInput` converte eventos em comandos de menu (cima, confirmar, voltar…) e
+    informa de qual dispositivo veio cada um.
+- **Não faz:** saber quem é o jogador.
+
+### `character_sheet`: ficha do personagem
+
+`CharacterSheet`, `Attributes`, `CharacterAppearance`, `CharacterRace`,
+`CharacterClass`, `CharacterCatalog` e `CharacterStore`
+
+- **Faz:** guarda quem o personagem *é* e aplica as regras da ficha: nome válido, custo
+  dos atributos, bônus de raça e opções de aparência. `CharacterStore` grava e lê as
+  fichas no computador.
+- **Não faz:** desenhar, ler controles ou saber qual jogador usa a ficha.
+
+Raças e classes são recursos `.tres`: textos e bônus mudam no editor, sem programar.
+Para criar outra, adicione o arquivo e inclua-o no `CharacterCatalog`.
+
+### `players`: vagas e associação
+
+`PlayerSlot` (dados) e `PlayerRoster` (autoload)
+
+- **Faz:** mantém as quatro vagas; associa um dispositivo e uma ficha a cada vaga;
+  garante que um dispositivo ou uma ficha não sirva a dois jogadores; reage à
+  desconexão; avisa mudanças por sinal.
+- **Não faz:** desenhar interface ou criar personagens no mapa.
+
+O `PlayerRoster` é autoload porque as associações precisam sobreviver à troca de tela.
+Ele opera em duas fases:
+
+| Situação | Sala (aberta) | Personagens e aventura (travada) |
+| --- | --- | --- |
+| Controle livre pede vaga | Ocupa a primeira vaga livre | Assume a primeira vaga sem controle |
+| Teclado pede vaga | Ocupa a vaga 1 | Assume a vaga 1, se ela estiver sem controle |
+| Controle desconecta | A vaga é liberada | A vaga e a ficha são mantidas |
+
+Com a lista travada, a retomada sempre exige apertar um botão. O Godot reaproveita
+números de dispositivo; associar automaticamente poderia entregar o personagem à pessoa
+errada.
+
+### `interaction`: interação genérica
+
+`Interactable` e `Interactor` (nós)
+
+- **`Interactable` faz:** marca algo como utilizável, com um verbo e um nome ("Abrir",
+  "Baú"). Avisa por sinal quem o usou.
+- **`Interactor` faz:** escolhe, para um jogador, o alvo mais próximo à sua frente e o
+  aciona quando ele aperta o botão.
+- **Não fazem:** saber o que acontece depois. Isso é de quem usa o `Interactable`.
+
+### `characters`: o personagem visível
+
+`CharacterVisual` e `PlayerCharacter` (cenas) e `NameLabel` (nó)
+
+- **`CharacterVisual` faz:** desenha uma ficha, com caminhada e repouso. É o mesmo desenho na
+  prévia, no mapa e no retrato da conversa.
+- **`PlayerCharacter` faz:** move o corpo com colisão conforme a vaga; mostra o nome e a
+  cor do jogador.
+- **`NameLabel` faz:** mantém o nome do mesmo tamanho na tela, seja qual for o zoom.
+- **Não fazem:** conhecer outros personagens ou o mapa.
+
+As camadas são folhas de 11×4 quadros de 64 pixels: parado, 8 passos e 2 de repouso, para cima,
+esquerda, baixo e direita. Cada classe, raça, penteado ou barba é um bloco de 256 pixels de altura,
+na ordem de `sprite_row` ou da opção. Pele, cabelo e roupa guardam só o número do tom, e
+`palette.png` tem uma linha de seis tons por cor. Uma cor nova é uma linha na paleta e um nome em
+`CharacterAppearance`, sempre no fim da lista da opção; as linhas seguintes da paleta mudam de
+lugar, então atualize também `CharacterVisual`.
+
+### `party`: grupo e câmera
+
+`Party` (nó)
+
+- **Faz:** cria um personagem por vaga ocupada; informa a área ocupada pelo grupo;
+  impede que o grupo se espalhe além do que a câmera consegue mostrar.
+- **Não faz:** ler controles ou mover personagens.
+
+`PartyCamera` (nó)
+
+- **Faz:** segue o centro do grupo, escolhe entre o zoom de perto e o afastado para enquadrar
+  todos e respeita os limites do mapa.
+- **Não faz:** alterar a posição dos personagens.
+
+### `campaign`: leitura e conferência das campanhas
+
+`Campaign`, `Quest` e `Dialogue` (dados), `CampaignLoader`, `CampaignSchema`,
+`CampaignReader` e `CampaignValidator`
+
+- **Faz:** lê uma pasta de arquivos JSON e confere tudo antes de a aventura começar:
+  campos, tipos e referências entre arquivos. Com qualquer problema, a campanha é
+  recusada com a lista do que corrigir.
+- **Não faz:** guardar progresso, publicar eventos ou reagir a eles.
+
+```
+CampaignLoader          Abre os arquivos e junta os elementos por identificador
+├─ CampaignReader       Confere a forma de cada elemento e completa os valores padrão
+│  └─ CampaignSchema    Contrato: campos, tipos e padrões, sem lógica
+└─ CampaignValidator    Confere as ligações: referências, marcas, falas, objetivos
+```
+
+A definição e o estado da partida ficam separados. `Campaign` é o livro: somente leitura,
+igual para todas as partidas. O que muda enquanto se joga pertencerá ao módulo `story`, que
+guardará apenas identificadores e estados, nunca cópias do conteúdo.
+
+Os eventos que uma campanha espera são conferidos com `GameEvent.SCHEMA` e comparados com
+`GameEvent.matches()`. Um tipo de evento novo fica disponível às campanhas sem mudar este
+módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
+
+### `story`: estado da aventura
+
+`Story` (nó) e `QuestLog`
+
+- **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), missões e diário.
+  Responde se uma lista de condições é verdadeira, aplica listas de efeitos e conclui os
+  objetivos que esperavam por um evento. Publica cada mudança.
+- **`QuestLog` faz:** as regras de andamento das missões, sem publicar nada.
+- **Não fazem:** desenhar ou ler a campanha do disco.
+
+Condições e efeitos são a linguagem comum de diálogos, objetos, missões e narrações. Um
+efeito novo é programado em um só lugar e passa a valer para todos.
+
+### `dialogue`: andamento de uma conversa
+
+`DialogueRunner`
+
+- **Faz:** percorre um diálogo: escolhe o começo conforme as condições, oferece só as
+  respostas permitidas a quem está falando, aplica os efeitos da escolha e publica cada
+  passo.
+- **Não faz:** desenhar a conversa nem dividi-la em páginas.
+
+### `game_master`: quem conduz a aventura
+
+`GameMaster` (base) e `ScriptedGameMaster`
+
+- **`GameMaster` é o contrato do mestre:** observa todos os eventos em `observe()` e age só
+  por `narrate()` e `apply()`. Não altera os outros módulos diretamente.
+- **`ScriptedGameMaster` faz:** narra os trechos escritos na campanha e anuncia missões.
+
+O mestre automatizado será outra classe que estende `GameMaster`, colocada no lugar da
+atual na cena `World`.
+
+### `world`: aventura, mapas e objetos
+
+`World` (cena), `GameMap` (script base dos mapas) e `MapEntity` (base dos objetos)
+
+- **`World` faz:** monta a aventura ligando campanha, história, mestre, mapa, grupo,
+  câmera e interface, e leva o grupo de um mapa a outro. É o único lugar que conhece todas
+  essas peças.
+- **`GameMap` faz:** informa os limites do mapa, as entradas e os pontos onde a campanha
+  coloca coisas.
+- **`MapEntity` faz:** cada tipo (NPC, porta, baú, placa, livro) define o que ocorre ao ser
+  usado, publicando pedidos.
+- **Não fazem:** regras de movimento, de câmera ou de associação.
+
+O mapa é só o cenário; quem o povoa é a campanha. Um mapa novo é uma cena em `world/maps`
+com `GameMap` na raiz e:
+
+- as camadas `Ground`, com o chão, e `Obstacles`, invisível, com a colisão do terreno;
+- `Props` e `Plants`: cenas de `world/props` e plantas, ordenadas com os personagens pela altura na
+  tela;
+- `Light` (`MapLight`): a hora do dia, que define a cor do ambiente, as sombras e as luzes;
+- `Entries`: cada filho é uma entrada, com quatro marcadores, um por jogador;
+- `Spots`: marcadores com os nomes usados pela campanha.
+
+A raiz de um objeto do cenário é o próprio sprite, com a origem na base. No grupo `casts_shadow`,
+ele ganha uma sombra, criada por `CastShadows` ao abrir o mapa. Uma luz é uma cena `Lamp`.
+
+Um tipo novo de objeto da campanha é uma cena em `world/entities` com um script que estende
+`MapEntity`, incluída na lista do `World` e em `CampaignSchema.ENTITIES`.
+
+### `ui`: telas, menus e avisos
+
+| Parte | Papel |
+| --- | --- |
+| `main_menu` | Tela inicial |
+| `lobby` | Sala de jogadores |
+| `character_creation` | Criação e seleção de personagens |
+| `pause_menu` | Pausa durante a aventura |
+| `adventure` | Conversa, leitura, diário, narração e avisos de interação |
+| `controller_notice` | Aviso de jogador sem controle |
+| `common` | Peças usadas por mais de uma tela |
+| `ui_theme.tres` | Fontes, cores e molduras |
+| `ui_theme_large.tres` | Letras e seleção maiores para a conversa e os painéis de herói com um ou dois jogadores |
+
+- **Faz:** exibe o estado dos outros módulos e transforma comandos em pedidos a eles.
+- **Não faz:** guardar associações nem decidir regras. Custo de atributo, nome válido e
+  ficha em uso são perguntas para `character_sheet` e `players`.
+
+A criação de personagens tem três níveis:
+
+```
+CharacterCreation   Tela: entrega cada comando ao painel do jogador certo
+└─ CreationPanel    Um por jogador: controla a ordem das etapas e a prévia
+   └─ CreationStep  Uma etapa: nome, raça, classe, aparência, atributos…
+```
+
+Uma etapa nova é um script que estende `CreationStep`, incluído na lista do
+`CreationPanel`.
+
+Durante a aventura, `AdventureUi` garante que só uma janela fique aberta por vez e avisa o
+`World`, que para o grupo. Hoje a única janela é a conversa. Com a leitura, o diário e as
+narrações, os pedidos que chegarem nesse meio-tempo deverão esperar a vez.
+
+Do botão à resposta, cada módulo conhece só o vizinho:
+
+```
+Interactor ─▶ Interactable ─▶ Npc ─▶ evento dialogue_requested ─▶ AdventureUi
+                                                                      │
+Story ◀─ condições e efeitos ─ DialogueRunner ◀─ escolha ─ DialogueBox ◀┘
+```
+
+## Regras de dependência
+
+```
+world ───────────▶ ui, game_master, dialogue, story, campaign, party, characters,
+                   interaction, players, character_sheet
+ui ──────────────▶ core, settings, input, players, party, characters, character_sheet,
+                   interaction, dialogue, story, campaign
+game_master ─────▶ story, campaign
+dialogue ────────▶ story, campaign
+story ───────────▶ campaign, character_sheet
+campaign ────────▶ character_sheet
+party ───────────▶ characters, players
+characters ──────▶ interaction, players, character_sheet
+interaction ─────▶ players
+players ─────────▶ input, character_sheet
+events, core, settings, input, character_sheet ▶ (nenhum módulo)
+```
+
+- Dependências seguem apenas o sentido das setas. Todos podem usar `events`.
+- `campaign` não usa o código de `world`, mas consulta as cenas de `world/maps` para saber
+  se as entradas e os pontos citados existem.
+- Quem está embaixo avisa quem está em cima por **sinais** ou **eventos**, nunca por
+  chamada direta. Sinal quando o interesse é de quem criou o nó; evento quando pode
+  interessar a qualquer módulo.
+- Autoload só para o que precisa sobreviver à troca de tela ou ser alcançado por todos.
+  Hoje são quatro: `SceneRouter`, `GameEvents`, `DisplaySettings` e `PlayerRoster`. O
+  estado da aventura *não* é autoload: nasce e termina com a cena `World`.
+
+## Decisões
+
+**Leitura direta por dispositivo, em vez de ações do Input Map.** O Input Map exigiria
+copiar cada ação para cada jogador (`p1_esquerda`, `p2_esquerda`…). Ler pelo número do
+dispositivo mantém um mapeamento só. As ações `ui_*` continuam valendo no menu principal
+e na pausa, que qualquer jogador pode operar.
+
+**Comandos próprios na criação de personagens, em vez do foco do Godot.** O Godot tem um
+único foco por janela, e aqui quatro pessoas navegam ao mesmo tempo. Cada painel guarda
+o próprio cursor e recebe comandos do `MenuInput`. A exceção é o campo de nome do
+jogador 1, que usa o foco para aceitar digitação com acentos.
+
+**Teclado e mouse são sempre do jogador 1.** Valem mesmo que ele esteja com um controle,
+o que facilita digitar o nome. Se alguém apertar Enter na sala quando a vaga 1 já é de um
+controle, o teclado fica com a vaga 1 e o controle passa para a próxima livre. Assim, uma
+pessoa no teclado e outra no controle jogam juntas, em qualquer ordem de entrada.
+
+**Atributos por compra de pontos.** Todos começam em 8 e vão até 15, com 27 pontos para
+distribuir; 14 e 15 custam 2 pontos cada. O bônus da raça é somado depois. Só a base é
+gravada, então ajustar o bônus de uma raça vale também para personagens já salvos.
+
+**Um arquivo JSON por personagem**, em `user://characters`. Um arquivo danificado é
+ignorado sem afetar os demais. Cada arquivo leva um número de versão, para permitir
+mudanças de formato.
+
+**Campanhas são dados, não cenas nem scripts.** Arquivos `.tres` e `.tscn` podem carregar
+código; JSON, não. Uma campanha baixada poderá no máximo contar uma história ruim. Pelo
+mesmo motivo, ela escolhe mapas pelo nome, entre os que vêm com o jogo.
+
+**Campanha com problema não abre.** Nada é ignorado nem corrigido em silêncio: um diálogo
+quebrado descoberto no meio da aventura estragaria a noite do grupo. Por isso também são
+recusadas marcas que ninguém cria, falas inalcançáveis e objetivos que nada conclui.
+
+**O grupo viaja junto.** Quando um jogador usa uma porta, todos passam. Com uma só tela, o
+grupo não pode estar em dois mapas. Toda passagem exige apertar o botão, para ninguém
+arrastar os outros sem querer.
+
+**Quem começou a conversa responde.** Todos leem, mas só essa pessoa escolhe, e é a ficha
+dela que abre opções especiais. Se o controle dela cair, a conversa espera um controle livre
+assumir a vaga, como acontece no mapa; os outros jogadores não respondem no lugar.
+
+**Fala longa vira páginas, em vez de letra menor.** São até três linhas por vez, de
+preferência terminando em fim de frase, com as respostas na última página. O formato das
+campanhas limita a quantidade e o tamanho das respostas, para a janela sempre caber na tela.
+
+**NPCs são sólidos, jogadores não.** Um NPC não sai do lugar, e quem desenha o mapa escolhe
+pontos que não atrapalham a passagem.
+
+**Presença decidida ao entrar no mapa.** As condições de um NPC ou objeto são conferidas
+na chegada, para ninguém sumir diante dos jogadores.
+
+**Cor do jogador separada da aparência.** A roupa é escolha do personagem; quem identifica
+o jogador no mapa é o anel no chão e a cor do nome.
+
+**Grupo limitado à tela, em vez de tela dividida.** Ao atingir a distância máxima, o
+personagem para de se afastar, mas ninguém é puxado ou teletransportado. Consequência:
+um personagem sem controle também segura o grupo até alguém assumi-lo.
+
+**Personagens não colidem entre si.** Evita que um jogador bloqueie portas e pontes.
+
+**Mapa em `TileMapLayer`.** O terreno, com tiles de 64 pixels, pode ser editado visualmente no
+Godot. A colisão fica em uma camada própria, para a arte mudar sem mexer por onde se anda.
+
+**Camadas do personagem reunidas uma vez.** Elas são desenhadas fora da tela quando a ficha muda, e o
+mapa mostra um só sprite. Isso permite o contorno em volta do conjunto e evita redesenhar onze camadas
+por personagem a cada quadro.
+
+**Zoom em dois degraus, em vez de contínuo.** De perto, cada pixel da arte ocupa um número inteiro de
+pixels da tela. O zoom afastado mostra sempre 1280×720 do mapa, para o grupo poder se separar; em
+1080p, nele, os pixels ficam levemente irregulares.
+
+### Interface para televisão
+
+A interface é desenhada em 1280×720 e ampliada para a tela. Nessa medida:
+
+- nenhum texto tem menos de 18 pixels (27 em uma TV Full HD), inclusive os nomes no mapa;
+- nada importante fica a menos de 48 pixels das laterais ou 28 do topo e da base, porque
+  algumas TVs cortam as bordas;
+- o item selecionado muda de fundo *e* ganha um marcador, sem depender só da cor;
+- os botões disponíveis aparecem sempre na tela, com o nome usado no dispositivo.
+
+### Camadas de física
+
+| Camada | Nome | Uso |
+| --- | --- | --- |
+| 1 | `world` | Paredes, água, árvores e construções |
+| 2 | `characters` | Personagens (colidem só com `world`) |
+| 3 | `interactables` | Áreas de interação |
+
+## Convenções
+
+- Código em inglês, seguindo a API do Godot; comentários, interface e documentação em
+  português.
+- GDScript com tipos explícitos.
+- Arquivos em `snake_case`, classes em `PascalCase`.
+- Arquivos `.uid` e `.import` são versionados; a pasta `.godot/` não.
+
+## Evolução prevista
+
+Nada abaixo existe ainda. A tabela registra onde cada parte deve se encaixar, para que
+a estrutura atual não precise ser refeita.
+
+| Futuro | Encaixe |
+| --- | --- |
+| Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa |
+| Combate por turnos | Módulo próprio, que lê as fichas e assume o comando dos personagens enquanto durar |
+| Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
+| Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
+| Mestre automatizado | Classe que estende `GameMaster`. Pode gerar conteúdo no mesmo formato das campanhas e conferi-lo com o `CampaignValidator` |

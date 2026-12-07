@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterRace" format=3]
+
+[ext_resource type="Script" path="res://src/character_sheet/character_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = "human"
+display_name = "Humano"
+description = "Ambiciosos e versáteis, prosperam em qualquer reino e aprendem qualquer ofício."
+traits = "Adaptável, sem pontos fracos."
+attribute_bonuses = Dictionary[String, int]({
+"strength": 1,
+"dexterity": 1,
+"constitution": 1,
+"intelligence": 1,
+"wisdom": 1,
+"charisma": 1
+})
+sprite_row = 0
+height_reduction = 0

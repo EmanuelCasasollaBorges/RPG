@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/interaction_prompt.gd" id="1_prompt"]
+
+[node name="InteractionPrompt" type="PanelContainer"]
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"BannerPanel"
+script = ExtResource("1_prompt")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.106, 0.102, 0.173, 1)
+theme_override_constants/line_spacing = -3
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3

@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://demos/village_look/interface_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/lpc/helena.png" id="2_helena"]
+
+[sub_resource type="AtlasTexture" id="portrait"]
+atlas = ExtResource("2_helena")
+region = Rect2(584, 137, 48, 46)
+
+[node name="DialogueSample" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+
+[node name="Box" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -248.0
+offset_right = -36.0
+offset_bottom = -21.0
+
+[node name="Layout" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Portrait" type="PanelContainer" parent="Box/Layout"]
+theme_type_variation = &"AlcovePanel"
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Picture" type="TextureRect" parent="Box/Layout/Portrait"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+texture = SubResource("portrait")
+expand_mode = 1
+
+[node name="Content" type="VBoxContainer" parent="Box/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Space" type="Label" parent="Box/Layout/Content"]
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 6
+text = " "
+
+[node name="TextLabel" type="Label" parent="Box/Layout/Content"]
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+text = "Viajantes! Téo, o aprendiz do ferreiro, sumiu há dois dias. Podem nos ajudar?"
+autowrap_mode = 3
+
+[node name="Option1" type="PanelContainer" parent="Box/Layout/Content"]
+theme_type_variation = &"SelectedRowPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Layout/Content/Option1"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 19
+text = "›  Vamos encontrá-lo."
+
+[node name="Option2" type="PanelContainer" parent="Box/Layout/Content"]
+theme_type_variation = &"RowPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Layout/Content/Option2"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 19
+text = "    Quem é Téo?"
+
+[node name="Option3" type="PanelContainer" parent="Box/Layout/Content"]
+theme_type_variation = &"RowPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Layout/Content/Option3"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 19
+text = "    Agora não."
+
+[node name="NameBanner" type="PanelContainer" parent="."]
+theme_type_variation = &"BannerPanel"
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -284.0
+offset_right = 340.0
+offset_bottom = -223.0
+
+[node name="Label" type="Label" parent="NameBanner"]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 19
+text = "Prefeita Helena"
+horizontal_alignment = 1
+
+[node name="PlayerBanner" type="PanelContainer" parent="."]
+theme_type_variation = &"PlayerBannerPanel"
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = -284.0
+offset_right = -60.0
+offset_bottom = -223.0
+
+[node name="Label" type="Label" parent="PlayerBanner"]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 17
+text = "Jogador 1"
+horizontal_alignment = 1

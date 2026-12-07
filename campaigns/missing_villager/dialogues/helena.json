@@ -1,0 +1,49 @@
+{
+  "id": "helena",
+  "starts": [
+    {"node": "thanks", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "waiting", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "request"}
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "text": "Viajantes! Téo, o aprendiz do ferreiro, sumiu há dois dias. Podem nos ajudar?",
+      "options": [
+        {
+          "text": "Vamos encontrá-lo.",
+          "effects": [{"start_quest": "missing_teo"}],
+          "next": "accepted"
+        },
+        {"text": "Quem é Téo?", "next": "about_teo"},
+        {"text": "Agora não."}
+      ]
+    },
+    {
+      "id": "about_teo",
+      "text": "Um rapaz curioso demais. Vivia perguntando sobre a floresta.",
+      "next": "request"
+    },
+    {
+      "id": "accepted",
+      "text": "Obrigada! Comecem pelo guarda Ivo, no portão leste. Ele vê todos que passam."
+    },
+    {
+      "id": "waiting",
+      "text": "Alguma notícia de Téo?",
+      "options": [
+        {
+          "text": "Ele marcou um lugar neste mapa da floresta.",
+          "if": [{"flag": "has_forest_map"}],
+          "effects": [{"complete_objective": "report", "of": "missing_teo"}],
+          "next": "thanks"
+        },
+        {"text": "Ainda não."}
+      ]
+    },
+    {
+      "id": "thanks",
+      "text": "Então ele foi mesmo para a floresta. Vou preparar a abertura do portão."
+    }
+  ]
+}

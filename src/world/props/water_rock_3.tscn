@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://src/world/props/water_rock_3_frames.tres" id="1_p7kjw"]
+
+[node name="WaterRock3" type="AnimatedSprite2D" unique_id=1758322452]
+sprite_frames = ExtResource("1_p7kjw")
+autoplay = "default"
+centered = false
+offset = Vector2(-64, -84)

@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/characters/character_visual.gd" id="script"]
+[ext_resource type="Shader" path="res://src/characters/character_outline.gdshader" id="outline"]
+[ext_resource type="Shader" path="res://src/characters/cast_shadow.gdshader" id="shadow"]
+[ext_resource type="Texture2D" path="res://assets/characters/outfit_back.png" id="outfit_back"]
+[ext_resource type="Texture2D" path="res://assets/characters/gear_back.png" id="gear_back"]
+[ext_resource type="Texture2D" path="res://assets/characters/legs.png" id="legs"]
+[ext_resource type="Texture2D" path="res://assets/characters/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://assets/characters/outfit_middle.png" id="outfit_middle"]
+[ext_resource type="Texture2D" path="res://assets/characters/gear_middle.png" id="gear_middle"]
+[ext_resource type="Texture2D" path="res://assets/characters/head.png" id="head"]
+[ext_resource type="Texture2D" path="res://assets/characters/beard.png" id="beard"]
+[ext_resource type="Texture2D" path="res://assets/characters/hair.png" id="hair"]
+[ext_resource type="Texture2D" path="res://assets/characters/outfit_front.png" id="outfit_front"]
+[ext_resource type="Texture2D" path="res://assets/characters/gear_front.png" id="gear_front"]
+
+[sub_resource type="ShaderMaterial" id="outline"]
+shader = ExtResource("outline")
+
+[sub_resource type="ShaderMaterial" id="shadow"]
+shader = ExtResource("shadow")
+
+[node name="CharacterVisual" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Sheet" type="SubViewport" parent="."]
+disable_3d = true
+transparent_bg = true
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(704, 256)
+render_target_update_mode = 0
+
+[node name="OutfitBack" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("outfit_back")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="GearBack" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("gear_back")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Legs" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("legs")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Body" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("body")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="OutfitMiddle" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("outfit_middle")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="GearMiddle" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("gear_middle")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Head" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("head")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Beard" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("beard")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Hair" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("hair")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="OutfitFront" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("outfit_front")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="GearFront" type="Sprite2D" parent="Sheet"]
+texture = ExtResource("gear_front")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 704, 256)
+
+[node name="Shadow" type="Sprite2D" parent="."]
+self_modulate = Color(0.1, 0.12, 0.3, 0.38)
+z_index = -1
+material = SubResource("shadow")
+scale = Vector2(1, 0.5)
+skew = 0.95
+centered = false
+offset = Vector2(-32, -60)
+hframes = 11
+vframes = 4
+
+[node name="Sprite" type="Sprite2D" parent="."]
+material = SubResource("outline")
+centered = false
+offset = Vector2(-32, -60)
+hframes = 11
+vframes = 4

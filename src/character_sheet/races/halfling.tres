@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterRace" format=3]
+
+[ext_resource type="Script" path="res://src/character_sheet/character_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = "halfling"
+display_name = "Halfling"
+description = "Pequenos e alegres, amam o conforto do lar, mas surpreendem na aventura."
+traits = "Sortudo, difícil de amedrontar."
+attribute_bonuses = Dictionary[String, int]({
+"dexterity": 2,
+"charisma": 1
+})
+sprite_row = 3
+height_reduction = 8

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/log.png" id="1_tbeel"]
+[ext_resource type="SpriteFrames" path="res://src/world/props/fire_frames.tres" id="2_mi3nc"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="3_nwyyg"]
+[ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="4_5rfrm"]
+[ext_resource type="Script" path="res://src/world/light/lamp.gd" id="5_s07n3"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_5m0ot"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mmqsh"]
+size = Vector2(76, 26)
+
+[node name="Bonfire" type="Node2D" unique_id=2013550904]
+y_sort_enabled = true
+
+[node name="Log" type="Sprite2D" parent="." unique_id=314024304]
+position = Vector2(-19, -4)
+texture = ExtResource("1_tbeel")
+centered = false
+offset = Vector2(-64, -98)
+
+[node name="Log2" type="Sprite2D" parent="." unique_id=1665276225]
+position = Vector2(19, -1)
+texture = ExtResource("1_tbeel")
+centered = false
+offset = Vector2(-64, -98)
+
+[node name="Log3" type="Sprite2D" parent="." unique_id=516790005]
+position = Vector2(0, 7)
+texture = ExtResource("1_tbeel")
+centered = false
+offset = Vector2(-64, -98)
+
+[node name="Flame" type="AnimatedSprite2D" parent="." unique_id=1892845692]
+material = SubResource("CanvasItemMaterial_5m0ot")
+position = Vector2(0, 8)
+sprite_frames = ExtResource("2_mi3nc")
+autoplay = "default"
+centered = false
+offset = Vector2(-64, -108)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=2039219617]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=776469555]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_mmqsh")
+
+[node name="Lamp" type="PointLight2D" parent="." unique_id=122546438 groups=["lamps"] instance=ExtResource("3_nwyyg")]
+position = Vector2(0, -32)
+color = Color(1, 0.6, 0.3, 1)
+energy = 0.95
+texture = ExtResource("4_5rfrm")
+texture_scale = 2.109375
+script = ExtResource("5_s07n3")

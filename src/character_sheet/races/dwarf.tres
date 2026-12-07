@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterRace" format=3]
+
+[ext_resource type="Script" path="res://src/character_sheet/character_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = "dwarf"
+display_name = "Anão"
+description = "Mestres da forja e da pedra, teimosos e leais ao seu clã."
+traits = "Robusto, resiste a venenos."
+attribute_bonuses = Dictionary[String, int]({
+"constitution": 2,
+"wisdom": 1
+})
+sprite_row = 2
+height_reduction = 5

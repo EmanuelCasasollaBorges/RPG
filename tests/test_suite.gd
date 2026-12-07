@@ -1,0 +1,136 @@
+class_name TestSuite
+extends Node
+## Base das suítes: verificação e simulação de controles, teclado e mouse por eventos.
+
+const DEVICES: Array[int] = [0, 1, 2, 3]
+
+var failure_count := 0
+## Erros que os testes da suíte causam de propósito. Qualquer outro reprova a execução.
+var expected_error_count := 0
+
+
+func check(condition: bool, description: String) -> void:
+	if not condition:
+		failure_count += 1
+		printerr("    FALHOU: ", description)
+
+
+## Aperta e solta um botão de controle, `times` vezes.
+func press(device: int, button: JoyButton, times := 1) -> void:
+	for _time in times:
+		for is_pressed: bool in [true, false]:
+			var event := InputEventJoypadButton.new()
+			event.device = device
+			event.button_index = button
+			event.pressed = is_pressed
+			Input.parse_input_event(event)
+			await wait_frames(1)
+
+
+func tilt(device: int, direction: Vector2) -> void:
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var event := InputEventJoypadMotion.new()
+		event.device = device
+		event.axis = axis
+		event.axis_value = direction.x if axis == JOY_AXIS_LEFT_X else direction.y
+		Input.parse_input_event(event)
+
+
+func set_key(key: Key, is_pressed: bool, unicode := 0) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.unicode = unicode if is_pressed else 0
+	event.pressed = is_pressed
+	Input.parse_input_event(event)
+
+
+## Aperta e solta uma tecla, `times` vezes.
+func press_key(key: Key, times := 1, unicode := 0) -> void:
+	for _time in times:
+		set_key(key, true, unicode)
+		await wait_frames(1)
+		set_key(key, false)
+		await wait_frames(1)
+
+
+func type_text(text: String) -> void:
+	for character in text:
+		var key := OS.find_keycode_from_string(character.to_upper())
+		await press_key(key, 1, character.unicode_at(0))
+
+
+func click(control: Control) -> void:
+	# Calculada antes, porque o clique pode remover o controle da tela.
+	var position := control.get_global_rect().get_center()
+	for is_pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = is_pressed
+		event.position = position
+		event.global_position = position
+		# Direto na viewport, porque sem janela não há conversão de coordenadas.
+		get_viewport().push_input(event, true)
+		await wait_frames(1)
+
+
+func release_inputs() -> void:
+	for device in DEVICES:
+		tilt(device, Vector2.ZERO)
+	for key: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		set_key(key, false)
+	get_tree().paused = false
+	await wait_frames(2)
+
+
+func wait_frames(count: int) -> void:
+	for _frame in count:
+		await get_tree().process_frame
+
+
+func wait_physics(count: int) -> void:
+	for _tick in count:
+		await get_tree().physics_frame
+
+
+func current_screen() -> Node:
+	return get_tree().current_scene
+
+
+## Ficha completa, pronta para salvar ou jogar.
+func create_sheet(character_name: String) -> CharacterSheet:
+	var sheet := CharacterSheet.new()
+	sheet.character_name = character_name
+	for attribute in [Attributes.STRENGTH, Attributes.DEXTERITY, Attributes.CONSTITUTION]:
+		while sheet.raise_attribute(attribute):
+			pass
+	return sheet
+
+
+## Abre a sala com os dispositivos já nas vagas e segue para a tela de personagens.
+func open_creation(devices: Array[int]) -> CharacterCreation:
+	for device in devices:
+		PlayerRoster.claim(device)
+	PlayerRoster.lock()
+	SceneRouter.go_to_character_creation()
+	await wait_frames(3)
+	return current_screen() as CharacterCreation
+
+
+## Abre a aventura diretamente, com um personagem pronto por dispositivo.
+func open_adventure(devices: Array[int]) -> World:
+	for device in devices:
+		PlayerRoster.claim(device)
+	for slot in PlayerRoster.get_occupied_slots():
+		var sheet := create_sheet("Teste")
+		sheet.id = str(slot.index)
+		PlayerRoster.choose_sheet(slot, sheet)
+	PlayerRoster.lock()
+	SceneRouter.go_to_world()
+	await wait_frames(3)
+	return current_screen() as World
+
+
+func get_characters(world: World) -> Array[PlayerCharacter]:
+	var party: Party = world.get_node("Party")
+	return party.get_characters()

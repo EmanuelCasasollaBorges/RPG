@@ -1,0 +1,112 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/banner_horizontal.png" id="parchment"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/button_disable_9slides.png" id="stone"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/button_blue_9slides.png" id="stone_blue"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/button_hover_9slides.png" id="stone_gold"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/ribbon_red_3slides.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/ribbon_blue_3slides.png" id="ribbon_blue"]
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 38.0
+content_margin_top = 18.0
+content_margin_right = 38.0
+content_margin_bottom = 40.0
+texture = ExtResource("parchment")
+texture_margin_left = 31.0
+texture_margin_top = 17.0
+texture_margin_right = 31.0
+texture_margin_bottom = 42.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(33, 47, 126, 123)
+modulate_color = Color(1, 0.95, 0.93, 1)
+
+[sub_resource type="StyleBoxTexture" id="button"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("stone")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(7, 4, 178, 180)
+
+[sub_resource type="StyleBoxTexture" id="button_selected"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("stone_blue")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 22.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(7, 0, 178, 184)
+
+[sub_resource type="StyleBoxEmpty" id="row"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="alcove"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 18.0
+texture = ExtResource("stone_gold")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 22.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(7, 0, 178, 184)
+
+[sub_resource type="StyleBoxTexture" id="title_ribbon"]
+content_margin_left = 52.0
+content_margin_top = 8.0
+content_margin_right = 52.0
+content_margin_bottom = 21.0
+texture = ExtResource("ribbon")
+texture_margin_left = 61.0
+texture_margin_top = 30.0
+texture_margin_right = 61.0
+texture_margin_bottom = 31.0
+axis_stretch_horizontal = 1
+region_rect = Rect2(3, 0, 186, 61)
+
+[sub_resource type="StyleBoxTexture" id="player_ribbon"]
+content_margin_left = 52.0
+content_margin_top = 8.0
+content_margin_right = 52.0
+content_margin_bottom = 21.0
+texture = ExtResource("ribbon_blue")
+texture_margin_left = 61.0
+texture_margin_top = 30.0
+texture_margin_right = 61.0
+texture_margin_bottom = 31.0
+axis_stretch_horizontal = 1
+region_rect = Rect2(3, 0, 186, 61)
+
+[resource]
+AlcovePanel/base_type = &"PanelContainer"
+AlcovePanel/styles/panel = SubResource("alcove")
+BannerPanel/base_type = &"PanelContainer"
+BannerPanel/styles/panel = SubResource("title_ribbon")
+ButtonPanel/base_type = &"PanelContainer"
+ButtonPanel/styles/panel = SubResource("button")
+PanelContainer/styles/panel = SubResource("panel")
+PlayerBannerPanel/base_type = &"PanelContainer"
+PlayerBannerPanel/styles/panel = SubResource("player_ribbon")
+RowPanel/base_type = &"PanelContainer"
+RowPanel/styles/panel = SubResource("row")
+SelectedRowPanel/base_type = &"PanelContainer"
+SelectedRowPanel/styles/panel = SubResource("button_selected")

@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://demos/village_look/interface_theme.tres" id="1_theme"]
+
+[node name="MenuSample" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.07, 0.16, 0.55)
+
+[node name="Box" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -126.0
+offset_right = 190.0
+offset_bottom = 150.0
+
+[node name="Rows" type="VBoxContainer" parent="Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Button1" type="PanelContainer" parent="Box/Rows"]
+theme_type_variation = &"SelectedRowPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Rows/Button1"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 22
+text = "›  Continuar  ‹"
+horizontal_alignment = 1
+
+[node name="Button2" type="PanelContainer" parent="Box/Rows"]
+theme_type_variation = &"ButtonPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Rows/Button2"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 22
+text = "Tela cheia"
+horizontal_alignment = 1
+
+[node name="Button3" type="PanelContainer" parent="Box/Rows"]
+theme_type_variation = &"ButtonPanel"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Box/Rows/Button3"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 22
+text = "Menu principal"
+horizontal_alignment = 1
+
+[node name="TitleBanner" type="PanelContainer" parent="."]
+theme_type_variation = &"BannerPanel"
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -166.0
+offset_right = 140.0
+offset_bottom = -105.0
+
+[node name="Label" type="Label" parent="TitleBanner"]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+text = "Pausa"
+horizontal_alignment = 1

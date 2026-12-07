@@ -1,0 +1,94 @@
+class_name GameEvent
+extends RefCounted
+## Algo que aconteceu (fato) ou que alguém quer que aconteça (pedido).
+##
+## Os dados são sempre simples, como definido em `PlainData`. Assim um evento pode ser
+## comparado com o conteúdo de uma campanha, gravado ou enviado para fora.
+
+# Fatos.
+const ADVENTURE_STARTED := "adventure_started"
+const MAP_ENTERED := "map_entered"
+const OBJECT_USED := "object_used"
+const DIALOGUE_STARTED := "dialogue_started"
+const DIALOGUE_OPTION_CHOSEN := "dialogue_option_chosen"
+const DIALOGUE_ENDED := "dialogue_ended"
+const FLAG_CHANGED := "flag_changed"
+const QUEST_STARTED := "quest_started"
+const OBJECTIVE_COMPLETED := "objective_completed"
+const QUEST_COMPLETED := "quest_completed"
+const QUEST_FAILED := "quest_failed"
+const JOURNAL_ENTRY_ADDED := "journal_entry_added"
+
+# Pedidos. O nome sempre termina em `_requested`.
+const TRAVEL_REQUESTED := "travel_requested"
+const DIALOGUE_REQUESTED := "dialogue_requested"
+const READING_REQUESTED := "reading_requested"
+const NARRATION_REQUESTED := "narration_requested"
+const JOURNAL_REQUESTED := "journal_requested"
+
+## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
+## vaga do jogador, começando em 0.
+const SCHEMA: Dictionary[String, Dictionary] = {
+	ADVENTURE_STARTED: {"campaign": TYPE_STRING},
+	MAP_ENTERED: {"map": TYPE_STRING, "entry": TYPE_STRING},
+	OBJECT_USED: {
+		"object": TYPE_STRING, "kind": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT
+	},
+	DIALOGUE_STARTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
+	DIALOGUE_OPTION_CHOSEN: {"dialogue": TYPE_STRING, "text": TYPE_STRING, "player": TYPE_INT},
+	DIALOGUE_ENDED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
+	FLAG_CHANGED: {"flag": TYPE_STRING, "value": TYPE_BOOL},
+	QUEST_STARTED: {"quest": TYPE_STRING},
+	OBJECTIVE_COMPLETED: {"quest": TYPE_STRING, "objective": TYPE_STRING},
+	QUEST_COMPLETED: {"quest": TYPE_STRING},
+	QUEST_FAILED: {"quest": TYPE_STRING},
+	JOURNAL_ENTRY_ADDED: {"text": TYPE_STRING},
+	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
+	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
+	READING_REQUESTED: {
+		"title": TYPE_STRING, "pages": TYPE_ARRAY, "kind": TYPE_STRING, "player": TYPE_INT
+	},
+	NARRATION_REQUESTED: {"title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL},
+	JOURNAL_REQUESTED: {},
+}
+
+## Chave que indica o tipo do evento em um padrão de `matches`.
+const _PATTERN_TYPE_KEY := "event"
+
+var type: String
+## Somente leitura, porque o mesmo evento é entregue a todos.
+var data: Dictionary
+
+
+func _init(event_type: String, event_data: Dictionary) -> void:
+	type = event_type
+	data = PlainData.copy_read_only(event_data)
+
+
+## Explica por que tipo e dados não formam um evento, ou retorna vazio se formarem.
+static func find_problem(event_type: String, event_data: Dictionary) -> String:
+	if not SCHEMA.has(event_type):
+		return "tipo desconhecido"
+	var fields := SCHEMA[event_type]
+	for field: String in fields:
+		if not event_data.has(field):
+			return "falta o dado '%s'" % field
+		if typeof(event_data[field]) != fields[field]:
+			return "o dado '%s' deveria ser %s" % [field, type_string(fields[field])]
+	for field: Variant in event_data:
+		if not fields.has(field):
+			return "dado desconhecido '%s'" % field
+		if not PlainData.is_plain(event_data[field]):
+			return "o dado '%s' contém algo que não é um valor simples" % field
+	return ""
+
+
+## Verdadeiro se o evento tem o tipo em `event` e todos os outros valores do padrão, como
+## `{"event": "map_entered", "map": "forest"}`. Dados fora do padrão são ignorados.
+func matches(pattern: Dictionary) -> bool:
+	if pattern.get(_PATTERN_TYPE_KEY) != type:
+		return false
+	for key: String in pattern:
+		if key != _PATTERN_TYPE_KEY and (not data.has(key) or data[key] != pattern[key]):
+			return false
+	return true

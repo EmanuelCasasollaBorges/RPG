@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/tree.png" id="1_ied8r"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dbvh8"]
+atlas = ExtResource("1_ied8r")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8c0b"]
+atlas = ExtResource("1_ied8r")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5w0tf"]
+atlas = ExtResource("1_ied8r")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oco6p"]
+atlas = ExtResource("1_ied8r")
+region = Rect2(576, 0, 192, 192)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dbvh8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8c0b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5w0tf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oco6p")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]

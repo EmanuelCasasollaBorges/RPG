@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demos/village_look/village_look_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://demos/village_look/village_look.tscn" id="2_village"]
+[ext_resource type="Shader" path="res://demos/village_look/shaders/grade.gdshader" id="3_grade"]
+[ext_resource type="PackedScene" path="res://demos/village_look/dialogue_sample.tscn" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://demos/village_look/menu_sample.tscn" id="5_menu"]
+
+[sub_resource type="ShaderMaterial" id="grade"]
+shader = ExtResource("3_grade")
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/saturation = 1.04
+shader_parameter/contrast = 1.04
+shader_parameter/vignette = 0.22
+
+[node name="VillageLookDemo" type="Control"]
+physics_interpolation_mode = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_demo")
+
+[node name="WorldViewport" type="SubViewport" parent="."]
+handle_input_locally = false
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+render_target_update_mode = 4
+
+[node name="VillageLook" parent="WorldViewport" instance=ExtResource("2_village")]
+
+[node name="Picture" type="TextureRect" parent="."]
+material = SubResource("grade")
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Interface" type="CanvasLayer" parent="."]
+scale = Vector2(1.3333334, 1.3333334)
+transform = Transform2D(1.3333334, 0, 0, 1.3333334, 0, 0)
+
+[node name="Samples" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+
+[node name="DialogueSample" parent="Interface/Samples" instance=ExtResource("4_dialogue")]
+visible = false
+
+[node name="MenuSample" parent="Interface/Samples" instance=ExtResource("5_menu")]
+visible = false
+
+[node name="HintLabel" type="Label" parent="Interface"]
+offset_left = 36.0
+offset_top = 21.0
+offset_right = 924.0
+offset_bottom = 46.0
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 14
+text = "Setas ou analógico: andar pela vila    Enter ou A: hora do dia    Tab ou Y: interface"

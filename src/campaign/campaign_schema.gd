@@ -1,0 +1,231 @@
+class_name CampaignSchema
+## Contrato dos arquivos de campanha: campos, tipos e valores padrão.
+##
+## Cada objeto tem campos `required`, com seu tipo, e `optional`, com `[tipo, padrão]`. Um
+## tipo é um valor de `Type`, outro objeto ou `{"list_of": tipo}`, que pode ter um `max` de
+## itens. Listas obrigatórias precisam de ao menos um. O formato é explicado em
+## `docs/CAMPANHAS.md`.
+
+enum Type {
+	ID,
+	NAME,
+	TEXT,
+	OPTION_TEXT,
+	VERSION,
+	COUNT,
+	BOOL,
+	QUEST_STATE,
+	## Evento esperado, conferido com `GameEvent.SCHEMA`.
+	EVENT_PATTERN,
+	## Escolhas de `CharacterAppearance`.
+	APPEARANCE,
+	CONDITION,
+	EFFECT,
+	ENTITY,
+}
+
+## Versão do formato que este jogo lê.
+const FORMAT := 1
+const MAX_NAME_LENGTH := 40
+const MAX_TEXT_LENGTH := 400
+## Respostas de diálogo. Com estes limites, a conversa sempre cabe na tela.
+const MAX_OPTION_LENGTH := 90
+const MAX_OPTIONS := 5
+const QUEST_STATES: Array[String] = ["inactive", "active", "completed", "failed"]
+
+const _IDS := {"list_of": Type.ID}
+const _TEXTS := {"list_of": Type.TEXT}
+const _CONDITIONS := {"list_of": Type.CONDITION}
+const _EFFECTS := {"list_of": Type.EFFECT}
+
+const _PLACE := {"required": {"map": Type.ID, "entry": Type.ID}, "optional": {}}
+
+## Tranca: vale enquanto as condições forem verdade. Sem `if`, vale sempre.
+const _LOCK := {"required": {"text": Type.TEXT}, "optional": {"if": [_CONDITIONS, []]}}
+
+const _CHAPTER := {
+	"required": {
+		"id": Type.ID, "name": Type.NAME, "description": Type.TEXT, "quests": _IDS
+	},
+	"optional": {},
+}
+
+const CAMPAIGN := {
+	"required": {
+		"format": Type.COUNT,
+		"id": Type.ID,
+		"name": Type.NAME,
+		"description": Type.TEXT,
+		"version": Type.VERSION,
+		"start": _PLACE,
+		"chapters": {"list_of": _CHAPTER},
+	},
+	"optional": {},
+}
+
+const _MAP := {
+	"required": {"id": Type.ID, "name": Type.NAME, "scene": Type.ID},
+	"optional": {"entities": [{"list_of": Type.ENTITY}, []]},
+}
+
+const _NPC := {
+	"required": {
+		"id": Type.ID, "name": Type.NAME, "race": Type.ID, "class": Type.ID, "dialogue": Type.ID
+	},
+	"optional": {"appearance": [Type.APPEARANCE, {}]},
+}
+
+const _DIALOGUE_START := {
+	"required": {"node": Type.ID}, "optional": {"if": [_CONDITIONS, []]}
+}
+
+const _DIALOGUE_OPTION := {
+	"required": {"text": Type.OPTION_TEXT},
+	"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []], "next": [Type.ID, ""]},
+}
+
+const _DIALOGUE_NODE := {
+	"required": {"id": Type.ID, "text": Type.TEXT},
+	"optional": {
+		"effects": [_EFFECTS, []],
+		"options": [{"list_of": _DIALOGUE_OPTION, "max": MAX_OPTIONS}, []],
+		"next": [Type.ID, ""],
+	},
+}
+
+const _DIALOGUE := {
+	"required": {
+		"id": Type.ID,
+		"starts": {"list_of": _DIALOGUE_START},
+		"nodes": {"list_of": _DIALOGUE_NODE},
+	},
+	"optional": {},
+}
+
+const _OBJECTIVE := {
+	"required": {"id": Type.ID, "text": Type.TEXT},
+	"optional": {
+		"after": [_IDS, []],
+		"optional": [Type.BOOL, false],
+		"done_when": [Type.EVENT_PATTERN, {}],
+		"effects": [_EFFECTS, []],
+	},
+}
+
+const _QUEST := {
+	"required": {
+		"id": Type.ID,
+		"name": Type.NAME,
+		"description": Type.TEXT,
+		"objectives": {"list_of": _OBJECTIVE},
+	},
+	"optional": {"on_complete": [_EFFECTS, []]},
+}
+
+const _ENEMY := {"required": {"name": Type.NAME, "count": Type.COUNT}, "optional": {}}
+
+const _ENCOUNTER := {
+	"required": {
+		"id": Type.ID,
+		"name": Type.NAME,
+		"description": Type.TEXT,
+		"map": Type.ID,
+		"spot": Type.ID,
+		"when": Type.EVENT_PATTERN,
+		"enemies": {"list_of": _ENEMY},
+	},
+	"optional": {"if": [_CONDITIONS, []], "on_victory": [_EFFECTS, []]},
+}
+
+const _NARRATION := {
+	"required": {"id": Type.ID, "when": Type.EVENT_PATTERN, "text": Type.TEXT},
+	"optional": {
+		"title": [Type.NAME, ""],
+		"if": [_CONDITIONS, []],
+		"wait": [Type.BOOL, false],
+		"repeat": [Type.BOOL, false],
+	},
+}
+
+## Elementos da campanha. O nome é também o da pasta em que ficam os arquivos.
+const COLLECTIONS: Dictionary[String, Dictionary] = {
+	"maps": _MAP,
+	"npcs": _NPC,
+	"dialogues": _DIALOGUE,
+	"quests": _QUEST,
+	"encounters": _ENCOUNTER,
+	"narrations": _NARRATION,
+}
+
+## Objetos que podem ser colocados em um mapa, pelo valor de `kind`.
+const ENTITIES: Dictionary[String, Dictionary] = {
+	"npc": {
+		"required": {"kind": Type.ID, "spot": Type.ID, "npc": Type.ID},
+		"optional": {"if": [_CONDITIONS, []]},
+	},
+	"door": {
+		"required": {"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME},
+		"optional": {
+			"if": [_CONDITIONS, []],
+			"to": [_PLACE, null],
+			"locked": [_LOCK, null],
+			"effects": [_EFFECTS, []],
+		},
+	},
+	"chest": {
+		"required": {
+			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
+		},
+		"optional": {
+			"if": [_CONDITIONS, []],
+			"locked": [_LOCK, null],
+			"effects": [_EFFECTS, []],
+			"empty_text": [Type.TEXT, "Está vazio."],
+		},
+	},
+	"sign": {
+		"required": {
+			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
+		},
+		"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []]},
+	},
+	"book": {
+		"required": {
+			"kind": Type.ID, "spot": Type.ID, "id": Type.ID, "name": Type.NAME, "pages": _TEXTS
+		},
+		"optional": {
+			"if": [_CONDITIONS, []], "locked": [_LOCK, null], "effects": [_EFFECTS, []]
+		},
+	},
+}
+
+## Condições, pelo campo que identifica cada uma. Uma lista exige que todas sejam verdade.
+const CONDITIONS: Dictionary[String, Dictionary] = {
+	"flag": {"required": {"flag": Type.ID}, "optional": {"is": [Type.BOOL, true]}},
+	"quest": {"required": {"quest": Type.ID, "is": Type.QUEST_STATE}, "optional": {}},
+	"objective": {
+		"required": {"objective": Type.ID, "of": Type.ID}, "optional": {"is": [Type.BOOL, true]}
+	},
+	"race": {"required": {"race": Type.ID}, "optional": {}},
+	"class": {"required": {"class": Type.ID}, "optional": {}},
+	"attribute": {"required": {"attribute": Type.ID, "min": Type.COUNT}, "optional": {}},
+	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
+	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
+}
+
+## Efeitos, pelo campo que identifica cada um.
+const EFFECTS: Dictionary[String, Dictionary] = {
+	"set_flag": {"required": {"set_flag": Type.ID}, "optional": {}},
+	"clear_flag": {"required": {"clear_flag": Type.ID}, "optional": {}},
+	"start_quest": {"required": {"start_quest": Type.ID}, "optional": {}},
+	"fail_quest": {"required": {"fail_quest": Type.ID}, "optional": {}},
+	"complete_objective": {
+		"required": {"complete_objective": Type.ID, "of": Type.ID}, "optional": {}
+	},
+	"journal": {"required": {"journal": Type.TEXT}, "optional": {}},
+	"narrate": {
+		"required": {"narrate": Type.TEXT},
+		"optional": {"title": [Type.NAME, ""], "wait": [Type.BOOL, false]},
+	},
+	"travel": {"required": {"travel": _PLACE}, "optional": {}},
+}

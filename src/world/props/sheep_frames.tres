@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/sheep.png" id="1_shvax"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_svqte"]
+atlas = ExtResource("1_shvax")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_npljc"]
+atlas = ExtResource("1_shvax")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d7b8j"]
+atlas = ExtResource("1_shvax")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_keisy"]
+atlas = ExtResource("1_shvax")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ul8tv"]
+atlas = ExtResource("1_shvax")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nurip"]
+atlas = ExtResource("1_shvax")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rxxhm"]
+atlas = ExtResource("1_shvax")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lyfpd"]
+atlas = ExtResource("1_shvax")
+region = Rect2(896, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_svqte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_npljc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d7b8j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_keisy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ul8tv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nurip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rxxhm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lyfpd")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]

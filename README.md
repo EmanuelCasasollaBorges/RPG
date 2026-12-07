@@ -1,0 +1,102 @@
+# RPG 2D
+
+RPG 2D medieval cooperativo local, para até quatro jogadores na mesma tela,
+inspirado em RPG de mesa. Feito em Godot 4 com GDScript.
+
+A organização do código está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o formato
+das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual está em
+[docs/ART_DIRECTION.md](docs/ART_DIRECTION.md).
+
+## Requisitos
+
+- Godot 4.7 ou mais recente (no macOS: `brew install --cask godot`)
+- Teclado para o jogador 1 e um controle para cada um dos demais
+
+## Executar
+
+Na primeira vez, e sempre que baixar mudanças, importe os recursos:
+
+```sh
+godot --headless --path . --import
+```
+
+Em uma cópia nova, essa primeira importação mostra erros sobre o tema e as fontes, porque
+o Godot abre o tema antes de importá-las. Pode ignorá-los: não aparecem de novo.
+
+Depois, inicie o jogo:
+
+```sh
+godot --path .
+```
+
+Também é possível abrir `project.godot` no editor e apertar F5.
+
+Para ver a demonstração que deu origem ao visual do jogo, com entardecer e noite:
+
+```sh
+godot --path . --resolution 1920x1080 res://demos/village_look/village_look_demo.tscn
+```
+
+## Como jogar
+
+Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar aventura.
+
+| Ação | Teclado | Xbox | PlayStation |
+| --- | --- | --- | --- |
+| Mover e navegar | WASD ou setas | Analógico esquerdo ou direcional | Analógico esquerdo ou direcional |
+| Entrar na sala, confirmar | Enter | A | X |
+| Voltar, sair da vaga | Esc | B | Círculo |
+| Falar com alguém próximo, responder | Enter ou Espaço | A | X |
+| Continuar da sala, concluir o nome | Enter | Start | Options |
+| Pausar a aventura | Esc | Start | Options |
+
+- **Teclado e mouse são do jogador 1**, mesmo que ele também use um controle. Nos menus
+  principal e de pausa, navegue com as setas ou com o mouse.
+- **Na tela de heróis**, todos criam ou escolhem ao mesmo tempo, cada um no seu painel.
+- **Nas conversas**, todos leem, mas só quem iniciou responde. O nome e a cor dessa pessoa
+  aparecem na janela. O jogador 1 também pode clicar na resposta.
+- **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
+  qualquer controle livre para assumi-lo.
+- **Tela cheia** fica no menu principal e na pausa. A escolha é lembrada.
+
+## Personagens salvos
+
+Ficam em um arquivo por personagem, na pasta de dados do jogo:
+
+| Sistema | Pasta |
+| --- | --- |
+| macOS | `~/Library/Application Support/Godot/app_userdata/RPG 2D/characters` |
+| Windows | `%APPDATA%\Godot\app_userdata\RPG 2D\characters` |
+| Linux | `~/.local/share/godot/app_userdata/RPG 2D/characters` |
+
+## Campanhas
+
+São pastas de arquivos JSON, sem código. A de demonstração está em
+`campaigns/missing_villager`: fale com a prefeita Helena, na praça, e depois com o guarda Ivo,
+perto das torres a leste do rio. Por enquanto a missão para aí, porque o próximo passo é abrir um baú,
+e os baús ainda não existem.
+
+Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
+campanhas ficam de fora.
+
+## Testes
+
+```sh
+godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
+```
+
+Os testes simulam controles, teclado e mouse, e gravam em uma pasta separada dos seus
+personagens. O comando encerra com código 1 se algo falhar. Avisos sobre arquivos
+inválidos e erros de evento e de campanha recusados são esperados: os testes os causam de
+propósito.
+
+Para adicionar uma suíte, crie em `tests/suites` um script que estenda `TestSuite`, com
+métodos iniciados por `test_`.
+
+## Licenças
+
+As fontes Cinzel e Alegreya usam a SIL Open Font License, incluída em `assets/fonts`.
+
+Os autores e as licenças da arte estão em [assets/CREDITS.md](assets/CREDITS.md) e, para a
+demonstração, em [demos/village_look/art/CREDITS.md](demos/village_look/art/CREDITS.md). Antes de
+publicar o jogo, confirme a licença da Tiny Swords, como explicado lá.

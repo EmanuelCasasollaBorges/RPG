@@ -1,0 +1,37 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/stone_blue.png" id="stone_blue"]
+
+[sub_resource type="StyleBoxTexture" id="row_selected"]
+content_margin_left = 20.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("stone_blue")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 22.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxEmpty" id="row"]
+content_margin_left = 20.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+
+[resource]
+ArrowButton/font_sizes/font_size = 25
+BannerLabel/font_sizes/font_size = 24
+InkLabel/font_sizes/font_size = 23
+InkStrongLabel/font_sizes/font_size = 25
+InkTitleLabel/font_sizes/font_size = 28
+KeyButton/font_sizes/font_size = 26
+LineEdit/font_sizes/font_size = 28
+PanelButton/font_sizes/font_size = 22
+SelectedKeyButton/font_sizes/font_size = 26
+TotalLabel/font_sizes/font_size = 25
+WarningLabel/font_sizes/font_size = 22
+RowPanel/styles/panel = SubResource("row")
+SelectedRowPanel/styles/panel = SubResource("row_selected")

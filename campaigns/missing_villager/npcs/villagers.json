@@ -1,0 +1,18 @@
+[
+  {
+    "id": "helena",
+    "name": "Prefeita Helena",
+    "race": "human",
+    "class": "cleric",
+    "appearance": {"skin": 3, "hair_style": 1, "hair_color": 4, "outfit_color": 4},
+    "dialogue": "helena"
+  },
+  {
+    "id": "ivo",
+    "name": "Guarda Ivo",
+    "race": "dwarf",
+    "class": "warrior",
+    "appearance": {"hair_color": 1, "beard": 2, "outfit_color": 2},
+    "dialogue": "ivo"
+  }
+]

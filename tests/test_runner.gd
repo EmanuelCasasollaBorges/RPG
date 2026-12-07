@@ -1,0 +1,80 @@
+extends Node
+## Executa todo método `test_*` das suítes em `tests/suites` e encerra com código 1 se
+## algum falhar ou causar um erro.
+
+const _SUITES_DIRECTORY := "res://tests/suites"
+const _DATA_DIRECTORY := "user://tests"
+
+
+## Conta os erros do Godot: um erro de script interrompe o teste sem reprovar verificações.
+class ErrorCounter:
+	extends Logger
+
+	var count := 0
+
+	func _log_error(
+		_function: String, _file: String, _line: int, _code: String, _rationale: String,
+		_editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]
+	) -> void:
+		if error_type != ERROR_TYPE_WARNING:
+			count += 1
+
+
+func _ready() -> void:
+	# Deixa de ser a cena atual para sobreviver às trocas de tela feitas pelos testes.
+	get_tree().current_scene = null
+	# Os testes gravam à parte, sem tocar nos personagens e preferências do jogador.
+	CharacterStore.directory = _DATA_DIRECTORY.path_join("characters")
+	DisplaySettings.file_path = _DATA_DIRECTORY.path_join("settings.cfg")
+
+	var errors := ErrorCounter.new()
+	OS.add_logger(errors)
+
+	var test_count := 0
+	var failure_count := 0
+	var expected_error_count := 0
+	for file_name in DirAccess.get_files_at(_SUITES_DIRECTORY):
+		if file_name.get_extension() != "gd":
+			continue
+		print(file_name.get_basename())
+		var script: GDScript = load(_SUITES_DIRECTORY.path_join(file_name))
+		if script == null or not script.can_instantiate():
+			printerr("    FALHOU: a suíte não pôde ser aberta")
+			failure_count += 1
+			continue
+		var suite: TestSuite = script.new()
+		add_child(suite)
+		for method in suite.get_method_list():
+			var test_name: String = method.name
+			if test_name.begins_with("test_"):
+				print("  - ", test_name)
+				test_count += 1
+				await _prepare()
+				await suite.call(test_name)
+				await suite.release_inputs()
+		failure_count += suite.failure_count
+		expected_error_count += suite.expected_error_count
+		suite.free()
+
+	_clear_data()
+	var error_count := errors.count - expected_error_count
+	print("Testes: %d, falhas: %d, erros: %d" % [test_count, failure_count, error_count])
+	var is_success := test_count > 0 and failure_count == 0 and error_count == 0
+	get_tree().quit(0 if is_success else 1)
+
+
+## Isola o teste do anterior: sem tela aberta, sem jogadores e sem dados gravados.
+func _prepare() -> void:
+	if get_tree().current_scene != null:
+		get_tree().unload_current_scene()
+		await get_tree().process_frame
+	_clear_data()
+	PlayerRoster.reset()
+
+
+func _clear_data() -> void:
+	DirAccess.make_dir_recursive_absolute(CharacterStore.directory)
+	for file_name in DirAccess.get_files_at(CharacterStore.directory):
+		DirAccess.remove_absolute(CharacterStore.directory.path_join(file_name))
+	if FileAccess.file_exists(DisplaySettings.file_path):
+		DirAccess.remove_absolute(DisplaySettings.file_path)

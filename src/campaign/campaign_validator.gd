@@ -1,0 +1,355 @@
+class_name CampaignValidator
+extends RefCounted
+## Confere as ligações entre os elementos de uma campanha já lida pelo `CampaignReader`.
+##
+## Percorre tudo duas vezes: primeiro anota o que os efeitos provocam, depois confere cada
+## referência. Assim uma condição sobre algo que nunca acontece também é um problema.
+
+const _EFFECT_FIELDS: Array[String] = ["effects", "on_complete", "on_victory"]
+const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
+
+var problems: Array[String] = []
+
+var _definition: Dictionary
+## Identificadores de objetos de todos os mapas, usados pelo evento `object_used`.
+var _object_ids: Dictionary[String, bool] = {}
+var _set_flags: Dictionary[String, bool] = {}
+var _started_quests: Dictionary[String, bool] = {}
+## Objetivos concluídos por efeitos, como `missão/objetivo`.
+var _completed_objectives: Dictionary[String, bool] = {}
+## Caminhos dos nós de cada cenário já consultado.
+var _scene_nodes: Dictionary[String, Dictionary] = {}
+
+
+## Retorna os problemas da definição, ou uma lista vazia se ela estiver completa.
+func find_problems(definition: Dictionary) -> Array[String]:
+	_definition = definition
+	_collect_outcomes(definition)
+	for map_id: String in definition.maps:
+		_collect_objects(map_id)
+
+	_check_place(definition.start, "start")
+	_check_chapters()
+	for map_id: String in definition.maps:
+		_check_map(definition.maps[map_id], "maps > %s" % map_id)
+	for npc_id: String in definition.npcs:
+		_check_npc(definition.npcs[npc_id], "npcs > %s" % npc_id)
+	for dialogue_id: String in definition.dialogues:
+		_check_dialogue(definition.dialogues[dialogue_id], "dialogues > %s" % dialogue_id)
+	for quest_id: String in definition.quests:
+		_check_quest(definition.quests[quest_id], "quests > %s" % quest_id)
+	for encounter_id: String in definition.encounters:
+		var encounter: Dictionary = definition.encounters[encounter_id]
+		_check_spot(encounter.map, encounter.spot, "encounters > %s" % encounter_id)
+	for collection in CampaignSchema.COLLECTIONS:
+		for id: String in definition[collection]:
+			_check_rules(definition[collection][id], "%s > %s" % [collection, id])
+	return problems
+
+
+## Anota o que cada efeito provoca, onde quer que ele esteja.
+func _collect_outcomes(value: Variant) -> void:
+	if value is Array:
+		for item: Variant in value:
+			_collect_outcomes(item)
+	elif value is Dictionary:
+		for field: String in value:
+			if field in _EFFECT_FIELDS:
+				for effect: Dictionary in value[field]:
+					_collect_effect(effect)
+			else:
+				_collect_outcomes(value[field])
+
+
+func _collect_effect(effect: Dictionary) -> void:
+	if effect.has("set_flag"):
+		_set_flags[effect.set_flag] = true
+	elif effect.has("start_quest"):
+		_started_quests[effect.start_quest] = true
+	elif effect.has("complete_objective"):
+		_completed_objectives["%s/%s" % [effect.of, effect.complete_objective]] = true
+
+
+func _collect_objects(map_id: String) -> void:
+	for entity: Dictionary in _definition.maps[map_id].entities:
+		if not entity.has("id"):
+			continue
+		if _object_ids.has(entity.id):
+			_report("maps > %s" % map_id, "identificador de objeto repetido '%s'" % entity.id)
+		_object_ids[entity.id] = true
+
+
+func _check_chapters() -> void:
+	_check_unique_ids(_definition.chapters, "chapters")
+	var chapter_of_quest: Dictionary[String, String] = {}
+	for chapter: Dictionary in _definition.chapters:
+		var path := "chapters > %s" % chapter.id
+		for quest_id: String in chapter.quests:
+			_check_reference("quests", quest_id, path)
+			if chapter_of_quest.has(quest_id):
+				_report(path, "a missão '%s' já está em '%s'" % [
+					quest_id, chapter_of_quest[quest_id]
+				])
+			chapter_of_quest[quest_id] = chapter.id
+	for quest_id: String in _definition.quests:
+		if not chapter_of_quest.has(quest_id):
+			_report("quests > %s" % quest_id, "não está em nenhum capítulo")
+
+
+func _check_map(map: Dictionary, path: String) -> void:
+	if not ResourceLoader.exists(Campaign.get_scene_path(map.scene)):
+		_report(path, "não existe o cenário '%s'" % map.scene)
+		return
+	for index: int in map.entities.size():
+		var entity: Dictionary = map.entities[index]
+		var entity_path := "%s > %s" % [path, entity.get("id", "entities[%d]" % index)]
+		_check_spot(map.id, entity.spot, entity_path)
+		if entity["if"].any(_is_about_character):
+			_report(entity_path, "'if' não pode citar raça, classe ou atributo: o grupo chega junto")
+		if entity.kind == "npc":
+			_check_reference("npcs", entity.npc, entity_path)
+		elif entity.kind == "door":
+			if entity.to != null:
+				_check_place(entity.to, entity_path)
+			elif entity.locked == null:
+				_report(entity_path, "uma porta sem 'to' precisa de 'locked'")
+
+
+## Verdadeiro se a condição depende da ficha de quem age.
+func _is_about_character(condition: Dictionary) -> bool:
+	if condition.has("any"):
+		return condition.any.any(_is_about_character)
+	if condition.has("not"):
+		return _is_about_character(condition["not"])
+	return condition.has("race") or condition.has("class") or condition.has("attribute")
+
+
+func _check_npc(npc: Dictionary, path: String) -> void:
+	_check_reference("dialogues", npc.dialogue, path)
+	_check_race(npc.race, path)
+	_check_class(npc["class"], path)
+
+
+func _check_dialogue(dialogue: Dictionary, path: String) -> void:
+	_check_unique_ids(dialogue.nodes, path)
+	if not dialogue.starts[-1]["if"].is_empty():
+		_report(path, "o último começo não pode ter 'if', para sempre haver uma fala")
+
+	var links: Dictionary[String, Array] = {}
+	for node: Dictionary in dialogue.nodes:
+		var node_path := "%s > %s" % [path, node.id]
+		links[node.id] = _get_links(node)
+		if node.options.is_empty():
+			continue
+		if not node.next.is_empty():
+			_report(node_path, "use 'options' ou 'next', não os dois")
+		if node.options.all(func(option: Dictionary) -> bool: return not option["if"].is_empty()):
+			_report(node_path, "ao menos uma opção não pode ter 'if', para ninguém ficar preso")
+
+	var pending: Array = dialogue.starts.map(func(start: Dictionary) -> String: return start.node)
+	var reached: Dictionary[String, bool] = {}
+	while not pending.is_empty():
+		var node_id: String = pending.pop_back()
+		if reached.has(node_id):
+			continue
+		reached[node_id] = true
+		if links.has(node_id):
+			pending.append_array(links[node_id])
+		else:
+			_report(path, "não existe a fala '%s'" % node_id)
+	for node_id in links:
+		if not reached.has(node_id):
+			_report(path, "nada leva à fala '%s'" % node_id)
+
+
+## Falas para onde uma fala pode levar.
+func _get_links(node: Dictionary) -> Array:
+	var links: Array = node.options.map(func(option: Dictionary) -> String: return option.next)
+	links.append(node.next)
+	return links.filter(func(node_id: String) -> bool: return not node_id.is_empty())
+
+
+func _check_quest(quest: Dictionary, path: String) -> void:
+	_check_unique_ids(quest.objectives, path)
+	if not _started_quests.has(quest.id):
+		_report(path, "nenhum efeito 'start_quest' inicia esta missão")
+	if quest.objectives.all(func(objective: Dictionary) -> bool: return objective.optional):
+		_report(path, "ao menos um objetivo deve ser obrigatório")
+
+	var earlier: Array[String] = []
+	for objective: Dictionary in quest.objectives:
+		var objective_path := "%s > %s" % [path, objective.id]
+		for previous: String in objective.after:
+			# Exigir a ordem do arquivo impede que dois objetivos esperem um pelo outro.
+			if previous not in earlier:
+				_report(objective_path, "'after' deve citar um objetivo anterior, não '%s'" % previous)
+		earlier.append(objective.id)
+		var key := "%s/%s" % [quest.id, objective.id]
+		if objective.done_when.is_empty() and not _completed_objectives.has(key):
+			_report(objective_path, "nada conclui este objetivo")
+
+
+## Confere condições, efeitos e padrões de evento, onde quer que estejam.
+func _check_rules(value: Variant, path: String) -> void:
+	if value is Array:
+		for index: int in value.size():
+			_check_rules(value[index], "%s[%d]" % [path, index])
+	elif value is Dictionary:
+		for field: String in value:
+			var field_path := "%s > %s" % [path, field]
+			if field == "if":
+				for condition: Dictionary in value[field]:
+					_check_condition(condition, field_path)
+			elif field in _EFFECT_FIELDS:
+				for effect: Dictionary in value[field]:
+					_check_effect(effect, field_path)
+			elif field in _PATTERN_FIELDS:
+				_check_pattern(value[field], field_path)
+			else:
+				_check_rules(value[field], field_path)
+
+
+func _check_condition(condition: Dictionary, path: String) -> void:
+	if condition.has("flag"):
+		_check_flag(condition.flag, path)
+	elif condition.has("quest"):
+		_check_reference("quests", condition.quest, path)
+	elif condition.has("objective"):
+		_check_objective(condition.of, condition.objective, path)
+	elif condition.has("race"):
+		_check_race(condition.race, path)
+	elif condition.has("class"):
+		_check_class(condition["class"], path)
+	elif condition.has("attribute"):
+		if condition.attribute not in Attributes.ALL:
+			_report(path, "não existe o atributo '%s'" % condition.attribute)
+	elif condition.has("any"):
+		for inner: Dictionary in condition.any:
+			_check_condition(inner, path)
+	elif condition.has("not"):
+		_check_condition(condition["not"], path)
+
+
+func _check_effect(effect: Dictionary, path: String) -> void:
+	if effect.has("clear_flag"):
+		_check_flag(effect.clear_flag, path)
+	elif effect.has("start_quest"):
+		_check_reference("quests", effect.start_quest, path)
+	elif effect.has("fail_quest"):
+		_check_reference("quests", effect.fail_quest, path)
+	elif effect.has("complete_objective"):
+		_check_objective(effect.of, effect.complete_objective, path)
+	elif effect.has("travel"):
+		_check_place(effect.travel, path)
+
+
+func _check_pattern(pattern: Dictionary, path: String) -> void:
+	for field: String in pattern:
+		match field:
+			"campaign":
+				if pattern.campaign != _definition.id:
+					_report(path, "o evento é de outra campanha, '%s'" % pattern.campaign)
+			"map":
+				_check_reference("maps", pattern.map, path)
+			"npc":
+				_check_reference("npcs", pattern.npc, path)
+			"dialogue":
+				_check_reference("dialogues", pattern.dialogue, path)
+			"quest":
+				_check_reference("quests", pattern.quest, path)
+			"flag":
+				_check_flag(pattern.flag, path)
+			"kind":
+				if not CampaignSchema.ENTITIES.has(pattern.kind):
+					_report(path, "não existe o tipo de objeto '%s'" % pattern.kind)
+			"object":
+				if not _object_ids.has(pattern.object):
+					_report(path, "não existe o objeto '%s'" % pattern.object)
+	if pattern.has("objective"):
+		if pattern.has("quest"):
+			_check_objective(pattern.quest, pattern.objective, path)
+		else:
+			_report(path, "'objective' precisa vir com 'quest'")
+	if pattern.has("entry"):
+		if pattern.has("map"):
+			_check_marker(pattern.map, "Entries", pattern.entry, "a entrada", path)
+		else:
+			_report(path, "'entry' precisa vir com 'map'")
+
+
+func _check_flag(flag: String, path: String) -> void:
+	if not _set_flags.has(flag):
+		_report(path, "nenhum efeito 'set_flag' cria a marca '%s'" % flag)
+
+
+func _check_objective(quest_id: String, objective_id: String, path: String) -> void:
+	if not _check_reference("quests", quest_id, path):
+		return
+	var objectives: Array = _definition.quests[quest_id].objectives
+	if not objectives.any(func(item: Dictionary) -> bool: return item.id == objective_id):
+		_report(path, "a missão '%s' não tem o objetivo '%s'" % [quest_id, objective_id])
+
+
+func _check_race(race_id: String, path: String) -> void:
+	if CharacterCatalog.find_race(race_id) == null:
+		_report(path, "não existe a raça '%s'" % race_id)
+
+
+func _check_class(class_id: String, path: String) -> void:
+	if CharacterCatalog.find_class(class_id) == null:
+		_report(path, "não existe a classe '%s'" % class_id)
+
+
+func _check_place(place: Dictionary, path: String) -> void:
+	if _check_reference("maps", place.map, path):
+		_check_marker(place.map, "Entries", place.entry, "a entrada", path)
+
+
+func _check_spot(map_id: String, spot: String, path: String) -> void:
+	if _check_reference("maps", map_id, path):
+		_check_marker(map_id, "Spots", spot, "o ponto", path)
+
+
+## Confere se o cenário do mapa tem um marcador. Um mapa ou cenário inexistente já é
+## relatado por outra conferência.
+func _check_marker(
+	map_id: String, group: String, marker: String, what: String, path: String
+) -> void:
+	if not _definition.maps.has(map_id):
+		return
+	var scene_name: String = _definition.maps[map_id].scene
+	var nodes := _get_scene_nodes(scene_name)
+	if not nodes.is_empty() and not nodes.has("./%s/%s" % [group, marker]):
+		_report(path, "o cenário '%s' não tem %s '%s'" % [scene_name, what, marker])
+
+
+## Caminhos dos nós de um cenário, sem precisar abri-lo. Vazio se ele não existir.
+func _get_scene_nodes(scene_name: String) -> Dictionary:
+	if not _scene_nodes.has(scene_name):
+		var nodes := {}
+		var scene_path := Campaign.get_scene_path(scene_name)
+		if ResourceLoader.exists(scene_path):
+			var state := (load(scene_path) as PackedScene).get_state()
+			for index in state.get_node_count():
+				nodes[String(state.get_node_path(index))] = true
+		_scene_nodes[scene_name] = nodes
+	return _scene_nodes[scene_name]
+
+
+func _check_reference(collection: String, id: String, path: String) -> bool:
+	if _definition[collection].has(id):
+		return true
+	_report(path, "não existe '%s' em %s" % [id, collection])
+	return false
+
+
+func _check_unique_ids(items: Array, path: String) -> void:
+	var seen: Dictionary[String, bool] = {}
+	for item: Dictionary in items:
+		if seen.has(item.id):
+			_report(path, "identificador repetido '%s'" % item.id)
+		seen[item.id] = true
+
+
+func _report(path: String, problem: String) -> void:
+	problems.append("%s: %s." % [path, problem])

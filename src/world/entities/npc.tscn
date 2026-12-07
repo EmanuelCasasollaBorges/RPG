@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/npc.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://src/characters/character_visual.tscn" id="2_visual"]
+[ext_resource type="Script" path="res://src/interaction/interactable.gd" id="3_interactable"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/talk_marker.png" id="4_marker"]
+[ext_resource type="Script" path="res://src/characters/name_label.gd" id="5_name"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 9.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 14.0
+
+[node name="Npc" type="Node2D"]
+script = ExtResource("1_npc")
+
+[node name="CharacterVisual" parent="." instance=ExtResource("2_visual")]
+casts_shadow = true
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+shape = SubResource("CircleShape2D_feet")
+
+[node name="Interactable" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("CircleShape2D_reach")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -120.0
+offset_top = -106.0
+offset_right = 120.0
+offset_bottom = -50.0
+grow_vertical = 0
+theme_type_variation = &"BackdropLabel"
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
+script = ExtResource("5_name")
+
+[node name="TalkMarker" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -88)
+scale = Vector2(2, 2)
+texture = ExtResource("4_marker")

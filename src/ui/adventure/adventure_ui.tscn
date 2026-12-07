@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/adventure_ui.gd" id="1_ui"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/interaction_prompts.tscn" id="2_prompts"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/dialogue_box.tscn" id="3_dialogue"]
+
+[node name="AdventureUi" type="CanvasLayer"]
+layer = 3
+script = ExtResource("1_ui")
+
+[node name="InteractionPrompts" parent="." instance=ExtResource("2_prompts")]
+
+[node name="DialogueBox" parent="." instance=ExtResource("3_dialogue")]
+visible = false

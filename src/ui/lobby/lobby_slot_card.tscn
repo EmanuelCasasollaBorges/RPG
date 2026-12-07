@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/lobby/lobby_slot_card.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/shield.png" id="2_shield"]
+
+[node name="LobbySlotCard" type="PanelContainer"]
+custom_minimum_size = Vector2(281, 420)
+theme_type_variation = &"CompactPanel"
+script = ExtResource("1_card")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Banner" type="PanelContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="NameLabel" type="Label" parent="Content/Banner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Alcove" type="PanelContainer" parent="Content"]
+custom_minimum_size = Vector2(176, 168)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"AlcovePanel"
+
+[node name="Shield" type="TextureRect" parent="Content/Alcove"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 112)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 3
+text_overrun_behavior = 3

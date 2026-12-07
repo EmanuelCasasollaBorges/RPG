@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/character_creation/creation_panel.gd" id="1_panel"]
+[ext_resource type="PackedScene" path="res://src/characters/character_visual.tscn" id="2_visual"]
+
+[node name="CreationPanel" type="PanelContainer"]
+size_flags_vertical = 3
+theme_type_variation = &"CompactPanel"
+script = ExtResource("1_panel")
+
+[node name="Layout" type="BoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+vertical = true
+
+[node name="Header" type="BoxContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewFrame" type="PanelContainer" parent="Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AlcovePanel"
+
+[node name="Stage" type="Control" parent="Layout/Header/PreviewFrame"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CharacterVisual" parent="Layout/Header/PreviewFrame/Stage" instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+
+[node name="Info" type="VBoxContainer" parent="Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Banner" type="PanelContainer" parent="Layout/Header/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerPanel"
+
+[node name="PlayerLabel" type="Label" parent="Layout/Header/Info/Banner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Layout/Header/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="SummaryLabel" type="Label" parent="Layout/Header/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Body" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="Heading" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Layout/Body/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkTitleLabel"
+
+[node name="ProgressLabel" type="Label" parent="Layout/Body/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+
+[node name="StepHost" type="Control" parent="Layout/Body"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MessageLabel" type="Label" parent="Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WarningLabel"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="BackButton" type="Button" parent="Layout/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"PanelButton"
+
+[node name="AdvanceButton" type="Button" parent="Layout/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.7
+focus_mode = 0
+theme_type_variation = &"PanelButton"

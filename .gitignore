@@ -1,0 +1,33 @@
+# Godot
+.godot/
+*.translation
+
+# Exportações
+/build/
+
+# Credenciais
+export_credentials.cfg
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Personagens salvos. O jogo os grava fora do projeto; isto evita incluir uma cópia.
+app_userdata/
+/characters/
+[0-9]*-[0-9a-f]*.json
+
+# Temporários
+*.tmp
+*.bak
+*.log
+*.swp
+*~
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db

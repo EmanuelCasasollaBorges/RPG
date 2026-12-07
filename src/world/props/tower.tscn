@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/tower.png" id="1_8qt5c"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_wu8kv"]
+[ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="3_7uvg7"]
+[ext_resource type="Script" path="res://src/world/light/lamp.gd" id="4_mq364"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sxw2u"]
+size = Vector2(96, 60)
+
+[node name="Tower" type="Sprite2D" unique_id=118768935 groups=["casts_shadow"]]
+texture = ExtResource("1_8qt5c")
+centered = false
+offset = Vector2(-64, -226)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=679061616]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1917746586]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_sxw2u")
+
+[node name="Lamp" type="PointLight2D" parent="." unique_id=122546438 groups=["lamps"] instance=ExtResource("2_wu8kv")]
+position = Vector2(0, -30)
+color = Color(1, 0.72, 0.36, 1)
+energy = 0.9
+texture = ExtResource("3_7uvg7")
+texture_scale = 0.78125
+script = ExtResource("4_mq364")

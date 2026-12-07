@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://src/story/story.gd" id="2_story"]
+[ext_resource type="Script" path="res://src/party/party.gd" id="3_party"]
+[ext_resource type="Script" path="res://src/party/party_camera.gd" id="4_camera"]
+[ext_resource type="PackedScene" path="res://src/ui/controller_notice/controller_notice.tscn" id="5_notice"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/adventure_ui.tscn" id="7_ui"]
+
+[node name="World" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_world")
+
+[node name="Story" type="Node" parent="."]
+script = ExtResource("2_story")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Party" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("3_party")
+
+[node name="PartyCamera" type="Camera2D" parent="."]
+process_physics_priority = 10
+process_callback = 0
+script = ExtResource("4_camera")
+
+[node name="AdventureUi" parent="." instance=ExtResource("7_ui")]
+
+[node name="ControllerNotice" parent="." instance=ExtResource("5_notice")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]

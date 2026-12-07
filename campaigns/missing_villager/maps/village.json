@@ -1,0 +1,41 @@
+{
+  "id": "village",
+  "name": "Vila do Carvalho",
+  "scene": "village",
+  "entities": [
+    {"kind": "npc", "spot": "plaza_center", "npc": "helena"},
+    {"kind": "npc", "spot": "forest_guard", "npc": "ivo"},
+    {
+      "kind": "sign",
+      "id": "notice_board",
+      "name": "Mural de avisos",
+      "spot": "notice_board",
+      "pages": [
+        "PROCURA-SE: Téo, aprendiz do ferreiro. Cabelo ruivo, avental de couro.",
+        "Quem tiver notícias, fale com a prefeita Helena."
+      ]
+    },
+    {
+      "kind": "chest",
+      "id": "teo_chest",
+      "name": "Baú de Téo",
+      "spot": "plaza_corner",
+      "locked": {
+        "if": [{"not": {"objective": "ask_guard", "of": "missing_teo"}}],
+        "text": "Está trancado. Alguém na vila deve saber da chave."
+      },
+      "pages": ["Entre as ferramentas há um mapa da floresta, marcado com carvão."],
+      "effects": [
+        {"set_flag": "has_forest_map"},
+        {"journal": "Téo guardava um mapa da floresta com um lugar marcado."}
+      ]
+    },
+    {
+      "kind": "door",
+      "id": "forest_gate",
+      "name": "Portão da floresta",
+      "spot": "forest_gate",
+      "locked": {"text": "O portão está fechado por ordem da prefeita."}
+    }
+  ]
+}

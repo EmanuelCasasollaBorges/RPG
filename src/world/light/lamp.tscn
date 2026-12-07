@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="1_a4vag"]
+[ext_resource type="Script" path="res://src/world/light/lamp.gd" id="2_ll5je"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_nvqrt"]
+blend_mode = 1
+light_mode = 1
+
+[node name="Lamp" type="PointLight2D" unique_id=122546438 groups=["lamps"]]
+color = Color(1, 0.72, 0.36, 1)
+texture = ExtResource("1_a4vag")
+script = ExtResource("2_ll5je")
+
+[node name="Glow" type="Sprite2D" parent="." unique_id=53296350]
+self_modulate = Color(1, 0.72, 0.36, 0.3)
+material = SubResource("CanvasItemMaterial_nvqrt")
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("1_a4vag")

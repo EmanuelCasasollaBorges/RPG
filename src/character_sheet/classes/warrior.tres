@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
+
+[ext_resource type="Script" path="res://src/character_sheet/character_class.gd" id="1_class"]
+
+[resource]
+script = ExtResource("1_class")
+id = "warrior"
+display_name = "Guerreiro"
+description = "Veterano das armas, luta na linha de frente e protege o grupo."
+traits = "Espada, escudo e armadura pesada."
+key_attributes = Array[String](["strength", "constitution"])
+sprite_row = 0

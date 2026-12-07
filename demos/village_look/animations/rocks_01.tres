@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/rocks_01.png" id="1_mkoix"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tfb1q"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hr5gc"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mto0f"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nb1ad"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xtldd"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sjuti"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqsug"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmc38"]
+atlas = ExtResource("1_mkoix")
+region = Rect2(896, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tfb1q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hr5gc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mto0f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nb1ad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xtldd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sjuti")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqsug")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmc38")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]

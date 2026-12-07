@@ -1,0 +1,31 @@
+class_name GameMap
+extends Node2D
+## Base dos mapas: informa os limites e onde os jogadores surgem.
+##
+## Os marcadores em `Spots` são os pontos em que uma campanha pode colocar algo. O chão e as
+## sombras ficam atrás de tudo, em `z_index` negativo; os objetos de `Props` e `Plants` são
+## ordenados pela altura na tela junto com os personagens.
+
+@onready var _ground: TileMapLayer = $Ground
+@onready var _entries: Node2D = $Entries
+@onready var _spots: Node2D = $Spots
+
+
+## Área do mapa em coordenadas globais, definida pelo chão pintado.
+func get_bounds() -> Rect2:
+	var cells := _ground.get_used_rect()
+	var tile_size := _ground.tile_set.tile_size
+	return _ground.global_transform * Rect2(cells.position * tile_size, cells.size * tile_size)
+
+
+## Onde cada jogador surge ao chegar por uma entrada, em coordenadas globais.
+func get_entry_positions(entry: String) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	for marker: Marker2D in _entries.get_node(entry).get_children():
+		positions.append(marker.global_position)
+	return positions
+
+
+## Posição global de um ponto nomeado.
+func get_spot_position(spot: String) -> Vector2:
+	return (_spots.get_node(spot) as Marker2D).global_position

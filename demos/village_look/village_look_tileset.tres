@@ -1,0 +1,112 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/tilemap_flat.png" id="1_r8bth"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/tilemap_elevation.png" id="2_ki3bw"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/foam.png" id="3_e8vg5"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/shadows.png" id="4_rs356"]
+[ext_resource type="Texture2D" path="res://demos/village_look/art/tiny_swords/bridge_all.png" id="5_b5rtm"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vyf78"]
+texture = ExtResource("1_r8bth")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:1/0 = 0
+0:2/0 = 0
+0:3/0 = 0
+1:0/0 = 0
+1:1/0 = 0
+1:2/0 = 0
+1:3/0 = 0
+2:0/0 = 0
+2:1/0 = 0
+2:2/0 = 0
+2:3/0 = 0
+3:0/0 = 0
+3:1/0 = 0
+3:2/0 = 0
+3:3/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+5:1/0 = 0
+5:2/0 = 0
+5:3/0 = 0
+6:0/0 = 0
+6:1/0 = 0
+6:2/0 = 0
+6:3/0 = 0
+7:0/0 = 0
+7:1/0 = 0
+7:2/0 = 0
+7:3/0 = 0
+8:0/0 = 0
+8:1/0 = 0
+8:2/0 = 0
+8:3/0 = 0
+9:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4cnes"]
+texture = ExtResource("2_ki3bw")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:1/0 = 0
+0:2/0 = 0
+0:3/0 = 0
+0:4/0 = 0
+0:5/0 = 0
+0:7/0 = 0
+1:0/0 = 0
+1:1/0 = 0
+1:2/0 = 0
+1:3/0 = 0
+1:4/0 = 0
+1:5/0 = 0
+1:7/0 = 0
+2:0/0 = 0
+2:1/0 = 0
+2:2/0 = 0
+2:3/0 = 0
+2:4/0 = 0
+2:5/0 = 0
+2:7/0 = 0
+3:0/0 = 0
+3:1/0 = 0
+3:2/0 = 0
+3:3/0 = 0
+3:4/0 = 0
+3:5/0 = 0
+3:7/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fpl27"]
+texture = ExtResource("3_e8vg5")
+texture_region_size = Vector2i(192, 192)
+0:0/animation_speed = 10.0
+0:0/animation_frame_0/duration = 1.0
+0:0/animation_frame_1/duration = 1.0
+0:0/animation_frame_2/duration = 1.0
+0:0/animation_frame_3/duration = 1.0
+0:0/animation_frame_4/duration = 1.0
+0:0/animation_frame_5/duration = 1.0
+0:0/animation_frame_6/duration = 1.0
+0:0/animation_frame_7/duration = 1.0
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s8r4k"]
+texture = ExtResource("4_rs356")
+texture_region_size = Vector2i(192, 192)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d7bir"]
+texture = ExtResource("5_b5rtm")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+2:3/0 = 0
+
+[resource]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("TileSetAtlasSource_vyf78")
+sources/1 = SubResource("TileSetAtlasSource_4cnes")
+sources/2 = SubResource("TileSetAtlasSource_fpl27")
+sources/3 = SubResource("TileSetAtlasSource_s8r4k")
+sources/4 = SubResource("TileSetAtlasSource_d7bir")

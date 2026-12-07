@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/pumpkin.png" id="1_5yisl"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sgoqs"]
+radius = 14.0
+
+[node name="Pumpkin" type="Sprite2D" unique_id=340555354]
+texture = ExtResource("1_5yisl")
+centered = false
+offset = Vector2(-32, -50)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=798803855]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1059510967]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_sgoqs")

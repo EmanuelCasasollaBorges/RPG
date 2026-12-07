@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/water_rock_2.png" id="1_ob6ja"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4gmw"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icnsc"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1ld4"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwnsb"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ikdv"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d0ilg"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xwndn"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idw5o"]
+atlas = ExtResource("1_ob6ja")
+region = Rect2(896, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4gmw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icnsc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1ld4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwnsb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ikdv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d0ilg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xwndn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idw5o")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]

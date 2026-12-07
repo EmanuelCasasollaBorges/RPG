@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/castle.png" id="1_2slhj"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_r3p86"]
+[ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="3_jhhxx"]
+[ext_resource type="Script" path="res://src/world/light/lamp.gd" id="4_c2o72"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_caj0c"]
+size = Vector2(280, 130)
+
+[node name="Castle" type="Sprite2D" unique_id=35707744 groups=["casts_shadow"]]
+texture = ExtResource("1_2slhj")
+centered = false
+offset = Vector2(-160, -240)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=102019750]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=757328231]
+position = Vector2(0, -65)
+shape = SubResource("RectangleShape2D_caj0c")
+
+[node name="Lamp" type="PointLight2D" parent="." unique_id=122546438 groups=["lamps"] instance=ExtResource("2_r3p86")]
+position = Vector2(0, -26)
+color = Color(1, 0.72, 0.36, 1)
+energy = 1.1
+texture = ExtResource("3_jhhxx")
+texture_scale = 1.171875
+script = ExtResource("4_c2o72")

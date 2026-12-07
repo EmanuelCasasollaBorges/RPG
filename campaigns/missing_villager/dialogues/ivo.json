@@ -1,0 +1,35 @@
+{
+  "id": "ivo",
+  "starts": [
+    {
+      "node": "reminder",
+      "if": [
+        {"quest": "missing_teo", "is": "active"},
+        {"objective": "ask_guard", "of": "missing_teo"}
+      ]
+    },
+    {"node": "witness", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {"id": "reminder", "text": "Já contei o que sabia. Procurem no baú, perto da praça."},
+    {"id": "greeting", "text": "Ninguém passa pelo portão sem ordem da prefeita."},
+    {
+      "id": "witness",
+      "text": "Téo? Vi o rapaz aqui, sim, mas prometi guardar segredo.",
+      "options": [
+        {
+          "text": "Palavra de guerreiro: queremos só trazê-lo de volta.",
+          "if": [{"any": [{"class": "warrior"}, {"attribute": "charisma", "min": 14}]}],
+          "next": "secret"
+        },
+        {"text": "Ele pode estar em perigo.", "next": "secret"}
+      ]
+    },
+    {
+      "id": "secret",
+      "text": "Está bem. Ele deixou comigo a chave do baú, perto da praça. Vejam o que há lá.",
+      "effects": [{"complete_objective": "ask_guard", "of": "missing_teo"}]
+    }
+  ]
+}
