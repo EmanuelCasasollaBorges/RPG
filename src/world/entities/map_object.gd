@@ -1,6 +1,6 @@
 class_name MapObject
 extends MapEntity
-## Objeto da campanha: porta, baú, placa, livro, alavanca, pista ou fogueira.
+## Objeto da campanha: porta, baú, placa, livro, alavanca, pista, fogueira ou saída.
 ##
 ## Mostra o estado guardado na história e avisa a ela quando alguém o usa. O que acontece
 ## depois não é decidido aqui. A aparência é uma cena de `looks`, escolhida pela campanha.
@@ -14,6 +14,7 @@ const _ACTIONS: Dictionary[String, String] = {
 	"lever": "Acionar %s",
 	"clue": "Examinar %s",
 	"campfire": "Acender %s",
+	"exit": "Seguir para %s",
 }
 const _TARGETED_COLOR := Color(1.25, 1.22, 1.12)
 
@@ -23,6 +24,8 @@ var _look: ObjectLook
 
 @onready var _interactable: Interactable = $Interactable
 @onready var _reach: CollisionShape2D = $Interactable/CollisionShape2D
+@onready var _threshold: Area2D = $Threshold
+@onready var _threshold_shape: CollisionShape2D = $Threshold/CollisionShape2D
 @onready var _padlock: Sprite2D = $Padlock
 
 
@@ -38,6 +41,10 @@ func _ready() -> void:
 	_interactable.position = _look.reach_center
 	_reach.shape = CircleShape2D.new()
 	_reach.shape.radius = _look.reach
+	_threshold.position = _look.reach_center
+	_threshold_shape.shape = _reach.shape
+	_threshold.monitoring = _look.is_walk_in
+	_threshold.body_entered.connect(_on_threshold_entered)
 	_padlock.position.y = -_look.height - 12.0
 	_interactable.interacted.connect(_on_interacted)
 	_interactable.targeted_changed.connect(_on_targeted_changed)
@@ -51,7 +58,7 @@ func get_id() -> String:
 
 ## Atualiza o que depende da história: se dá para usar, para quê e se está trancado.
 func _refresh() -> void:
-	_interactable.is_enabled = _story.can_use_object(_definition.id)
+	_interactable.is_enabled = not _look.is_walk_in and _story.can_use_object(_definition.id)
 	_interactable.action = _get_action()
 	_padlock.visible = _interactable.is_targeted() and _story.is_object_locked(_definition.id)
 
@@ -67,7 +74,17 @@ func _get_action() -> String:
 	return _definition.action
 
 
+func _on_threshold_entered(body: Node2D) -> void:
+	var character := body as PlayerCharacter
+	if character != null and not character.is_frozen:
+		_use(character.slot)
+
+
 func _on_interacted(slot: PlayerSlot, _from: Vector2) -> void:
+	_use(slot)
+
+
+func _use(slot: PlayerSlot) -> void:
 	# Durante o movimento, um segundo jogador desfaria o que o primeiro acabou de fazer.
 	if _look.is_moving():
 		return

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/cave_mushrooms.png" id="1_art"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_lamp"]
+
+[node name="CaveMushrooms" type="Sprite2D"]
+texture = ExtResource("1_art")
+centered = false
+offset = Vector2(-10, -24)
+
+[node name="Lamp" parent="." instance=ExtResource("2_lamp")]
+position = Vector2(0, -12)
+color = Color(0.5, 1, 0.6, 1)
+energy = 0.5
+texture_scale = 0.6

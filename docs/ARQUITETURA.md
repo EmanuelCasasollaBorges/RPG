@@ -43,8 +43,10 @@ pronta foram planejados neste documento, mas ainda não existem.
 - **03.3, história, NPCs e diálogos** (`story`, `dialogue`, `interaction`,
   `world/entities/npc` e a conversa em `ui/adventure`): pronta.
 - **03.4, objetos interativos** (`world/entities/map_object`, `story/object_log` e a leitura em
-  `ui/adventure`): pronta. Ainda não existem troca de mapa, tela do diário e narração. A
-  história já publica os pedidos de viagem e de narração, mas ninguém os atende.
+  `ui/adventure`): pronta.
+- **03.5, transição entre mapas e interiores** (`world`, `world/maps` e os avisos em
+  `ui/adventure`): pronta. Ainda não existem a tela do diário e a narração. A história já publica
+  os pedidos de narração, mas ninguém os atende.
 
 | Requisito | Onde fica |
 | --- | --- |
@@ -57,7 +59,7 @@ pronta foram planejados neste documento, mas ainda não existem.
 | Narração para o mestre | `game_master` (interface), `ui/adventure` (tela) |
 | Eventos centrais | `events` |
 | Campanhas em arquivos JSON | `campaign` (leitura), `campaigns` (conteúdo) |
-| Taverna, ferreiro, prefeitura, loja, floresta | `world/maps`, `campaigns/missing_villager` |
+| Taverna, residência, ferraria, loja, floresta, caverna | `world/maps`, `campaigns/missing_villager` |
 | Missão do morador desaparecido | `campaigns/missing_villager` |
 
 Fora do escopo atual: combate, inventário, compra e venda, escolha entre campanhas, mestre
@@ -226,14 +228,15 @@ lugar, então atualize também `CharacterVisual`.
 
 `Party` (nó)
 
-- **Faz:** cria um personagem por vaga ocupada; informa a área ocupada pelo grupo;
+- **Faz:** cria um personagem por vaga ocupada; coloca cada um no seu ponto de uma entrada; informa a área ocupada pelo grupo;
   impede que o grupo se espalhe além do que a câmera consegue mostrar.
 - **Não faz:** ler controles ou mover personagens.
 
 `PartyCamera` (nó)
 
 - **Faz:** segue o centro do grupo, escolhe entre o zoom de perto e o afastado para enquadrar
-  todos e respeita os limites do mapa.
+  todos e respeita os limites do mapa. Um mapa menor do que a tela fica no centro, tão perto quanto
+  couber inteiro.
 - **Não faz:** alterar a posição dos personagens.
 
 ### `campaign`: leitura e conferência das campanhas
@@ -303,6 +306,8 @@ atual na cena `World`.
 - **`World` faz:** monta a aventura ligando campanha, história, mestre, mapa, grupo,
   câmera e interface, e leva o grupo de um mapa a outro. É o único lugar que conhece todas
   essas peças.
+- **`GroupExit` faz:** reúne o grupo em uma saída e avisa quando todos chegaram. Atende um pedido
+  de cada vez.
 - **`GameMap` faz:** informa os limites do mapa, as entradas e os pontos onde a campanha
   coloca coisas.
 - **`MapEntity` faz:** põe no mapa o que a campanha descreve. `Npc` pede uma conversa;
@@ -317,7 +322,8 @@ com `GameMap` na raiz e:
 - as camadas `Ground`, com o chão, e `Obstacles`, invisível, com a colisão do terreno;
 - `Props` e `Plants`: cenas de `world/props` e plantas, ordenadas com os personagens pela altura na
   tela;
-- `Light` (`MapLight`): a hora do dia, que define a cor do ambiente, as sombras e as luzes;
+- `Light` (`MapLight`): a hora do dia, um interior ou uma caverna, o que define a cor do ambiente, as
+  sombras e as luzes. No escuro, cada personagem carrega uma luz;
 - `Entries`: cada filho é uma entrada, com quatro marcadores, um por jogador;
 - `Spots`: marcadores com os nomes usados pela campanha.
 
@@ -377,6 +383,17 @@ Interactor ─▶ Interactable ─▶ MapObject ─▶ Story.use_object
                                   ▲             │
                                   └─ eventos ◀──┴─▶ reading_requested ─▶ AdventureUi
 ```
+
+Uma passagem só acontece depois que o grupo se reúne:
+
+```
+MapObject ─▶ Story.use_object ─▶ exit_requested ─▶ World ─▶ GroupExit ─▶ todos perto ─▶ viagem
+Story.apply (efeito travel) ───▶ travel_requested ─▶ World ─▶ janelas fechadas ──────▶ viagem
+```
+
+Na viagem, o `World` para o grupo, segura as janelas, escurece a tela, troca o mapa e recoloca os
+mesmos personagens. Os objetos são recriados a partir do estado guardado na `Story`, e
+`map_entered` avisa os demais. Pedidos que chegam no meio de uma viagem são ignorados.
 
 ## Regras de dependência
 
@@ -439,9 +456,11 @@ mesmo motivo, ela escolhe mapas pelo nome, entre os que vêm com o jogo.
 quebrado descoberto no meio da aventura estragaria a noite do grupo. Por isso também são
 recusadas marcas que ninguém cria, falas inalcançáveis e objetivos que nada conclui.
 
-**O grupo viaja junto.** Quando um jogador usa uma porta, todos passam. Com uma só tela, o
-grupo não pode estar em dois mapas. Toda passagem exige apertar o botão, para ninguém
-arrastar os outros sem querer.
+**O grupo viaja junto, e só depois de se reunir.** Com uma só tela, o grupo não pode estar em dois
+mapas. Quem usa uma porta ou pisa em uma saída chama os outros; a viagem espera todos chegarem
+perto, e um aviso diz quem falta. Assim ninguém arrasta o grupo sem querer, e ninguém precisa
+confirmar. Se quem chamou se afasta, o pedido é cancelado. Um personagem sem controle não segura o
+grupo: é levado junto.
 
 **Quem começou a conversa responde.** Todos leem, mas só essa pessoa escolhe, e é a ficha
 dela que abre opções especiais. Se o controle dela cair, a conversa espera um controle livre
@@ -473,7 +492,7 @@ um personagem sem controle também segura o grupo até alguém assumi-lo.
 
 **Personagens não colidem entre si.** Evita que um jogador bloqueie portas e pontes.
 
-**Mapa em `TileMapLayer`.** O terreno, com tiles de 64 pixels, pode ser editado visualmente no
+**Mapa em `TileMapLayer`.** O terreno, com tiles de 64 pixels ao ar livre e 32 nos interiores, pode ser editado visualmente no
 Godot. A colisão fica em uma camada própria, para a arte mudar sem mexer por onde se anda.
 
 **Camadas do personagem reunidas uma vez.** Elas são desenhadas fora da tela quando a ficha muda, e o

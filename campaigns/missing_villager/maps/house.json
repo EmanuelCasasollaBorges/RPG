@@ -1,0 +1,14 @@
+{
+  "id": "house",
+  "name": "Casa de Téo",
+  "scene": "house",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "house_exit",
+      "name": "Saída",
+      "spot": "exit",
+      "to": {"map": "village", "entry": "house"}
+    }
+  ]
+}

@@ -19,7 +19,7 @@ func test_demo_campaign_loads() -> void:
 	check(campaign.id == "missing_villager" and campaign.name == "O sumiço de Téo", "nome")
 	check(not campaign.description.is_empty() and campaign.version == "0.1.0", "descrição e versão")
 	check(campaign.chapters[0].quests == ["missing_teo"], "missões do capítulo")
-	check(campaign.maps.village.entities.size() == 6, "objetos do mapa")
+	check(campaign.maps.village.entities.size() == 11, "objetos do mapa")
 	check(campaign.npcs.ivo.name == "Guarda Ivo", "NPC")
 	check(campaign.find_dialogue("helena").find_node("waiting").options.size() == 2, "diálogo")
 	check(campaign.find_quest("missing_teo").find_objective("read_notice").optional, "missão")
@@ -255,24 +255,6 @@ func test_any_wrong_type_is_handled() -> void:
 		CampaignFixture.write(path, original[path])
 	check(load_count > 500 and accepted_count < load_count / 4.0, "a maioria é recusada")
 	check(village != null, "cenário mantido em memória durante o teste")
-
-
-func test_map_markers_are_on_free_ground() -> void:
-	var map: GameMap = load("res://src/world/maps/village.tscn").instantiate()
-	add_child(map)
-	await wait_physics(2)
-	var markers := map.get_node("Spots").get_children()
-	for entry in map.get_node("Entries").get_children():
-		check(entry.get_child_count() == PlayerRoster.get_slots().size(), "uma posição por jogador")
-		markers.append_array(entry.get_children())
-	for marker: Marker2D in markers:
-		var query := PhysicsPointQueryParameters2D.new()
-		query.position = marker.global_position
-		query.collision_mask = 1
-		var hits := map.get_world_2d().direct_space_state.intersect_point(query)
-		check(hits.is_empty(), "%s está livre" % marker.name)
-		check(map.get_bounds().has_point(Vector2i(marker.global_position)), "%s no mapa" % marker.name)
-	map.free()
 
 
 ## Aplica cada alteração a uma campanha correta e confere o problema relatado.

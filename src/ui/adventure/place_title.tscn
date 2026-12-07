@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/place_title.gd" id="1_title"]
+
+[node name="PlaceTitle" type="PanelContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"RibbonPanel"
+script = ExtResource("1_title")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1

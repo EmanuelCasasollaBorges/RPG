@@ -178,6 +178,7 @@ const OBJECT_STATES: Dictionary[String, Array] = {
 	"lever": ["off", "on"],
 	"clue": ["hidden", "found"],
 	"campfire": ["unlit", "lit"],
+	"exit": ["unused", "used"],
 }
 
 ## O que pode ser colocado em um mapa, pelo valor de `kind`.
@@ -198,6 +199,7 @@ static var ENTITIES: Dictionary[String, Dictionary] = {
 	"campfire": _create_object({}, {
 		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."]
 	}),
+	"exit": _create_object({"to": _PLACE}, {"pages": [_TEXTS, []]}),
 }
 
 ## Condições, pelo campo que identifica cada uma. Uma lista exige que todas sejam verdade.

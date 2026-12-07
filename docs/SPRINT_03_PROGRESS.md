@@ -9,8 +9,8 @@ Para continuar em outra sessão, leia este arquivo, `ARQUITETURA.md` e `git log`
 | --- | --- | --- |
 | Ponto de partida | 98 testes, tag `v0.1.0` | `6387acf` |
 | 03.4 Objetos interativos | Pronta: 114 testes, janela real em 720p e 1080p | `feat: add interactive objects` |
-| 03.5 Mapas e interiores | Em andamento | |
-| 03.6 Missões | Pendente | |
+| 03.5 Mapas e interiores | Pronta: 128 testes, janela real em 720p e 1080p | `feat: add map travel and interiors` |
+| 03.6 Missões | Em andamento | |
 | 03.7 Mestre automático | Pendente | |
 | 03.8 Integração | Pendente | |
 
@@ -41,11 +41,14 @@ mesma escala e licença dos personagens. Créditos em `assets/CREDITS.md`.
 
 **NPCs em `World/Entities` e objetos em `World/Objects`.** Os dois nós ordenam pela altura.
 
-## Plano por etapa
+**Reunião por proximidade, sem votação.** Quem usa a porta chama, e o grupo viaja quando todos
+chegam perto (`GroupExit`). Uma confirmação coletiva exigiria uma janela a cada porta.
 
-**03.5:** tipo `exit`; pedido de saída que espera o grupo chegar perto; viagem com fade em
-`World`; câmera em mapas menores que a tela; cenários `tavern`, `house`, `smithy`, `shop`,
-`forest` e `cave`.
+**Mapas novos em texto, editáveis no Godot.** Foram montados por um roteiro que não faz parte do
+projeto; a partir daqui, a cena é a fonte. `test_maps.gd` confere se todo ponto está livre, dentro do
+mapa e ao alcance a pé.
+
+## Plano por etapa
 
 **03.6:** estados `locked` e `available`; `goal` nos objetivos; missões principais e secundárias;
 decisões; recompensas; diário, acompanhamento e notificação.

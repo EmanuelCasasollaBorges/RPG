@@ -115,6 +115,8 @@ Os tons de pele, cabelo e roupa ficam em `assets/characters/palette.png`, nesta 
   sombras ficam em um grupo único, para não escurecerem ao se cruzar.
 - A cor do ambiente define a hora: branco quente de dia, laranja ao entardecer e azul à noite.
 - Janelas, portas e fogueiras acendem ao entardecer. A luz artificial é sempre quente.
+- Dentro das casas, a cor é morna e escura o bastante para lareiras e tochas aparecerem. Na caverna, é
+  azulada, e cada personagem carrega uma luz.
 - Os valores estão em `src/world/light/map_light.gd`.
 
 ### Movimento
@@ -168,7 +170,7 @@ Nada foi instalado nem contratado. Os preços são os encontrados na pesquisa.
 ## Lacunas
 
 - **Objetos da vila:** poço e barracas.
-- **Interiores:** taverna, ferreiro, prefeitura e loja.
+- **Interiores:** prefeitura.
 - **Inimigos:** o lobo da campanha. O pacote antigo só traz goblins.
 - **Personagens:** as peças de chapéu de mago e manto encontradas são CC-BY-SA, que obriga a
   compartilhar as modificações sob a mesma licença. O moicano foi recortado de outro penteado. Anão e

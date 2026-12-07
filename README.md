@@ -56,6 +56,8 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **Na tela de heróis**, todos criam ou escolhem ao mesmo tempo, cada um no seu painel.
 - **Nas conversas**, todos leem, mas só quem iniciou responde. O nome e a cor dessa pessoa
   aparecem na janela. O jogador 1 também pode clicar na resposta.
+- **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
+  todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
   qualquer controle livre para assumi-lo.
 - **Tela cheia** fica no menu principal e na pausa. A escolha é lembrada.
@@ -74,7 +76,8 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 
 São pastas de arquivos JSON, sem código. A de demonstração está em
 `campaigns/missing_villager`: fale com a prefeita Helena, na praça, e depois com o guarda Ivo, no
-portão a leste do rio. Ele tem a chave do baú de Téo.
+portão a leste do rio. Ele tem a chave do baú de Téo. A taverna, a ferraria, a loja e a casa de Téo
+já estão abertas; a floresta, depois que a prefeita manda destrancar o portão.
 
 Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
 campanhas ficam de fora.

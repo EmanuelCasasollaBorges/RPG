@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/sign_smithy.png" id="1_art"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(12, 10)
+
+[node name="SignSmithy" type="Sprite2D" groups=["casts_shadow"]]
+texture = ExtResource("1_art")
+centered = false
+offset = Vector2(-24, -79)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(-15, -5)
+shape = SubResource("body")

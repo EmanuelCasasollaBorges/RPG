@@ -1,0 +1,14 @@
+{
+  "id": "shop",
+  "name": "Loja do Lino",
+  "scene": "shop",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "shop_exit",
+      "name": "Saída",
+      "spot": "exit",
+      "to": {"map": "village", "entry": "shop"}
+    }
+  ]
+}

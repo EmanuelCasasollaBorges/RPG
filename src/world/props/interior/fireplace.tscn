@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/interior/fireplace.png" id="1_art"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_lamp"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 82, 76)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("1_art")
+region = Rect2(82, 0, 82, 76)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("1_art")
+region = Rect2(164, 0, 82, 76)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(78, 18)
+
+[node name="Fireplace" type="AnimatedSprite2D"]
+sprite_frames = SubResource("frames")
+autoplay = "default"
+centered = false
+offset = Vector2(-41, -75)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -9)
+shape = SubResource("body")
+
+[node name="Lamp" parent="." instance=ExtResource("2_lamp")]
+position = Vector2(0, -26)
+color = Color(1, 0.62, 0.32, 1)
+energy = 1.0
+texture_scale = 1.7

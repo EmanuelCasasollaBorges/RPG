@@ -12,6 +12,16 @@ signal window_closed
 ## Alguém pediu pausa com uma janela aberta, que recebe os botões no lugar do menu.
 signal pause_requested
 
+## Durante uma viagem, nenhuma janela abre. O que for pedido espera.
+var is_on_hold := false:
+	set(value):
+		is_on_hold = value
+		if value:
+			_prompts.hide()
+		else:
+			_open_next()
+			_prompts.visible = not has_window()
+
 var _story: Story
 ## Janela aberta, ou `null`.
 var _window: AdventureWindow
@@ -19,6 +29,8 @@ var _window: AdventureWindow
 var _waiting: Array[GameEvent] = []
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
+@onready var _waiting_notice: WaitingNotice = $WaitingNotice
+@onready var _place_title: PlaceTitle = $PlaceTitle
 @onready var _dialogue_box: DialogueBox = $DialogueBox
 @onready var _reading_window: ReadingWindow = $ReadingWindow
 
@@ -39,10 +51,17 @@ func has_window() -> bool:
 	return _window != null
 
 
+## Mostra quem falta chegar a uma saída. Ninguém, para esconder o aviso.
+func show_missing(missing: Array[PlayerSlot]) -> void:
+	_waiting_notice.show_missing(missing)
+
+
 func _on_event_published(event: GameEvent) -> void:
 	match event.type:
+		GameEvent.MAP_ENTERED:
+			_place_title.announce(_story.campaign.maps[event.data.map].name)
 		GameEvent.DIALOGUE_REQUESTED:
-			if not has_window():
+			if not has_window() and not is_on_hold:
 				_open(event)
 		GameEvent.READING_REQUESTED:
 			_waiting.append(event)
@@ -50,7 +69,7 @@ func _on_event_published(event: GameEvent) -> void:
 
 
 func _open_next() -> void:
-	if not has_window() and not _waiting.is_empty():
+	if not has_window() and not is_on_hold and not _waiting.is_empty():
 		_open(_waiting.pop_front())
 
 

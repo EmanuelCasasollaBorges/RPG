@@ -1,0 +1,14 @@
+{
+  "id": "cave",
+  "name": "Caverna da Pedra do Lobo",
+  "scene": "cave",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "cave_exit",
+      "name": "Saída da caverna",
+      "spot": "exit",
+      "to": {"map": "forest", "entry": "cave"}
+    }
+  ]
+}

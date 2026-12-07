@@ -18,16 +18,18 @@ extends Camera2D
 @export var follow_speed := 6.0
 
 var _party: Party
+var _map_bounds: Rect2
+## Centro do grupo, seguido com atraso. Perto da borda do mapa, a câmera mostra outro ponto.
+var _focus := Vector2.ZERO
 var _is_close := true
 
 
-## Passa a seguir o grupo, já enquadrado, dentro dos limites do mapa.
+## Passa a seguir o grupo, já enquadrado, dentro dos limites do mapa. Um mapa menor do que a tela
+## fica no centro dela.
 func follow(party: Party, map_bounds: Rect2) -> void:
 	_party = party
-	limit_left = floori(map_bounds.position.x)
-	limit_top = floori(map_bounds.position.y)
-	limit_right = ceili(map_bounds.end.x)
-	limit_bottom = ceili(map_bounds.end.y)
+	_map_bounds = map_bounds
+	_is_close = true
 	_approach_party(1.0)
 	reset_physics_interpolation()
 
@@ -44,8 +46,21 @@ func _physics_process(delta: float) -> void:
 
 func _approach_party(weight: float) -> void:
 	var area := _party.get_area()
-	global_position = global_position.lerp(area.get_center(), weight)
+	_focus = _focus.lerp(area.get_center(), weight)
 	zoom = zoom.lerp(Vector2.ONE * _choose_zoom(area.size), weight)
+	global_position = _keep_inside_map(_focus)
+
+
+func _keep_inside_map(center: Vector2) -> Vector2:
+	var half_view := get_viewport_rect().size / zoom / 2.0
+	var lowest := _map_bounds.position + half_view
+	var highest := _map_bounds.end - half_view
+	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
+		if lowest[axis] > highest[axis]:
+			center[axis] = _map_bounds.get_center()[axis]
+		else:
+			center[axis] = clampf(center[axis], lowest[axis], highest[axis])
+	return center
 
 
 func _choose_zoom(area_size: Vector2) -> float:
@@ -53,15 +68,26 @@ func _choose_zoom(area_size: Vector2) -> float:
 	var room := _get_room(close_zoom)
 	if not _is_close:
 		room -= Vector2.ONE * return_slack
-	_is_close = area_size.x <= room.x and area_size.y <= room.y
+	# Onde o mapa inteiro cabe na tela, ninguém sai dela.
+	var view := get_viewport_rect().size / close_zoom
+	_is_close = true
+	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
+		_is_close = _is_close and (
+			area_size[axis] <= room[axis] or _map_bounds.size[axis] <= view[axis]
+		)
 	return close_zoom if _is_close else min_zoom
 
 
-## Zoom de perto: sempre um degrau inteiro acima do zoom mais afastado. O limite só vale em
-## janelas minúsculas, em que um pixel inteiro já seria grande demais.
+## Zoom de perto: sempre um degrau inteiro acima do zoom mais afastado, ou mais, enquanto o mapa
+## inteiro couber na tela. O limite evita exagero em janelas minúsculas, em que um pixel inteiro
+## já seria grande demais.
 func _get_close_zoom() -> float:
 	var window_scale := get_window().get_final_transform().get_scale().x
 	var pixel_size := maxi(roundi(max_zoom * window_scale), floori(min_zoom * window_scale) + 1)
+	var screen := get_viewport_rect().size * window_scale
+	if _map_bounds.has_area():
+		var fit := screen / _map_bounds.size
+		pixel_size = maxi(pixel_size, floori(minf(fit.x, fit.y)))
 	return minf(pixel_size / window_scale, min_zoom * 2.0)
 
 

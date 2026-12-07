@@ -55,6 +55,49 @@
         "text": "O portão está fechado por ordem da prefeita."
       },
       "pages": ["A tranca cede. Do outro lado, a trilha some entre as árvores."]
+    },
+    {
+      "kind": "exit",
+      "id": "forest_path",
+      "name": "Trilha da floresta",
+      "spot": "forest_path",
+      "to": {"map": "forest", "entry": "village"}
+    },
+    {
+      "kind": "door",
+      "look": "house",
+      "id": "tavern_door",
+      "name": "Taverna",
+      "action": "Entrar na taverna",
+      "spot": "tavern_door",
+      "to": {"map": "tavern", "entry": "door"}
+    },
+    {
+      "kind": "door",
+      "look": "house",
+      "id": "shop_door",
+      "name": "Loja",
+      "action": "Entrar na loja",
+      "spot": "shop_door",
+      "to": {"map": "shop", "entry": "door"}
+    },
+    {
+      "kind": "door",
+      "look": "house",
+      "id": "smithy_door",
+      "name": "Ferraria",
+      "action": "Entrar na ferraria",
+      "spot": "smithy_door",
+      "to": {"map": "smithy", "entry": "door"}
+    },
+    {
+      "kind": "door",
+      "look": "house",
+      "id": "house_door",
+      "name": "Casa de Téo",
+      "action": "Entrar na casa de Téo",
+      "spot": "house_door",
+      "to": {"map": "house", "entry": "door"}
     }
   ]
 }

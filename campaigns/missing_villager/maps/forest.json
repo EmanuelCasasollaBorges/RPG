@@ -1,0 +1,23 @@
+{
+  "id": "forest",
+  "name": "Floresta dos Lobos",
+  "scene": "forest",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "village_path",
+      "name": "Trilha da vila",
+      "spot": "village_exit",
+      "to": {"map": "village", "entry": "forest"}
+    },
+    {
+      "kind": "door",
+      "look": "house",
+      "id": "cave_mouth",
+      "name": "Entrada da caverna",
+      "action": "Entrar na caverna",
+      "spot": "cave_mouth",
+      "to": {"map": "cave", "entry": "mouth"}
+    }
+  ]
+}

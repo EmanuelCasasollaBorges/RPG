@@ -32,6 +32,11 @@ func get_spot_position(spot: String) -> Vector2:
 	return (_spots.get_node(spot) as Marker2D).global_position
 
 
-## Ajusta à hora do dia do mapa as luzes de algo colocado nele.
+## Verdadeiro se é preciso carregar uma luz para enxergar.
+func is_dark() -> bool:
+	return _light.is_dark()
+
+
+## Ajusta ao ambiente do mapa as luzes de algo colocado nele.
 func light_up(root: Node) -> void:
 	_light.light_up(root)

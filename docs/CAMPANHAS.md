@@ -4,10 +4,9 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** a aventura abre o mapa inicial da campanha, com NPCs, objetos, diálogos,
-missões e diário funcionando. Ainda não aparecem no jogo encontros, narrações, viagens nem a
-tela do diário. Para esses, os textos abaixo são o contrato que as próximas entregas devem
-cumprir.
+**Situação atual:** mapas, viagens, NPCs, objetos, diálogos, missões e diário funcionam. Ainda não
+aparecem no jogo encontros, narrações nem a tela do diário. Para esses, os textos abaixo são o
+contrato que as próximas entregas devem cumprir.
 
 ## Pasta
 
@@ -120,7 +119,13 @@ Cenários disponíveis:
 
 | `scene` | Entradas | Pontos (`spot`) |
 | --- | --- | --- |
-| `village` | `start` | `plaza_center`, `notice_board`, `plaza_corner`, `gate_tracks`, `forest_gate`, `forest_guard` |
+| `village` | `start`, `tavern`, `shop`, `smithy`, `house`, `forest` | `plaza_center`, `notice_board`, `plaza_corner`, `forest_gate`, `forest_guard`, `gate_tracks`, `tavern_door`, `shop_door`, `smithy_door`, `house_door`, `forest_path` |
+| `tavern` | `door` | `exit`, `innkeeper`, `hearth`, `table`, `corner`, `counter`, `center` |
+| `house` | `door` | `exit`, `resident`, `bedside`, `table`, `dresser`, `corner` |
+| `smithy` | `door` | `exit`, `smith`, `chest`, `workbench`, `anvil`, `corner` |
+| `shop` | `door` | `exit`, `shopkeeper`, `display`, `shelf`, `crates` |
+| `forest` | `village`, `cave` | `village_exit`, `cave_mouth`, `signpost`, `riverbank`, `bridge_end`, `crossroads`, `camp_fire`, `camp_left`, `camp_right`, `camp_log`, `mushrooms`, `old_oak`, `cave_side`, `trail`, `hidden_glade` |
+| `cave` | `mouth` | `exit`, `gate`, `lever_left`, `lever_middle`, `lever_right`, `book`, `bones`, `alcove`, `hall`, `entrance`, `altar`, `captive`, `shrine_left`, `shrine_right` |
 
 Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa,
 conferidas quando o grupo chega. Como ninguém age sozinho nesse momento, elas não podem citar
@@ -143,15 +148,19 @@ Campos, estados e aparências de cada tipo:
 
 | `kind` | Campos próprios | Estados | `look` |
 | --- | --- | --- | --- |
-| `door` | `to` (`map` e `entry`), `pages` (lido ao abrir). Sem `to`, `locked` é obrigatório | `closed`, `open` | `grate`, `fence` |
+| `door` | `to` (`map` e `entry`), `pages` (lido ao abrir). Sem `to`, `locked` é obrigatório | `closed`, `open` | `grate`, `fence`, `house` (sem desenho, para portas que já estão no cenário) |
 | `chest` | **`pages`**, `empty_text` (lido depois da primeira vez), `loot` | `closed`, `open` | |
 | `sign` | **`pages`** | `unread`, `read` | `board` |
 | `book` | **`pages`** | `unread`, `read` | `table` |
 | `lever` | `pages`, `effects_off` | `off`, `on` | |
 | `clue` | **`pages`** | `hidden`, `found` | `papers`, `bones`, `charcoal`, `tools`, `basket`, `lumber`. Sem `look`, só o brilho |
 | `campfire` | `pages` (lido ao acender), `rest_text` (lido ao descansar) | `unlit`, `lit` | |
+| `exit` | **`to`** (`map` e `entry`), `pages` (lido na primeira vez) | `unused`, `used` | Sem desenho |
 
 - O estado de um objeto vale até o fim da aventura, mesmo que o grupo saia do mapa e volte.
+- Uma `door` com `to` e uma `exit` levam a outro mapa. A porta se usa com o botão; a saída, pisando
+  nela. O grupo só viaja quando todos os que têm controle chegam perto. `locked` pode voltar a
+  fechar a passagem.
 - As condições de `locked` podem citar o personagem de quem tenta: um baú pode abrir só para um
   ladino ou para quem tem força 14.
 - `loot` é a recompensa do baú: `gold`, `experience` e `items`, uma lista de **`id`**, **`name`**
@@ -249,7 +258,7 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | `{"set_object": "gate", "to": "open"}` | Muda o estado de um objeto, em qualquer mapa |
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
-| `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar |
+| `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
 

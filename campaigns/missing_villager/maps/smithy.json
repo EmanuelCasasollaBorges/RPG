@@ -1,0 +1,14 @@
+{
+  "id": "smithy",
+  "name": "Ferraria do Bento",
+  "scene": "smithy",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "smithy_exit",
+      "name": "Saída",
+      "spot": "exit",
+      "to": {"map": "village", "entry": "smithy"}
+    }
+  ]
+}

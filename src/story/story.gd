@@ -48,12 +48,14 @@ func get_object_state(object_id: String) -> String:
 
 
 ## Verdadeiro se a tranca impede o uso. `sheet` é o personagem de quem tenta: uma campanha pode
-## deixar só um ladino abrir um baú. Um objeto já aberto não volta a trancar.
+## deixar só um ladino abrir um baú. Um objeto já aberto não volta a trancar, a menos que leve
+## a outro mapa: a passagem pode ser fechada pela história.
 func is_object_locked(object_id: String, sheet: CharacterSheet = null) -> bool:
 	var object := campaign.find_object(object_id)
 	if object.locked == null or not is_met(object.locked["if"], sheet):
 		return false
-	return get_object_state(object_id) != CampaignSchema.OBJECT_STATES[object.kind][1]
+	var is_open: bool = get_object_state(object_id) == CampaignSchema.OBJECT_STATES[object.kind][1]
+	return not is_open or _leads_away(object)
 
 
 ## Verdadeiro se usar o objeto ainda faz alguma coisa.
@@ -106,6 +108,8 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
+	if _leads_away(object):
+		GameEvents.publish(GameEvent.EXIT_REQUESTED, {"object": object_id, "player": player})
 
 
 func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
@@ -166,6 +170,10 @@ func _change_flag(flag: String, value: bool) -> void:
 	GameEvents.publish(GameEvent.FLAG_CHANGED, {"flag": flag, "value": value})
 
 
+func _leads_away(object: Dictionary) -> bool:
+	return object.get("to") != null
+
+
 ## Retorna `false` se o objeto já estava no estado.
 func _change_object(object: Dictionary, state: String) -> bool:
 	if not _objects.set_state(object, state):
@@ -183,7 +191,7 @@ func _get_pages(object: Dictionary, is_new: bool, has_changed: bool) -> Array:
 			return object.pages if is_new and has_changed else [object.empty_text]
 		"campfire":
 			return object.pages if has_changed else [object.rest_text]
-		"door", "lever":
+		"door", "exit", "lever":
 			return object.pages if has_changed else []
 	return object.pages
 

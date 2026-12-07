@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
+
+[node name="DoorHouse" type="Node2D"]
+script = ExtResource("1_look")
+reach = 20.0
+height = 40.0
+casts_shadow = false

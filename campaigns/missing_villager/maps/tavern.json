@@ -1,0 +1,14 @@
+{
+  "id": "tavern",
+  "name": "Taverna do Carvalho",
+  "scene": "tavern",
+  "entities": [
+    {
+      "kind": "exit",
+      "id": "tavern_exit",
+      "name": "Saída",
+      "spot": "exit",
+      "to": {"map": "village", "entry": "tavern"}
+    }
+  ]
+}

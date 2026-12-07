@@ -8,8 +8,8 @@ Autoria de Pixel Frog: <https://pixelfrog-assets.itch.io/tiny-swords>. São arqu
 do pacote ("Update 010"), que o autor distribui como `TS_old version_CC0 Licensed`.
 
 Alterações: nomes dos arquivos, recorte das molduras, cerca e portão montados com as estacas da
-ponte, versões em cinza da fita e da placa, que
-recebem a cor de cada jogador, e placa selecionada com os cantos do ponteiro. `ui/village.png` é uma
+ponte, entrada da caverna feita com a mina de ouro sem o ouro, versões em cinza da fita e da placa,
+que recebem a cor de cada jogador, e placa selecionada com os cantos do ponteiro. `ui/village.png` é uma
 imagem da vila do jogo.
 
 A página do autor não abriu na rede em que a arte foi preparada. As imagens vieram de
@@ -138,27 +138,85 @@ recortado de `hair/afro/adult`.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
 
-## LPC Revised (`world/objects/` e `world/interior/`)
+## LPC Revised (`world/`)
 
 Objetos, móveis, pisos e paredes do repositório <https://github.com/ElizaWy/LPC>, sob
 [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt), que exige citar os autores. Alterações:
 recorte, cores aproximadas das da Tiny Swords, contorno escuro e sombras retiradas. A haste da
 alavanca foi desenhada para o projeto.
 
+- `Objects/Furniture/Barrel` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Objects/Furniture/Beds/Beds, Single B` (OGA-BY 3.0): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-upholstery>
+- `Objects/Furniture/Cabinet` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
 - `Objects/Furniture/Chest` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Objects/Furniture/Countertop` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Objects/Furniture/Crate` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Furniture/Dresser` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
 - `Objects/Furniture/End Table` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Furniture/Fireplace` (OGA-BY 3.0): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Objects/Furniture/Lighting, Floor` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
+- `Objects/Furniture/Rugs/Diamond Rug, tiling` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Furniture/Rugs/Swirling Vine Rug` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Furniture/Seating/Chair, Dining A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-upholstery>
+- `Objects/Furniture/Smithing/Anvils` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Smithing/Bellows` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
 - `Objects/Furniture/Smithing/Coal Piles` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Smithing/Forge A` (OGA-BY 3.0): BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Smithing/Grindstone` (OGA-BY 3.0): BlueCarrot16.
   <https://opengameart.org/content/lpc-blacksmith>
 - `Objects/Furniture/Smithing/Workbench, Smith` (OGA-BY 3.0): BlueCarrot16.
   <https://opengameart.org/content/lpc-blacksmith>
 - `Objects/Furniture/Stone Slab` (OGA-BY 3.0): BlueCarrot16.
   <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Furniture/Table, Rough Wood` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-dungeon-elements>
+- `Objects/Furniture/Table, Workshop` (OGA-BY 3.0): BlueCarrot16.
+  <https://opengameart.org/content/lpc-woodshop>
+- `Objects/Furniture/Wolf Stone` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
 - `Objects/Small Items/Baskets A` (OGA-BY 3.0): BlueCarrot16, Eliza Wyatt (DeathsDarling).
   <https://opengameart.org/content/lpc-tailor>
 - `Objects/Small Items/Boxes` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Objects/Small Items/Buckets` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Objects/Small Items/Dishes A` (OGA-BY 3.0 (Original art CC0)): Richard Kettering (Jetrel), BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/rpg-item-set>
+  <https://opengameart.org/content/lpc-meals>
 - `Objects/Small Items/Fire, Camp` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
   <https://opengameart.org/content/lpc-dungeon-elements>
+- `Objects/Small Items/Fire, Fireplace` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-fireplace>
+- `Objects/Small Items/Food/Bread A` (OGA-BY 3.0 (Original art CC0)): Richard Kettering (Jetrel), BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/rpg-item-set>
+  <https://opengameart.org/content/lpc-meals>
+  <https://opengameart.org/content/lpc-food>
+- `Objects/Small Items/Food/Cheese A` (OGA-BY 3.0 (Original art CC0)): Thekingphoenix, BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <http://opengameart.org/content/icons-food>
+  <https://opengameart.org/content/lpc-food>
+- `Objects/Small Items/Food/Meals` (OGA-BY 3.0): BlueCarrot16, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-meals>
+- `Objects/Small Items/Hay & Straw` (OGA-BY 3.0): Lanea Zimmerman (Sharm).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Objects/Small Items/Kitchen Clutter A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Hyptosis, Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
+  <https://opengameart.org/content/mage-city-arcanos>
+- `Objects/Small Items/Lighting, Table` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
 - `Objects/Small Items/Loose Paper` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
 - `Objects/Small Items/Lumber` (OGA-BY 3.0): BlueCarrot16.
   <https://opengameart.org/content/lpc-woodshop>
@@ -166,7 +224,35 @@ alavanca foi desenhada para o projeto.
   <https://opengameart.org/content/lpc-dungeon-elements>
 - `Objects/Small Items/Tools, Smithing` (OGA-BY 3.0): BlueCarrot16.
   <https://opengameart.org/content/lpc-blacksmith>
+- `Objects/Wall Items/Lighting, Wall` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Objects/Wall Items/Paintings, Landscape` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
 - `Structure/Doors/32x48px Doors/12 Panel Door A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
   <https://opengameart.org/content/lpc-animated-doors>
-- `Structure/Doors/32x48px Doors/Barred Prison Door A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
-  <https://opengameart.org/content/lpc-animated-doors>
+- `Structure/Floor/Gritty Dirt` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-dungeon-elements>
+- `Structure/Floor/Herringbone A` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Structure/Floor/Wood Floor A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Structure/Misc/Prison A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-dungeon-elements>
+- `Structure/Pillars/Stone Pillar A` (OGA-BY 3.0): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
+- `Structure/Signs/Sign Backgrounds A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Structure/Signs/Sign Icons A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+- `Structure/Wall Borders/Textured Wood Border` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Structure/Walls/Adobe Stucco Wall` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-adobe-building-set>
+- `Structure/Walls/Half-Wall Paneling A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
+- `Structure/Walls/Jagged Stone Walls` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-interior-castle-tiles>
+- `Structure/Windows/Ornamental Windows A` (OGA-BY 3.0): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling).
+  <https://opengameart.org/content/lpc-modified-base-tiles>
+- `Terrain/Rocks, Grasslands` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling).
+- `Terrain/mushrooms` (OGA-BY 3.0): Eliza Wyatt (DeathsDarling), Hyptosis.
+  <https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis>

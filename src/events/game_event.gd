@@ -23,6 +23,7 @@ const QUEST_FAILED := "quest_failed"
 const JOURNAL_ENTRY_ADDED := "journal_entry_added"
 
 # Pedidos. O nome sempre termina em `_requested`.
+const EXIT_REQUESTED := "exit_requested"
 const TRAVEL_REQUESTED := "travel_requested"
 const DIALOGUE_REQUESTED := "dialogue_requested"
 const READING_REQUESTED := "reading_requested"
@@ -54,6 +55,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	QUEST_COMPLETED: {"quest": TYPE_STRING},
 	QUEST_FAILED: {"quest": TYPE_STRING},
 	JOURNAL_ENTRY_ADDED: {"text": TYPE_STRING},
+	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	READING_REQUESTED: {

@@ -112,11 +112,10 @@ func _check_map(map: Dictionary, path: String) -> void:
 			_check_reference("npcs", entity.npc, entity_path)
 			continue
 		_check_object(entity, entity_path)
-		if entity.kind == "door":
-			if entity.to != null:
-				_check_place(entity.to, entity_path)
-			elif entity.locked == null:
-				_report(entity_path, "uma porta sem 'to' precisa de 'locked'")
+		if entity.get("to") != null:
+			_check_place(entity.to, entity_path)
+		elif entity.kind == "door" and entity.locked == null:
+			_report(entity_path, "uma porta sem 'to' precisa de 'locked'")
 
 
 func _check_object(object: Dictionary, path: String) -> void:

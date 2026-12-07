@@ -16,6 +16,8 @@ const _SHAKE_STEP := 0.04
 @export var reach := 16.0
 ## Ponto a partir do qual a distância é medida.
 @export var reach_center := Vector2.ZERO
+## Usado por quem pisa nele, em vez de por um botão.
+@export var is_walk_in := false
 ## Altura do desenho, para o cadeado ficar acima dele.
 @export var height := 32.0
 @export var casts_shadow := true

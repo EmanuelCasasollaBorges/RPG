@@ -1,0 +1,5891 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://src/world/tilesets/village_tileset.tres" id="2_tiles"]
+[ext_resource type="Shader" path="res://src/world/effects/water.gdshader" id="5_water"]
+[ext_resource type="Script" path="res://src/world/light/cast_shadows.gd" id="3_shadows"]
+[ext_resource type="PackedScene" path="res://src/world/props/cave_mouth.tscn" id="p_cave_mouth"]
+[ext_resource type="PackedScene" path="res://src/world/props/tree.tscn" id="p_tree"]
+[ext_resource type="PackedScene" path="res://src/world/props/stone.tscn" id="p_stone"]
+[ext_resource type="PackedScene" path="res://src/world/props/water_rock_1.tscn" id="p_water_rock_1"]
+[ext_resource type="PackedScene" path="res://src/world/props/water_rock_2.tscn" id="p_water_rock_2"]
+[ext_resource type="PackedScene" path="res://src/world/props/water_rock_3.tscn" id="p_water_rock_3"]
+[ext_resource type="PackedScene" path="res://src/world/props/water_rock_4.tscn" id="p_water_rock_4"]
+[ext_resource type="Material" path="res://src/world/effects/sway.tres" id="6_sway"]
+[ext_resource type="Texture2D" path="res://assets/world/grass_large.png" id="t_grass_large"]
+[ext_resource type="Texture2D" path="res://assets/world/mushroom_small.png" id="t_mushroom_small"]
+[ext_resource type="Texture2D" path="res://assets/world/grass_small.png" id="t_grass_small"]
+[ext_resource type="Texture2D" path="res://assets/world/bush_small.png" id="t_bush_small"]
+[ext_resource type="Texture2D" path="res://assets/world/bush.png" id="t_bush"]
+[ext_resource type="Texture2D" path="res://assets/world/stone_small.png" id="t_stone_small"]
+[ext_resource type="Texture2D" path="res://assets/world/mushroom.png" id="t_mushroom"]
+[ext_resource type="Texture2D" path="res://assets/world/stone.png" id="t_stone"]
+[ext_resource type="Shader" path="res://src/world/effects/clouds.gdshader" id="7_clouds"]
+[ext_resource type="Script" path="res://src/world/light/map_light.gd" id="4_light"]
+[ext_resource type="Script" path="res://src/world/game_map.gd" id="1_map"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("5_water")
+
+[sub_resource type="FastNoiseLite" id="noise"]
+seed = 5
+frequency = 0.012
+
+[sub_resource type="NoiseTexture2D" id="noise_texture"]
+width = 256
+height = 256
+noise = SubResource("noise")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="clouds"]
+shader = ExtResource("7_clouds")
+shader_parameter/cloud_noise = SubResource("noise_texture")
+
+[node name="Forest" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_map")
+
+[node name="Water" type="ColorRect" parent="."]
+z_index = -3
+material = SubResource("water")
+offset_top = -32.0
+offset_right = 1920.0
+offset_bottom = 1312.0
+mouse_filter = 2
+
+[node name="Foam" type="TileMapLayer" parent="Water"]
+tile_map_data = PackedByteArray("AAALAAAAAgAAAAAAAAAPAAAAAgAAAAAAAAAKAAEAAgAAAAAAAAALAAEAAgAAAAAAAAAPAAEAAgAAAAAAAAAKAAIAAgAAAAAAAAAOAAIAAgAAAAAAAAAPAAIAAgAAAAAAAAAKAAMAAgAAAAAAAAAOAAMAAgAAAAAAAAAKAAQAAgAAAAAAAAAOAAQAAgAAAAAAAAAKAAUAAgAAAAAAAAAOAAUAAgAAAAAAAAAKAAYAAgAAAAAAAAAOAAYAAgAAAAAAAAAPAAYAAgAAAAAAAAAKAAcAAgAAAAAAAAALAAcAAgAAAAAAAAAPAAcAAgAAAAAAAAALAAgAAgAAAAAAAAAPAAgAAgAAAAAAAAALAAkAAgAAAAAAAAAPAAkAAgAAAAAAAAALAAoAAgAAAAAAAAAPAAoAAgAAAAAAAAALAAsAAgAAAAAAAAAPAAsAAgAAAAAAAAAKAAwAAgAAAAAAAAALAAwAAgAAAAAAAAAPAAwAAgAAAAAAAAAKAA0AAgAAAAAAAAAOAA0AAgAAAAAAAAAPAA0AAgAAAAAAAAAJAA4AAgAAAAAAAAAKAA4AAgAAAAAAAAAOAA4AAgAAAAAAAAAJAA8AAgAAAAAAAAANAA8AAgAAAAAAAAAOAA8AAgAAAAAAAAAIABAAAgAAAAAAAAAJABAAAgAAAAAAAAANABAAAgAAAAAAAAAIABEAAgAAAAAAAAANABEAAgAAAAAAAAAIABIAAgAAAAAAAAANABIAAgAAAAAAAAAIABMAAgAAAAAAAAAMABMAAgAAAAAAAAANABMAAgAAAAAAAAAIABQAAgAAAAAAAAAMABQAAgAAAAAAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -2
+position = Vector2(0, -32)
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAABAAAAAAABAAEAAAACAAAAAAABAAEAAAADAAAAAAABAAEAAAAEAAAAAAABAAEAAAAFAAAAAAABAAEAAAAGAAAAAAABAAEAAAAHAAAAAAABAAEAAAAIAAAAAAABAAEAAAAJAAAAAAABAAEAAAAKAAAAAAABAAEAAAALAAAAAAACAAEAAAAPAAAAAAAAAAEAAAAQAAAAAAABAAEAAAARAAAAAAABAAEAAAASAAAAAAABAAEAAAATAAAAAAABAAEAAAAUAAAAAAABAAEAAAAVAAAAAAABAAEAAAAWAAAAAAABAAEAAAAXAAAAAAABAAEAAAAYAAAAAAABAAEAAAAZAAAAAAABAAEAAAAaAAAAAAABAAEAAAAbAAAAAAABAAEAAAAcAAAAAAABAAEAAAAdAAAAAAABAAEAAAAAAAEAAAABAAEAAAABAAEAAAABAAEAAAACAAEAAAABAAEAAAADAAEAAAABAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAABAAEAAAAHAAEAAAABAAEAAAAIAAEAAAABAAEAAAAJAAEAAAABAAEAAAAKAAEAAAABAAEAAAALAAEAAAACAAIAAAAPAAEAAAAAAAEAAAAQAAEAAAABAAEAAAARAAEAAAABAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAABAAEAAAAVAAEAAAABAAEAAAAWAAEAAAABAAEAAAAXAAEAAAABAAEAAAAYAAEAAAABAAEAAAAZAAEAAAABAAEAAAAaAAEAAAABAAEAAAAbAAEAAAABAAEAAAAcAAEAAAABAAEAAAAdAAEAAAABAAEAAAAAAAIAAAABAAEAAAABAAIAAAABAAEAAAACAAIAAAABAAEAAAADAAIAAAABAAEAAAAEAAIAAAABAAEAAAAFAAIAAAABAAEAAAAGAAIAAAABAAEAAAAHAAIAAAABAAEAAAAIAAIAAAABAAEAAAAJAAIAAAABAAEAAAAKAAIAAAACAAEAAAAOAAIAAAAAAAAAAAAPAAIAAAABAAEAAAAQAAIAAAABAAEAAAARAAIAAAABAAEAAAASAAIAAAABAAEAAAATAAIAAAABAAEAAAAUAAIAAAABAAEAAAAVAAIAAAABAAEAAAAWAAIAAAABAAEAAAAXAAIAAAABAAEAAAAYAAIAAAABAAEAAAAZAAIAAAABAAEAAAAaAAIAAAABAAEAAAAbAAIAAAABAAEAAAAcAAIAAAABAAEAAAAdAAIAAAABAAEAAAAAAAMAAAABAAEAAAABAAMAAAABAAEAAAACAAMAAAABAAEAAAADAAMAAAABAAEAAAAEAAMAAAABAAEAAAAFAAMAAAABAAEAAAAGAAMAAAABAAEAAAAHAAMAAAABAAEAAAAIAAMAAAABAAEAAAAJAAMAAAABAAEAAAAKAAMAAAACAAEAAAAOAAMAAAAAAAEAAAAPAAMAAAABAAEAAAAQAAMAAAABAAEAAAARAAMAAAABAAEAAAASAAMAAAABAAEAAAATAAMAAAABAAEAAAAUAAMAAAABAAEAAAAVAAMAAAABAAEAAAAWAAMAAAABAAEAAAAXAAMAAAABAAEAAAAYAAMAAAABAAEAAAAZAAMAAAABAAEAAAAaAAMAAAABAAEAAAAbAAMAAAABAAEAAAAcAAMAAAABAAEAAAAdAAMAAAABAAEAAAAAAAQAAAABAAEAAAABAAQAAAABAAEAAAACAAQAAAABAAEAAAADAAQAAAABAAEAAAAEAAQAAAABAAEAAAAFAAQAAAABAAEAAAAGAAQAAAABAAEAAAAHAAQAAAABAAEAAAAIAAQAAAABAAEAAAAJAAQAAAABAAEAAAAKAAQAAAACAAEAAAAOAAQAAAAAAAEAAAAPAAQAAAABAAEAAAAQAAQAAAABAAEAAAARAAQAAAABAAEAAAASAAQAAAABAAEAAAATAAQAAAABAAEAAAAUAAQAAAABAAEAAAAVAAQAAAABAAEAAAAWAAQAAAABAAEAAAAXAAQAAAABAAEAAAAYAAQAAAABAAEAAAAZAAQAAAABAAEAAAAaAAQAAAABAAEAAAAbAAQAAAABAAEAAAAcAAQAAAABAAEAAAAdAAQAAAABAAEAAAAAAAUAAAABAAEAAAABAAUAAAABAAEAAAACAAUAAAABAAEAAAADAAUAAAABAAEAAAAEAAUAAAABAAEAAAAFAAUAAAABAAEAAAAGAAUAAAABAAEAAAAHAAUAAAABAAEAAAAIAAUAAAABAAEAAAAJAAUAAAABAAEAAAAKAAUAAAACAAEAAAAOAAUAAAAAAAEAAAAPAAUAAAABAAEAAAAQAAUAAAABAAEAAAARAAUAAAABAAEAAAASAAUAAAABAAEAAAATAAUAAAABAAEAAAAUAAUAAAABAAEAAAAVAAUAAAABAAEAAAAWAAUAAAABAAEAAAAXAAUAAAABAAEAAAAYAAUAAAABAAEAAAAZAAUAAAABAAEAAAAaAAUAAAABAAEAAAAbAAUAAAABAAEAAAAcAAUAAAABAAEAAAAdAAUAAAABAAEAAAAAAAYAAAABAAEAAAABAAYAAAABAAEAAAACAAYAAAABAAEAAAADAAYAAAABAAEAAAAEAAYAAAABAAEAAAAFAAYAAAABAAEAAAAGAAYAAAABAAEAAAAHAAYAAAABAAEAAAAIAAYAAAABAAEAAAAJAAYAAAABAAEAAAAKAAYAAAACAAEAAAAOAAYAAAAAAAIAAAAPAAYAAAABAAEAAAAQAAYAAAABAAEAAAARAAYAAAABAAEAAAASAAYAAAABAAEAAAATAAYAAAABAAEAAAAUAAYAAAABAAEAAAAVAAYAAAABAAEAAAAWAAYAAAABAAEAAAAXAAYAAAABAAEAAAAYAAYAAAABAAEAAAAZAAYAAAABAAEAAAAaAAYAAAABAAEAAAAbAAYAAAABAAEAAAAcAAYAAAABAAEAAAAdAAYAAAABAAEAAAAAAAcAAAABAAEAAAABAAcAAAABAAEAAAACAAcAAAABAAEAAAADAAcAAAABAAEAAAAEAAcAAAABAAEAAAAFAAcAAAABAAEAAAAGAAcAAAABAAEAAAAHAAcAAAABAAEAAAAIAAcAAAABAAEAAAAJAAcAAAABAAEAAAAKAAcAAAABAAEAAAALAAcAAAACAAAAAAAPAAcAAAAAAAEAAAAQAAcAAAABAAEAAAARAAcAAAABAAEAAAASAAcAAAABAAEAAAATAAcAAAABAAEAAAAUAAcAAAABAAEAAAAVAAcAAAABAAEAAAAWAAcAAAABAAEAAAAXAAcAAAABAAEAAAAYAAcAAAABAAEAAAAZAAcAAAABAAEAAAAaAAcAAAABAAEAAAAbAAcAAAABAAEAAAAcAAcAAAABAAEAAAAdAAcAAAABAAEAAAAAAAgAAAABAAEAAAABAAgAAAABAAEAAAACAAgAAAABAAEAAAADAAgAAAABAAEAAAAEAAgAAAABAAEAAAAFAAgAAAABAAEAAAAGAAgAAAABAAEAAAAHAAgAAAABAAEAAAAIAAgAAAABAAEAAAAJAAgAAAABAAEAAAAKAAgAAAABAAEAAAALAAgAAAACAAEAAAAPAAgAAAAAAAEAAAAQAAgAAAABAAEAAAARAAgAAAABAAEAAAASAAgAAAABAAEAAAATAAgAAAABAAEAAAAUAAgAAAABAAEAAAAVAAgAAAABAAEAAAAWAAgAAAABAAEAAAAXAAgAAAABAAEAAAAYAAgAAAABAAEAAAAZAAgAAAABAAEAAAAaAAgAAAABAAEAAAAbAAgAAAABAAEAAAAcAAgAAAABAAEAAAAdAAgAAAABAAEAAAAAAAkAAAABAAEAAAABAAkAAAABAAEAAAACAAkAAAABAAEAAAADAAkAAAABAAEAAAAEAAkAAAABAAEAAAAFAAkAAAABAAEAAAAGAAkAAAABAAEAAAAHAAkAAAABAAEAAAAIAAkAAAABAAEAAAAJAAkAAAABAAEAAAAKAAkAAAABAAEAAAALAAkAAAACAAEAAAAPAAkAAAAAAAEAAAAQAAkAAAABAAEAAAARAAkAAAABAAEAAAASAAkAAAABAAEAAAATAAkAAAABAAEAAAAUAAkAAAABAAEAAAAVAAkAAAABAAEAAAAWAAkAAAABAAEAAAAXAAkAAAABAAEAAAAYAAkAAAABAAEAAAAZAAkAAAABAAEAAAAaAAkAAAABAAEAAAAbAAkAAAABAAEAAAAcAAkAAAABAAEAAAAdAAkAAAABAAEAAAAAAAoAAAABAAEAAAABAAoAAAABAAEAAAACAAoAAAABAAEAAAADAAoAAAABAAEAAAAEAAoAAAABAAEAAAAFAAoAAAABAAEAAAAGAAoAAAABAAEAAAAHAAoAAAABAAEAAAAIAAoAAAABAAEAAAAJAAoAAAABAAEAAAAKAAoAAAABAAEAAAALAAoAAAACAAEAAAAPAAoAAAAAAAEAAAAQAAoAAAABAAEAAAARAAoAAAABAAEAAAASAAoAAAABAAEAAAATAAoAAAABAAEAAAAUAAoAAAABAAEAAAAVAAoAAAABAAEAAAAWAAoAAAABAAEAAAAXAAoAAAABAAEAAAAYAAoAAAABAAEAAAAZAAoAAAABAAEAAAAaAAoAAAABAAEAAAAbAAoAAAABAAEAAAAcAAoAAAABAAEAAAAdAAoAAAABAAEAAAAAAAsAAAABAAEAAAABAAsAAAABAAEAAAACAAsAAAABAAEAAAADAAsAAAABAAEAAAAEAAsAAAABAAEAAAAFAAsAAAABAAEAAAAGAAsAAAABAAEAAAAHAAsAAAABAAEAAAAIAAsAAAABAAEAAAAJAAsAAAABAAEAAAAKAAsAAAABAAEAAAALAAsAAAACAAEAAAAPAAsAAAAAAAEAAAAQAAsAAAABAAEAAAARAAsAAAABAAEAAAASAAsAAAABAAEAAAATAAsAAAABAAEAAAAUAAsAAAABAAEAAAAVAAsAAAABAAEAAAAWAAsAAAABAAEAAAAXAAsAAAABAAEAAAAYAAsAAAABAAEAAAAZAAsAAAABAAEAAAAaAAsAAAABAAEAAAAbAAsAAAABAAEAAAAcAAsAAAABAAEAAAAdAAsAAAABAAEAAAAAAAwAAAABAAEAAAABAAwAAAABAAEAAAACAAwAAAABAAEAAAADAAwAAAABAAEAAAAEAAwAAAABAAEAAAAFAAwAAAABAAEAAAAGAAwAAAABAAEAAAAHAAwAAAABAAEAAAAIAAwAAAABAAEAAAAJAAwAAAABAAEAAAAKAAwAAAABAAEAAAALAAwAAAACAAIAAAAPAAwAAAAAAAEAAAAQAAwAAAABAAEAAAARAAwAAAABAAEAAAASAAwAAAABAAEAAAATAAwAAAABAAEAAAAUAAwAAAABAAEAAAAVAAwAAAABAAEAAAAWAAwAAAABAAEAAAAXAAwAAAABAAEAAAAYAAwAAAABAAEAAAAZAAwAAAABAAEAAAAaAAwAAAABAAEAAAAbAAwAAAABAAEAAAAcAAwAAAABAAEAAAAdAAwAAAABAAEAAAAAAA0AAAABAAEAAAABAA0AAAABAAEAAAACAA0AAAABAAEAAAADAA0AAAABAAEAAAAEAA0AAAABAAEAAAAFAA0AAAABAAEAAAAGAA0AAAABAAEAAAAHAA0AAAABAAEAAAAIAA0AAAABAAEAAAAJAA0AAAABAAEAAAAKAA0AAAACAAEAAAAOAA0AAAAAAAAAAAAPAA0AAAABAAEAAAAQAA0AAAABAAEAAAARAA0AAAABAAEAAAASAA0AAAABAAEAAAATAA0AAAABAAEAAAAUAA0AAAABAAEAAAAVAA0AAAABAAEAAAAWAA0AAAABAAEAAAAXAA0AAAABAAEAAAAYAA0AAAABAAEAAAAZAA0AAAABAAEAAAAaAA0AAAABAAEAAAAbAA0AAAABAAEAAAAcAA0AAAABAAEAAAAdAA0AAAABAAEAAAAAAA4AAAABAAEAAAABAA4AAAABAAEAAAACAA4AAAABAAEAAAADAA4AAAABAAEAAAAEAA4AAAABAAEAAAAFAA4AAAABAAEAAAAGAA4AAAABAAEAAAAHAA4AAAABAAEAAAAIAA4AAAABAAEAAAAJAA4AAAABAAEAAAAKAA4AAAACAAIAAAAOAA4AAAAAAAEAAAAPAA4AAAABAAEAAAAQAA4AAAABAAEAAAARAA4AAAABAAEAAAASAA4AAAABAAEAAAATAA4AAAABAAEAAAAUAA4AAAABAAEAAAAVAA4AAAABAAEAAAAWAA4AAAABAAEAAAAXAA4AAAABAAEAAAAYAA4AAAABAAEAAAAZAA4AAAABAAEAAAAaAA4AAAABAAEAAAAbAA4AAAABAAEAAAAcAA4AAAABAAEAAAAdAA4AAAABAAEAAAAAAA8AAAABAAEAAAABAA8AAAABAAEAAAACAA8AAAABAAEAAAADAA8AAAABAAEAAAAEAA8AAAABAAEAAAAFAA8AAAABAAEAAAAGAA8AAAABAAEAAAAHAA8AAAABAAEAAAAIAA8AAAABAAEAAAAJAA8AAAACAAEAAAANAA8AAAAAAAAAAAAOAA8AAAABAAEAAAAPAA8AAAABAAEAAAAQAA8AAAABAAEAAAARAA8AAAABAAEAAAASAA8AAAABAAEAAAATAA8AAAABAAEAAAAUAA8AAAABAAEAAAAVAA8AAAABAAEAAAAWAA8AAAABAAEAAAAXAA8AAAABAAEAAAAYAA8AAAABAAEAAAAZAA8AAAABAAEAAAAaAA8AAAABAAEAAAAbAA8AAAABAAEAAAAcAA8AAAABAAEAAAAdAA8AAAABAAEAAAAAABAAAAABAAEAAAABABAAAAABAAEAAAACABAAAAABAAEAAAADABAAAAABAAEAAAAEABAAAAABAAEAAAAFABAAAAABAAEAAAAGABAAAAABAAEAAAAHABAAAAABAAEAAAAIABAAAAABAAEAAAAJABAAAAACAAIAAAANABAAAAAAAAEAAAAOABAAAAABAAEAAAAPABAAAAABAAEAAAAQABAAAAABAAEAAAARABAAAAABAAEAAAASABAAAAABAAEAAAATABAAAAABAAEAAAAUABAAAAABAAEAAAAVABAAAAABAAEAAAAWABAAAAABAAEAAAAXABAAAAABAAEAAAAYABAAAAABAAEAAAAZABAAAAABAAEAAAAaABAAAAABAAEAAAAbABAAAAABAAEAAAAcABAAAAABAAEAAAAdABAAAAABAAEAAAAAABEAAAABAAEAAAABABEAAAABAAEAAAACABEAAAABAAEAAAADABEAAAABAAEAAAAEABEAAAABAAEAAAAFABEAAAABAAEAAAAGABEAAAABAAEAAAAHABEAAAABAAEAAAAIABEAAAACAAEAAAANABEAAAAAAAEAAAAOABEAAAABAAEAAAAPABEAAAABAAEAAAAQABEAAAABAAEAAAARABEAAAABAAEAAAASABEAAAABAAEAAAATABEAAAABAAEAAAAUABEAAAABAAEAAAAVABEAAAABAAEAAAAWABEAAAABAAEAAAAXABEAAAABAAEAAAAYABEAAAABAAEAAAAZABEAAAABAAEAAAAaABEAAAABAAEAAAAbABEAAAABAAEAAAAcABEAAAABAAEAAAAdABEAAAABAAEAAAAAABIAAAABAAEAAAABABIAAAABAAEAAAACABIAAAABAAEAAAADABIAAAABAAEAAAAEABIAAAABAAEAAAAFABIAAAABAAEAAAAGABIAAAABAAEAAAAHABIAAAABAAEAAAAIABIAAAACAAEAAAANABIAAAAAAAEAAAAOABIAAAABAAEAAAAPABIAAAABAAEAAAAQABIAAAABAAEAAAARABIAAAABAAEAAAASABIAAAABAAEAAAATABIAAAABAAEAAAAUABIAAAABAAEAAAAVABIAAAABAAEAAAAWABIAAAABAAEAAAAXABIAAAABAAEAAAAYABIAAAABAAEAAAAZABIAAAABAAEAAAAaABIAAAABAAEAAAAbABIAAAABAAEAAAAcABIAAAABAAEAAAAdABIAAAABAAEAAAAAABMAAAABAAEAAAABABMAAAABAAEAAAACABMAAAABAAEAAAADABMAAAABAAEAAAAEABMAAAABAAEAAAAFABMAAAABAAEAAAAGABMAAAABAAEAAAAHABMAAAABAAEAAAAIABMAAAACAAEAAAAMABMAAAAAAAAAAAANABMAAAABAAEAAAAOABMAAAABAAEAAAAPABMAAAABAAEAAAAQABMAAAABAAEAAAARABMAAAABAAEAAAASABMAAAABAAEAAAATABMAAAABAAEAAAAUABMAAAABAAEAAAAVABMAAAABAAEAAAAWABMAAAABAAEAAAAXABMAAAABAAEAAAAYABMAAAABAAEAAAAZABMAAAABAAEAAAAaABMAAAABAAEAAAAbABMAAAABAAEAAAAcABMAAAABAAEAAAAdABMAAAABAAEAAAAAABQAAAABAAEAAAABABQAAAABAAEAAAACABQAAAABAAEAAAADABQAAAABAAEAAAAEABQAAAABAAEAAAAFABQAAAABAAEAAAAGABQAAAABAAEAAAAHABQAAAABAAEAAAAIABQAAAACAAEAAAAMABQAAAAAAAEAAAANABQAAAABAAEAAAAOABQAAAABAAEAAAAPABQAAAABAAEAAAAQABQAAAABAAEAAAARABQAAAABAAEAAAASABQAAAABAAEAAAATABQAAAABAAEAAAAUABQAAAABAAEAAAAVABQAAAABAAEAAAAWABQAAAABAAEAAAAXABQAAAABAAEAAAAYABQAAAABAAEAAAAZABQAAAABAAEAAAAaABQAAAABAAEAAAAbABQAAAABAAEAAAAcABQAAAABAAEAAAAdABQAAAABAAEAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="Paths" type="TileMapLayer" parent="Ground"]
+modulate = Color(0.83, 0.72, 0.68, 1)
+tile_map_data = PackedByteArray("AAAWAAUAAAAIAAAAAAAWAAYAAAAIAAEAAAAWAAcAAAAIAAEAAAAWAAgAAAAIAAEAAAAWAAkAAAAIAAEAAAAAAAoAAAAGAAMAAAABAAoAAAAGAAMAAAACAAoAAAAGAAMAAAADAAoAAAAGAAMAAAAEAAoAAAAGAAMAAAAFAAoAAAAGAAMAAAAGAAoAAAAGAAMAAAAHAAoAAAAGAAMAAAAIAAoAAAAGAAMAAAAJAAoAAAAGAAMAAAAKAAoAAAAGAAMAAAALAAoAAAAGAAMAAAAPAAoAAAAGAAMAAAAQAAoAAAAGAAMAAAARAAoAAAAGAAMAAAASAAoAAAAGAAMAAAATAAoAAAAGAAMAAAAUAAoAAAAGAAMAAAAVAAoAAAAGAAAAAAAWAAoAAAAHAAIAAAAVAAsAAAAIAAEAAAAVAAwAAAAIAAEAAAAVAA0AAAAIAAEAAAASAA4AAAAFAAAAAAATAA4AAAAGAAAAAAAUAA4AAAAGAAAAAAAVAA4AAAAGAAEAAAAWAA4AAAAGAAAAAAAXAA4AAAAHAAAAAAASAA8AAAAFAAEAAAATAA8AAAAGAAEAAAAUAA8AAAAGAAEAAAAVAA8AAAAGAAEAAAAWAA8AAAAGAAEAAAAXAA8AAAAHAAEAAAASABAAAAAFAAIAAAATABAAAAAGAAIAAAAUABAAAAAGAAIAAAAVABAAAAAGAAIAAAAWABAAAAAGAAIAAAAXABAAAAAHAAIAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="CliffShadows" type="TileMapLayer" parent="Ground"]
+tile_map_data = PackedByteArray("AAARAAQAAwAAAAAAAAASAAQAAwAAAAAAAAATAAQAAwAAAAAAAAAUAAQAAwAAAAAAAAAVAAQAAwAAAAAAAAAWAAQAAwAAAAAAAAAXAAQAAwAAAAAAAAAYAAQAAwAAAAAAAAAZAAQAAwAAAAAAAAAaAAQAAwAAAAAAAAAbAAQAAwAAAAAAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="Cliffs" type="TileMapLayer" parent="Ground"]
+tile_map_data = PackedByteArray("AAARAAAAAQAAAAEAAAASAAAAAQABAAEAAAATAAAAAQABAAEAAAAUAAAAAQABAAEAAAAVAAAAAQABAAEAAAAWAAAAAQABAAEAAAAXAAAAAQABAAEAAAAYAAAAAQABAAEAAAAZAAAAAQABAAEAAAAaAAAAAQABAAEAAAAbAAAAAQACAAEAAAARAAEAAQAAAAEAAAASAAEAAQABAAEAAAATAAEAAQABAAEAAAAUAAEAAQABAAEAAAAVAAEAAQABAAEAAAAWAAEAAQABAAEAAAAXAAEAAQABAAEAAAAYAAEAAQABAAEAAAAZAAEAAQABAAEAAAAaAAEAAQABAAEAAAAbAAEAAQACAAEAAAARAAIAAQAAAAEAAAASAAIAAQABAAEAAAATAAIAAQABAAEAAAAUAAIAAQABAAEAAAAVAAIAAQABAAEAAAAWAAIAAQABAAEAAAAXAAIAAQABAAEAAAAYAAIAAQABAAEAAAAZAAIAAQABAAEAAAAaAAIAAQABAAEAAAAbAAIAAQACAAEAAAARAAMAAQAAAAIAAAASAAMAAQABAAIAAAATAAMAAQABAAIAAAAUAAMAAQABAAIAAAAVAAMAAQABAAIAAAAWAAMAAQABAAIAAAAXAAMAAQABAAIAAAAYAAMAAQABAAIAAAAZAAMAAQABAAIAAAAaAAMAAQABAAIAAAAbAAMAAQACAAIAAAARAAQAAQAAAAMAAAASAAQAAQABAAMAAAATAAQAAQABAAMAAAAUAAQAAQABAAMAAAAVAAQAAQABAAMAAAAWAAQAAQABAAMAAAAXAAQAAQABAAMAAAAYAAQAAQABAAMAAAAZAAQAAQABAAMAAAAaAAQAAQABAAMAAAAbAAQAAQACAAMAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="HighGround" type="TileMapLayer" parent="Ground"]
+tile_map_data = PackedByteArray("AAARAAAAAAAAAAEAAAASAAAAAAABAAEAAAATAAAAAAABAAEAAAAUAAAAAAABAAEAAAAVAAAAAAABAAEAAAAWAAAAAAABAAEAAAAXAAAAAAABAAEAAAAYAAAAAAABAAEAAAAZAAAAAAABAAEAAAAaAAAAAAABAAEAAAAbAAAAAAACAAEAAAARAAEAAAAAAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAABAAEAAAAVAAEAAAABAAEAAAAWAAEAAAABAAEAAAAXAAEAAAABAAEAAAAYAAEAAAABAAEAAAAZAAEAAAABAAEAAAAaAAEAAAABAAEAAAAbAAEAAAACAAEAAAARAAIAAAAAAAEAAAASAAIAAAABAAEAAAATAAIAAAABAAEAAAAUAAIAAAABAAEAAAAVAAIAAAABAAEAAAAWAAIAAAABAAEAAAAXAAIAAAABAAEAAAAYAAIAAAABAAEAAAAZAAIAAAABAAEAAAAaAAIAAAABAAEAAAAbAAIAAAACAAEAAAARAAMAAAAAAAIAAAASAAMAAAABAAIAAAATAAMAAAABAAIAAAAUAAMAAAABAAIAAAAVAAMAAAABAAIAAAAWAAMAAAABAAIAAAAXAAMAAAABAAIAAAAYAAMAAAABAAIAAAAZAAMAAAABAAIAAAAaAAMAAAABAAIAAAAbAAMAAAACAAIAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="BridgeShadow" type="TileMapLayer" parent="Ground"]
+position = Vector2(0, 10)
+tile_map_data = PackedByteArray("AAAMAAoABAACAAMAAAANAAoABAACAAMAAAAOAAoABAACAAMAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="Bridge" type="TileMapLayer" parent="Ground"]
+tile_map_data = PackedByteArray("AAALAAoABAAAAAAAAAAMAAoABAABAAAAAAANAAoABAABAAAAAAAOAAoABAABAAAAAAAPAAoABAACAAAAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="Obstacles" type="TileMapLayer" parent="."]
+visible = false
+position = Vector2(0, -32)
+tile_map_data = PackedByteArray("AAAAAAAABQAAAAAAAAABAAAABQAAAAAAAAACAAAABQAAAAAAAAADAAAABQAAAAAAAAAEAAAABQAAAAAAAAAFAAAABQAAAAAAAAAGAAAABQAAAAAAAAAHAAAABQAAAAAAAAAIAAAABQAAAAAAAAAJAAAABQAAAAAAAAAKAAAABQAAAAAAAAALAAAABQAAAAAAAAAMAAAABQAAAAAAAAANAAAABQAAAAAAAAAOAAAABQAAAAAAAAAPAAAABQAAAAAAAAAQAAAABQAAAAAAAAARAAAABQAAAAAAAAASAAAABQAAAAAAAAATAAAABQAAAAAAAAAUAAAABQAAAAAAAAAVAAAABQAAAAAAAAAWAAAABQAAAAAAAAAXAAAABQAAAAAAAAAYAAAABQAAAAAAAAAZAAAABQAAAAAAAAAaAAAABQAAAAAAAAAbAAAABQAAAAAAAAAcAAAABQAAAAAAAAAdAAAABQAAAAAAAAAAAAEABQAAAAAAAAAMAAEABQAAAAAAAAANAAEABQAAAAAAAAAOAAEABQAAAAAAAAARAAEABQAAAAAAAAASAAEABQAAAAAAAAATAAEABQAAAAAAAAAUAAEABQAAAAAAAAAVAAEABQAAAAAAAAAWAAEABQAAAAAAAAAXAAEABQAAAAAAAAAYAAEABQAAAAAAAAAZAAEABQAAAAAAAAAaAAEABQAAAAAAAAAbAAEABQAAAAAAAAAdAAEABQAAAAAAAAAAAAIABQAAAAAAAAALAAIABQAAAAAAAAAMAAIABQAAAAAAAAANAAIABQAAAAAAAAARAAIABQAAAAAAAAASAAIABQAAAAAAAAATAAIABQAAAAAAAAAUAAIABQAAAAAAAAAVAAIABQAAAAAAAAAWAAIABQAAAAAAAAAXAAIABQAAAAAAAAAYAAIABQAAAAAAAAAZAAIABQAAAAAAAAAaAAIABQAAAAAAAAAbAAIABQAAAAAAAAAdAAIABQAAAAAAAAAAAAMABQAAAAAAAAALAAMABQAAAAAAAAAMAAMABQAAAAAAAAANAAMABQAAAAAAAAARAAMABQAAAAAAAAASAAMABQAAAAAAAAATAAMABQAAAAAAAAAUAAMABQAAAAAAAAAVAAMABQAAAAAAAAAWAAMABQAAAAAAAAAXAAMABQAAAAAAAAAYAAMABQAAAAAAAAAZAAMABQAAAAAAAAAaAAMABQAAAAAAAAAbAAMABQAAAAAAAAAdAAMABQAAAAAAAAAAAAQABQAAAAAAAAALAAQABQAAAAAAAAAMAAQABQAAAAAAAAANAAQABQAAAAAAAAARAAQABQAAAAAAAAASAAQABQAAAAAAAAATAAQABQAAAAAAAAAUAAQABQAAAAAAAAAVAAQABQAAAAAAAAAWAAQABQAAAAAAAAAXAAQABQAAAAAAAAAYAAQABQAAAAAAAAAZAAQABQAAAAAAAAAaAAQABQAAAAAAAAAbAAQABQAAAAAAAAAdAAQABQAAAAAAAAAAAAUABQAAAAAAAAALAAUABQAAAAAAAAAMAAUABQAAAAAAAAANAAUABQAAAAAAAAAdAAUABQAAAAAAAAAAAAYABQAAAAAAAAALAAYABQAAAAAAAAAMAAYABQAAAAAAAAANAAYABQAAAAAAAAAdAAYABQAAAAAAAAAAAAcABQAAAAAAAAAMAAcABQAAAAAAAAANAAcABQAAAAAAAAAOAAcABQAAAAAAAAAdAAcABQAAAAAAAAAAAAgABQAAAAAAAAAMAAgABQAAAAAAAAANAAgABQAAAAAAAAAOAAgABQAAAAAAAAAdAAgABQAAAAAAAAAAAAkABQAAAAAAAAAMAAkABQAAAAAAAAANAAkABQAAAAAAAAAOAAkABQAAAAAAAAAdAAkABQAAAAAAAAD//woABQAAAAAAAAAdAAoABQAAAAAAAAAAAAsABQAAAAAAAAAMAAsABQAAAAAAAAANAAsABQAAAAAAAAAOAAsABQAAAAAAAAAdAAsABQAAAAAAAAAAAAwABQAAAAAAAAAMAAwABQAAAAAAAAANAAwABQAAAAAAAAAOAAwABQAAAAAAAAAdAAwABQAAAAAAAAAAAA0ABQAAAAAAAAALAA0ABQAAAAAAAAAMAA0ABQAAAAAAAAANAA0ABQAAAAAAAAAdAA0ABQAAAAAAAAAAAA4ABQAAAAAAAAALAA4ABQAAAAAAAAAMAA4ABQAAAAAAAAANAA4ABQAAAAAAAAAdAA4ABQAAAAAAAAAAAA8ABQAAAAAAAAAKAA8ABQAAAAAAAAALAA8ABQAAAAAAAAAMAA8ABQAAAAAAAAAdAA8ABQAAAAAAAAAAABAABQAAAAAAAAAKABAABQAAAAAAAAALABAABQAAAAAAAAAMABAABQAAAAAAAAAdABAABQAAAAAAAAAAABEABQAAAAAAAAAJABEABQAAAAAAAAAKABEABQAAAAAAAAALABEABQAAAAAAAAAMABEABQAAAAAAAAAdABEABQAAAAAAAAAAABIABQAAAAAAAAAJABIABQAAAAAAAAAKABIABQAAAAAAAAALABIABQAAAAAAAAAMABIABQAAAAAAAAAdABIABQAAAAAAAAAAABMABQAAAAAAAAAJABMABQAAAAAAAAAKABMABQAAAAAAAAALABMABQAAAAAAAAAdABMABQAAAAAAAAAAABQABQAAAAAAAAABABQABQAAAAAAAAACABQABQAAAAAAAAADABQABQAAAAAAAAAEABQABQAAAAAAAAAFABQABQAAAAAAAAAGABQABQAAAAAAAAAHABQABQAAAAAAAAAIABQABQAAAAAAAAAJABQABQAAAAAAAAAKABQABQAAAAAAAAALABQABQAAAAAAAAAMABQABQAAAAAAAAANABQABQAAAAAAAAAOABQABQAAAAAAAAAPABQABQAAAAAAAAAQABQABQAAAAAAAAARABQABQAAAAAAAAASABQABQAAAAAAAAATABQABQAAAAAAAAAUABQABQAAAAAAAAAVABQABQAAAAAAAAAWABQABQAAAAAAAAAXABQABQAAAAAAAAAYABQABQAAAAAAAAAZABQABQAAAAAAAAAaABQABQAAAAAAAAAbABQABQAAAAAAAAAcABQABQAAAAAAAAAdABQABQAAAAAAAAA=")
+tile_set = ExtResource("2_tiles")
+
+[node name="CastShadows" type="CanvasGroup" parent="."]
+z_index = -1
+script = ExtResource("3_shadows")
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CaveMouth" parent="Props" instance=ExtResource("p_cave_mouth")]
+position = Vector2(1440, 300)
+
+[node name="Tree" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(19, 16)
+frame = 0
+speed_scale = 0.83
+
+[node name="Tree2" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1899, 18)
+frame = 0
+speed_scale = 1.12
+
+[node name="Tree3" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(17, 67)
+frame = 3
+speed_scale = 0.82
+
+[node name="Tree4" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1891, 71)
+frame = 0
+speed_scale = 1.13
+
+[node name="Tree5" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(24, 125)
+frame = 0
+speed_scale = 1.0
+
+[node name="Tree6" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1896, 130)
+frame = 0
+speed_scale = 0.99
+
+[node name="Tree7" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(16, 175)
+frame = 0
+speed_scale = 1.0
+
+[node name="Tree8" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1899, 178)
+frame = 0
+speed_scale = 1.0
+
+[node name="Tree9" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(24, 226)
+frame = 0
+speed_scale = 1.0
+
+[node name="Tree10" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1900, 228)
+frame = 3
+speed_scale = 1.07
+
+[node name="Tree11" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(21, 285)
+frame = 2
+speed_scale = 0.9
+
+[node name="Tree12" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1903, 282)
+frame = 1
+speed_scale = 0.83
+
+[node name="Tree13" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(19, 332)
+frame = 2
+speed_scale = 1.06
+
+[node name="Tree14" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1895, 338)
+frame = 0
+speed_scale = 0.98
+
+[node name="Tree15" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(17, 382)
+frame = 3
+speed_scale = 0.95
+
+[node name="Tree16" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1905, 379)
+frame = 2
+speed_scale = 0.92
+
+[node name="Tree17" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(20, 436)
+frame = 3
+speed_scale = 0.82
+
+[node name="Tree18" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1891, 433)
+frame = 0
+speed_scale = 0.82
+
+[node name="Tree19" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(25, 490)
+frame = 3
+speed_scale = 0.9
+
+[node name="Tree20" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1896, 490)
+frame = 0
+speed_scale = 1.13
+
+[node name="Tree21" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(20, 541)
+frame = 3
+speed_scale = 0.82
+
+[node name="Tree22" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1902, 536)
+frame = 1
+speed_scale = 0.94
+
+[node name="Tree23" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(29, 592)
+frame = 1
+speed_scale = 0.96
+
+[node name="Tree24" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1899, 597)
+frame = 3
+speed_scale = 1.1
+
+[node name="Tree25" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1896, 649)
+frame = 1
+speed_scale = 0.85
+
+[node name="Tree26" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1894, 696)
+frame = 1
+speed_scale = 0.89
+
+[node name="Tree27" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1896, 749)
+frame = 1
+speed_scale = 1.04
+
+[node name="Tree28" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1901, 795)
+frame = 3
+speed_scale = 0.94
+
+[node name="Tree29" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(20, 852)
+frame = 3
+speed_scale = 0.82
+
+[node name="Tree30" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1891, 849)
+frame = 1
+speed_scale = 0.84
+
+[node name="Tree31" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(24, 899)
+frame = 1
+speed_scale = 0.99
+
+[node name="Tree32" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1905, 905)
+frame = 0
+speed_scale = 1.11
+
+[node name="Tree33" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(24, 952)
+frame = 2
+speed_scale = 1.13
+
+[node name="Tree34" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1900, 956)
+frame = 0
+speed_scale = 1.1
+
+[node name="Tree35" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(30, 1008)
+frame = 3
+speed_scale = 0.91
+
+[node name="Tree36" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1892, 1011)
+frame = 2
+speed_scale = 0.97
+
+[node name="Tree37" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(25, 1060)
+frame = 1
+speed_scale = 1.13
+
+[node name="Tree38" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1898, 1056)
+frame = 0
+speed_scale = 1.07
+
+[node name="Tree39" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(19, 1114)
+frame = 0
+speed_scale = 1.04
+
+[node name="Tree40" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1894, 1110)
+frame = 1
+speed_scale = 0.92
+
+[node name="Tree41" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(18, 1164)
+frame = 2
+speed_scale = 1.02
+
+[node name="Tree42" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1900, 1167)
+frame = 1
+speed_scale = 1.08
+
+[node name="Tree43" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(27, 1219)
+frame = 1
+speed_scale = 0.87
+
+[node name="Tree44" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1898, 1219)
+frame = 0
+speed_scale = 1.08
+
+[node name="Tree45" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(22, 1264)
+frame = 2
+speed_scale = 0.96
+
+[node name="Tree46" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1905, 1274)
+frame = 2
+speed_scale = 0.83
+
+[node name="Tree47" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(34, 26)
+frame = 2
+speed_scale = 0.87
+
+[node name="Tree48" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(42, 1284)
+frame = 0
+speed_scale = 0.97
+
+[node name="Tree49" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(92, 31)
+frame = 0
+speed_scale = 1.09
+
+[node name="Tree50" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(84, 1276)
+frame = 1
+speed_scale = 0.97
+
+[node name="Tree51" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(135, 31)
+frame = 2
+speed_scale = 0.83
+
+[node name="Tree52" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(147, 1282)
+frame = 3
+speed_scale = 0.94
+
+[node name="Tree53" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(197, 30)
+frame = 1
+speed_scale = 1.15
+
+[node name="Tree54" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(182, 1279)
+frame = 3
+speed_scale = 1.08
+
+[node name="Tree55" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(234, 31)
+frame = 3
+speed_scale = 1.03
+
+[node name="Tree56" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(238, 1279)
+frame = 1
+speed_scale = 0.81
+
+[node name="Tree57" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(295, 30)
+frame = 0
+speed_scale = 0.98
+
+[node name="Tree58" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(297, 1277)
+frame = 1
+speed_scale = 1.09
+
+[node name="Tree59" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(335, 22)
+frame = 2
+speed_scale = 0.98
+
+[node name="Tree60" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(344, 1275)
+frame = 3
+speed_scale = 1.09
+
+[node name="Tree61" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(383, 30)
+frame = 3
+speed_scale = 1.03
+
+[node name="Tree62" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(395, 1278)
+frame = 1
+speed_scale = 0.99
+
+[node name="Tree63" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(440, 18)
+frame = 3
+speed_scale = 1.07
+
+[node name="Tree64" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(442, 1282)
+frame = 1
+speed_scale = 0.86
+
+[node name="Tree65" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(490, 30)
+frame = 0
+speed_scale = 0.91
+
+[node name="Tree66" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(490, 1279)
+frame = 0
+speed_scale = 1.11
+
+[node name="Tree67" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(533, 21)
+frame = 0
+speed_scale = 1.07
+
+[node name="Tree68" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(540, 1279)
+frame = 0
+speed_scale = 0.96
+
+[node name="Tree69" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(592, 26)
+frame = 1
+speed_scale = 1.04
+
+[node name="Tree70" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(639, 27)
+frame = 3
+speed_scale = 0.98
+
+[node name="Tree71" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(686, 26)
+frame = 2
+speed_scale = 1.12
+
+[node name="Tree72" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(746, 21)
+frame = 3
+speed_scale = 0.85
+
+[node name="Tree73" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(834, 1277)
+frame = 0
+speed_scale = 1.03
+
+[node name="Tree74" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(889, 1273)
+frame = 2
+speed_scale = 1.07
+
+[node name="Tree75" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(946, 1272)
+frame = 2
+speed_scale = 0.85
+
+[node name="Tree76" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(996, 33)
+frame = 1
+speed_scale = 1.06
+
+[node name="Tree77" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(984, 1284)
+frame = 1
+speed_scale = 1.15
+
+[node name="Tree78" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1045, 21)
+frame = 3
+speed_scale = 1.15
+
+[node name="Tree79" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1038, 1277)
+frame = 2
+speed_scale = 0.91
+
+[node name="Tree80" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1094, 1270)
+frame = 3
+speed_scale = 0.95
+
+[node name="Tree81" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1132, 1275)
+frame = 2
+speed_scale = 0.98
+
+[node name="Tree82" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1183, 1286)
+frame = 1
+speed_scale = 1.14
+
+[node name="Tree83" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1234, 1274)
+frame = 0
+speed_scale = 1.12
+
+[node name="Tree84" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1285, 1282)
+frame = 3
+speed_scale = 1.1
+
+[node name="Tree85" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1343, 1285)
+frame = 3
+speed_scale = 0.85
+
+[node name="Tree86" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1397, 1279)
+frame = 2
+speed_scale = 0.83
+
+[node name="Tree87" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1433, 1281)
+frame = 3
+speed_scale = 1.11
+
+[node name="Tree88" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1486, 1270)
+frame = 0
+speed_scale = 1.08
+
+[node name="Tree89" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1533, 1284)
+frame = 0
+speed_scale = 0.89
+
+[node name="Tree90" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1584, 1270)
+frame = 3
+speed_scale = 1.12
+
+[node name="Tree91" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1636, 1272)
+frame = 1
+speed_scale = 1.13
+
+[node name="Tree92" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1698, 1274)
+frame = 1
+speed_scale = 0.87
+
+[node name="Tree93" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1737, 1275)
+frame = 1
+speed_scale = 0.9
+
+[node name="Tree94" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1790, 1273)
+frame = 2
+speed_scale = 1.08
+
+[node name="Tree95" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1848, 19)
+frame = 0
+speed_scale = 1.06
+
+[node name="Tree96" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1841, 1273)
+frame = 3
+speed_scale = 0.89
+
+[node name="Tree97" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1889, 29)
+frame = 3
+speed_scale = 1.03
+
+[node name="Tree98" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1891, 1284)
+frame = 2
+speed_scale = 1.04
+
+[node name="Tree99" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1207, 552)
+frame = 2
+speed_scale = 1.14
+
+[node name="Tree100" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(132, 291)
+frame = 2
+speed_scale = 0.96
+
+[node name="Tree101" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(529, 1216)
+frame = 2
+speed_scale = 0.89
+
+[node name="Tree102" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1808, 439)
+frame = 2
+speed_scale = 0.86
+
+[node name="Tree103" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(660, 170)
+frame = 2
+speed_scale = 0.98
+
+[node name="Tree104" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(213, 546)
+frame = 0
+speed_scale = 0.94
+
+[node name="Tree105" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(595, 821)
+frame = 0
+speed_scale = 1.0
+
+[node name="Tree106" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1013, 965)
+frame = 3
+speed_scale = 1.07
+
+[node name="Tree107" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(313, 1053)
+frame = 3
+speed_scale = 1.06
+
+[node name="Tree108" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1312, 344)
+frame = 0
+speed_scale = 0.81
+
+[node name="Tree109" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1210, 1214)
+frame = 3
+speed_scale = 1.09
+
+[node name="Tree110" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1067, 818)
+frame = 1
+speed_scale = 0.97
+
+[node name="Tree111" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(170, 948)
+frame = 2
+speed_scale = 1.08
+
+[node name="Tree112" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1707, 412)
+frame = 0
+speed_scale = 1.02
+
+[node name="Tree113" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(160, 390)
+frame = 0
+speed_scale = 1.04
+
+[node name="Tree114" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1280, 417)
+frame = 2
+speed_scale = 0.96
+
+[node name="Tree115" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(432, 1197)
+frame = 1
+speed_scale = 0.83
+
+[node name="Tree116" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(526, 499)
+frame = 2
+speed_scale = 1.11
+
+[node name="Tree117" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1684, 649)
+frame = 0
+speed_scale = 0.86
+
+[node name="Tree118" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(641, 473)
+frame = 3
+speed_scale = 0.84
+
+[node name="Tree119" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(727, 538)
+frame = 0
+speed_scale = 0.93
+
+[node name="Tree120" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(138, 191)
+frame = 2
+speed_scale = 1.02
+
+[node name="Tree121" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(420, 166)
+frame = 3
+speed_scale = 0.96
+
+[node name="Tree122" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(571, 128)
+frame = 1
+speed_scale = 0.86
+
+[node name="Tree123" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(961, 1038)
+frame = 1
+speed_scale = 0.96
+
+[node name="Tree124" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(494, 278)
+frame = 0
+speed_scale = 0.91
+
+[node name="Tree125" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(418, 94)
+frame = 3
+speed_scale = 0.93
+
+[node name="Tree126" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1682, 528)
+frame = 3
+speed_scale = 0.95
+
+[node name="Tree127" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(941, 157)
+frame = 3
+speed_scale = 1.14
+
+[node name="Tree128" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(502, 200)
+frame = 1
+speed_scale = 0.85
+
+[node name="Tree129" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1591, 1137)
+frame = 0
+speed_scale = 0.99
+
+[node name="Tree130" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(122, 1002)
+frame = 1
+speed_scale = 1.0
+
+[node name="Tree131" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1802, 817)
+frame = 3
+speed_scale = 1.04
+
+[node name="Tree132" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(254, 154)
+frame = 1
+speed_scale = 0.94
+
+[node name="Tree133" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(888, 1213)
+frame = 1
+speed_scale = 0.97
+
+[node name="Tree134" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(477, 364)
+frame = 3
+speed_scale = 1.05
+
+[node name="Tree135" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(957, 874)
+frame = 3
+speed_scale = 0.83
+
+[node name="Tree136" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(465, 576)
+frame = 2
+speed_scale = 0.88
+
+[node name="Tree137" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(112, 473)
+frame = 3
+speed_scale = 0.93
+
+[node name="Tree138" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(415, 983)
+frame = 1
+speed_scale = 0.88
+
+[node name="Tree139" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(952, 293)
+frame = 1
+speed_scale = 0.97
+
+[node name="Tree140" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(149, 98)
+frame = 1
+speed_scale = 0.95
+
+[node name="Tree141" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(397, 848)
+frame = 3
+speed_scale = 0.81
+
+[node name="Tree142" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(730, 465)
+frame = 1
+speed_scale = 0.84
+
+[node name="Tree143" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1200, 366)
+frame = 3
+speed_scale = 0.81
+
+[node name="Tree144" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(667, 395)
+frame = 0
+speed_scale = 0.89
+
+[node name="Tree145" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(94, 349)
+frame = 3
+speed_scale = 1.05
+
+[node name="Tree146" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(898, 995)
+frame = 2
+speed_scale = 1.12
+
+[node name="Tree147" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1672, 350)
+frame = 0
+speed_scale = 1.07
+
+[node name="Tree148" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(585, 403)
+frame = 2
+speed_scale = 0.93
+
+[node name="Tree149" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(329, 1124)
+frame = 1
+speed_scale = 0.91
+
+[node name="Tree150" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1626, 605)
+frame = 2
+speed_scale = 1.07
+
+[node name="Tree151" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1510, 838)
+frame = 3
+speed_scale = 1.05
+
+[node name="Tree152" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1543, 554)
+frame = 2
+speed_scale = 0.96
+
+[node name="Tree153" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1810, 305)
+frame = 1
+speed_scale = 1.09
+
+[node name="Tree154" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(129, 1158)
+frame = 2
+speed_scale = 0.82
+
+[node name="Tree155" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1191, 435)
+frame = 3
+speed_scale = 0.91
+
+[node name="Tree156" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(249, 227)
+frame = 3
+speed_scale = 0.9
+
+[node name="Tree157" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(138, 1093)
+frame = 3
+speed_scale = 0.99
+
+[node name="Tree158" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1106, 1122)
+frame = 0
+speed_scale = 0.89
+
+[node name="Tree159" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1025, 1091)
+frame = 2
+speed_scale = 0.89
+
+[node name="Tree160" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(295, 1186)
+frame = 1
+speed_scale = 1.05
+
+[node name="Tree161" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(313, 863)
+frame = 2
+speed_scale = 0.94
+
+[node name="Tree162" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1053, 1192)
+frame = 1
+speed_scale = 0.94
+
+[node name="Tree163" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1672, 1173)
+frame = 2
+speed_scale = 1.05
+
+[node name="Tree164" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1002, 386)
+frame = 1
+speed_scale = 0.83
+
+[node name="Tree165" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1697, 1073)
+frame = 1
+speed_scale = 1.13
+
+[node name="Tree166" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1652, 462)
+frame = 1
+speed_scale = 0.93
+
+[node name="Tree167" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1787, 706)
+frame = 0
+speed_scale = 1.11
+
+[node name="Tree168" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1778, 1156)
+frame = 0
+speed_scale = 1.09
+
+[node name="Tree169" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(564, 923)
+frame = 2
+speed_scale = 1.12
+
+[node name="Tree170" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1096, 412)
+frame = 3
+speed_scale = 0.8
+
+[node name="Tree171" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(441, 904)
+frame = 3
+speed_scale = 0.86
+
+[node name="Tree172" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1042, 274)
+frame = 1
+speed_scale = 1.13
+
+[node name="Tree173" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1824, 932)
+frame = 2
+speed_scale = 0.86
+
+[node name="Tree174" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(647, 296)
+frame = 0
+speed_scale = 0.86
+
+[node name="Tree175" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1112, 342)
+frame = 1
+speed_scale = 1.02
+
+[node name="Tree176" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(999, 559)
+frame = 3
+speed_scale = 0.87
+
+[node name="Tree177" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1296, 538)
+frame = 0
+speed_scale = 1.06
+
+[node name="Tree178" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1167, 830)
+frame = 2
+speed_scale = 0.9
+
+[node name="Tree179" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1535, 628)
+frame = 2
+speed_scale = 1.07
+
+[node name="Tree180" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1016, 481)
+frame = 0
+speed_scale = 1.03
+
+[node name="Tree181" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1691, 724)
+frame = 2
+speed_scale = 0.87
+
+[node name="Tree182" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(187, 829)
+frame = 0
+speed_scale = 0.81
+
+[node name="Tree183" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1249, 477)
+frame = 1
+speed_scale = 0.9
+
+[node name="Tree184" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(265, 299)
+frame = 2
+speed_scale = 0.84
+
+[node name="Tree185" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(314, 975)
+frame = 2
+speed_scale = 1.02
+
+[node name="Tree186" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1118, 1043)
+frame = 0
+speed_scale = 0.9
+
+[node name="Tree187" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(417, 324)
+frame = 0
+speed_scale = 0.86
+
+[node name="Tree188" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1804, 373)
+frame = 0
+speed_scale = 0.92
+
+[node name="Tree189" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(213, 1168)
+frame = 3
+speed_scale = 0.86
+
+[node name="Tree190" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(234, 449)
+frame = 0
+speed_scale = 1.13
+
+[node name="Tree191" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(270, 922)
+frame = 2
+speed_scale = 1.07
+
+[node name="Tree192" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1750, 567)
+frame = 2
+speed_scale = 0.85
+
+[node name="Tree193" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(223, 1091)
+frame = 3
+speed_scale = 0.89
+
+[node name="Tree194" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1140, 110)
+frame = 1
+speed_scale = 0.94
+
+[node name="Tree195" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1230, 60)
+frame = 0
+speed_scale = 0.8
+
+[node name="Tree196" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1330, 120)
+frame = 0
+speed_scale = 0.97
+
+[node name="Tree197" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1250, 190)
+frame = 1
+speed_scale = 0.95
+
+[node name="Tree198" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1420, 70)
+frame = 2
+speed_scale = 1.11
+
+[node name="Tree199" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1520, 130)
+frame = 0
+speed_scale = 0.93
+
+[node name="Tree200" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1610, 60)
+frame = 3
+speed_scale = 1.04
+
+[node name="Tree201" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1700, 120)
+frame = 2
+speed_scale = 1.05
+
+[node name="Tree202" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1600, 190)
+frame = 2
+speed_scale = 0.92
+
+[node name="Tree203" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1740, 190)
+frame = 3
+speed_scale = 1.03
+
+[node name="Tree204" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1140, 200)
+frame = 0
+speed_scale = 1.08
+
+[node name="Tree205" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1480, 180)
+frame = 3
+speed_scale = 0.93
+
+[node name="Tree206" parent="Props" instance=ExtResource("p_tree")]
+position = Vector2(1360, 200)
+frame = 2
+speed_scale = 0.86
+
+[node name="Stone" parent="Props" instance=ExtResource("p_stone")]
+position = Vector2(640, 560)
+
+[node name="Stone2" parent="Props" instance=ExtResource("p_stone")]
+position = Vector2(880, 770)
+
+[node name="Stone3" parent="Props" instance=ExtResource("p_stone")]
+position = Vector2(1170, 500)
+
+[node name="WaterRock1" parent="Props" instance=ExtResource("p_water_rock_1")]
+position = Vector2(760, 220)
+
+[node name="WaterRock2" parent="Props" instance=ExtResource("p_water_rock_2")]
+position = Vector2(860, 480)
+
+[node name="WaterRock3" parent="Props" instance=ExtResource("p_water_rock_3")]
+position = Vector2(850, 820)
+
+[node name="WaterRock4" parent="Props" instance=ExtResource("p_water_rock_4")]
+position = Vector2(700, 1060)
+
+[node name="WaterRock12" parent="Props" instance=ExtResource("p_water_rock_1")]
+position = Vector2(650, 1230)
+
+[node name="Plants" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="GrassLarge" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(592, 204)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall" type="Sprite2D" parent="Plants"]
+position = Vector2(185, 1189)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1596, 1238)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge2" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1732, 34)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge3" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(206, 496)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge4" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1833, 638)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall2" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1017, 1056)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1859, 1069)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge5" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(969, 259)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall3" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(597, 897)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall4" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1060, 358)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall5" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(220, 147)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1365, 469)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall6" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1115, 463)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge6" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1115, 1239)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall" type="Sprite2D" parent="Plants"]
+position = Vector2(1153, 1239)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush2" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(477, 515)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush3" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(478, 240)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall2" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1847, 389)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush4" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(252, 1069)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall3" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(379, 380)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush5" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(313, 916)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush6" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(411, 1228)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom" type="Sprite2D" parent="Plants"]
+position = Vector2(483, 792)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge7" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(624, 862)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge8" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(605, 308)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge9" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(268, 371)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush7" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1612, 467)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush8" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(96, 71)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall7" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(590, 504)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall8" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(499, 572)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall4" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(101, 1105)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall9" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1429, 129)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall5" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1580, 818)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom2" type="Sprite2D" parent="Plants"]
+position = Vector2(1333, 564)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge10" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(260, 988)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush9" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1842, 830)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall10" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(467, 327)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom3" type="Sprite2D" parent="Plants"]
+position = Vector2(1779, 466)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush10" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(235, 387)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall6" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(391, 911)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall11" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1863, 736)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall7" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1247, 339)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge11" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1610, 1197)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall12" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(367, 1068)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge12" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(470, 72)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall8" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1796, 648)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge13" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(583, 758)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush11" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(189, 71)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall13" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(553, 860)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall9" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1079, 462)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush12" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(133, 879)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall14" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(924, 842)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge14" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1684, 55)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge15" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1112, 549)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall10" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(359, 1150)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall11" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1062, 308)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall15" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(985, 767)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge16" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1745, 1126)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall2" type="Sprite2D" parent="Plants"]
+position = Vector2(251, 494)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall12" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1377, 75)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom4" type="Sprite2D" parent="Plants"]
+position = Vector2(1052, 1040)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall13" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1113, 164)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall16" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1062, 388)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge17" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(291, 1132)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall17" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1539, 1225)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush13" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1661, 1037)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush14" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1701, 768)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall14" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1105, 513)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush15" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(533, 367)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge18" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1660, 1003)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall18" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(977, 827)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall3" type="Sprite2D" parent="Plants"]
+position = Vector2(600, 943)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall15" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1710, 370)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge19" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(430, 527)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge20" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1644, 843)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall2" type="Sprite2D" parent="Plants"]
+position = Vector2(1831, 783)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom5" type="Sprite2D" parent="Plants"]
+position = Vector2(277, 259)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall19" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1240, 535)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge21" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(128, 546)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall20" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(125, 800)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge22" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(196, 218)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall21" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(189, 1054)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush16" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1151, 440)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall16" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1004, 1215)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall22" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(73, 190)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall17" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1407, 1190)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge23" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(223, 951)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush17" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1748, 1220)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall3" type="Sprite2D" parent="Plants"]
+position = Vector2(427, 743)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom6" type="Sprite2D" parent="Plants"]
+position = Vector2(551, 441)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom7" type="Sprite2D" parent="Plants"]
+position = Vector2(1143, 595)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge24" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(414, 1142)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall18" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1672, 173)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall23" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1309, 208)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush18" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(953, 1187)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush19" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1839, 1142)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall19" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(353, 356)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall24" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1849, 512)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone" type="Sprite2D" parent="Plants"]
+position = Vector2(1625, 668)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall25" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(461, 819)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge25" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1359, 520)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge26" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1202, 710)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge27" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(518, 1174)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall4" type="Sprite2D" parent="Plants"]
+position = Vector2(1565, 605)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall26" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1701, 1122)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall20" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1584, 1059)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall5" type="Sprite2D" parent="Plants"]
+position = Vector2(493, 151)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall27" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1000, 595)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush20" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(659, 504)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall28" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(355, 932)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge28" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(475, 1079)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge29" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(103, 582)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall6" type="Sprite2D" parent="Plants"]
+position = Vector2(575, 538)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone2" type="Sprite2D" parent="Plants"]
+position = Vector2(1108, 1195)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall29" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(153, 980)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall30" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(910, 1151)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge30" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(982, 1067)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge31" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1436, 737)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall31" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1659, 205)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush21" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1528, 1108)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall32" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1748, 726)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge32" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(534, 1031)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall4" type="Sprite2D" parent="Plants"]
+position = Vector2(1529, 772)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall33" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(856, 1135)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush22" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1642, 111)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall34" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(572, 315)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall35" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(440, 713)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush23" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1037, 132)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge33" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(485, 963)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush24" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(451, 973)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush25" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(78, 519)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge34" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(186, 331)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush26" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(304, 457)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall5" type="Sprite2D" parent="Plants"]
+position = Vector2(1495, 1126)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush27" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(456, 271)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall36" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(185, 364)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall7" type="Sprite2D" parent="Plants"]
+position = Vector2(247, 887)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom8" type="Sprite2D" parent="Plants"]
+position = Vector2(1820, 480)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall37" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1167, 1155)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall8" type="Sprite2D" parent="Plants"]
+position = Vector2(350, 1220)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall38" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(492, 467)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge35" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1700, 866)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge36" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(855, 1236)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge37" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1208, 497)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone3" type="Sprite2D" parent="Plants"]
+position = Vector2(1726, 653)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall6" type="Sprite2D" parent="Plants"]
+position = Vector2(86, 433)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge38" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1696, 204)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall39" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(548, 988)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall9" type="Sprite2D" parent="Plants"]
+position = Vector2(542, 226)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall40" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1512, 461)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall41" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(607, 88)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall42" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(224, 350)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall10" type="Sprite2D" parent="Plants"]
+position = Vector2(403, 1174)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge39" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1745, 692)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall43" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(98, 1070)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge40" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(478, 109)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge41" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1539, 161)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall44" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1278, 1165)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge42" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(964, 1102)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge43" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1240, 1136)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall11" type="Sprite2D" parent="Plants"]
+position = Vector2(537, 105)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall21" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(533, 291)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge44" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1597, 433)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall45" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(228, 305)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge45" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(642, 742)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush28" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(377, 532)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall22" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1749, 938)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall12" type="Sprite2D" parent="Plants"]
+position = Vector2(1734, 1029)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall7" type="Sprite2D" parent="Plants"]
+position = Vector2(60, 1174)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall46" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1863, 575)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall23" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(478, 1170)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall47" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1121, 828)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge46" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1362, 325)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush29" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1729, 781)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush30" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1529, 68)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom9" type="Sprite2D" parent="Plants"]
+position = Vector2(1283, 1202)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone4" type="Sprite2D" parent="Plants"]
+position = Vector2(54, 982)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge47" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(589, 988)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall24" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1860, 996)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush31" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1792, 581)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall25" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(585, 463)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush32" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(490, 544)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall13" type="Sprite2D" parent="Plants"]
+position = Vector2(1514, 696)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush33" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1317, 1249)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge48" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(508, 1245)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge49" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1843, 893)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall48" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(354, 147)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush34" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1281, 373)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone5" type="Sprite2D" parent="Plants"]
+position = Vector2(360, 202)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge50" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1003, 162)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall49" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(385, 298)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall14" type="Sprite2D" parent="Plants"]
+position = Vector2(1655, 84)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush35" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(196, 170)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall50" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(242, 106)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush36" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(227, 1218)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush37" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(160, 595)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge51" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(925, 249)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush38" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(904, 960)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall51" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(174, 296)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall26" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1786, 531)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone6" type="Sprite2D" parent="Plants"]
+position = Vector2(427, 1079)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush39" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1277, 49)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush40" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1577, 20)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge52" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(300, 194)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush41" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1740, 152)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall15" type="Sprite2D" parent="Plants"]
+position = Vector2(1656, 554)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall16" type="Sprite2D" parent="Plants"]
+position = Vector2(478, 856)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall27" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1710, 1242)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush42" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(361, 899)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge53" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1294, 113)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall52" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1822, 1018)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall28" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(424, 358)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall53" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(53, 878)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall54" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1844, 209)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall29" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(920, 348)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge54" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(325, 136)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush43" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1322, 509)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge55" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(197, 764)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge56" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(455, 139)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall55" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1212, 326)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush44" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(78, 940)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall56" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1165, 133)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall30" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1669, 606)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall31" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1015, 1005)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge57" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(437, 424)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge58" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1831, 85)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall17" type="Sprite2D" parent="Plants"]
+position = Vector2(153, 228)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge59" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1847, 169)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge60" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1156, 387)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall8" type="Sprite2D" parent="Plants"]
+position = Vector2(1400, 185)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush45" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(221, 1053)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge61" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1627, 428)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall18" type="Sprite2D" parent="Plants"]
+position = Vector2(662, 258)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge62" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1643, 750)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall57" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1615, 1060)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom10" type="Sprite2D" parent="Plants"]
+position = Vector2(1688, 980)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall58" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1656, 716)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall59" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(660, 337)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall32" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(69, 1032)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom11" type="Sprite2D" parent="Plants"]
+position = Vector2(1209, 1156)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall60" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1579, 679)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge63" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(255, 1181)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall61" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1355, 1201)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall33" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(151, 1032)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge64" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(394, 225)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush46" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(934, 1220)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall62" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1402, 1226)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall34" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1053, 531)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall63" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1767, 832)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall35" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1317, 48)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall36" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1534, 207)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom12" type="Sprite2D" parent="Plants"]
+position = Vector2(516, 951)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall9" type="Sprite2D" parent="Plants"]
+position = Vector2(360, 794)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall64" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(349, 248)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall65" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1017, 884)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall19" type="Sprite2D" parent="Plants"]
+position = Vector2(513, 796)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge65" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1240, 144)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush47" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(267, 829)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall66" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1621, 1154)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall20" type="Sprite2D" parent="Plants"]
+position = Vector2(1470, 821)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom13" type="Sprite2D" parent="Plants"]
+position = Vector2(1452, 769)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush48" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(74, 280)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall10" type="Sprite2D" parent="Plants"]
+position = Vector2(1803, 891)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall67" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(523, 1138)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall68" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(643, 133)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall69" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1781, 330)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall21" type="Sprite2D" parent="Plants"]
+position = Vector2(332, 78)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall70" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1195, 94)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge66" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1368, 166)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall71" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1802, 739)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom14" type="Sprite2D" parent="Plants"]
+position = Vector2(1488, 677)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall72" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(420, 594)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge67" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(460, 1016)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush49" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1288, 796)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom15" type="Sprite2D" parent="Plants"]
+position = Vector2(605, 549)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush50" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(651, 801)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall37" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(179, 1233)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge68" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(506, 839)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall73" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(610, 719)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge69" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1179, 191)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall74" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1486, 746)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge70" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1566, 849)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall75" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1709, 450)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom16" type="Sprite2D" parent="Plants"]
+position = Vector2(320, 392)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge71" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1171, 1115)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush51" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(486, 903)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall76" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(539, 827)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall38" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1058, 784)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall22" type="Sprite2D" parent="Plants"]
+position = Vector2(978, 209)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall77" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(364, 753)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge72" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1092, 703)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall11" type="Sprite2D" parent="Plants"]
+position = Vector2(89, 981)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall78" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1068, 1118)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall23" type="Sprite2D" parent="Plants"]
+position = Vector2(45, 816)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall24" type="Sprite2D" parent="Plants"]
+position = Vector2(1841, 429)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall79" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(544, 159)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge73" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1741, 405)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall80" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(139, 1194)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall39" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1366, 45)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall81" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(173, 135)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge74" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1643, 148)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall82" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1125, 936)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge75" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(371, 575)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall40" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(582, 369)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone7" type="Sprite2D" parent="Plants"]
+position = Vector2(1551, 797)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall83" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(379, 1239)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge76" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(895, 1086)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush52" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1604, 1093)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall84" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(313, 741)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall12" type="Sprite2D" parent="Plants"]
+position = Vector2(1640, 496)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge77" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(66, 146)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone8" type="Sprite2D" parent="Plants"]
+position = Vector2(968, 333)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall25" type="Sprite2D" parent="Plants"]
+position = Vector2(617, 159)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall85" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(467, 407)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge78" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1014, 789)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall26" type="Sprite2D" parent="Plants"]
+position = Vector2(990, 510)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush53" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1475, 1208)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall86" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(327, 1088)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall41" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1765, 102)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge79" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(272, 406)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall42" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(249, 1038)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush54" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(192, 868)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall27" type="Sprite2D" parent="Plants"]
+position = Vector2(797, 1278)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall43" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(390, 1036)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall87" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1859, 301)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall13" type="Sprite2D" parent="Plants"]
+position = Vector2(680, 551)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge80" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1022, 74)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall44" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1748, 1061)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush55" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(545, 586)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall88" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1344, 399)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall45" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1055, 980)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge81" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(200, 463)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall89" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1805, 1235)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall46" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(65, 1081)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall47" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1867, 258)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge82" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(348, 1029)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge83" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1639, 181)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall28" type="Sprite2D" parent="Plants"]
+position = Vector2(102, 1205)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall90" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(907, 1052)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall91" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(169, 1111)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge84" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(175, 914)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone9" type="Sprite2D" parent="Plants"]
+position = Vector2(529, 72)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall92" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1270, 760)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall48" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1813, 1088)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall29" type="Sprite2D" parent="Plants"]
+position = Vector2(944, 204)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall93" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(262, 561)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge85" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1643, 1110)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall49" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1872, 928)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall30" type="Sprite2D" parent="Plants"]
+position = Vector2(134, 949)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall50" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1696, 1204)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall51" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(489, 1199)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall52" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1220, 455)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge86" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(499, 764)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom17" type="Sprite2D" parent="Plants"]
+position = Vector2(313, 353)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall94" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1858, 687)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall95" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1684, 477)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall31" type="Sprite2D" parent="Plants"]
+position = Vector2(150, 350)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush56" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1054, 435)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush57" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(233, 77)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge87" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(501, 1097)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall96" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1171, 464)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall97" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(329, 819)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge88" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(55, 424)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge89" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1316, 158)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall98" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1665, 429)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge90" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(659, 428)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush58" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1526, 408)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall32" type="Sprite2D" parent="Plants"]
+position = Vector2(281, 874)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall53" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1322, 1202)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall99" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1012, 1164)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone10" type="Sprite2D" parent="Plants"]
+position = Vector2(600, 785)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall100" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1573, 116)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall33" type="Sprite2D" parent="Plants"]
+position = Vector2(677, 779)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall14" type="Sprite2D" parent="Plants"]
+position = Vector2(1819, 342)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall101" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(503, 1063)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall54" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1329, 462)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall102" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(394, 1111)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall34" type="Sprite2D" parent="Plants"]
+position = Vector2(1009, 823)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge91" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(798, 1239)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall103" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1486, 25)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall35" type="Sprite2D" parent="Plants"]
+position = Vector2(89, 400)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge92" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1748, 1186)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge93" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(953, 911)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall55" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(438, 856)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall104" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(509, 330)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall36" type="Sprite2D" parent="Plants"]
+position = Vector2(697, 432)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall37" type="Sprite2D" parent="Plants"]
+position = Vector2(1713, 601)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall56" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1202, 808)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall38" type="Sprite2D" parent="Plants"]
+position = Vector2(343, 460)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall15" type="Sprite2D" parent="Plants"]
+position = Vector2(1560, 1077)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall57" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1286, 317)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall39" type="Sprite2D" parent="Plants"]
+position = Vector2(1224, 829)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall58" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1025, 235)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall16" type="Sprite2D" parent="Plants"]
+position = Vector2(1033, 930)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall17" type="Sprite2D" parent="Plants"]
+position = Vector2(516, 870)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall59" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1138, 1072)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom18" type="Sprite2D" parent="Plants"]
+position = Vector2(1746, 488)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush59" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(150, 514)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom19" type="Sprite2D" parent="Plants"]
+position = Vector2(199, 973)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall60" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1581, 898)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone11" type="Sprite2D" parent="Plants"]
+position = Vector2(1633, 33)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge94" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1164, 27)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone12" type="Sprite2D" parent="Plants"]
+position = Vector2(713, 572)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush60" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1300, 763)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall105" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(392, 812)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall61" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1763, 988)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall62" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1591, 784)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall40" type="Sprite2D" parent="Plants"]
+position = Vector2(1543, 454)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall41" type="Sprite2D" parent="Plants"]
+position = Vector2(1721, 995)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush61" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(538, 554)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone13" type="Sprite2D" parent="Plants"]
+position = Vector2(1257, 105)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall106" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(110, 913)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall107" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(981, 922)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall108" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1599, 343)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall109" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(151, 474)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall110" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1506, 1223)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall18" type="Sprite2D" parent="Plants"]
+position = Vector2(136, 436)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall111" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1067, 933)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom20" type="Sprite2D" parent="Plants"]
+position = Vector2(365, 861)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall63" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(294, 716)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush62" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1667, 393)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall42" type="Sprite2D" parent="Plants"]
+position = Vector2(402, 255)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall112" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1601, 501)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush63" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(396, 62)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge95" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(61, 228)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall113" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1590, 624)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge96" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(161, 758)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall43" type="Sprite2D" parent="Plants"]
+position = Vector2(1841, 1226)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall64" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1034, 1130)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall114" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(922, 1110)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall65" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1046, 1238)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge97" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1143, 163)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall115" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1434, 29)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush64" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(339, 428)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone14" type="Sprite2D" parent="Plants"]
+position = Vector2(1679, 895)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall66" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(108, 140)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush65" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(945, 979)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall116" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(991, 291)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall117" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1656, 934)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall118" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(397, 452)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall44" type="Sprite2D" parent="Plants"]
+position = Vector2(1309, 437)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush66" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1438, 1135)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall119" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1051, 86)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge98" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(205, 1022)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge99" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(653, 73)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall67" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1112, 779)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall19" type="Sprite2D" parent="Plants"]
+position = Vector2(359, 115)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall120" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1156, 346)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall121" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1285, 579)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall122" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1708, 1159)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall123" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1577, 74)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush67" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1817, 688)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall124" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1817, 1202)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall45" type="Sprite2D" parent="Plants"]
+position = Vector2(55, 322)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall68" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1852, 1040)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge100" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1264, 1225)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall125" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(150, 853)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge101" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1082, 894)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall126" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(552, 393)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge102" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(341, 585)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge103" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(332, 1165)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom21" type="Sprite2D" parent="Plants"]
+position = Vector2(1157, 63)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge104" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1856, 1174)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush68" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1227, 588)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall69" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(272, 81)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall127" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1760, 897)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush69" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1508, 520)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall128" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1781, 935)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall129" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1191, 1181)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush70" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(433, 56)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall70" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1013, 342)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall130" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(304, 529)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall131" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(384, 141)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge105" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1273, 140)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom22" type="Sprite2D" parent="Plants"]
+position = Vector2(967, 1214)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom23" type="Sprite2D" parent="Plants"]
+position = Vector2(1761, 792)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush71" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(221, 822)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall132" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1578, 985)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge106" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(567, 80)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall71" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(180, 439)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush72" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(556, 471)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush73" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(639, 901)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall133" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1629, 353)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom24" type="Sprite2D" parent="Plants"]
+position = Vector2(353, 709)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge107" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(283, 1076)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall134" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1704, 80)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge108" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1024, 440)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom25" type="Sprite2D" parent="Plants"]
+position = Vector2(898, 928)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge109" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(109, 760)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall135" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(460, 941)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall136" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(451, 1051)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush74" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(294, 794)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall72" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(292, 321)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush75" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1170, 538)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom26" type="Sprite2D" parent="Plants"]
+position = Vector2(1037, 199)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge110" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(451, 220)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall73" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(265, 745)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall74" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1157, 708)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge111" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(55, 561)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge112" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(500, 402)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall137" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(241, 776)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall46" type="Sprite2D" parent="Plants"]
+position = Vector2(1252, 22)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge113" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1816, 1168)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall138" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1705, 1040)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush76" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(208, 723)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall139" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(429, 803)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge114" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1128, 34)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall140" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1130, 740)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush77" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1793, 969)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush78" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(662, 845)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall141" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(417, 287)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall47" type="Sprite2D" parent="Plants"]
+position = Vector2(1346, 88)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge115" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(72, 102)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge116" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1829, 571)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush79" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1460, 150)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall142" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1620, 931)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge117" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(300, 237)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall48" type="Sprite2D" parent="Plants"]
+position = Vector2(970, 127)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall75" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1207, 125)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush80" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(111, 239)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall49" type="Sprite2D" parent="Plants"]
+position = Vector2(1230, 788)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall76" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(616, 376)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush81" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(421, 1026)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge118" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(279, 1016)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge119" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(639, 211)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush82" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1520, 597)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge120" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(330, 176)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall20" type="Sprite2D" parent="Plants"]
+position = Vector2(1356, 1235)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall21" type="Sprite2D" parent="Plants"]
+position = Vector2(1691, 573)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom27" type="Sprite2D" parent="Plants"]
+position = Vector2(1287, 82)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge121" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(445, 1146)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall22" type="Sprite2D" parent="Plants"]
+position = Vector2(1781, 611)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush83" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1643, 1197)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush84" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(466, 1252)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush85" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1532, 1160)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge122" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(224, 200)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall143" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1548, 505)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge123" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(206, 260)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush86" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(294, 498)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall77" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(310, 103)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall144" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(155, 722)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush87" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1252, 1101)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall50" type="Sprite2D" parent="Plants"]
+position = Vector2(1595, 862)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom28" type="Sprite2D" parent="Plants"]
+position = Vector2(1094, 842)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall145" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(977, 1168)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall146" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(520, 914)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush88" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(856, 1061)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall147" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1542, 33)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall148" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(121, 398)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone15" type="Sprite2D" parent="Plants"]
+position = Vector2(199, 1124)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom29" type="Sprite2D" parent="Plants"]
+position = Vector2(36, 752)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge124" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(635, 242)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush89" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1315, 393)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone16" type="Sprite2D" parent="Plants"]
+position = Vector2(1142, 1195)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush90" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(204, 108)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall78" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1541, 1191)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall51" type="Sprite2D" parent="Plants"]
+position = Vector2(1064, 744)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall79" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1209, 202)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge125" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(303, 156)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall80" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1776, 402)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall52" type="Sprite2D" parent="Plants"]
+position = Vector2(1855, 611)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall149" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(877, 1161)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall53" type="Sprite2D" parent="Plants"]
+position = Vector2(684, 592)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom30" type="Sprite2D" parent="Plants"]
+position = Vector2(110, 826)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge126" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1113, 978)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall150" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(361, 63)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge127" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(173, 551)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall151" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(922, 876)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall81" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1239, 413)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall82" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(568, 283)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall152" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1664, 1221)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush91" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1623, 569)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall83" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1060, 868)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall153" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(464, 437)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall84" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(542, 711)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall154" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1714, 490)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush92" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(379, 979)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall85" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(837, 1189)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush93" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1363, 129)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush94" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1562, 747)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall155" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1793, 1121)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall86" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1617, 396)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall156" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(235, 587)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall54" type="Sprite2D" parent="Plants"]
+position = Vector2(66, 466)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge128" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1459, 1099)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge129" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(81, 833)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush95" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1488, 76)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall87" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1799, 781)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush96" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(119, 705)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall88" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1570, 647)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge130" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(622, 425)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall89" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(395, 748)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush97" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1622, 818)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall157" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1120, 1008)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall158" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1164, 759)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall159" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1849, 463)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge131" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1019, 703)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge132" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1816, 600)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge133" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1246, 369)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall160" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1192, 746)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush98" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1862, 800)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall23" type="Sprite2D" parent="Plants"]
+position = Vector2(1450, 1177)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge134" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1827, 270)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall161" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1601, 719)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge135" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1381, 564)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall24" type="Sprite2D" parent="Plants"]
+position = Vector2(943, 1140)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall162" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(230, 1129)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall90" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1501, 567)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall91" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1207, 31)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall163" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1098, 1155)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall25" type="Sprite2D" parent="Plants"]
+position = Vector2(56, 1252)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge136" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1646, 897)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom31" type="Sprite2D" parent="Plants"]
+position = Vector2(1649, 647)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush99" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(314, 1242)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall55" type="Sprite2D" parent="Plants"]
+position = Vector2(607, 338)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall164" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(64, 57)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall92" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1382, 1163)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush100" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(588, 174)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall93" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(688, 701)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall94" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1706, 684)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall95" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(958, 384)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush101" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1268, 825)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall165" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1196, 594)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall166" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1369, 427)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush102" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1657, 968)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall96" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(724, 77)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall167" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1198, 160)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge137" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(114, 1036)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="MushroomSmall56" type="Sprite2D" parent="Plants"]
+position = Vector2(87, 1241)
+texture = ExtResource("t_mushroom_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom32" type="Sprite2D" parent="Plants"]
+position = Vector2(347, 502)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom33" type="Sprite2D" parent="Plants"]
+position = Vector2(1354, 356)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall26" type="Sprite2D" parent="Plants"]
+position = Vector2(1569, 174)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall168" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(233, 745)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge138" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1859, 131)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall169" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(544, 195)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall97" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(994, 1133)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall170" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(341, 998)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush103" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1433, 820)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall98" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1240, 718)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall99" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1441, 207)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall100" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1864, 359)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge139" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1533, 335)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush104" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(95, 885)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall171" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1731, 533)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge140" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1403, 111)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall172" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1684, 795)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge141" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1607, 541)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush105" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1498, 346)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall101" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1759, 1091)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall102" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(278, 111)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge142" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1755, 757)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall173" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(262, 525)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom34" type="Sprite2D" parent="Plants"]
+position = Vector2(1467, 52)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge143" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(912, 1183)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Stone17" type="Sprite2D" parent="Plants"]
+position = Vector2(862, 961)
+texture = ExtResource("t_stone")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall174" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1631, 1033)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall103" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(90, 801)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall104" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(741, 590)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall175" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1821, 861)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge144" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1615, 136)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall176" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1139, 517)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall177" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1746, 65)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge145" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(718, 47)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall105" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(164, 1141)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall178" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(565, 1055)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Mushroom35" type="Sprite2D" parent="Plants"]
+position = Vector2(33, 702)
+texture = ExtResource("t_mushroom")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Bush106" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(625, 522)
+texture = ExtResource("t_bush")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall106" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(59, 1139)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge146" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(405, 945)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall107" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1729, 98)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge147" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(984, 427)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge148" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(47, 785)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall179" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1499, 625)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="StoneSmall27" type="Sprite2D" parent="Plants"]
+position = Vector2(543, 790)
+texture = ExtResource("t_stone_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassSmall180" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1556, 1131)
+texture = ExtResource("t_grass_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall108" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(721, 504)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge149" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1348, 1129)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge150" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1345, 1167)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge151" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(1709, 176)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="BushSmall109" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(603, 259)
+texture = ExtResource("t_bush_small")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="GrassLarge152" type="Sprite2D" parent="Plants"]
+material = ExtResource("6_sway")
+position = Vector2(998, 99)
+texture = ExtResource("t_grass_large")
+centered = false
+offset = Vector2(-32, -48)
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="village" type="Node2D" parent="Entries"]
+
+[node name="Player1" type="Marker2D" parent="Entries/village"]
+position = Vector2(126, 624)
+
+[node name="Player2" type="Marker2D" parent="Entries/village"]
+position = Vector2(174, 624)
+
+[node name="Player3" type="Marker2D" parent="Entries/village"]
+position = Vector2(126, 660)
+
+[node name="Player4" type="Marker2D" parent="Entries/village"]
+position = Vector2(174, 660)
+
+[node name="cave" type="Node2D" parent="Entries"]
+
+[node name="Player1" type="Marker2D" parent="Entries/cave"]
+position = Vector2(1414, 380)
+
+[node name="Player2" type="Marker2D" parent="Entries/cave"]
+position = Vector2(1466, 380)
+
+[node name="Player3" type="Marker2D" parent="Entries/cave"]
+position = Vector2(1414, 420)
+
+[node name="Player4" type="Marker2D" parent="Entries/cave"]
+position = Vector2(1466, 420)
+
+[node name="Spots" type="Node2D" parent="."]
+
+[node name="village_exit" type="Marker2D" parent="Spots"]
+position = Vector2(14, 640)
+
+[node name="cave_mouth" type="Marker2D" parent="Spots"]
+position = Vector2(1440, 306)
+
+[node name="signpost" type="Marker2D" parent="Spots"]
+position = Vector2(600, 588)
+
+[node name="riverbank" type="Marker2D" parent="Spots"]
+position = Vector2(700, 740)
+
+[node name="bridge_end" type="Marker2D" parent="Spots"]
+position = Vector2(1060, 592)
+
+[node name="crossroads" type="Marker2D" parent="Spots"]
+position = Vector2(1330, 714)
+
+[node name="camp_fire" type="Marker2D" parent="Spots"]
+position = Vector2(1344, 968)
+
+[node name="camp_left" type="Marker2D" parent="Spots"]
+position = Vector2(1216, 904)
+
+[node name="camp_right" type="Marker2D" parent="Spots"]
+position = Vector2(1480, 948)
+
+[node name="camp_log" type="Marker2D" parent="Spots"]
+position = Vector2(1400, 1032)
+
+[node name="mushrooms" type="Marker2D" parent="Spots"]
+position = Vector2(330, 300)
+
+[node name="old_oak" type="Marker2D" parent="Spots"]
+position = Vector2(500, 1010)
+
+[node name="cave_side" type="Marker2D" parent="Spots"]
+position = Vector2(1580, 380)
+
+[node name="trail" type="Marker2D" parent="Spots"]
+position = Vector2(1440, 560)
+
+[node name="hidden_glade" type="Marker2D" parent="Spots"]
+position = Vector2(1720, 830)
+
+[node name="Clouds" type="ColorRect" parent="."]
+z_index = 10
+material = SubResource("clouds")
+offset_top = -32.0
+offset_right = 1920.0
+offset_bottom = 1312.0
+mouse_filter = 2
+
+[node name="Light" type="CanvasModulate" parent="." node_paths=PackedStringArray("cast_shadows", "clouds")]
+script = ExtResource("4_light")
+cast_shadows = NodePath("../CastShadows")
+clouds = NodePath("../Clouds")

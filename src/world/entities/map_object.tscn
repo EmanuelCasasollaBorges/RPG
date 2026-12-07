@@ -16,6 +16,13 @@ script = ExtResource("2_interactable")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
 
+[node name="Threshold" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Threshold"]
+
 [node name="Padlock" type="Sprite2D" parent="."]
 visible = false
 z_index = 5

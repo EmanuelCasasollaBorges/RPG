@@ -19,15 +19,21 @@ var is_frozen := false:
 var _characters: Array[PlayerCharacter] = []
 
 
-## Cria um personagem por vaga, cada um no ponto de surgimento do seu índice.
-func spawn(slots: Array[PlayerSlot], spawn_positions: Array[Vector2]) -> void:
+## Cria um personagem por vaga.
+func spawn(slots: Array[PlayerSlot]) -> void:
 	for slot in slots:
 		var character: PlayerCharacter = CHARACTER_SCENE.instantiate()
 		character.slot = slot
-		character.position = to_local(spawn_positions[slot.index])
 		character.motion_limiter = limit_motion
 		_characters.append(character)
 		add_child(character)
+
+
+## Leva cada personagem ao ponto do índice da sua vaga, em coordenadas globais.
+func place(positions: Array[Vector2]) -> void:
+	for character in _characters:
+		character.global_position = positions[character.slot.index]
+		character.reset_physics_interpolation()
 
 
 func get_characters() -> Array[PlayerCharacter]:
