@@ -1,6 +1,6 @@
 class_name CharacterClass
 extends Resource
-## Classe jogável. Os textos ficam em arquivos `.tres`.
+## Classe jogável. Os textos e as proficiências ficam em arquivos `.tres`.
 
 ## Identificador gravado nas fichas. Não deve mudar depois de publicado.
 @export var id: String
@@ -11,9 +11,31 @@ extends Resource
 ## Atributos mais importantes para a classe.
 @export var key_attributes: Array[String]
 
+@export_group("Regras")
+## Faces do dado de vida.
+@export var hit_die: int
+## Atributos em que a classe soma a proficiência para resistir.
+@export var saving_throws: Array[String]
+## Quantas perícias o jogador escolhe, e entre quais.
+@export var skill_count: int
+@export var skill_choices: Array[String]
+## Categorias de `Armor`.
+@export var armor_proficiencies: Array[String]
+## `simple`, `martial` ou uma arma, como `rapier`.
+@export var weapon_proficiencies: Array[String]
+@export var tool_proficiencies: Array[String]
+## O que a classe veste enquanto não há inventário. Vazio, se não usar armadura.
+@export var armor: String
+@export var has_shield: bool
+
 @export_group("Aparência")
 ## Bloco da classe nas imagens de roupa e de equipamento.
 @export var sprite_row: int
+
+
+## Vida ganha por nível depois do primeiro: a média do dado, arredondada para cima.
+func get_hit_points_per_level() -> int:
+	return floori(hit_die / 2.0) + 1
 
 
 ## Atributos principais em texto, como "Força e Constituição".

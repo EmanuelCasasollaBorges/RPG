@@ -12,5 +12,11 @@ attribute_bonuses = Dictionary[String, int]({
 "constitution": 2,
 "wisdom": 1
 })
+speed = 25
+weapon_proficiencies = Array[String](["battleaxe", "handaxe", "light_hammer", "warhammer"])
+extra_hit_points = 1
+saving_throw_advantages = Array[String](["poison"])
+damage_resistances = Array[String](["poison"])
+is_sturdy = true
 sprite_row = 2
 height_reduction = 5

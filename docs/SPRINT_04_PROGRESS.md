@@ -10,7 +10,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | Ponto de partida | 167 testes, tag `v0.2.0` | `4b31100` |
 | 04.0 Preparação | Pronta | `docs: plan the rules engine` |
 | 04.1 Motor de dados | Pronta: 177 testes | `feat: add the dice engine` |
-| 04.2 Atributos e ficha | A fazer | |
+| 04.2 Atributos e ficha | Pronta: 194 testes | `feat: follow the rules on the character sheet` |
 | 04.3 Perícias | A fazer | |
 | 04.4 Testes de habilidade | A fazer | |
 | 04.5 Interface dos dados | A fazer | |
@@ -49,6 +49,13 @@ conhece a interface. O conhecimento sobre a ficha, como perícias e proficiênci
 
 **Consequências ao fechar a janela.** O resultado é fixado na rolagem; os efeitos, aplicados quando o
 responsável confirma. Senão, o aviso de missão concluída contaria o fim antes de o dado parar.
+
+**Fichas antigas.** A versão 1 continua legível. Ao escolher um herói antigo, o jogador define só as
+perícias, e a ficha nova é gravada ao lado, em `<id>.v2.json`. Conferido com uma cópia dos personagens salvos
+de verdade; os originais não mudaram.
+
+**Conjunto padrão.** A etapa de atributos já abre com ele distribuído conforme a classe, e esquerda e
+direita trocam valores. Assim, não há como avançar com uma distribuição inválida.
 
 ## Como testar
 

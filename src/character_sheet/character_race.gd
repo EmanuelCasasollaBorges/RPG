@@ -11,6 +11,22 @@ extends Resource
 ## Valor somado a cada atributo.
 @export var attribute_bonuses: Dictionary[String, int]
 
+@export_group("Regras")
+## Deslocamento por rodada, em pés.
+@export var speed := 30
+@export var skill_proficiencies: Array[String]
+@export var weapon_proficiencies: Array[String]
+## Vida a mais por nível.
+@export var extra_hit_points: int
+## Contra o que resiste com vantagem: `poison`, `charm` ou `fear`.
+@export var saving_throw_advantages: Array[String]
+## Tipos de dano recebidos pela metade.
+@export var damage_resistances: Array[String]
+## Rola de novo um 1 natural em testes, resistências e ataques.
+@export var is_lucky: bool
+## A armadura pesada não atrasa.
+@export var is_sturdy: bool
+
 @export_group("Aparência")
 ## Bloco da raça na imagem de cabeças.
 @export var sprite_row: int

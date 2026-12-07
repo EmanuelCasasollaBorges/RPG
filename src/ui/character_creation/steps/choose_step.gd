@@ -3,19 +3,12 @@ extends RowStep
 ## Primeira etapa: criar um personagem ou escolher um salvo.
 
 var _saved_sheets: Array[CharacterSheet] = []
-var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _detail_label: Label
 
 
 func _ready() -> void:
-	_scroll = ScrollContainer.new()
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(_scroll)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_list)
+	_list = _add_scrolling_list()
 	_detail_label = _add_label(&"InkLabel")
 	_detail_label.custom_minimum_size.y = 48.0
 
@@ -83,16 +76,10 @@ func _reload() -> void:
 
 func _on_selected(index: int) -> void:
 	if index > 0:
-		_detail_label.text = ""
+		_detail_label.text = (
+			"Herói antigo: falta escolher as perícias." if get_chosen().get_skills_left() > 0 else ""
+		)
 	elif _saved_sheets.is_empty():
 		_detail_label.text = "Nenhum herói salvo ainda. Crie o primeiro!"
 	else:
 		_detail_label.text = "Crie um herói ou escolha um já salvo."
-	_scroll_to_cursor()
-
-
-func _scroll_to_cursor() -> void:
-	# As linhas só têm posição depois que o contêiner as organiza.
-	await get_tree().process_frame
-	if is_inside_tree():
-		_scroll.ensure_control_visible(_rows[_cursor])

@@ -2,18 +2,39 @@ class_name CharacterSheet
 extends RefCounted
 ## Ficha de um personagem e as regras para preenchê-la.
 
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
+## Versões que ainda podem ser lidas. Uma ficha da versão 1 vem sem perícias, e o jogador as escolhe.
+const READABLE_VERSIONS: Array[int] = [1, 2]
 const MAX_NAME_LENGTH := 14
 
 ## Identificador único, definido ao salvar pela primeira vez.
 var id := ""
 var character_name := ""
-var race := CharacterCatalog.RACES[0]
-var character_class := CharacterCatalog.CLASSES[0]
+var race := CharacterCatalog.RACES[0]:
+	set(value):
+		race = value
+		_drop_unavailable_skills()
+var character_class := CharacterCatalog.CLASSES[0]:
+	set(value):
+		character_class = value
+		_drop_unavailable_skills()
 var appearance := CharacterAppearance.new()
+var level := 1
+## Experiência total. Não muda o nível: a progressão ainda não existe.
+var experience := 0
+## Pontos de vida atuais, de 0 ao máximo.
+var hit_points: int:
+	get:
+		return maxi(get_max_hit_points() - _lost_hit_points, 0)
+	set(value):
+		_lost_hit_points = get_max_hit_points() - clampi(value, 0, get_max_hit_points())
 
-## Valores comprados com pontos, sem o bônus da raça.
+## Valores iniciais, sem o bônus da raça.
 var _base_attributes: Dictionary[String, int] = {}
+## Perícias escolhidas entre as da classe.
+var _skills: Array[String] = []
+## Guardar o que falta mantém a ficha nova com a vida cheia enquanto classe e atributos mudam.
+var _lost_hit_points := 0
 
 
 func _init() -> void:
@@ -52,6 +73,92 @@ func get_attribute(attribute: String) -> int:
 	return _base_attributes[attribute] + race.get_bonus(attribute)
 
 
+func get_modifier(attribute: String) -> int:
+	return Attributes.get_modifier(get_attribute(attribute))
+
+
+func get_proficiency_bonus() -> int:
+	return Progression.get_proficiency_bonus(level)
+
+
+## Vida máxima: o dado de vida cheio no primeiro nível e o valor fixo da classe nos outros, sempre com
+## a Constituição. Cada nível dá ao menos 1.
+func get_max_hit_points() -> int:
+	var constitution := get_modifier(Attributes.CONSTITUTION)
+	var first := maxi(character_class.hit_die + constitution, 1)
+	var others := maxi(character_class.get_hit_points_per_level() + constitution, 1)
+	return first + others * (level - 1) + race.extra_hit_points * level
+
+
+func get_armor_class() -> int:
+	return Armor.get_class_for(
+		character_class.armor, get_modifier(Attributes.DEXTERITY), character_class.has_shield
+	)
+
+
+## Deslocamento por rodada, em pés.
+func get_speed() -> int:
+	var is_slowed := Armor.is_too_heavy(character_class.armor, get_attribute(Attributes.STRENGTH))
+	return race.speed - Armor.SLOWDOWN if is_slowed and not race.is_sturdy else race.speed
+
+
+## Verdadeiro se soma a proficiência ao resistir com o atributo.
+func has_saving_throw(attribute: String) -> bool:
+	return attribute in character_class.saving_throws
+
+
+func has_skill(skill: String) -> bool:
+	return skill in _skills or skill in race.skill_proficiencies
+
+
+func has_tool(tool: String) -> bool:
+	return tool in character_class.tool_proficiencies
+
+
+## `category` é uma das de `Armor`, ou `Armor.SHIELD`.
+func has_armor(category: String) -> bool:
+	return category in character_class.armor_proficiencies
+
+
+## `category` é `simple` ou `martial`. Uma arma pode ser conhecida sem o resto da categoria.
+func has_weapon(weapon: String, category: String) -> bool:
+	var known := character_class.weapon_proficiencies + race.weapon_proficiencies
+	return weapon in known or category in known
+
+
+## Perícias em que é proficiente, por classe ou raça, na ordem de exibição.
+func get_skills() -> Array[String]:
+	return Skills.ALL.filter(has_skill)
+
+
+## Perícias que a classe oferece, fora as que a raça já dá.
+func get_skill_choices() -> Array[String]:
+	return character_class.skill_choices.filter(
+		func(skill: String) -> bool: return skill not in race.skill_proficiencies
+	)
+
+
+## Quantas perícias ainda faltam escolher.
+func get_skills_left() -> int:
+	return character_class.skill_count - _skills.size()
+
+
+## Retorna `false` se a classe não a oferece, se já foi escolhida ou se não falta nenhuma.
+func choose_skill(skill: String) -> bool:
+	if has_skill(skill) or skill not in get_skill_choices() or get_skills_left() <= 0:
+		return false
+	_skills.append(skill)
+	return true
+
+
+## Retorna `false` se ela não estava entre as escolhidas.
+func drop_skill(skill: String) -> bool:
+	if skill not in _skills:
+		return false
+	_skills.erase(skill)
+	return true
+
+
 func get_points_left() -> int:
 	var spent := 0
 	for attribute in Attributes.ALL:
@@ -76,6 +183,42 @@ func lower_attribute(attribute: String) -> bool:
 	return true
 
 
+## Verdadeiro se os valores são os do conjunto padrão, em qualquer ordem.
+func has_standard_set() -> bool:
+	var values := _base_attributes.values()
+	values.sort()
+	values.reverse()
+	return values == Attributes.STANDARD_SET
+
+
+## Troca os valores pelos do conjunto padrão, mantendo a ordem de importância atual. Entre iguais, vêm
+## antes os atributos da classe.
+func apply_standard_set() -> void:
+	var order := character_class.key_attributes + [Attributes.CONSTITUTION] + Attributes.ALL
+	var ranking := Attributes.ALL.duplicate()
+	ranking.sort_custom(func(a: String, b: String) -> bool:
+		if _base_attributes[a] != _base_attributes[b]:
+			return _base_attributes[a] > _base_attributes[b]
+		return order.find(a) < order.find(b)
+	)
+	for index in ranking.size():
+		_base_attributes[ranking[index]] = Attributes.STANDARD_SET[index]
+
+
+## Troca o valor com o do atributo logo acima (1) ou logo abaixo (-1) dele. Retorna `false` se já for o
+## maior ou o menor.
+func swap_attribute(attribute: String, step: int) -> bool:
+	var values := _base_attributes.values()
+	values.sort()
+	var index := values.find(_base_attributes[attribute]) + step
+	if index < 0 or index >= values.size():
+		return false
+	var other: String = _base_attributes.find_key(values[index])
+	_base_attributes[other] = _base_attributes[attribute]
+	_base_attributes[attribute] = values[index]
+	return true
+
+
 ## Explica o que falta no nome, ou retorna vazio se ele for válido.
 func get_name_problem() -> String:
 	if character_name.is_empty():
@@ -93,6 +236,16 @@ func get_attributes_problem() -> String:
 	return ""
 
 
+## Explica o que falta nas perícias, ou retorna vazio se todas foram escolhidas.
+func get_skills_problem() -> String:
+	var left := get_skills_left()
+	if left == 1:
+		return "Falta escolher 1 perícia."
+	if left > 1:
+		return "Faltam escolher %d perícias." % left
+	return ""
+
+
 func to_dict() -> Dictionary:
 	var choices := {}
 	for option in CharacterAppearance.ALL:
@@ -105,22 +258,29 @@ func to_dict() -> Dictionary:
 		"class": character_class.id,
 		"appearance": choices,
 		"attributes": _base_attributes.duplicate(),
+		"skills": _skills.duplicate(),
+		"level": level,
+		"experience": experience,
+		"hit_points": hit_points,
 	}
 
 
 ## Recria uma ficha gravada, ou retorna `null` se os dados não formarem uma ficha válida.
 static func from_dict(data: Dictionary) -> CharacterSheet:
-	if _to_int(data.get("version")) != FORMAT_VERSION:
+	var version := _to_int(data.get("version"))
+	if version not in READABLE_VERSIONS:
 		return null
 
 	var sheet := CharacterSheet.new()
 	sheet.id = str(data.get("id", ""))
 	sheet.character_name = clean_name(str(data.get("name", "")))
 	sheet.trim_name()
-	sheet.race = CharacterCatalog.find_race(str(data.get("race")))
-	sheet.character_class = CharacterCatalog.find_class(str(data.get("class")))
-	if sheet.id.is_empty() or sheet.race == null or sheet.character_class == null:
+	var saved_race := CharacterCatalog.find_race(str(data.get("race")))
+	var saved_class := CharacterCatalog.find_class(str(data.get("class")))
+	if sheet.id.is_empty() or saved_race == null or saved_class == null:
 		return null
+	sheet.race = saved_race
+	sheet.character_class = saved_class
 
 	var choices: Variant = data.get("appearance")
 	var attributes: Variant = data.get("attributes")
@@ -134,9 +294,34 @@ static func from_dict(data: Dictionary) -> CharacterSheet:
 		if not Attributes.is_valid_value(value):
 			return null
 		sheet._base_attributes[attribute] = value
+	if not sheet.get_name_problem().is_empty() or sheet.get_points_left() != 0:
+		return null
 
-	var is_complete := sheet.get_name_problem().is_empty() and sheet.get_points_left() == 0
-	return sheet if is_complete else null
+	if version >= 2 and not sheet._read_rules(data):
+		return null
+	return sheet
+
+
+## Lê o que entrou na versão 2. Retorna `false` se algo não for válido.
+func _read_rules(data: Dictionary) -> bool:
+	level = _to_int(data.get("level"))
+	experience = _to_int(data.get("experience"))
+	if not Progression.is_valid_level(level) or experience < Progression.get_experience_for(level):
+		return false
+	var skills: Variant = data.get("skills")
+	if skills is not Array or not skills.all(func(skill: Variant) -> bool:
+		return skill is String and choose_skill(skill)
+	):
+		return false
+	var saved_hit_points := _to_int(data.get("hit_points"))
+	hit_points = saved_hit_points
+	return saved_hit_points >= 0
+
+
+## Uma perícia escolhida deixa de valer se a raça passar a dá-la ou se a nova classe não a oferecer.
+func _drop_unavailable_skills() -> void:
+	_skills = _skills.filter(func(skill: String) -> bool: return skill in get_skill_choices())
+	_skills.resize(mini(_skills.size(), character_class.skill_count))
 
 
 ## O JSON devolve todo número como `float`. Retorna -1 se não for um número.

@@ -193,16 +193,22 @@ testes, `LoadedDice` devolve os valores combinados.
 
 ### `character_sheet`: ficha do personagem
 
-`CharacterSheet`, `Attributes`, `CharacterAppearance`, `CharacterRace`,
+`CharacterSheet`, `Attributes`, `Skills`, `Progression`, `Armor`, `CharacterAppearance`, `CharacterRace`,
 `CharacterClass`, `CharacterCatalog` e `CharacterStore`
 
-- **Faz:** guarda quem o personagem *é* e aplica as regras da ficha: nome válido, custo
-  dos atributos, bônus de raça e opções de aparência. `CharacterStore` grava e lê as
-  fichas no computador.
-- **Não faz:** desenhar, ler controles ou saber qual jogador usa a ficha.
+- **Faz:** guarda quem o personagem *é* e aplica as regras da ficha: nome válido, valores dos
+  atributos, perícias, proficiências, vida máxima, classe de armadura e deslocamento. `CharacterStore`
+  grava e lê as fichas no computador.
+- **Não faz:** desenhar, ler controles, rolar dados ou saber qual jogador usa a ficha.
 
-Raças e classes são recursos `.tres`: textos e bônus mudam no editor, sem programar.
+Raças e classes são recursos `.tres`: textos, bônus e proficiências mudam no editor, sem programar.
 Para criar outra, adicione o arquivo e inclua-o no `CharacterCatalog`.
+
+A ficha guarda só o que foi escolhido ou vivido: valores iniciais, perícias, nível, experiência e vida
+atual. O resto é calculado, então não há como gravar uma classe de armadura errada.
+
+O nome do arquivo leva a versão do formato (`<id>.v2.json`). Uma ficha antiga é lida como está, e gravá-la
+cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é renomeado, nunca substituído.
 
 ### `players`: vagas e associação
 
@@ -487,13 +493,13 @@ o que facilita digitar o nome. Se alguém apertar Enter na sala quando a vaga 1 
 controle, o teclado fica com a vaga 1 e o controle passa para a próxima livre. Assim, uma
 pessoa no teclado e outra no controle jogam juntas, em qualquer ordem de entrada.
 
-**Atributos por compra de pontos.** Todos começam em 8 e vão até 15, com 27 pontos para
-distribuir; 14 e 15 custam 2 pontos cada. O bônus da raça é somado depois. Só a base é
-gravada, então ajustar o bônus de uma raça vale também para personagens já salvos.
+**Conjunto padrão ou compra de pontos.** O conjunto padrão é também uma compra válida de 27 pontos,
+então a ficha não guarda o método. O bônus da raça é somado depois. Só a base é gravada, então ajustar o
+bônus de uma raça vale também para personagens já salvos.
 
 **Um arquivo JSON por personagem**, em `user://characters`. Um arquivo danificado é
-ignorado sem afetar os demais. Cada arquivo leva um número de versão, para permitir
-mudanças de formato.
+ignorado sem afetar os demais. Cada versão do formato tem o seu arquivo, e a antiga fica como cópia de
+segurança.
 
 **Campanhas são dados, não cenas nem scripts.** Arquivos `.tres` e `.tscn` podem carregar
 código; JSON, não. Uma campanha baixada poderá no máximo contar uma história ruim. Pelo

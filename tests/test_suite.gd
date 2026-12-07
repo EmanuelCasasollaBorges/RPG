@@ -104,7 +104,14 @@ func create_sheet(character_name: String) -> CharacterSheet:
 	for attribute in [Attributes.STRENGTH, Attributes.DEXTERITY, Attributes.CONSTITUTION]:
 		while sheet.raise_attribute(attribute):
 			pass
+	choose_skills(sheet)
 	return sheet
+
+
+## Escolhe as primeiras perícias da classe que ainda couberem.
+func choose_skills(sheet: CharacterSheet) -> void:
+	for skill in sheet.get_skill_choices():
+		sheet.choose_skill(skill)
 
 
 ## Abre a sala com os dispositivos já nas vagas e segue para a tela de personagens.

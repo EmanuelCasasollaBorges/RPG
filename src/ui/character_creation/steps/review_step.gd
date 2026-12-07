@@ -2,28 +2,37 @@ class_name ReviewStep
 extends CreationStep
 ## Resumo da ficha, usado para conferir antes de salvar e enquanto o jogador espera.
 
+## Um passo no mapa do SRD, em pés, e o mesmo em metros, como nas mesas brasileiras.
+const _FEET_PER_STEP := 5.0
+const _METERS_PER_STEP := 1.5
+
 
 func _ready() -> void:
-	_add_label(&"InkLabel").text = (
-		"Seu herói está pronto para a aventura." if slot.sheet != null
-		else "Confira seu herói antes de salvar."
-	)
-
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 3
 	grid.add_theme_constant_override("v_separation", 0)
 	add_child(grid)
 	for attribute in Attributes.ALL:
-		var name_label := Label.new()
-		name_label.theme_type_variation = &"InkStrongLabel"
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.text = Attributes.NAMES[attribute]
-		grid.add_child(name_label)
-		var value_label := Label.new()
-		value_label.theme_type_variation = &"InkTitleLabel"
-		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value_label.text = str(sheet.get_attribute(attribute))
-		grid.add_child(value_label)
+		var label := Label.new()
+		label.theme_type_variation = &"InkStrongLabel"
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.text = "%s %+d" % [
+			Attributes.SHORT_NAMES[attribute], sheet.get_modifier(attribute)
+		]
+		grid.add_child(label)
+
+	_add_label(&"InkStrongLabel").text = "Vida %d de %d\nArmadura %d" % [
+		sheet.hit_points, sheet.get_max_hit_points(), sheet.get_armor_class()
+	]
+	_add_label(&"InkLabel").text = "Nível %d   Proficiência %+d\nDeslocamento %s m" % [
+		sheet.level, sheet.get_proficiency_bonus(), _get_speed_text()
+	]
+	_add_label(&"InkLabel").text = "Resiste com %s." % " e ".join(
+		sheet.character_class.saving_throws.map(
+			func(attribute: String) -> String: return Attributes.NAMES[attribute]
+		)
+	)
+	_add_label(&"InkLabel").text = "Perícias: %s." % Skills.join_names(sheet.get_skills())
 
 
 func get_title() -> String:
@@ -32,3 +41,8 @@ func get_title() -> String:
 
 func get_advance_text() -> String:
 	return "Salvar"
+
+
+func _get_speed_text() -> String:
+	var meters := sheet.get_speed() / _FEET_PER_STEP * _METERS_PER_STEP
+	return String.num(meters, 1).replace(".", ",").trim_suffix(",0")
