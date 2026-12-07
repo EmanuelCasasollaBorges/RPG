@@ -10,64 +10,67 @@ const PASSIVE_BASE := 10
 ## Quanto a vantagem soma e a desvantagem tira de um valor passivo.
 const PASSIVE_STANCE := 5
 
+const _PROFICIENCY := "Proficiência"
+
 const TOOL_NAMES: Dictionary[String, String] = {"thieves_tools": "Ferramentas de ladrão"}
 
-var sheet: CharacterSheet
+## Nome de quem rola.
+var character := ""
 ## O que é rolado, como "Inteligência (Investigação)".
 var title := ""
+## Um 1 natural é rolado de novo, uma só vez.
+var rerolls_one := false
 
 var _modifiers: Array[Dictionary] = []
 var _advantages: Array[String] = []
 var _disadvantages: Array[String] = []
 
 
-func _init(character_sheet: CharacterSheet, test_title: String) -> void:
-	sheet = character_sheet
+func _init(character_name: String, test_title: String) -> void:
+	character = character_name
 	title = test_title
 
 
 ## Teste de um atributo, com a perícia ou a ferramenta que se aplicar. A proficiência entra uma só
 ## vez, mesmo que o personagem conheça as duas.
 static func for_ability(
-	character_sheet: CharacterSheet, attribute: String, skill := "", tool := ""
+	sheet: CharacterSheet, attribute: String, skill := "", tool := ""
 ) -> D20Test:
 	var details := PackedStringArray()
 	if not skill.is_empty():
 		details.append(Skills.NAMES[skill])
 	if not tool.is_empty():
 		details.append(TOOL_NAMES[tool])
-	var test := D20Test.new(character_sheet, Attributes.NAMES[attribute])
+	var test := _from_sheet(sheet, Attributes.NAMES[attribute])
 	if not details.is_empty():
 		test.title += " (%s)" % ", ".join(details)
-	test._add_attribute(attribute)
+	test.add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
 	if (
-		(not skill.is_empty() and character_sheet.has_skill(skill))
-		or (not tool.is_empty() and character_sheet.has_tool(tool))
+		(not skill.is_empty() and sheet.has_skill(skill))
+		or (not tool.is_empty() and sheet.has_tool(tool))
 	):
-		test._add_proficiency()
-	if skill == Skills.STEALTH and Armor.is_noisy(character_sheet.character_class.armor):
+		test.add_modifier(_PROFICIENCY, sheet.get_proficiency_bonus())
+	if skill == Skills.STEALTH and Armor.is_noisy(sheet.character_class.armor):
 		test.add_disadvantage("Armadura barulhenta")
 	return test
 
 
 ## Teste de uma perícia com o atributo dela.
-static func for_skill(character_sheet: CharacterSheet, skill: String) -> D20Test:
-	return for_ability(character_sheet, Skills.get_attribute(skill), skill)
+static func for_skill(sheet: CharacterSheet, skill: String) -> D20Test:
+	return for_ability(sheet, Skills.get_attribute(skill), skill)
 
 
 ## Teste de resistência. `against` é a ameaça, se a raça puder resistir melhor a ela: `poison`,
 ## `charm` ou `fear`.
 static func for_save(
-	character_sheet: CharacterSheet, attribute: String, against := ""
+	sheet: CharacterSheet, attribute: String, against := ""
 ) -> D20Test:
-	var test := D20Test.new(
-		character_sheet, "Resistência de %s" % Attributes.NAMES[attribute]
-	)
-	test._add_attribute(attribute)
-	if character_sheet.has_saving_throw(attribute):
-		test._add_proficiency()
-	if against in character_sheet.race.saving_throw_advantages:
-		test.add_advantage(character_sheet.race.display_name)
+	var test := _from_sheet(sheet, "Resistência de %s" % Attributes.NAMES[attribute])
+	test.add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
+	if sheet.has_saving_throw(attribute):
+		test.add_modifier(_PROFICIENCY, sheet.get_proficiency_bonus())
+	if against in sheet.race.saving_throw_advantages:
+		test.add_advantage(sheet.race.display_name)
 	return test
 
 
@@ -123,9 +126,44 @@ func get_passive_score() -> int:
 	return score
 
 
-func _add_attribute(attribute: String) -> void:
-	add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
+## Rola e fixa o resultado. Repetir o mesmo `id` devolve o que já saiu. Um 1 ou um 20 natural não
+## decidem nada aqui: só o total importa.
+func roll(
+	roller: DiceRoller, id: String, player := DiceRequest.NO_PLAYER,
+	difficulty := D20Result.NO_DIFFICULTY
+) -> D20Result:
+	var stance := get_stance()
+	var dice := DiceExpression.new(
+		1 if stance == Stance.NORMAL else 2, 20, get_total_modifier()
+	)
+	var request := DiceRequest.new(id, dice, character, player)
+	request.purpose = title
+	request.rerolls_one = rerolls_one
+	match stance:
+		Stance.ADVANTAGE:
+			request.keep = DiceRequest.Keep.HIGHEST
+		Stance.DISADVANTAGE:
+			request.keep = DiceRequest.Keep.LOWEST
+	var rolled := roller.roll(request)
+	return D20Result.new({
+		"id": id,
+		"character": character,
+		"player": player,
+		"title": title,
+		"modifiers": _modifiers,
+		"advantages": _advantages,
+		"disadvantages": _disadvantages,
+		"stance": stance,
+		"dice": rolled.dice,
+		"kept": rolled.kept[0],
+		"rerolled": rolled.rerolled,
+		"total": rolled.total,
+		"difficulty": difficulty,
+		"is_success": difficulty != D20Result.NO_DIFFICULTY and rolled.total >= difficulty,
+	})
 
 
-func _add_proficiency() -> void:
-	add_modifier("Proficiência", sheet.get_proficiency_bonus())
+static func _from_sheet(sheet: CharacterSheet, test_title: String) -> D20Test:
+	var test := D20Test.new(sheet.character_name, test_title)
+	test.rerolls_one = sheet.race.is_lucky
+	return test

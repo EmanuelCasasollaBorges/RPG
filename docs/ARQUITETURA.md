@@ -213,11 +213,15 @@ cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é reno
 
 ### `rules`: testes e cálculos
 
-`D20Test`
+`D20Test`, `D20Result` e `Checks`
 
 - **Faz:** monta cada d20 a partir da ficha: atributo, perícia, ferramenta, proficiência, vantagens e
-  desvantagens, cada parte com o seu motivo. Também dá os valores passivos, para quando ninguém rola.
+  desvantagens, cada parte com o seu motivo. Rola com o `DiceRoller` e compara com a dificuldade. Também dá
+  os valores passivos, para quando ninguém rola, e decide testes em grupo e disputas.
 - **Não faz:** guardar o que aconteceu, aplicar consequências ou desenhar.
+
+`D20Result` guarda a conta inteira, inclusive as vantagens que se anularam, e não pode ser alterado. A
+tela, o histórico e os testes leem dele, sem refazer a conta.
 
 ### `players`: vagas e associação
 
