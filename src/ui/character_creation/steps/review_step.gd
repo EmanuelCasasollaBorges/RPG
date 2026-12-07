@@ -27,6 +27,9 @@ func _ready() -> void:
 	_add_label(&"InkLabel").text = "Nível %d   Proficiência %+d\nDeslocamento %s m" % [
 		sheet.level, sheet.get_proficiency_bonus(), _get_speed_text()
 	]
+	_add_label(&"InkLabel").text = "Percepção passiva %d" % (
+		D20Test.for_skill(sheet, Skills.PERCEPTION).get_passive_score()
+	)
 	_add_label(&"InkLabel").text = "Resiste com %s." % " e ".join(
 		sheet.character_class.saving_throws.map(
 			func(attribute: String) -> String: return Attributes.NAMES[attribute]

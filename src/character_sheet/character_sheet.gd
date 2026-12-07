@@ -3,7 +3,8 @@ extends RefCounted
 ## Ficha de um personagem e as regras para preenchê-la.
 
 const FORMAT_VERSION := 2
-## Versões que ainda podem ser lidas. Uma ficha da versão 1 vem sem perícias, e o jogador as escolhe.
+## Versões que ainda podem ser lidas. Uma ficha da versão 1 vem sem perícias, e o jogador as
+## escolhe.
 const READABLE_VERSIONS: Array[int] = [1, 2]
 const MAX_NAME_LENGTH := 14
 
@@ -81,8 +82,8 @@ func get_proficiency_bonus() -> int:
 	return Progression.get_proficiency_bonus(level)
 
 
-## Vida máxima: o dado de vida cheio no primeiro nível e o valor fixo da classe nos outros, sempre com
-## a Constituição. Cada nível dá ao menos 1.
+## Vida máxima: o dado de vida cheio no primeiro nível e o valor fixo da classe nos outros, sempre
+## com a Constituição. Cada nível dá ao menos 1.
 func get_max_hit_points() -> int:
 	var constitution := get_modifier(Attributes.CONSTITUTION)
 	var first := maxi(character_class.hit_die + constitution, 1)
@@ -191,8 +192,8 @@ func has_standard_set() -> bool:
 	return values == Attributes.STANDARD_SET
 
 
-## Troca os valores pelos do conjunto padrão, mantendo a ordem de importância atual. Entre iguais, vêm
-## antes os atributos da classe.
+## Troca os valores pelos do conjunto padrão, mantendo a ordem de importância atual. Entre iguais,
+## vêm antes os atributos da classe.
 func apply_standard_set() -> void:
 	var order := character_class.key_attributes + [Attributes.CONSTITUTION] + Attributes.ALL
 	var ranking := Attributes.ALL.duplicate()
@@ -205,8 +206,8 @@ func apply_standard_set() -> void:
 		_base_attributes[ranking[index]] = Attributes.STANDARD_SET[index]
 
 
-## Troca o valor com o do atributo logo acima (1) ou logo abaixo (-1) dele. Retorna `false` se já for o
-## maior ou o menor.
+## Troca o valor com o do atributo logo acima (1) ou logo abaixo (-1) dele. Retorna `false` se já
+## for o maior ou o menor.
 func swap_attribute(attribute: String, step: int) -> bool:
 	var values := _base_attributes.values()
 	values.sort()

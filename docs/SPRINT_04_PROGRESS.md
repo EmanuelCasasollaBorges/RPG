@@ -11,7 +11,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | 04.0 Preparação | Pronta | `docs: plan the rules engine` |
 | 04.1 Motor de dados | Pronta: 177 testes | `feat: add the dice engine` |
 | 04.2 Atributos e ficha | Pronta: 194 testes | `feat: follow the rules on the character sheet` |
-| 04.3 Perícias | A fazer | |
+| 04.3 Perícias | Pronta: 200 testes | `feat: add skills and passive scores` |
 | 04.4 Testes de habilidade | A fazer | |
 | 04.5 Interface dos dados | A fazer | |
 | 04.6 Mestre e campanhas | A fazer | |

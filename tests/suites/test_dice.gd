@@ -48,7 +48,10 @@ func test_every_die_covers_its_faces_evenly() -> void:
 			for value: int in _roll(roller, "100d%d" % sides, "d%d/%d" % [sides, index]).dice:
 				counts[value] = counts.get(value, 0) + 1
 		check(counts.size() == sides, "d%d: %d valores diferentes" % [sides, counts.size()])
-		check(counts.keys().min() == 1 and counts.keys().max() == sides, "d%d: de 1 a %d" % [sides, sides])
+		check(
+			counts.keys().min() == 1 and counts.keys().max() == sides,
+			"d%d: de 1 a %d" % [sides, sides]
+		)
 		var expected := 2000.0 / sides
 		var tolerance := 5.0 * sqrt(expected)
 		for value in counts:

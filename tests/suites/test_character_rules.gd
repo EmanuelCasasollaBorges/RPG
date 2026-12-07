@@ -53,14 +53,14 @@ func test_hit_points_follow_class_race_and_constitution() -> void:
 		["mage", "elf", 8, 20, 5 + 19 * 3],
 	]
 	for case in cases:
-		var sheet := _create(case[0], case[1], {Attributes.CONSTITUTION: case[2]})
+		var sheet := create_sheet_as(case[0], case[1], {Attributes.CONSTITUTION: case[2]})
 		sheet.level = case[3]
 		check(sheet.get_max_hit_points() == case[4], "%s: %d" % [case, sheet.get_max_hit_points()])
 		check(sheet.hit_points == case[4], "começa com a vida cheia")
 
 
 func test_current_hit_points_stay_in_range() -> void:
-	var sheet := _create("warrior", "human", {Attributes.CONSTITUTION: 15})
+	var sheet := create_sheet_as("warrior", "human", {Attributes.CONSTITUTION: 15})
 	sheet.hit_points = 5
 	check(sheet.hit_points == 5, "ferido")
 	sheet.hit_points = -3
@@ -73,25 +73,42 @@ func test_armor_class_follows_the_armor() -> void:
 	# Armadura, modificador de Destreza, escudo e resultado.
 	var cases: Array[Array] = [
 		["", 3, false, 13], ["", -1, false, 9], ["", 2, true, 14], ["leather", 3, false, 14],
-		["studded_leather", -1, false, 11], ["scale_mail", 4, true, 18], ["scale_mail", 1, true, 17],
-		["scale_mail", -1, false, 13], ["chain_mail", 4, true, 18], ["chain_mail", -1, false, 16],
+		["studded_leather", -1, false, 11], ["scale_mail", 4, true, 18],
+		["scale_mail", 1, true, 17], ["scale_mail", -1, false, 13],
+		["chain_mail", 4, true, 18], ["chain_mail", -1, false, 16],
 		["plate", 5, true, 20],
 	]
 	for case in cases:
 		var result := Armor.get_class_for(case[0], case[1], case[2])
 		check(result == case[3], "%s: %d" % [case, result])
-	check(_create("warrior", "human").get_armor_class() == 18, "guerreiro: malha e escudo")
-	check(_create("cleric", "human").get_armor_class() == 16 - 1, "clérigo: brunea e escudo")
-	check(_create("rogue", "elf", {Attributes.DEXTERITY: 15}).get_armor_class() == 14, "ladino")
-	check(_create("mage", "elf", {Attributes.DEXTERITY: 14}).get_armor_class() == 13, "mago")
+	check(create_sheet_as("warrior", "human").get_armor_class() == 18, "guerreiro: malha e escudo")
+	check(
+		create_sheet_as("cleric", "human").get_armor_class() == 16 - 1, "clérigo: brunea e escudo"
+	)
+	check(
+		create_sheet_as("rogue", "elf", {Attributes.DEXTERITY: 15}).get_armor_class() == 14,
+		"ladino"
+	)
+	check(
+		create_sheet_as("mage", "elf", {Attributes.DEXTERITY: 14}).get_armor_class() == 13, "mago"
+	)
 
 
 func test_speed_depends_on_race_and_heavy_armor() -> void:
-	check(_create("mage", "human").get_speed() == 30, "humano")
-	check(_create("rogue", "halfling").get_speed() == 25, "halfling")
-	check(_create("warrior", "human", {Attributes.STRENGTH: 12}).get_speed() == 30, "Força 13 basta")
-	check(_create("warrior", "human", {Attributes.STRENGTH: 11}).get_speed() == 20, "Força 12, não")
-	check(_create("warrior", "dwarf", {Attributes.STRENGTH: 8}).get_speed() == 25, "anão não se atrasa")
+	check(create_sheet_as("mage", "human").get_speed() == 30, "humano")
+	check(create_sheet_as("rogue", "halfling").get_speed() == 25, "halfling")
+	check(
+		create_sheet_as("warrior", "human", {Attributes.STRENGTH: 12}).get_speed() == 30,
+		"Força 13 basta"
+	)
+	check(
+		create_sheet_as("warrior", "human", {Attributes.STRENGTH: 11}).get_speed() == 20,
+		"Força 12, não"
+	)
+	check(
+		create_sheet_as("warrior", "dwarf", {Attributes.STRENGTH: 8}).get_speed() == 25,
+		"anão não se atrasa"
+	)
 
 
 func test_classes_grant_their_proficiencies() -> void:
@@ -102,24 +119,33 @@ func test_classes_grant_their_proficiencies() -> void:
 		"cleric": [Attributes.WISDOM, Attributes.CHARISMA],
 	}
 	for item in CharacterCatalog.CLASSES:
-		var sheet := _create(item.id, "human")
+		var sheet := create_sheet_as(item.id, "human")
 		var proficient := Attributes.ALL.filter(sheet.has_saving_throw)
 		check(proficient == saves[item.id], "%s resiste com %s" % [item.id, proficient])
 		for skill in item.skill_choices:
 			check(skill in Skills.ALL, "%s: existe a perícia %s" % [item.id, skill])
 		check(item.skill_choices.size() > item.skill_count, "%s: há o que escolher" % item.id)
 		if not item.armor.is_empty():
-			check(sheet.has_armor(Armor.TABLE[item.armor].category), "%s sabe usar o que veste" % item.id)
+			check(
+				sheet.has_armor(Armor.TABLE[item.armor].category),
+				"%s sabe usar o que veste" % item.id
+			)
 		check(not item.has_shield or sheet.has_armor(Armor.SHIELD), "%s e o escudo" % item.id)
-	check(_create("rogue", "human").has_tool("thieves_tools"), "ladino e ferramentas de ladrão")
-	check(not _create("warrior", "human").has_tool("thieves_tools"), "guerreiro, não")
-	check(_create("warrior", "human").has_weapon("longsword", "martial"), "por categoria")
-	check(_create("mage", "elf").has_weapon("longsword", "martial"), "pela raça")
-	check(not _create("mage", "human").has_weapon("longsword", "martial"), "sem nenhuma das duas")
+	check(
+		create_sheet_as("rogue", "human").has_tool("thieves_tools"),
+		"ladino e ferramentas de ladrão"
+	)
+	check(not create_sheet_as("warrior", "human").has_tool("thieves_tools"), "guerreiro, não")
+	check(create_sheet_as("warrior", "human").has_weapon("longsword", "martial"), "por categoria")
+	check(create_sheet_as("mage", "elf").has_weapon("longsword", "martial"), "pela raça")
+	check(
+		not create_sheet_as("mage", "human").has_weapon("longsword", "martial"),
+		"sem nenhuma das duas"
+	)
 
 
 func test_skills_come_from_class_and_race() -> void:
-	var sheet := _create("warrior", "human")
+	var sheet := create_sheet_as("warrior", "human")
 	check(sheet.get_skills_left() == 2, "guerreiro escolhe duas")
 	check(not sheet.choose_skill(Skills.ARCANA), "só entre as da classe")
 	check(sheet.choose_skill(Skills.PERCEPTION), "escolheu uma")
@@ -138,14 +164,16 @@ func test_skills_come_from_class_and_race() -> void:
 
 
 func test_fewer_choices_after_changing_class() -> void:
-	var sheet := _create("rogue", "human")
+	var sheet := create_sheet_as("rogue", "human")
 	for skill: String in [
 		Skills.ACROBATICS, Skills.ATHLETICS, Skills.INSIGHT, Skills.PERCEPTION, Skills.STEALTH
 	]:
 		sheet.choose_skill(skill)
 	check(sheet.get_skills().size() == 4, "ladino tem quatro")
 	sheet.character_class = CharacterCatalog.find_class("warrior")
-	check(sheet.get_skills().size() == 2 and sheet.get_skills_left() == 0, "guerreiro fica com duas")
+	check(
+		sheet.get_skills().size() == 2 and sheet.get_skills_left() == 0, "guerreiro fica com duas"
+	)
 
 
 func test_rules_are_saved_with_the_character() -> void:
@@ -174,7 +202,9 @@ func test_impossible_rules_are_refused() -> void:
 		check(CharacterSheet.from_dict(data) == null, "recusada: %s" % [change])
 	check(CharacterSheet.from_dict(valid.to_dict()) != null, "a original é aceita")
 	var healed := CharacterSheet.from_dict(valid.to_dict().merged({"hit_points": 500}, true))
-	check(healed != null and healed.hit_points == healed.get_max_hit_points(), "vida acima do máximo")
+	check(
+		healed != null and healed.hit_points == healed.get_max_hit_points(), "vida acima do máximo"
+	)
 
 
 func test_old_file_is_never_changed() -> void:
@@ -209,17 +239,6 @@ func test_damaged_copy_is_kept_aside() -> void:
 	check(CharacterStore.load_all()[0].get_skills_left() == 0, "e a nova vale")
 	for number: int in [1, 2]:
 		DirAccess.remove_absolute("%s.damaged%d" % [copy_path, number])
-
-
-## Ficha com os valores dados e os outros no mínimo, sem conferir os pontos.
-func _create(class_id: String, race_id: String, values := {}) -> CharacterSheet:
-	var sheet := CharacterSheet.new()
-	sheet.character_class = CharacterCatalog.find_class(class_id)
-	sheet.race = CharacterCatalog.find_race(race_id)
-	for attribute: String in values:
-		while sheet.get_base_attribute(attribute) < values[attribute]:
-			sheet.raise_attribute(attribute)
-	return sheet
 
 
 ## Arquivo no formato 1, com os atributos de uma ficha real daquela versão.

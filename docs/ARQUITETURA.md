@@ -117,7 +117,8 @@ src/
   settings/           Preferências do computador
   input/              Leitura física de controles e teclado
   dice/               Expressões, sorteio e histórico de rolagens
-  character_sheet/    Ficha: raças, classes, atributos, aparência e gravação
+  character_sheet/    Ficha: raças, classes, atributos, perícias, aparência e gravação
+  rules/              Testes, ataques, dano e condições
   players/            Vagas e associação dispositivo ↔ jogador ↔ ficha
   interaction/        Quem pode interagir e com o quê
   characters/         Desenho do personagem e presença no mapa
@@ -209,6 +210,14 @@ atual. O resto é calculado, então não há como gravar uma classe de armadura 
 
 O nome do arquivo leva a versão do formato (`<id>.v2.json`). Uma ficha antiga é lida como está, e gravá-la
 cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é renomeado, nunca substituído.
+
+### `rules`: testes e cálculos
+
+`D20Test`
+
+- **Faz:** monta cada d20 a partir da ficha: atributo, perícia, ferramenta, proficiência, vantagens e
+  desvantagens, cada parte com o seu motivo. Também dá os valores passivos, para quando ninguém rola.
+- **Não faz:** guardar o que aconteceu, aplicar consequências ou desenhar.
 
 ### `players`: vagas e associação
 

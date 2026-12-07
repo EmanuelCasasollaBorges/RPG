@@ -61,7 +61,9 @@ func _get_attribute(index: int) -> String:
 
 func _refresh() -> void:
 	_rows[0].set_value("Padrão" if _is_standard else _get_points_text(), _MODE_WIDTH)
-	_detail_label.text = _get_mode_detail() if _cursor == 0 else _get_detail(_get_attribute(_cursor))
+	_detail_label.text = (
+		_get_mode_detail() if _cursor == 0 else _get_detail(_get_attribute(_cursor))
+	)
 	for index in range(_FIRST_ATTRIBUTE, _rows.size()):
 		var attribute := _get_attribute(index)
 		_rows[index].set_value(str(sheet.get_base_attribute(attribute)), _VALUE_WIDTH)

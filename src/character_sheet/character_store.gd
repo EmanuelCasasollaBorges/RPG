@@ -1,8 +1,8 @@
 class_name CharacterStore
 ## Grava e lê fichas no computador, uma por arquivo.
 ##
-## O nome do arquivo leva a versão do formato. Uma ficha antiga, ao ser gravada, ganha um arquivo novo ao
-## lado do original, que nunca é alterado.
+## O nome do arquivo leva a versão do formato. Uma ficha antiga, ao ser gravada, ganha um arquivo
+## novo ao lado do original, que nunca é alterado.
 
 ## Pasta das fichas. Os testes usam outra para não tocar nos personagens do jogador.
 static var directory := "user://characters"
@@ -62,7 +62,8 @@ static func _get_path(id: String) -> String:
 	return directory.path_join("%s.v%d.json" % [id, CharacterSheet.FORMAT_VERSION])
 
 
-## Um arquivo que não pôde ser lido muda de nome, em vez de ser substituído: alguém pode recuperá-lo.
+## Um arquivo que não pôde ser lido muda de nome, em vez de ser substituído: alguém pode
+## recuperá-lo.
 static func _keep_damaged_file(path: String) -> Error:
 	if not FileAccess.file_exists(path) or CharacterSheet.from_dict(_read_file(path)) != null:
 		return OK

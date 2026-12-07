@@ -76,9 +76,8 @@ func _reload() -> void:
 
 func _on_selected(index: int) -> void:
 	if index > 0:
-		_detail_label.text = (
-			"Herói antigo: falta escolher as perícias." if get_chosen().get_skills_left() > 0 else ""
-		)
+		var is_old := get_chosen().get_skills_left() > 0
+		_detail_label.text = "Herói antigo: falta escolher as perícias." if is_old else ""
 	elif _saved_sheets.is_empty():
 		_detail_label.text = "Nenhum herói salvo ainda. Crie o primeiro!"
 	else:

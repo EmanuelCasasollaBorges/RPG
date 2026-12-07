@@ -108,6 +108,20 @@ func create_sheet(character_name: String) -> CharacterSheet:
 	return sheet
 
 
+## Ficha sem nome nem perícias, com os valores iniciais dados e os outros no mínimo. Só para
+## conferir contas: os pontos podem sobrar.
+func create_sheet_as(class_id: String, race_id: String, values := {}) -> CharacterSheet:
+	var sheet := CharacterSheet.new()
+	sheet.character_class = CharacterCatalog.find_class(class_id)
+	sheet.race = CharacterCatalog.find_race(race_id)
+	for attribute: String in values:
+		while sheet.get_base_attribute(attribute) < values[attribute]:
+			if not sheet.raise_attribute(attribute):
+				check(false, "valores que a compra de pontos não permite: %s" % [values])
+				return sheet
+	return sheet
+
+
 ## Escolhe as primeiras perícias da classe que ainda couberem.
 func choose_skills(sheet: CharacterSheet) -> void:
 	for skill in sheet.get_skill_choices():

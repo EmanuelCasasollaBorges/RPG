@@ -239,7 +239,10 @@ func test_incomplete_steps_do_not_advance() -> void:
 	check(title.text == "Perícias", "com todos os pontos, sim")
 	await press(0, JOY_BUTTON_START)
 	check(title.text == "Perícias", "sem perícias não avança")
-	check(panel.get_node("%MessageLabel").text == "Faltam escolher 2 perícias.", "e diz quantas faltam")
+	check(
+		panel.get_node("%MessageLabel").text == "Faltam escolher 2 perícias.",
+		"e diz quantas faltam"
+	)
 
 
 func test_attribute_values_are_always_legal() -> void:
@@ -302,8 +305,10 @@ func test_old_hero_chooses_skills_once() -> void:
 func test_old_hero_updated_by_two_players_goes_to_one() -> void:
 	_save_old_hero("Velho", "warrior", "human")
 	var screen := await open_creation([0, 1])
-	for button: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A, JOY_BUTTON_A, JOY_BUTTON_DPAD_DOWN]:
-		await _press_together([0, 1], button)
+	await _press_together([0, 1], JOY_BUTTON_DPAD_DOWN)
+	await _press_together([0, 1], JOY_BUTTON_A)
+	await _press_together([0, 1], JOY_BUTTON_A)
+	await _press_together([0, 1], JOY_BUTTON_DPAD_DOWN)
 	await _press_together([0, 1], JOY_BUTTON_A)
 	await _press_together([0, 1], JOY_BUTTON_A)
 	await _press_together([0, 1], JOY_BUTTON_A)

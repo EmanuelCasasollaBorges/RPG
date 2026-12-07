@@ -1,7 +1,7 @@
 class_name DiceSource
 extends RefCounted
-## De onde vem o acaso. Com uma semente, a sequência é sempre a mesma; os testes usam outra fonte, com
-## os valores já escolhidos.
+## De onde vem o acaso. Com uma semente, a sequência é sempre a mesma; os testes usam outra fonte,
+## com os valores já escolhidos.
 
 var _generator := RandomNumberGenerator.new()
 

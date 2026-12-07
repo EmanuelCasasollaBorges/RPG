@@ -77,9 +77,9 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	MOOD_CHANGED: {"mood": TYPE_STRING},
 	# `player` é -1 se ninguém comanda o personagem. `kept` e `rerolled` são posições em `dice`.
 	DICE_ROLLED: {
-		"request": TYPE_STRING, "character": TYPE_STRING, "player": TYPE_INT, "purpose": TYPE_STRING,
-		"expression": TYPE_STRING, "dice": TYPE_ARRAY, "kept": TYPE_ARRAY, "rerolled": TYPE_INT,
-		"modifier": TYPE_INT, "total": TYPE_INT,
+		"request": TYPE_STRING, "character": TYPE_STRING, "player": TYPE_INT,
+		"purpose": TYPE_STRING, "expression": TYPE_STRING, "dice": TYPE_ARRAY,
+		"kept": TYPE_ARRAY, "rerolled": TYPE_INT, "modifier": TYPE_INT, "total": TYPE_INT,
 	},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
