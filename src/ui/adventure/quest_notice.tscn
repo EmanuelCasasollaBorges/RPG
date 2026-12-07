@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/quest_notice.gd" id="1_notice"]
+
+[node name="QuestNotice" type="PanelContainer"]
+custom_minimum_size = Vector2(340, 0)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -388.0
+offset_top = 60.0
+offset_right = -48.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_notice")
+
+[node name="TextLabel" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 4
+text_overrun_behavior = 3
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Ribbon" type="PanelContainer" parent="Overlay"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -56.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="HeadingLabel" type="Label" parent="Overlay/Ribbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1

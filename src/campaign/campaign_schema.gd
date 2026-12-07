@@ -11,9 +11,11 @@ enum Type {
 	NAME,
 	TEXT,
 	OPTION_TEXT,
+	OBJECTIVE_TEXT,
 	VERSION,
 	COUNT,
 	BOOL,
+	QUEST_KIND,
 	QUEST_STATE,
 	## Evento esperado, conferido com `GameEvent.SCHEMA`.
 	EVENT_PATTERN,
@@ -21,6 +23,8 @@ enum Type {
 	APPEARANCE,
 	CONDITION,
 	EFFECT,
+	## O que conclui um objetivo.
+	GOAL,
 	ENTITY,
 }
 
@@ -31,7 +35,14 @@ const MAX_TEXT_LENGTH := 400
 ## Respostas de diálogo. Com estes limites, a conversa sempre cabe na tela.
 const MAX_OPTION_LENGTH := 90
 const MAX_OPTIONS := 5
-const QUEST_STATES: Array[String] = ["inactive", "active", "completed", "failed"]
+## Com estes limites, uma missão sempre cabe no diário.
+const MAX_OBJECTIVE_LENGTH := 90
+const MAX_OBJECTIVES := 10
+const QUEST_KINDS: Array[String] = ["main", "side"]
+## `inactive` reúne `locked` e `available`: a missão ainda não começou.
+const QUEST_STATES: Array[String] = [
+	"inactive", "locked", "available", "active", "completed", "failed"
+]
 
 const _IDS := {"list_of": Type.ID}
 const _TEXTS := {"list_of": Type.TEXT}
@@ -47,11 +58,15 @@ const _ITEM := {
 	"required": {"id": Type.ID, "name": Type.NAME}, "optional": {"count": [Type.COUNT, 1]}
 }
 
-## O que o grupo recebe. Por enquanto só fica anotado, à espera do inventário e dos níveis.
+## O que o grupo recebe. `text` é a parte narrativa, como a gratidão de alguém. O resto só
+## fica anotado, à espera do inventário e dos níveis.
 const _REWARD := {
 	"required": {},
 	"optional": {
-		"gold": [Type.COUNT, 0], "experience": [Type.COUNT, 0], "items": [{"list_of": _ITEM}, []]
+		"text": [Type.TEXT, ""],
+		"gold": [Type.COUNT, 0],
+		"experience": [Type.COUNT, 0],
+		"items": [{"list_of": _ITEM}, []],
 	},
 }
 
@@ -115,10 +130,12 @@ const _DIALOGUE := {
 }
 
 const _OBJECTIVE := {
-	"required": {"id": Type.ID, "text": Type.TEXT},
+	"required": {"id": Type.ID, "text": Type.OBJECTIVE_TEXT},
 	"optional": {
 		"after": [_IDS, []],
 		"optional": [Type.BOOL, false],
+		"hidden": [Type.BOOL, false],
+		"goal": [Type.GOAL, {}],
 		"done_when": [Type.EVENT_PATTERN, {}],
 		"effects": [_EFFECTS, []],
 	},
@@ -129,9 +146,15 @@ const _QUEST := {
 		"id": Type.ID,
 		"name": Type.NAME,
 		"description": Type.TEXT,
-		"objectives": {"list_of": _OBJECTIVE},
+		"objectives": {"list_of": _OBJECTIVE, "max": MAX_OBJECTIVES},
 	},
-	"optional": {"on_complete": [_EFFECTS, []]},
+	"optional": {
+		"kind": [Type.QUEST_KIND, "main"],
+		"requires": [_CONDITIONS, []],
+		"reward": [_REWARD, null],
+		"on_complete": [_EFFECTS, []],
+		"on_fail": [_EFFECTS, []],
+	},
 }
 
 const _ENEMY := {"required": {"name": Type.NAME, "count": Type.COUNT}, "optional": {}}
@@ -210,6 +233,7 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 		"required": {"objective": Type.ID, "of": Type.ID}, "optional": {"is": [Type.BOOL, true]}
 	},
 	"object": {"required": {"object": Type.ID, "is": Type.ID}, "optional": {}},
+	"decision": {"required": {"decision": Type.ID, "is": Type.ID}, "optional": {}},
 	"race": {"required": {"race": Type.ID}, "optional": {}},
 	"class": {"required": {"class": Type.ID}, "optional": {}},
 	"attribute": {"required": {"attribute": Type.ID, "min": Type.COUNT}, "optional": {}},
@@ -226,6 +250,11 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"complete_objective": {
 		"required": {"complete_objective": Type.ID, "of": Type.ID}, "optional": {}
 	},
+	"reveal_objective": {
+		"required": {"reveal_objective": Type.ID, "of": Type.ID}, "optional": {}
+	},
+	"decide": {"required": {"decide": Type.ID, "as": Type.ID}, "optional": {}},
+	"reward": {"required": {"reward": _REWARD, "id": Type.ID}, "optional": {}},
 	"set_object": {"required": {"set_object": Type.ID, "to": Type.ID}, "optional": {}},
 	"journal": {"required": {"journal": Type.TEXT}, "optional": {}},
 	"narrate": {
@@ -233,6 +262,25 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 		"optional": {"title": [Type.NAME, ""], "wait": [Type.BOOL, false]},
 	},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
+}
+
+## Metas dos objetivos, pelo campo que identifica cada uma.
+const GOALS: Dictionary[String, Dictionary] = {
+	"talk": {"required": {"talk": Type.ID}, "optional": {}},
+	"return": {"required": {"return": Type.ID}, "optional": {}},
+	"find": {"required": {"find": Type.ID}, "optional": {}},
+	"investigate": {"required": {"investigate": Type.ID}, "optional": {}},
+	"open": {"required": {"open": Type.ID}, "optional": {}},
+	"activate": {"required": {"activate": Type.ID}, "optional": {}},
+	"visit": {"required": {"visit": Type.ID}, "optional": {}},
+	"decide": {"required": {"decide": Type.ID}, "optional": {}},
+}
+
+## Tipos de objeto que servem a cada meta sobre objetos.
+const GOAL_OBJECT_KINDS: Dictionary[String, Array] = {
+	"investigate": ["clue", "sign", "book"],
+	"open": ["chest", "door"],
+	"activate": ["lever", "campfire"],
 }
 
 

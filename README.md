@@ -49,6 +49,7 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 | Falar, abrir, ler, examinar; responder | Enter ou Espaço | A | X |
 | Virar páginas | A e D, ou setas | Direcional ou analógico | Direcional ou analógico |
 | Continuar da sala, concluir o nome | Enter | Start | Options |
+| Abrir e fechar o diário | J ou Tab | Y | Triângulo |
 | Pausar a aventura | Esc | Start | Options |
 
 - **Teclado e mouse são do jogador 1**, mesmo que ele também use um controle. Nos menus

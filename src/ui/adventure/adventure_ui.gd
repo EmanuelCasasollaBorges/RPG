@@ -1,9 +1,9 @@
 class_name AdventureUi
 extends CanvasLayer
-## Interface da aventura: avisos de interação e janelas, uma de cada vez.
+## Interface da aventura: avisos, acompanhamento das missões e janelas, uma de cada vez.
 ##
-## O que chega com uma janela aberta espera a vez, na ordem. A exceção é a conversa, que só faz
-## sentido na hora em que o jogador a pede.
+## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa e o diário,
+## que só fazem sentido na hora em que o jogador os pede.
 
 ## Uma janela abriu e o grupo deve esperar.
 signal window_opened
@@ -20,7 +20,7 @@ var is_on_hold := false:
 			_prompts.hide()
 		else:
 			_open_next()
-			_prompts.visible = not has_window()
+			_refresh_overlays()
 
 var _story: Story
 ## Janela aberta, ou `null`.
@@ -31,12 +31,16 @@ var _waiting: Array[GameEvent] = []
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
 @onready var _place_title: PlaceTitle = $PlaceTitle
+@onready var _tracker: QuestTracker = $QuestTracker
+@onready var _notices: Control = $Notices
+@onready var _notice: QuestNotice = $Notices/QuestNotice
 @onready var _dialogue_box: DialogueBox = $DialogueBox
 @onready var _reading_window: ReadingWindow = $ReadingWindow
+@onready var _journal_window: JournalWindow = $JournalWindow
 
 
 func _ready() -> void:
-	for window: AdventureWindow in [_dialogue_box, _reading_window]:
+	for window: AdventureWindow in [_dialogue_box, _reading_window, _journal_window]:
 		window.closed.connect(_on_window_closed)
 		window.pause_requested.connect(pause_requested.emit)
 	GameEvents.published.connect(_on_event_published)
@@ -45,6 +49,25 @@ func _ready() -> void:
 func setup(story: Story, party: Party) -> void:
 	_story = story
 	_prompts.setup(party)
+	_tracker.setup(story)
+	_notice.setup(story)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if has_window() or is_on_hold or not _is_journal_press(event):
+		return
+	get_viewport().set_input_as_handled()
+	GameEvents.publish(GameEvent.JOURNAL_REQUESTED)
+
+
+## Só de quem está jogando: um controle livre primeiro precisa assumir uma vaga.
+func _is_journal_press(event: InputEvent) -> bool:
+	var slot: PlayerSlot = null
+	if Gamepad.is_button_press(event, Gamepad.JOURNAL_BUTTON):
+		slot = PlayerRoster.find_by_device(event.device)
+	elif Keyboard.is_key_press(event, Keyboard.JOURNAL_KEYS):
+		slot = PlayerRoster.find_commanded_by(InputDevice.KEYBOARD)
+	return slot != null and not slot.is_missing_controller()
 
 
 func has_window() -> bool:
@@ -60,7 +83,7 @@ func _on_event_published(event: GameEvent) -> void:
 	match event.type:
 		GameEvent.MAP_ENTERED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
-		GameEvent.DIALOGUE_REQUESTED:
+		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED:
 			if not has_window() and not is_on_hold:
 				_open(event)
 		GameEvent.READING_REQUESTED:
@@ -74,7 +97,6 @@ func _open_next() -> void:
 
 
 func _open(request: GameEvent) -> void:
-	_prompts.hide()
 	match request.type:
 		GameEvent.DIALOGUE_REQUESTED:
 			_window = _dialogue_box
@@ -84,7 +106,18 @@ func _open(request: GameEvent) -> void:
 			_reading_window.open(
 				request.data.title, request.data.pages, _get_slot(request.data.player)
 			)
+		GameEvent.JOURNAL_REQUESTED:
+			_window = _journal_window
+			_journal_window.open(_story)
+	_refresh_overlays()
 	window_opened.emit()
+
+
+## Com uma janela aberta, só fica o que ajuda a entendê-la.
+func _refresh_overlays() -> void:
+	_prompts.visible = not has_window() and not is_on_hold
+	_tracker.visible = _window != _journal_window and not is_on_hold
+	_notices.visible = _window != _journal_window
 
 
 func _open_dialogue(request: Dictionary) -> void:
@@ -105,5 +138,5 @@ func _on_window_closed() -> void:
 	_window = null
 	_open_next()
 	if not has_window():
-		_prompts.show()
+		_refresh_overlays()
 		window_closed.emit()

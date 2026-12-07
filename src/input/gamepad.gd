@@ -4,6 +4,7 @@ class_name Gamepad
 const CONFIRM_BUTTON := JOY_BUTTON_A
 const BACK_BUTTON := JOY_BUTTON_B
 const START_BUTTON := JOY_BUTTON_START
+const JOURNAL_BUTTON := JOY_BUTTON_Y
 
 const _DEADZONE := 0.2
 

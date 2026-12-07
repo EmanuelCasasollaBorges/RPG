@@ -10,8 +10,8 @@ Para continuar em outra sessão, leia este arquivo, `ARQUITETURA.md` e `git log`
 | Ponto de partida | 98 testes, tag `v0.1.0` | `6387acf` |
 | 03.4 Objetos interativos | Pronta: 114 testes, janela real em 720p e 1080p | `feat: add interactive objects` |
 | 03.5 Mapas e interiores | Pronta: 128 testes, janela real em 720p e 1080p | `feat: add map travel and interiors` |
-| 03.6 Missões | Em andamento | |
-| 03.7 Mestre automático | Pendente | |
+| 03.6 Missões | Pronta: 143 testes, janela real em 720p e 1080p | `feat: expand quests and add the journal` |
+| 03.7 Mestre automático | Em andamento | |
 | 03.8 Integração | Pendente | |
 
 ## Regras desta sprint
@@ -48,10 +48,13 @@ chegam perto (`GroupExit`). Uma confirmação coletiva exigiria uma janela a cad
 projeto; a partir daqui, a cena é a fonte. `test_maps.gd` confere se todo ponto está livre, dentro do
 mapa e ao alcance a pé.
 
-## Plano por etapa
+**Metas em `goal`, por estado.** A campanha diz o que o grupo precisa alcançar, e a `QuestGoal` olha a
+história a cada fato. `done_when` continua para os casos incomuns.
 
-**03.6:** estados `locked` e `available`; `goal` nos objetivos; missões principais e secundárias;
-decisões; recompensas; diário, acompanhamento e notificação.
+**Verificações antigas que mudaram na 03.6:** quatro esperavam o estado `inactive`, que virou `locked` ou
+`available`, e uma, a recompensa sem o campo `text`.
+
+## Plano por etapa
 
 **03.7:** módulo `game_master`: contrato `GameMaster`, `MasterDesk` (a única porta para o jogo, que
 valida tudo) e `ScriptedGameMaster`; janela e faixa de narração.

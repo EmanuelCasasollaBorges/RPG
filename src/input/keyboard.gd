@@ -10,6 +10,7 @@ const UP_KEYS: Array[Key] = [KEY_W, KEY_UP]
 const DOWN_KEYS: Array[Key] = [KEY_S, KEY_DOWN]
 const ENTER_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER]
 const CONFIRM_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+const JOURNAL_KEYS: Array[Key] = [KEY_J, KEY_TAB]
 
 
 ## Direção pedida por WASD ou pelas setas, com comprimento 0 ou 1.

@@ -6,8 +6,10 @@ extends RefCounted
 ## referência. Assim uma condição sobre algo que nunca acontece também é um problema.
 
 const _EFFECT_FIELDS: Array[String] = [
-	"effects", "effects_off", "on_complete", "on_victory"
+	"effects", "effects_off", "on_complete", "on_fail", "on_victory"
 ]
+const _CONDITION_FIELDS: Array[String] = ["if", "requires"]
+const _REWARD_FIELDS: Array[String] = ["loot", "reward"]
 const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
 
 var problems: Array[String] = []
@@ -19,6 +21,12 @@ var _set_flags: Dictionary[String, bool] = {}
 var _started_quests: Dictionary[String, bool] = {}
 ## Objetivos concluídos por efeitos, como `missão/objetivo`.
 var _completed_objectives: Dictionary[String, bool] = {}
+## Objetivos revelados por efeitos, do mesmo jeito.
+var _revealed_objectives: Dictionary[String, bool] = {}
+## Escolhas possíveis de cada decisão.
+var _choices: Dictionary[String, Array] = {}
+## Itens que alguma recompensa entrega.
+var _items: Dictionary[String, bool] = {}
 ## Caminhos dos nós de cada cenário já consultado.
 var _scene_nodes: Dictionary[String, Dictionary] = {}
 
@@ -59,6 +67,8 @@ func _collect_outcomes(value: Variant) -> void:
 			if field in _EFFECT_FIELDS:
 				for effect: Dictionary in value[field]:
 					_collect_effect(effect)
+			elif field in _REWARD_FIELDS and value[field] != null:
+				_collect_items(value[field])
 			else:
 				_collect_outcomes(value[field])
 
@@ -70,6 +80,17 @@ func _collect_effect(effect: Dictionary) -> void:
 		_started_quests[effect.start_quest] = true
 	elif effect.has("complete_objective"):
 		_completed_objectives["%s/%s" % [effect.of, effect.complete_objective]] = true
+	elif effect.has("reveal_objective"):
+		_revealed_objectives["%s/%s" % [effect.of, effect.reveal_objective]] = true
+	elif effect.has("decide"):
+		_choices.get_or_add(effect.decide, []).append(effect["as"])
+	elif effect.has("reward"):
+		_collect_items(effect.reward)
+
+
+func _collect_items(reward: Dictionary) -> void:
+	for item: Dictionary in reward.items:
+		_items[item.id] = true
 
 
 func _collect_objects(map_id: String) -> void:
@@ -183,6 +204,10 @@ func _check_quest(quest: Dictionary, path: String) -> void:
 	_check_unique_ids(quest.objectives, path)
 	if not _started_quests.has(quest.id):
 		_report(path, "nenhum efeito 'start_quest' inicia esta missão")
+	if quest.requires.any(_is_about_character):
+		_report(path, "'requires' não pode citar raça, classe ou atributo: a missão é do grupo")
+	if _find_required_quests(quest.id).has(quest.id):
+		_report(path, "'requires' depende da própria missão")
 	if quest.objectives.all(func(objective: Dictionary) -> bool: return objective.optional):
 		_report(path, "ao menos um objetivo deve ser obrigatório")
 
@@ -195,8 +220,64 @@ func _check_quest(quest: Dictionary, path: String) -> void:
 				_report(objective_path, "'after' deve citar um objetivo anterior, não '%s'" % previous)
 		earlier.append(objective.id)
 		var key := "%s/%s" % [quest.id, objective.id]
-		if objective.done_when.is_empty() and not _completed_objectives.has(key):
+		if not objective.done_when.is_empty() and not objective.goal.is_empty():
+			_report(objective_path, "use 'goal' ou 'done_when', não os dois")
+		elif not objective.goal.is_empty():
+			_check_goal(objective.goal, objective_path)
+		elif objective.done_when.is_empty() and not _completed_objectives.has(key):
 			_report(objective_path, "nada conclui este objetivo")
+		if objective.hidden and not _revealed_objectives.has(key):
+			_report(objective_path, "nenhum efeito 'reveal_objective' revela este objetivo")
+
+
+func _check_goal(goal: Dictionary, path: String) -> void:
+	var kind: String = goal.keys()[0]
+	var target: String = goal[kind]
+	match kind:
+		"talk", "return":
+			_check_reference("npcs", target, path)
+		"visit":
+			_check_reference("maps", target, path)
+		"find":
+			if not _items.has(target):
+				_report(path, "nenhuma recompensa entrega o item '%s'" % target)
+		"decide":
+			_check_decision(target, path)
+		_:
+			if not _check_object_exists(target, path):
+				return
+			var kinds := CampaignSchema.GOAL_OBJECT_KINDS[kind]
+			if _object_kinds[target] not in kinds:
+				_report(path, "'%s' precisa de um objeto do tipo %s, e '%s' é %s" % [
+					kind, " ou ".join(PackedStringArray(kinds)), target, _object_kinds[target]
+				])
+
+
+## Missões de que esta depende, direta ou indiretamente.
+func _find_required_quests(quest_id: String) -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	var pending: Array[String] = [quest_id]
+	while not pending.is_empty():
+		var quest: Dictionary = _definition.quests.get(pending.pop_back(), {})
+		for required in _list_cited_quests(quest.get("requires", [])):
+			if not found.has(required):
+				found[required] = true
+				pending.append(required)
+	return found
+
+
+func _list_cited_quests(conditions: Array) -> Array[String]:
+	var quest_ids: Array[String] = []
+	for condition: Dictionary in conditions:
+		if condition.has("quest"):
+			quest_ids.append(condition.quest)
+		elif condition.has("objective"):
+			quest_ids.append(condition.of)
+		elif condition.has("any"):
+			quest_ids.append_array(_list_cited_quests(condition.any))
+		elif condition.has("not"):
+			quest_ids.append_array(_list_cited_quests([condition["not"]]))
+	return quest_ids
 
 
 ## Confere condições, efeitos e padrões de evento, onde quer que estejam.
@@ -207,7 +288,7 @@ func _check_rules(value: Variant, path: String) -> void:
 	elif value is Dictionary:
 		for field: String in value:
 			var field_path := "%s > %s" % [path, field]
-			if field == "if":
+			if field in _CONDITION_FIELDS:
 				for condition: Dictionary in value[field]:
 					_check_condition(condition, field_path)
 			elif field in _EFFECT_FIELDS:
@@ -228,6 +309,8 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 		_check_objective(condition.of, condition.objective, path)
 	elif condition.has("object"):
 		_check_object_state(condition.object, condition["is"], path)
+	elif condition.has("decision"):
+		_check_choice(condition.decision, condition["is"], path)
 	elif condition.has("race"):
 		_check_race(condition.race, path)
 	elif condition.has("class"):
@@ -251,6 +334,8 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_reference("quests", effect.fail_quest, path)
 	elif effect.has("complete_objective"):
 		_check_objective(effect.of, effect.complete_objective, path)
+	elif effect.has("reveal_objective"):
+		_check_objective(effect.of, effect.reveal_objective, path)
 	elif effect.has("set_object"):
 		_check_object_state(effect.set_object, effect.to, path)
 	elif effect.has("travel"):
@@ -273,6 +358,13 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_reference("quests", pattern.quest, path)
 			"flag":
 				_check_flag(pattern.flag, path)
+			"decision":
+				_check_decision(pattern.decision, path)
+			"choice":
+				if pattern.has("decision"):
+					_check_choice(pattern.decision, pattern.choice, path)
+				else:
+					_report(path, "'choice' precisa vir com 'decision'")
 			"kind":
 				if not CampaignSchema.ENTITIES.has(pattern.kind):
 					_report(path, "não existe o tipo de objeto '%s'" % pattern.kind)
@@ -298,6 +390,19 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 func _check_flag(flag: String, path: String) -> void:
 	if not _set_flags.has(flag):
 		_report(path, "nenhum efeito 'set_flag' cria a marca '%s'" % flag)
+
+
+func _check_decision(decision: String, path: String) -> bool:
+	if _choices.has(decision):
+		return true
+	_report(path, "nenhum efeito 'decide' toma a decisão '%s'" % decision)
+	return false
+
+
+func _check_choice(decision: String, choice: String, path: String) -> void:
+	if _choices.has(decision) and choice in _choices[decision]:
+		return
+	_report(path, "nenhum efeito 'decide' escolhe '%s' em '%s'" % [choice, decision])
 
 
 func _check_object_exists(object_id: String, path: String) -> bool:

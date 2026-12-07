@@ -100,6 +100,14 @@ func find_quest(quest_id: String) -> Quest:
 	return _quests.get(quest_id)
 
 
+## Identificadores de todas as missões, na ordem dos capítulos.
+func get_quest_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for chapter: Dictionary in chapters:
+		ids.append_array(chapter.quests)
+	return ids
+
+
 ## Objeto de mapa com o identificador, ou um dicionário vazio se não existir.
 func find_object(object_id: String) -> Dictionary:
 	return _objects.get(object_id, {})

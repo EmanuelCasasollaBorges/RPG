@@ -39,7 +39,7 @@ func test_chest_gives_its_content_once() -> void:
 	check(_count(GameEvent.OBJECT_STATE_CHANGED) == 1, "abre uma só vez")
 	check(_count(GameEvent.OBJECT_USED) == 2, "os dois usos são contados")
 	check(_story.get_rewards() == [{
-		"source": "box", "gold": 10, "experience": 0,
+		"source": "box", "text": "", "gold": 10, "experience": 0,
 		"items": [{"id": "key", "name": "Chave", "count": 1}],
 	}], "recompensa: %s" % [_story.get_rewards()])
 	check(_count(GameEvent.REWARD_GRANTED) == 1, "recompensa uma só vez")

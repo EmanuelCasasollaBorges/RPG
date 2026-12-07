@@ -3,10 +3,13 @@ extends RefCounted
 ## Andamento das missões: o estado de cada uma e os objetivos concluídos.
 ##
 ## Guarda só identificadores e estados. Cada alteração retorna `false`, sem mudar nada, se
-## não for possível naquele momento.
+## não for possível naquele momento. Se uma missão que não começou está bloqueada ou disponível,
+## quem sabe é a `Story`, que avalia as condições.
 
 # Os mesmos nomes usados pelas campanhas, em `CampaignSchema.QUEST_STATES`.
 const INACTIVE := "inactive"
+const LOCKED := "locked"
+const AVAILABLE := "available"
 const ACTIVE := "active"
 const COMPLETED := "completed"
 const FAILED := "failed"
@@ -15,6 +18,8 @@ const FAILED := "failed"
 var _states: Dictionary[String, String] = {}
 ## Objetivos concluídos, como `missão/objetivo`.
 var _done_objectives: Dictionary[String, bool] = {}
+## Objetivos ocultos já revelados, do mesmo jeito.
+var _revealed_objectives: Dictionary[String, bool] = {}
 
 
 func get_state(quest_id: String) -> String:
@@ -23,6 +28,10 @@ func get_state(quest_id: String) -> String:
 
 func get_active_ids() -> Array[String]:
 	return _states.keys().filter(func(id: String) -> bool: return _states[id] == ACTIVE)
+
+
+func get_started_ids() -> Array[String]:
+	return _states.keys()
 
 
 func start(quest_id: String) -> bool:
@@ -54,7 +63,8 @@ func is_objective_done(quest_id: String, objective_id: String) -> bool:
 	return _done_objectives.has(_get_key(quest_id, objective_id))
 
 
-## Objetivos que podem ser concluídos agora: a missão está ativa, e os anteriores, prontos.
+## Objetivos que podem ser concluídos agora: a missão está ativa, os anteriores, prontos, e ele não
+## está oculto.
 func get_open_objectives(quest: Quest) -> Array[Dictionary]:
 	var open: Array[Dictionary] = []
 	if get_state(quest.id) != ACTIVE:
@@ -63,9 +73,19 @@ func get_open_objectives(quest: Quest) -> Array[Dictionary]:
 		var is_unlocked: bool = objective.after.all(
 			func(previous: String) -> bool: return is_objective_done(quest.id, previous)
 		)
-		if is_unlocked and not is_objective_done(quest.id, objective.id):
+		if not is_unlocked or is_objective_done(quest.id, objective.id):
+			continue
+		if not objective.hidden or _revealed_objectives.has(_get_key(quest.id, objective.id)):
 			open.append(objective)
 	return open
+
+
+func reveal_objective(quest_id: String, objective_id: String) -> bool:
+	var key := _get_key(quest_id, objective_id)
+	if _revealed_objectives.has(key) or get_state(quest_id) in [COMPLETED, FAILED]:
+		return false
+	_revealed_objectives[key] = true
+	return true
 
 
 func complete_objective(quest: Quest, objective_id: String) -> bool:

@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/journal_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
+
+[sub_resource type="Theme" id="theme"]
+InkLabel/font_sizes/font_size = 21
+InkStrongLabel/font_sizes/font_size = 21
+
+[node name="JournalWindow" type="PanelContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -560.0
+offset_top = 92.0
+offset_right = 560.0
+offset_bottom = 688.0
+grow_horizontal = 2
+theme = SubResource("theme")
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_window")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("2_input")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Pages" type="Control" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="EmptyLabel" type="Label" parent="Content/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuestsPage" type="HBoxContainer" parent="Content/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Rows" type="VBoxContainer" parent="Content/Pages/QuestsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Quest" type="VBoxContainer" parent="Content/Pages/QuestsPage"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="Content/Pages/QuestsPage/Quest"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3
+
+[node name="StateLabel" type="Label" parent="Content/Pages/QuestsPage/Quest"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 18
+
+[node name="Details" type="VBoxContainer" parent="Content/Pages/QuestsPage/Quest"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(660, 360)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NotesPage" type="MarginContainer" parent="Content/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 40
+
+[node name="Notes" type="VBoxContainer" parent="Content/Pages/NotesPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(940, 440)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Footer" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PageLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="HintLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tabs" type="HBoxContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -62.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="QuestsTab" type="PanelContainer" parent="Overlay/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="Label" type="Label" parent="Overlay/Tabs/QuestsTab"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="NotesTab" type="PanelContainer" parent="Overlay/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="Label" type="Label" parent="Overlay/Tabs/NotesTab"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1

@@ -1,14 +1,23 @@
 class_name Story
 extends Node
-## Estado narrativo da partida: marcas, missões, objetos dos mapas e diário do grupo.
+## Estado narrativo da partida: marcas, decisões, missões, objetos dos mapas e diário do grupo.
 ##
 ## Nasce e termina com a aventura. Só muda por `apply`, por `use_object` ou por eventos que
 ## concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
 
 var campaign: Campaign
 
+## Mapa em que o grupo está. Vazio antes da primeira chegada.
+var current_map := ""
+
 var _flags: Dictionary[String, bool] = {}
+## Escolha feita em cada decisão.
+var _decisions: Dictionary[String, String] = {}
 var _quests := QuestLog.new()
+## Missões com `requires` que já foram anunciadas como disponíveis.
+var _announced_quests: Dictionary[String, bool] = {}
+## Objetivos que a conversa atual conclui ao terminar, como pares de missão e objetivo.
+var _conversation_goals: Array[Array] = []
 var _objects := ObjectLog.new()
 ## Tudo o que o grupo já recebeu, à espera do inventário e dos níveis.
 var _rewards: Array[Dictionary] = []
@@ -23,9 +32,29 @@ func has_flag(flag: String) -> bool:
 	return _flags.has(flag)
 
 
-## Estado da missão, como uma das constantes de `QuestLog`.
+## Escolha feita na decisão, ou vazio se ela ainda não foi tomada.
+func get_decision(decision: String) -> String:
+	return _decisions.get(decision, "")
+
+
+## Estado da missão, como uma das constantes de `QuestLog`. Bloqueada ou disponível é calculado das
+## condições de `requires`, para nunca discordar da história.
 func get_quest_state(quest_id: String) -> String:
-	return _quests.get_state(quest_id)
+	var state := _quests.get_state(quest_id)
+	if state != QuestLog.INACTIVE:
+		return state
+	var is_available := is_met(campaign.find_quest(quest_id).requires)
+	return QuestLog.AVAILABLE if is_available else QuestLog.LOCKED
+
+
+## Missões que já começaram, da mais antiga para a mais nova.
+func get_started_quests() -> Array[String]:
+	return _quests.get_started_ids()
+
+
+## Objetivos da missão que o grupo pode cumprir agora.
+func get_open_objectives(quest_id: String) -> Array[Dictionary]:
+	return _quests.get_open_objectives(campaign.find_quest(quest_id))
 
 
 func is_objective_done(quest_id: String, objective_id: String) -> bool:
@@ -40,6 +69,13 @@ func get_journal() -> Array[String]:
 ## Recompensas recebidas, da mais antiga para a mais nova, como no evento `reward_granted`.
 func get_rewards() -> Array[Dictionary]:
 	return _rewards.duplicate()
+
+
+## Verdadeiro se o grupo já recebeu o item, de qualquer recompensa.
+func has_received(item_id: String) -> bool:
+	return _rewards.any(func(reward: Dictionary) -> bool:
+		return reward.items.any(func(item: Dictionary) -> bool: return item.id == item_id)
+	)
 
 
 ## Um dos estados do tipo do objeto, em `CampaignSchema.OBJECT_STATES`.
@@ -115,8 +151,13 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 	if condition.has("flag"):
 		return has_flag(condition.flag) == condition["is"]
+	if condition.has("decision"):
+		return get_decision(condition.decision) == condition["is"]
 	if condition.has("quest"):
-		return get_quest_state(condition.quest) == condition["is"]
+		var state := get_quest_state(condition.quest)
+		if condition["is"] == QuestLog.INACTIVE:
+			return state in [QuestLog.LOCKED, QuestLog.AVAILABLE]
+		return state == condition["is"]
 	if condition.has("objective"):
 		return is_objective_done(condition.of, condition.objective) == condition["is"]
 	if condition.has("object"):
@@ -139,14 +180,28 @@ func _apply_effect(effect: Dictionary) -> void:
 		_change_flag(effect.set_flag, true)
 	elif effect.has("clear_flag"):
 		_change_flag(effect.clear_flag, false)
+	elif effect.has("decide"):
+		# Uma decisão tomada não volta atrás, mesmo que dois jogadores respondam juntos.
+		if not _decisions.has(effect.decide):
+			_decisions[effect.decide] = effect["as"]
+			GameEvents.publish(GameEvent.DECISION_MADE, {
+				"decision": effect.decide, "choice": effect["as"]
+			})
 	elif effect.has("start_quest"):
-		if _quests.start(effect.start_quest):
-			GameEvents.publish(GameEvent.QUEST_STARTED, {"quest": effect.start_quest})
+		_start_quest(effect.start_quest)
 	elif effect.has("fail_quest"):
-		if _quests.fail(effect.fail_quest):
-			GameEvents.publish(GameEvent.QUEST_FAILED, {"quest": effect.fail_quest})
+		_fail_quest(campaign.find_quest(effect.fail_quest))
 	elif effect.has("complete_objective"):
 		_complete_objective(campaign.find_quest(effect.of), effect.complete_objective)
+	elif effect.has("reveal_objective"):
+		if _quests.reveal_objective(effect.of, effect.reveal_objective):
+			GameEvents.publish(GameEvent.OBJECTIVE_REVEALED, {
+				"quest": effect.of, "objective": effect.reveal_objective
+			})
+	elif effect.has("reward"):
+		# Uma conversa pode se repetir; a recompensa, não.
+		if not _rewards.any(func(reward: Dictionary) -> bool: return reward.source == effect.id):
+			_grant(effect.id, effect.reward)
 	elif effect.has("set_object"):
 		_change_object(campaign.find_object(effect.set_object), effect.to)
 	elif effect.has("journal"):
@@ -219,23 +274,83 @@ func _grant(source: String, reward: Dictionary) -> void:
 	GameEvents.publish(GameEvent.REWARD_GRANTED, granted)
 
 
+## Uma missão bloqueada não começa.
+func _start_quest(quest_id: String) -> void:
+	if get_quest_state(quest_id) == QuestLog.AVAILABLE and _quests.start(quest_id):
+		GameEvents.publish(GameEvent.QUEST_STARTED, {"quest": quest_id})
+
+
+func _fail_quest(quest: Quest) -> void:
+	if _quests.fail(quest.id):
+		GameEvents.publish(GameEvent.QUEST_FAILED, {"quest": quest.id})
+		apply(quest.on_fail)
+
+
 func _complete_objective(quest: Quest, objective_id: String) -> void:
-	if not _quests.complete_objective(quest, objective_id):
-		return
-	GameEvents.publish(GameEvent.OBJECTIVE_COMPLETED, {
-		"quest": quest.id, "objective": objective_id
-	})
-	apply(quest.find_objective(objective_id).effects)
-	if _quests.complete(quest):
+	_complete_objectives([[quest.id, objective_id]])
+
+
+## Conclui os objetivos, em pares de missão e objetivo, e só depois as missões: um acontecimento que
+## cumpre o último obrigatório e um opcional vale para os dois.
+func _complete_objectives(pairs: Array[Array]) -> void:
+	var advanced: Array[Quest] = []
+	for pair in pairs:
+		var quest := campaign.find_quest(pair[0])
+		if not _quests.complete_objective(quest, pair[1]):
+			continue
+		GameEvents.publish(GameEvent.OBJECTIVE_COMPLETED, {
+			"quest": quest.id, "objective": pair[1]
+		})
+		apply(quest.find_objective(pair[1]).effects)
+		advanced.append(quest)
+	for quest in advanced:
+		if not _quests.complete(quest):
+			continue
 		GameEvents.publish(GameEvent.QUEST_COMPLETED, {"quest": quest.id})
+		if quest.reward != null:
+			_grant(quest.id, quest.reward)
 		apply(quest.on_complete)
 
 
-## Conclui os objetivos que esperavam pelo evento.
+## Todo fato pode concluir objetivos e liberar missões.
 func _on_event_published(event: GameEvent) -> void:
+	if event.is_request():
+		return
+	if event.type == GameEvent.MAP_ENTERED:
+		current_map = event.data.map
+	_update_conversation_goals(event)
+	# A lista é feita antes, para um só evento não concluir também o objetivo seguinte.
+	_complete_objectives(_find_objectives(func(objective: Dictionary) -> bool:
+		return event.matches(objective.done_when) or QuestGoal.is_reached(objective, self)
+	))
+	_announce_available_quests()
+
+
+## Pares de missão e objetivo, entre os que estão abertos, aceitos por `is_wanted`.
+func _find_objectives(is_wanted: Callable) -> Array[Array]:
+	var pairs: Array[Array] = []
 	for quest_id in _quests.get_active_ids():
-		var quest := campaign.find_quest(quest_id)
-		# A lista é feita antes, para um só evento não concluir também o objetivo seguinte.
-		for objective in _quests.get_open_objectives(quest):
-			if event.matches(objective.done_when):
-				_complete_objective(quest, objective.id)
+		for objective in get_open_objectives(quest_id):
+			if is_wanted.call(objective):
+				pairs.append([quest_id, objective.id])
+	return pairs
+
+
+## Só conta a conversa que começou depois de o objetivo aparecer. Ele é concluído no fim dela, para
+## a notificação não cobrir a conversa.
+func _update_conversation_goals(event: GameEvent) -> void:
+	if event.type == GameEvent.DIALOGUE_STARTED:
+		_conversation_goals = _find_objectives(QuestGoal.is_about_talking.bind(event.data.npc))
+	elif event.type == GameEvent.DIALOGUE_ENDED:
+		var pairs := _conversation_goals
+		_conversation_goals = []
+		_complete_objectives(pairs)
+
+
+func _announce_available_quests() -> void:
+	for quest_id in campaign.get_quest_ids():
+		if _announced_quests.has(quest_id) or campaign.find_quest(quest_id).requires.is_empty():
+			continue
+		if get_quest_state(quest_id) == QuestLog.AVAILABLE:
+			_announced_quests[quest_id] = true
+			GameEvents.publish(GameEvent.QUEST_AVAILABLE, {"quest": quest_id})

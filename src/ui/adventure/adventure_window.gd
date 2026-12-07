@@ -70,20 +70,14 @@ func _refresh_player() -> void:
 	if _slot != null and _slot.is_missing_controller():
 		_hint_label.text = "Esperando um controle"
 	else:
-		_hint_label.text = _get_hint(_get_confirm_names())
+		_hint_label.text = _get_hint(_get_button_names(MenuInput.Command.CONFIRM))
 
 
-## Nome do botão de confirmar de quem comanda. Em uma janela de todos, o de cada dispositivo.
-func _get_confirm_names() -> String:
-	var slots: Array[PlayerSlot] = [_slot]
+## Nome do botão do comando para quem comanda. Em uma janela de todos, o de cada dispositivo.
+func _get_button_names(command: MenuInput.Command) -> String:
 	if _slot == null:
-		slots = PlayerRoster.get_occupied_slots()
-	var names: Array[String] = []
-	for slot in slots:
-		var button := InputDevice.get_button_name(slot.device_id, MenuInput.Command.CONFIRM)
-		if slot.has_controller() and button not in names:
-			names.append(button)
-	return " ou ".join(names)
+		return PlayerRoster.get_button_names(command)
+	return InputDevice.get_button_name(_slot.device_id, command)
 
 
 func _on_command_issued(device_id: int, command: MenuInput.Command) -> void:

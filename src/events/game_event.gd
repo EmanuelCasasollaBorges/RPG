@@ -16,7 +16,10 @@ const DIALOGUE_STARTED := "dialogue_started"
 const DIALOGUE_OPTION_CHOSEN := "dialogue_option_chosen"
 const DIALOGUE_ENDED := "dialogue_ended"
 const FLAG_CHANGED := "flag_changed"
+const DECISION_MADE := "decision_made"
+const QUEST_AVAILABLE := "quest_available"
 const QUEST_STARTED := "quest_started"
+const OBJECTIVE_REVEALED := "objective_revealed"
 const OBJECTIVE_COMPLETED := "objective_completed"
 const QUEST_COMPLETED := "quest_completed"
 const QUEST_FAILED := "quest_failed"
@@ -44,13 +47,17 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	},
 	OBJECT_STATE_CHANGED: {"object": TYPE_STRING, "state": TYPE_STRING, "map": TYPE_STRING},
 	REWARD_GRANTED: {
-		"source": TYPE_STRING, "gold": TYPE_INT, "experience": TYPE_INT, "items": TYPE_ARRAY
+		"source": TYPE_STRING, "text": TYPE_STRING, "gold": TYPE_INT, "experience": TYPE_INT,
+		"items": TYPE_ARRAY,
 	},
 	DIALOGUE_STARTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	DIALOGUE_OPTION_CHOSEN: {"dialogue": TYPE_STRING, "text": TYPE_STRING, "player": TYPE_INT},
 	DIALOGUE_ENDED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	FLAG_CHANGED: {"flag": TYPE_STRING, "value": TYPE_BOOL},
+	DECISION_MADE: {"decision": TYPE_STRING, "choice": TYPE_STRING},
+	QUEST_AVAILABLE: {"quest": TYPE_STRING},
 	QUEST_STARTED: {"quest": TYPE_STRING},
+	OBJECTIVE_REVEALED: {"quest": TYPE_STRING, "objective": TYPE_STRING},
 	OBJECTIVE_COMPLETED: {"quest": TYPE_STRING, "objective": TYPE_STRING},
 	QUEST_COMPLETED: {"quest": TYPE_STRING},
 	QUEST_FAILED: {"quest": TYPE_STRING},

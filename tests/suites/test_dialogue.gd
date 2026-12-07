@@ -22,7 +22,7 @@ func test_options_lead_to_different_nodes() -> void:
 	check(not runner.has_next and not runner.is_finished, "é a última")
 	runner.advance()
 	check(runner.is_finished, "terminou")
-	check(_story.get_quest_state("rescue") == QuestLog.INACTIVE, "recusou a missão")
+	check(_story.get_quest_state("rescue") == QuestLog.AVAILABLE, "recusou a missão")
 
 
 func test_start_depends_on_the_story() -> void:

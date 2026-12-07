@@ -5,8 +5,8 @@ computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do
 `src/campaign/campaign_schema.gd`.
 
 **Situação atual:** mapas, viagens, NPCs, objetos, diálogos, missões e diário funcionam. Ainda não
-aparecem no jogo encontros, narrações nem a tela do diário. Para esses, os textos abaixo são o
-contrato que as próximas entregas devem cumprir.
+aparecem no jogo encontros nem narrações. Para esses, os textos abaixo são o contrato que as
+próximas entregas devem cumprir.
 
 ## Pasta
 
@@ -28,8 +28,8 @@ Regras gerais:
 
 - Identificadores têm só letras minúsculas sem acento, números e `_`, e começam por letra.
   Não se repetem no mesmo tipo de elemento. Os de objetos não se repetem na campanha toda.
-- Nomes e títulos têm até 40 letras; respostas de diálogo, até 90; os demais textos, até 400.
-  Nomes, títulos e respostas não podem ter quebra de linha.
+- Nomes e títulos têm até 40 letras; respostas de diálogo e objetivos, até 90; os demais textos, até
+  400. Só estes últimos podem ter quebra de linha.
 - Campos desconhecidos são recusados, para que um erro de digitação não passe despercebido.
 - Se um mesmo campo for escrito duas vezes em um objeto, vale o último, sem aviso.
 - Cada arquivo tem até 1 MB e até 32 níveis de listas e objetos, um dentro do outro.
@@ -83,7 +83,7 @@ Regras gerais:
   "objectives": [
     {
       "id": "open_box", "text": "Abra o baú da praça.",
-      "done_when": {"event": "object_used", "object": "box"}
+      "goal": {"open": "box"}
     }
   ]
 }
@@ -163,8 +163,7 @@ Campos, estados e aparências de cada tipo:
   fechar a passagem.
 - As condições de `locked` podem citar o personagem de quem tenta: um baú pode abrir só para um
   ladino ou para quem tem força 14.
-- `loot` é a recompensa do baú: `gold`, `experience` e `items`, uma lista de **`id`**, **`name`**
-  e `count`. Por enquanto, ela só fica registrada.
+- `loot` é a [recompensa](#recompensas) do baú.
 - Uma alavanca com `effects_off` pode voltar atrás: cada movimento aplica `effects` ou
   `effects_off`. Sem ele, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
 - Usar uma fogueira acesa pede um descanso, que ainda não tem efeito.
@@ -196,20 +195,58 @@ opção de cada fala não podem ter `if`.
 | Campo | Conteúdo |
 | --- | --- |
 | **`id`**, **`name`**, **`description`** | Identificador, nome e descrição |
-| **`objectives`** | Objetivos, na ordem de exibição |
+| **`objectives`** | Objetivos, na ordem de exibição. No máximo 10 |
+| `kind` | `main`, da história principal, ou `side`, secundária. Sem ele, `main` |
+| `requires` | Condições para ela poder começar, como outra missão concluída |
+| `reward` | [Recompensa](#recompensas) de concluí-la |
 | `on_complete` | Efeitos ao concluir todos os objetivos obrigatórios |
+| `on_fail` | Efeitos ao fracassar |
+
+| Estado | Quando |
+| --- | --- |
+| `locked` | `requires` ainda não é verdade. `start_quest` não tem efeito |
+| `available` | Pode começar |
+| `active` | Começou |
+| `completed`, `failed` | Terminou. Não recomeça |
+
+`inactive`, em uma condição, vale tanto para `locked` quanto para `available`.
 
 Cada objetivo tem:
 
 | Campo | Conteúdo |
 | --- | --- |
 | **`id`**, **`text`** | Identificador e texto exibido |
-| `after` | Objetivos anteriores que precisam ser concluídos antes |
+| `after` | Objetivos anteriores que precisam ser concluídos antes. Sem ele, o objetivo aparece junto com os outros, e o grupo escolhe a ordem |
 | `optional` | `true` se a missão puder terminar sem ele |
-| `done_when` | Evento que o conclui, se ocorrer com o objetivo já disponível. Sem ele, use o efeito `complete_objective` |
+| `hidden` | `true` para só aparecer, e só poder ser concluído, depois do efeito `reveal_objective` |
+| `goal` | Meta que o conclui |
+| `done_when` | Evento que o conclui, se ocorrer com o objetivo já disponível |
 | `effects` | Efeitos ao concluí-lo |
 
+Use `goal` para os casos comuns e `done_when` para os demais. Sem nenhum dos dois, o objetivo espera o
+efeito `complete_objective`.
+
+| Meta | Concluída quando o grupo |
+| --- | --- |
+| `{"talk": "ana"}`, `{"return": "ana"}` | Termina uma conversa com o NPC, começada depois de o objetivo aparecer |
+| `{"find": "old_map"}` | Recebe o item, em qualquer recompensa |
+| `{"investigate": "tracks"}` | Examina a pista, a placa ou o livro |
+| `{"open": "box"}` | Abre o baú ou a porta |
+| `{"activate": "lever"}` | Aciona a alavanca ou acende a fogueira |
+| `{"visit": "forest"}` | Está no mapa |
+| `{"decide": "fate"}` | Toma a decisão |
+
+Fora as conversas, vale o que já foi feito: se o baú já estava aberto quando o objetivo aparece, ele é
+concluído na hora.
+
 Toda missão precisa de um efeito `start_quest` em algum lugar.
+
+### Recompensas
+
+`loot`, `reward` e o efeito `reward` têm os mesmos campos: `text`, a parte narrativa, como
+`"A gratidão da vila"`; `gold`; `experience`; e `items`, uma lista de **`id`**, **`name`** e `count`. O
+grupo é avisado do que recebeu. Ouro, experiência e itens ficam registrados, à espera do inventário e
+dos níveis.
 
 ### `encounters`
 
@@ -240,9 +277,10 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | Condição | Verdade quando |
 | --- | --- |
 | `{"flag": "has_key"}` | A marca existe. Com `"is": false`, quando não existe |
-| `{"quest": "find_key", "is": "active"}` | A missão está `inactive`, `active`, `completed` ou `failed` |
+| `{"quest": "find_key", "is": "active"}` | A missão está nesse estado |
 | `{"objective": "open_box", "of": "find_key"}` | O objetivo foi concluído. Com `"is": false`, quando não foi |
 | `{"object": "box", "is": "open"}` | O objeto está nesse estado |
+| `{"decision": "fate", "is": "mercy"}` | O grupo tomou a decisão com essa escolha |
 | `{"race": "elf"}`, `{"class": "mage"}` | O personagem de quem age tem essa raça ou classe |
 | `{"attribute": "charisma", "min": 14}` | O atributo dele é ao menos esse. São `strength`, `dexterity`, `constitution`, `intelligence`, `wisdom` e `charisma` |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
@@ -255,6 +293,9 @@ O combate ainda não existe. Os atributos dos inimigos serão definidos com ele.
 | `{"set_flag": "has_key"}`, `{"clear_flag": "has_key"}` | Cria ou apaga uma marca |
 | `{"start_quest": "find_key"}`, `{"fail_quest": "find_key"}` | Inicia uma missão ou dá uma missão ativa como fracassada. Cada missão só começa uma vez |
 | `{"complete_objective": "open_box", "of": "find_key"}` | Conclui um objetivo |
+| `{"reveal_objective": "open_box", "of": "find_key"}` | Mostra um objetivo oculto |
+| `{"decide": "fate", "as": "mercy"}` | Toma uma decisão. Vale só a primeira escolha |
+| `{"reward": {"gold": 5}, "id": "ana_gift"}` | Dá uma recompensa, uma só vez para cada `id` |
 | `{"set_object": "gate", "to": "open"}` | Muda o estado de um objeto, em qualquer mapa |
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
@@ -272,15 +313,17 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `object_used` | `object`, `kind`, `map`, `player` |
 | `object_refused` | Os mesmos: alguém tentou usar um objeto trancado |
 | `object_state_changed` | `object`, `state`, `map` |
-| `reward_granted` | `source`, `gold`, `experience`, `items` |
+| `reward_granted` | `source` (o objeto, a missão ou o `id` do efeito), `text`, `gold`, `experience`, `items` |
 | `dialogue_started`, `dialogue_ended` | `dialogue`, `npc`, `player` |
 | `dialogue_option_chosen` | `dialogue`, `text`, `player` |
 | `flag_changed` | `flag`, `value` (`true` ou `false`) |
-| `quest_started`, `quest_completed`, `quest_failed` | `quest` |
-| `objective_completed` | `quest`, `objective` |
+| `decision_made` | `decision`, `choice` |
+| `quest_available`, `quest_started`, `quest_completed`, `quest_failed` | `quest` |
+| `objective_revealed`, `objective_completed` | `quest`, `objective` |
 | `journal_entry_added` | `text` |
 
-`player` começa em 0. `entry` precisa vir com `map`, e `objective`, com `quest`.
+`player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com
+`decision`. `quest_available` só ocorre em missões com `requires`.
 
 ## Conferência
 

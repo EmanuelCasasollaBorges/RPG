@@ -89,6 +89,16 @@ func find_commanded_slot(device_id: int, is_confirming: bool) -> PlayerSlot:
 	return null
 
 
+## Nomes do botão do comando nos dispositivos dos jogadores, sem repetir, como "Enter ou A".
+func get_button_names(command: MenuInput.Command) -> String:
+	var names: Array[String] = []
+	for slot in get_occupied_slots():
+		var button := InputDevice.get_button_name(slot.device_id, command)
+		if slot.has_controller() and button not in names:
+			names.append(button)
+	return " ou ".join(names)
+
+
 ## Associa um dispositivo livre a uma vaga.
 ## Retorna `false` se ele já tem vaga ou se não há vaga para ele.
 func claim(device_id: int) -> bool:

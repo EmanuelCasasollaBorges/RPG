@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/adventure/reading_window.tscn" id="4_reading"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/waiting_notice.tscn" id="5_waiting"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/place_title.tscn" id="6_place"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/quest_tracker.tscn" id="7_tracker"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/quest_notice.tscn" id="8_notice"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/journal_window.tscn" id="9_journal"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -13,14 +16,31 @@ script = ExtResource("1_ui")
 
 [node name="InteractionPrompts" parent="." instance=ExtResource("2_prompts")]
 
+[node name="QuestTracker" parent="." instance=ExtResource("7_tracker")]
+
 [node name="PlaceTitle" parent="." instance=ExtResource("6_place")]
 visible = false
 
 [node name="WaitingNotice" parent="." instance=ExtResource("5_waiting")]
 visible = false
 
+[node name="Notices" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="QuestNotice" parent="Notices" instance=ExtResource("8_notice")]
+visible = false
+
 [node name="DialogueBox" parent="." instance=ExtResource("3_dialogue")]
 visible = false
 
 [node name="ReadingWindow" parent="." instance=ExtResource("4_reading")]
+visible = false
+
+[node name="JournalWindow" parent="." instance=ExtResource("9_journal")]
 visible = false

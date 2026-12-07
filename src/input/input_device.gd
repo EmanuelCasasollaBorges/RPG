@@ -21,7 +21,12 @@ static func get_display_name(device_id: int) -> String:
 ## Nome do botão ou da tecla que executa o comando no dispositivo.
 static func get_button_name(device_id: int, command: MenuInput.Command) -> String:
 	if device_id == KEYBOARD:
-		return "Esc" if command == MenuInput.Command.BACK else "Enter"
+		match command:
+			MenuInput.Command.BACK:
+				return "Esc"
+			MenuInput.Command.JOURNAL:
+				return "J"
+		return "Enter"
 	var is_playstation := _is_playstation(device_id)
 	match command:
 		MenuInput.Command.CONFIRM:
@@ -30,6 +35,8 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 			return "O" if is_playstation else "B"
 		MenuInput.Command.START:
 			return "Options" if is_playstation else "Start"
+		MenuInput.Command.JOURNAL:
+			return "Triângulo" if is_playstation else "Y"
 	return ""
 
 

@@ -27,7 +27,7 @@ func test_flags_change_once() -> void:
 
 func test_quest_goes_from_start_to_end() -> void:
 	_begin()
-	check(_story.get_quest_state("rescue") == QuestLog.INACTIVE, "inativa")
+	check(_story.get_quest_state("rescue") == QuestLog.AVAILABLE, "disponível")
 	_story.apply([{"start_quest": "rescue"}, {"start_quest": "rescue"}])
 	check(_story.get_quest_state("rescue") == QuestLog.ACTIVE, "ativa")
 	GameEvents.publish(GameEvent.MAP_ENTERED, {"map": "village", "entry": "start"})
@@ -56,7 +56,7 @@ func test_objectives_respect_their_moment() -> void:
 	_story.apply([{"complete_objective": "extra", "of": "rescue"}, {"fail_quest": "rescue"}])
 	check(not _story.is_objective_done("rescue", "look"), "missão inativa ignora eventos")
 	check(not _story.is_objective_done("rescue", "extra"), "e efeitos")
-	check(_story.get_quest_state("rescue") == QuestLog.INACTIVE, "e não fracassa")
+	check(_story.get_quest_state("rescue") == QuestLog.AVAILABLE, "e não fracassa")
 
 	_story.apply([{"start_quest": "rescue"}, {"complete_objective": "ask", "of": "rescue"}])
 	check(not _story.is_objective_done("rescue", "ask"), "espera o objetivo anterior")
@@ -138,7 +138,7 @@ func test_state_is_not_shared_between_games() -> void:
 	second.campaign = first.campaign
 	add_child(second)
 	check(not second.has_flag("has_key"), "marcas")
-	check(second.get_quest_state("rescue") == QuestLog.INACTIVE, "missões")
+	check(second.get_quest_state("rescue") == QuestLog.AVAILABLE, "missões")
 	check(second.get_journal().is_empty(), "diário")
 	second.free()
 

@@ -7,7 +7,7 @@ extends Node
 
 signal command_issued(device_id: int, command: Command)
 
-enum Command { NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START }
+enum Command { NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START, JOURNAL }
 
 const _REPEAT_DELAY := 0.4
 const _REPEAT_INTERVAL := 0.1
@@ -75,6 +75,8 @@ func _read_gamepad(event: InputEvent) -> void:
 		command_issued.emit(event.device, Command.BACK)
 	elif Gamepad.is_button_press(event, Gamepad.START_BUTTON):
 		command_issued.emit(event.device, Command.START)
+	elif Gamepad.is_button_press(event, Gamepad.JOURNAL_BUTTON):
+		command_issued.emit(event.device, Command.JOURNAL)
 	else:
 		_update_held_direction(event.device)
 
@@ -120,6 +122,8 @@ func _get_key_command(event: InputEventKey) -> Command:
 			return Command.BACK
 		if key == KEY_SPACE and not is_typing:
 			return Command.CONFIRM
+		if key in Keyboard.JOURNAL_KEYS and not is_typing:
+			return Command.JOURNAL
 	if is_typing:
 		return Command.NONE
 	if key in Keyboard.UP_KEYS:

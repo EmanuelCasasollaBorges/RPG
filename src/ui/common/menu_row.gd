@@ -35,10 +35,13 @@ func set_title(title: String) -> void:
 	_title_label.text = title
 
 
-## Quebra um título longo em várias linhas, em vez de cortá-lo.
-func wrap_title() -> void:
+## Quebra um título longo em várias linhas, em vez de cortá-lo. Com `max_lines`, corta só o que
+## passar delas.
+func wrap_title(max_lines := -1) -> void:
 	_title_label.clip_text = false
-	_title_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_title_label.max_lines_visible = max_lines
+	if max_lines < 0:
+		_title_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 

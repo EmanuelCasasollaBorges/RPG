@@ -11,14 +11,30 @@ var name: String:
 var description: String:
 	get:
 		return _definition.description
+## Verdadeiro se faz parte da história principal.
+var is_main: bool:
+	get:
+		return _definition.kind == "main"
+## Condições para a missão deixar de estar bloqueada.
+var requires: Array:
+	get:
+		return _definition.requires
 ## Objetivos, na ordem em que são exibidos.
 var objectives: Array:
 	get:
 		return _definition.objectives
+## O que o grupo recebe ao concluí-la, ou `null`.
+var reward: Variant:
+	get:
+		return _definition.reward
 ## Efeitos de concluir a missão.
 var on_complete: Array:
 	get:
 		return _definition.on_complete
+## Efeitos de fracassar.
+var on_fail: Array:
+	get:
+		return _definition.on_fail
 
 var _definition: Dictionary
 

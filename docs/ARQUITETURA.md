@@ -45,8 +45,10 @@ pronta foram planejados neste documento, mas ainda não existem.
 - **03.4, objetos interativos** (`world/entities/map_object`, `story/object_log` e a leitura em
   `ui/adventure`): pronta.
 - **03.5, transição entre mapas e interiores** (`world`, `world/maps` e os avisos em
-  `ui/adventure`): pronta. Ainda não existem a tela do diário e a narração. A história já publica
-  os pedidos de narração, mas ninguém os atende.
+  `ui/adventure`): pronta.
+- **03.6, missões** (`story/quest_log`, `story/quest_goal` e, em `ui/adventure`, o diário, o
+  acompanhamento e as notificações): pronta. Ainda não existe a narração. A história já publica os
+  pedidos, mas ninguém os atende.
 
 | Requisito | Onde fica |
 | --- | --- |
@@ -266,14 +268,15 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
 ### `story`: estado da aventura
 
-`Story` (nó), `QuestLog` e `ObjectLog`
+`Story` (nó), `QuestLog`, `QuestGoal` e `ObjectLog`
 
-- **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), missões, objetos usados,
+- **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), decisões, missões, objetos usados,
   recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
   efeitos, decide o que acontece ao usar um objeto e conclui os objetivos que esperavam por um
   evento. Publica cada mudança.
 - **`QuestLog` e `ObjectLog` fazem:** as regras de andamento das missões e dos objetos, sem
   publicar nada.
+- **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
 - **Não fazem:** desenhar ou ler a campanha do disco.
 
 Condições e efeitos são a linguagem comum de diálogos, objetos, missões e narrações. Um
@@ -342,7 +345,7 @@ chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um ti
 | `lobby` | Sala de jogadores |
 | `character_creation` | Criação e seleção de personagens |
 | `pause_menu` | Pausa durante a aventura |
-| `adventure` | Conversa, leitura, diário, narração e avisos de interação |
+| `adventure` | Conversa, leitura, diário, narração, acompanhamento das missões, notificações e avisos |
 | `controller_notice` | Aviso de jogador sem controle |
 | `common` | Peças usadas por mais de uma tela |
 | `ui_theme.tres` | Fontes, cores e molduras |
@@ -364,8 +367,8 @@ Uma etapa nova é um script que estende `CreationStep`, incluído na lista do
 `CreationPanel`.
 
 Durante a aventura, `AdventureUi` garante que só uma janela fique aberta por vez e avisa o
-`World`, que para o grupo. O que chega nesse meio-tempo espera a vez, na ordem; só o pedido de
-conversa é descartado, porque não faria sentido minutos depois. Toda janela estende
+`World`, que para o grupo. O que chega nesse meio-tempo espera a vez, na ordem; só os pedidos de
+conversa e de diário são descartados, porque não fariam sentido minutos depois. Toda janela estende
 `AdventureWindow`, que cuida de quem comanda, da pausa e do controle perdido.
 
 Do botão à resposta, cada módulo conhece só o vizinho:
@@ -476,6 +479,16 @@ de habilidade.
 
 **O conteúdo é entregue no uso, não na animação.** A `Story` marca o objeto como usado antes de
 aplicar os efeitos. Se dois jogadores abrirem um baú no mesmo quadro, só o primeiro recebe.
+
+**Bloqueada e disponível não são estados guardados.** Como a tranca, são calculados das condições de
+`requires`. Guardados, só os estados que não voltam atrás: em andamento, concluída e fracassada.
+
+**Metas olham o estado, não o evento.** Um objetivo com `goal` é conferido a cada fato novo. Assim,
+abrir o baú antes de receber a missão não a deixa impossível. A exceção é a conversa, que precisa ser
+nova: voltar a um NPC não pode valer na mesma conversa que deu a missão.
+
+**O diário é de todos.** Qualquer jogador folheia e fecha, ao contrário das outras janelas, em que só
+quem abriu comanda.
 
 **NPCs são sólidos, jogadores não.** Um NPC não sai do lugar, e quem desenha o mapa escolhe
 pontos que não atrapalham a passagem.

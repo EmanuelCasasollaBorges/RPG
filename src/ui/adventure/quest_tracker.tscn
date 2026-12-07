@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/quest_tracker.gd" id="1_tracker"]
+
+[node name="QuestTracker" type="VBoxContainer"]
+offset_left = 48.0
+offset_top = 28.0
+offset_right = 408.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_tracker")
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="Objectives" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.85)
+layout_mode = 2
+theme_type_variation = &"BackdropLabel"
+theme_override_font_sizes/font_size = 18
