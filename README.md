@@ -57,6 +57,9 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **Na tela de heróis**, todos criam ou escolhem ao mesmo tempo, cada um no seu painel.
 - **Nas conversas**, todos leem, mas só quem iniciou responde. O nome e a cor dessa pessoa
   aparecem na janela. O jogador 1 também pode clicar na resposta.
+- **Quando o mestre narra** em uma janela, o grupo espera, e qualquer jogador passa as páginas. As
+  narrações curtas aparecem em uma faixa e somem sozinhas.
+- **O diário** é do grupo: qualquer jogador abre, folheia e fecha.
 - **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
   todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
@@ -75,10 +78,13 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 
 ## Campanhas
 
-São pastas de arquivos JSON, sem código. A de demonstração está em
-`campaigns/missing_villager`: fale com a prefeita Helena, na praça, e depois com o guarda Ivo, no
-portão a leste do rio. Ele tem a chave do baú de Téo. A taverna, a ferraria, a loja e a casa de Téo
-já estão abertas; a floresta, depois que a prefeita manda destrancar o portão.
+São pastas de arquivos JSON, sem código. A de demonstração, *O sumiço de Téo*, está em
+`campaigns/missing_villager`. É uma história completa e curta, sem combate: comece pela prefeita Helena,
+na praça, e siga os objetivos do canto da tela. O diário guarda todas as missões e anotações. Há duas
+missões secundárias, um enigma e uma decisão que muda o final.
+
+O progresso da aventura ainda não é salvo: ao voltar ao menu, ela recomeça do início. Os personagens
+continuam salvos.
 
 Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
 campanhas ficam de fora.

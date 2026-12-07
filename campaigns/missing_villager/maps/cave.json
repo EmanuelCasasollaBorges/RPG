@@ -2,7 +2,96 @@
   "id": "cave",
   "name": "Caverna da Pedra do Lobo",
   "scene": "cave",
+  "mood": "tense",
   "entities": [
+    {
+      "kind": "book",
+      "id": "keeper_book",
+      "name": "Caderno do guardião",
+      "spot": "book",
+      "pages": [
+        "\"Três mãos de ferro fecham a grade. Para quem vier depois de mim:\"",
+        "\"a do poente, a oeste, fica erguida. A do nascente, a leste, também.\"",
+        "\"A do meio é do lobo. Deixe que ela descanse, sempre baixa.\""
+      ],
+      "effects": [
+        {"journal": "Alavancas do santuário: a do oeste e a do leste erguidas, a do meio baixa."}
+      ]
+    },
+    {
+      "kind": "lever",
+      "id": "lever_west",
+      "name": "Alavanca do oeste",
+      "action": "Mover a alavanca do oeste",
+      "spot": "lever_left",
+      "toggles": true
+    },
+    {
+      "kind": "lever",
+      "id": "lever_middle",
+      "name": "Alavanca do meio",
+      "action": "Mover a alavanca do meio",
+      "spot": "lever_middle",
+      "state": "on",
+      "toggles": true
+    },
+    {
+      "kind": "lever",
+      "id": "lever_east",
+      "name": "Alavanca do leste",
+      "action": "Mover a alavanca do leste",
+      "spot": "lever_right",
+      "toggles": true
+    },
+    {
+      "kind": "door",
+      "look": "grate",
+      "id": "shrine_grate",
+      "name": "Grade do santuário",
+      "action": "Forçar a grade",
+      "spot": "gate",
+      "locked": {"text": "A grade não cede. Correntes somem dentro da parede, uma para cada alavanca do salão."}
+    },
+    {
+      "kind": "clue",
+      "look": "tools",
+      "id": "teo_bag",
+      "name": "Bolsa de ferramentas",
+      "action": "Examinar a bolsa",
+      "spot": "bones",
+      "pages": ["É a bolsa de Téo: um martelo pequeno, um resto de carvão e nenhuma maçã."]
+    },
+    {
+      "kind": "chest",
+      "id": "alcove_chest",
+      "name": "Baú emperrado",
+      "spot": "alcove",
+      "locked": {
+        "if": [{"not": {"any": [{"class": "rogue"}, {"attribute": "strength", "min": 14}]}}],
+        "text": "A tampa está emperrada. Mãos mais fortes, ou mais espertas, talvez consigam."
+      },
+      "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui."],
+      "loot": {"gold": 30, "items": [{"id": "wolf_medal", "name": "Medalha do lobo"}]}
+    },
+    {"kind": "region", "spot": "altar", "id": "shrine", "radius": 150},
+    {
+      "kind": "campfire",
+      "id": "altar_flame",
+      "name": "Bacia do santuário",
+      "action": "Tocar a bacia da chama",
+      "spot": "altar",
+      "locked": {
+        "if": [{"object": "altar_flame", "is": "unlit"}],
+        "text": "As cinzas estão frias. No peito do lobo de pedra há um vazio, do tamanho de um punho."
+      },
+      "rest_text": "A chama não queima. Aquece, como um bicho que dorme ao lado."
+    },
+    {
+      "kind": "npc",
+      "spot": "captive",
+      "npc": "teo",
+      "if": [{"objective": "choose", "of": "wolf_stone", "is": false}]
+    },
     {
       "kind": "exit",
       "id": "cave_exit",

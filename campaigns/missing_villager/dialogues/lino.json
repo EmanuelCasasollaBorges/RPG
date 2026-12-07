@@ -1,0 +1,31 @@
+{
+  "id": "lino",
+  "starts": [
+    {"node": "crate_back", "if": [
+      {"quest": "lino_crate", "is": "active"}, {"objective": "find_crate", "of": "lino_crate"}
+    ]},
+    {"node": "crate_waiting", "if": [{"quest": "lino_crate", "is": "active"}]},
+    {"node": "crate_request", "if": [{"quest": "lino_crate", "is": "available"}]},
+    {"node": "after", "if": [{"quest": "lino_crate", "is": "completed"}]},
+    {"node": "rumor", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {"id": "greeting", "text": "Bem-vindos à Loja do Lino! Hoje só vendo simpatia: a carroça das encomendas ainda não chegou."},
+    {"id": "rumor", "text": "Téo comprou corda e duas maçãs, e pagou com moedas contadas. Quem compra duas maçãs pretende voltar logo."},
+    {
+      "id": "crate_request",
+      "text": "Vão à floresta? A minha carroça perdeu uma caixa lá, logo depois da ponte, e o cocheiro não volta nem amarrado. Trariam para mim?",
+      "options": [
+        {"text": "Se estiver no caminho, trazemos.", "effects": [{"start_quest": "lino_crate"}], "next": "crate_thanks"},
+        {"text": "O que há na caixa?", "next": "crate_content"},
+        {"text": "Não desta vez."}
+      ]
+    },
+    {"id": "crate_content", "text": "Botões! Trezentos botões de osso. Não riam. Uma vila sem botões é uma vila com frio.", "next": "crate_request"},
+    {"id": "crate_thanks", "text": "Logo depois da ponte, na beira da estrada. Pago bem, para os padrões de quem vende botões."},
+    {"id": "crate_waiting", "text": "E a minha caixa? Logo depois da ponte, na beira da estrada."},
+    {"id": "crate_back", "text": "Trezentos botões, e nenhum a menos! Contei enquanto vocês entravam. Aqui está o combinado."},
+    {"id": "after", "text": "Para vocês, desconto vitalício. Quando eu tiver o que vender."}
+  ]
+}

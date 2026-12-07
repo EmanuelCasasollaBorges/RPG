@@ -244,6 +244,13 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.106, 0.102, 0.173, 1)
 
+[sub_resource type="StyleBoxFlat" id="tracker"]
+bg_color = Color(0.051, 0.047, 0.086, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="key"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -410,6 +417,8 @@ TitleLabel/font_sizes/font_size = 36
 TitleLabel/fonts/font = SubResource("title")
 TitledPanel/base_type = &"PanelContainer"
 TitledPanel/styles/panel = SubResource("panel_titled")
+TrackerPanel/base_type = &"PanelContainer"
+TrackerPanel/styles/panel = SubResource("tracker")
 TotalLabel/base_type = &"InkTitleLabel"
 TotalLabel/font_sizes/font_size = 19
 VScrollBar/styles/grabber = SubResource("scroll_grabber")

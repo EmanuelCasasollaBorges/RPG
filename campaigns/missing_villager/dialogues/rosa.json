@@ -1,0 +1,36 @@
+{
+  "id": "rosa",
+  "starts": [
+    {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "stone", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "rumor", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {"id": "greeting", "text": "Entrem, entrem! Hoje a sopa é por conta da casa. Ninguém tem fome com o Téo sumido."},
+    {
+      "id": "rumor",
+      "text": "Téo? Da última vez, pediu a mesa do canto e cantou baixinho a noite toda. Uma cantiga antiga, do avô dele.",
+      "options": [
+        {"text": "Que cantiga?", "next": "song"},
+        {"text": "Voltamos outra hora."}
+      ]
+    },
+    {
+      "id": "stone",
+      "text": "A Pedra do Lobo! Anselmo cantava sobre ela, quando bebia. E só quando bebia.",
+      "options": [
+        {"text": "Cante para nós.", "next": "song"},
+        {"text": "Fica para a volta."}
+      ]
+    },
+    {
+      "id": "song",
+      "text": "\"Ergue a mão do poente, ergue a do nascente também. No meio o lobo descansa, e não se acorda ninguém.\" Bonita, não é? Nunca entendi uma palavra.",
+      "effects": [
+        {"journal": "Cantiga de Anselmo: \"Ergue a mão do poente, ergue a do nascente também. No meio o lobo descansa.\""}
+      ]
+    },
+    {"id": "after", "text": "Agora a cantiga tem um verso novo, com vocês dentro. Rima mal, mas a taverna inteira canta."}
+  ]
+}

@@ -91,6 +91,25 @@ Regras gerais:
 
 Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 
+## Exemplos na campanha de demonstração
+
+`campaigns/missing_villager` usa todos os recursos abaixo. (Contém a história inteira: jogue antes de ler.)
+
+| Para fazer | Veja |
+| --- | --- |
+| Objetivos em paralelo, e um que espera por todos | `quests/missing_teo.json` |
+| Objetivo oculto, revelado por uma placa | `find_glade`, em `quests/charcoal_trail.json`, e `old_signpost`, em `maps/forest.json` |
+| Missão secundária que pode fracassar | `marta_tea`, em `quests/side_quests.json`, e `tea_too_late`, em `narrations/story.json` |
+| Conversa que muda com a história | `dialogues/helena.json` |
+| Resposta só para certos personagens | `dialogues/ivo.json` |
+| Decisão, com uma saída a mais para quem explorou | `dialogues/teo.json` |
+| Baú que pede uma chave, e outro que pede força ou jeito | `maps/smithy.json` e `alcove_chest`, em `maps/cave.json` |
+| Enigma de alavancas | `maps/cave.json`, com as regras `grate_opens` e `grate_stuck`, em `narrations/story.json` |
+| NPC que muda de lugar | Téo, em `maps/cave.json`, `maps/village.json` e `maps/house.json` |
+| Objeto que só existe durante uma missão | `lost_crate`, em `maps/forest.json` |
+| Missão aberta pelo mestre | `gate_opens`, em `narrations/story.json` |
+| Finais diferentes e um encerramento comum | `ending_keep`, `ending_take`, `ending_share` e `epilogue`, em `narrations/story.json` |
+
 ## Elementos
 
 Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao menos um item.
@@ -276,7 +295,7 @@ então ninguém atende. Os atributos dos inimigos serão definidos com ele.
 | **`id`** | Identificador |
 | **`when`**, `if` | Evento que a provoca e condições para isso |
 | `text`, `title` | O que o mestre narra e o título. Um texto longo é dividido em páginas |
-| `wait` | `true` para parar o grupo até alguém confirmar. Sem ele, o texto aparece em uma faixa e some sozinho |
+| `wait` | `true` para parar o grupo até alguém confirmar. Sem ele, o texto aparece em uma faixa e some sozinho; se o grupo mudar de mapa antes disso, o resto do texto se perde |
 | `after` | Narrações que precisam vir antes. Se o evento ocorrer cedo demais, esta espera por elas |
 | `record` | `true` para copiar o texto no diário |
 | `effects` | Efeitos, aplicados quando ela é contada |

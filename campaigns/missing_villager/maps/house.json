@@ -2,7 +2,20 @@
   "id": "house",
   "name": "Casa de Téo",
   "scene": "house",
+  "mood": "sad",
   "entities": [
+    {"kind": "npc", "spot": "resident", "npc": "marta"},
+    {"kind": "npc", "spot": "corner", "npc": "teo", "if": [{"quest": "wolf_stone", "is": "completed"}]},
+    {
+      "kind": "book",
+      "id": "anselmo_diary",
+      "name": "Diário de Anselmo",
+      "spot": "bedside",
+      "pages": [
+        "\"Lua cheia. Subi de novo. Os joelhos reclamam, mas a chama não pode esperar por joelhos.\"",
+        "\"Um dia terei de contar a alguém. Ao menino, talvez. Ele faz as perguntas certas.\""
+      ]
+    },
     {
       "kind": "exit",
       "id": "house_exit",

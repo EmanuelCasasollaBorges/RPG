@@ -3,6 +3,27 @@
   "name": "Ferraria do Bento",
   "scene": "smithy",
   "entities": [
+    {"kind": "npc", "spot": "smith", "npc": "bento"},
+    {
+      "kind": "chest",
+      "id": "teo_chest",
+      "name": "Baú de Téo",
+      "action": "Abrir o baú de Téo",
+      "spot": "chest",
+      "locked": {
+        "if": [{"flag": "has_chest_key", "is": false}],
+        "text": "Está trancado. Alguém na vila deve saber da chave."
+      },
+      "pages": [
+        "Entre tenazes e luvas furadas, há um mapa antigo da floresta, com um lugar marcado a carvão.",
+        "No verso, outra letra, trêmula: \"Para quando eu não puder mais subir. A.\""
+      ],
+      "empty_text": "Só restaram as ferramentas de Téo.",
+      "loot": {"items": [{"id": "forest_map", "name": "Mapa do velho Anselmo"}]},
+      "effects": [
+        {"journal": "No baú de Téo havia um mapa antigo, com a Pedra do Lobo marcada a carvão."}
+      ]
+    },
     {
       "kind": "exit",
       "id": "smithy_exit",

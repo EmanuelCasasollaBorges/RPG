@@ -1,35 +1,55 @@
 {
   "id": "ivo",
   "starts": [
-    {
-      "node": "reminder",
-      "if": [
-        {"quest": "missing_teo", "is": "active"},
-        {"objective": "ask_guard", "of": "missing_teo"}
-      ]
-    },
+    {"node": "after_take", "if": [
+      {"quest": "wolf_stone", "is": "completed"}, {"decision": "silver_heart", "is": "take"}
+    ]},
+    {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "gate_open", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "reminder", "if": [{"objective": "ask_guard", "of": "missing_teo"}]},
     {"node": "witness", "if": [{"quest": "missing_teo", "is": "active"}]},
     {"node": "greeting"}
   ],
   "nodes": [
-    {"id": "reminder", "text": "Já contei o que sabia. Procurem no baú, perto da praça."},
-    {"id": "greeting", "text": "Ninguém passa pelo portão sem ordem da prefeita."},
+    {"id": "greeting", "text": "Ninguém passa pelo portão sem ordem da prefeita. Se têm perguntas, é com ela."},
     {
       "id": "witness",
       "text": "Téo? Vi o rapaz aqui, sim, mas prometi guardar segredo.",
       "options": [
         {
-          "text": "Palavra de guerreiro: queremos só trazê-lo de volta.",
+          "text": "Palavra de quem luta: só queremos trazê-lo de volta.",
           "if": [{"any": [{"class": "warrior"}, {"attribute": "charisma", "min": 14}]}],
-          "next": "secret"
+          "next": "respect"
         },
         {"text": "Ele pode estar em perigo.", "next": "secret"}
       ]
     },
     {
+      "id": "respect",
+      "text": "Palavra assim eu respeito. E, entre nós, já me arrependi da minha.",
+      "next": "secret"
+    },
+    {
       "id": "secret",
-      "text": "Está bem. Ele deixou comigo a chave do baú, perto da praça. Vejam o que há lá.",
-      "effects": [{"complete_objective": "ask_guard", "of": "missing_teo"}]
+      "text": "Ele passou ao anoitecer, com carvão nos bolsos, e deixou comigo a chave do baú dele, na ferraria. \"Se eu demorar, abra\", disse. Eu não tive coragem. Tomem.",
+      "effects": [
+        {"set_flag": "has_chest_key"},
+        {"complete_objective": "ask_guard", "of": "missing_teo"},
+        {"journal": "Ivo viu Téo sair pelo portão leste, ao anoitecer, e entregou a chave do baú."}
+      ]
+    },
+    {"id": "reminder", "text": "Já contei o que sabia. O baú de Téo fica na ferraria, e a chave está com vocês."},
+    {
+      "id": "gate_open",
+      "text": "O portão é de vocês. Quem volta da mata jura que os lobos só ficam olhando. Por enquanto."
+    },
+    {
+      "id": "after",
+      "text": "Quando o rapaz atravessou o portão, entrou um cisco no meu olho. Nos dois. Dentro do elmo."
+    },
+    {
+      "id": "after_take",
+      "text": "Contei nove lobos ontem, sentados do outro lado do portão. Não rosnam. Só esperam."
     }
   ]
 }

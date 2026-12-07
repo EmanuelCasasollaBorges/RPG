@@ -1,0 +1,52 @@
+{
+  "id": "marta",
+  "starts": [
+    {"node": "tea_ready", "if": [
+      {"quest": "marta_tea", "is": "active"}, {"objective": "gather", "of": "marta_tea"}
+    ]},
+    {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "tea_waiting", "if": [{"quest": "marta_tea", "is": "active"}]},
+    {"node": "tea_request", "if": [{"quest": "marta_tea", "is": "available"}]},
+    {"node": "tea_done", "if": [{"quest": "marta_tea", "is": "completed"}]},
+    {"node": "told", "if": [{"objective": "ask_family", "of": "missing_teo"}]},
+    {"node": "worried", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {"id": "greeting", "text": "Pensei que fosse o meu neto. Se vieram ajudar, falem com Helena, na praça. Eu não sei nem por onde começar."},
+    {
+      "id": "worried",
+      "text": "Ele deixou a cama feita. Téo nunca faz a cama. Foi quando eu soube que não era passeio.",
+      "options": [
+        {"text": "Para onde ele iria?", "next": "grandfather"},
+        {"text": "Vamos trazê-lo para casa.", "next": "grandfather"}
+      ]
+    },
+    {
+      "id": "grandfather",
+      "text": "Meu marido, Anselmo, subia a serra toda lua cheia. Dizia que ia \"acender a luz do lobo\". Quando ele se foi, ninguém mais subiu, e Téo herdou as perguntas.",
+      "effects": [
+        {"journal": "Anselmo, avô de Téo, subia a serra toda lua cheia para acender \"a luz do lobo\"."}
+      ]
+    },
+    {"id": "told", "text": "Se acharem alguma coisa dele, qualquer coisa, me contem."},
+    {
+      "id": "tea_request",
+      "text": "Então vão mesmo à floresta. Posso pedir um favor de velha? Não prego os olhos há dias. Um chá de cogumelos-da-lua me ajudaria a esperar.",
+      "options": [
+        {"text": "Traremos os cogumelos.", "effects": [{"start_quest": "marta_tea"}], "next": "tea_where"},
+        {"text": "Agora precisamos correr atrás de Téo."}
+      ]
+    },
+    {"id": "tea_where", "text": "Crescem a noroeste do rio, onde quase não bate sol. São os que brilham. Mas, se for escolher, tragam Téo primeiro."},
+    {"id": "tea_waiting", "text": "Os cogumelos ficam a noroeste do rio. Não se arrisquem só por um chá."},
+    {
+      "id": "tea_ready",
+      "text": "Esse cheiro... Anselmo me trazia destes. Sentem um pouco, enquanto a água ferve. Vocês são boa gente.",
+      "next": "scarf"
+    },
+    {"id": "scarf", "text": "Levem este cachecol. Era para Téo, mas ele vai ganhar outro, quando parar quieto."},
+    {"id": "tea_done", "text": "Dormi uma noite inteira, imaginem! Sonhei que ouvia a porta abrir."},
+    {"id": "after", "text": "Ele entrou por aquela porta pedindo sopa, como se fosse um dia qualquer. Bendito seja o dia qualquer."}
+  ]
+}

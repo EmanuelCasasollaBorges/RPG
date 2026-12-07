@@ -1,0 +1,53 @@
+{
+  "id": "teo",
+  "starts": [
+    {"node": "home", "if": [{"quest": "wolf_stone", "is": "completed"}]},
+    {"node": "plaza_take", "if": [{"decision": "silver_heart", "is": "take"}]},
+    {"node": "plaza", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "choice", "if": [{"objective": "find_teo", "of": "wolf_stone"}]},
+    {"node": "found"}
+  ],
+  "nodes": [
+    {
+      "id": "found",
+      "text": "Vocês não são lobos! A grade caiu atrás de mim, e a chama se apagou. Comi a última maçã ontem. Achei que ninguém viria.",
+      "next": "explain"
+    },
+    {
+      "id": "explain",
+      "text": "Meu avô cuidava desta pedra. Enquanto a chama ardia, os lobos não desciam até a vila. Eu só queria ver de perto, e tirei o coração de prata do peito do lobo. Aí tudo escureceu.",
+      "next": "choice"
+    },
+    {
+      "id": "choice",
+      "text": "Ele está aqui, na minha mão. Com isto a vila passaria o inverno sem fome. Mas e a chama? O que a gente faz?",
+      "options": [
+        {
+          "text": "Devolva o coração à pedra.",
+          "effects": [{"decide": "silver_heart", "as": "keep"}],
+          "next": "chose_keep"
+        },
+        {
+          "text": "Vamos levar o coração. A vila precisa dele.",
+          "effects": [{"decide": "silver_heart", "as": "take"}],
+          "next": "chose_take"
+        },
+        {
+          "text": "Devolva. E a vila inteira vai cuidar da chama, não só um.",
+          "if": [{"any": [
+            {"flag": "knows_pact"}, {"class": "cleric"}, {"attribute": "wisdom", "min": 14}
+          ]}],
+          "effects": [{"decide": "silver_heart", "as": "share"}],
+          "next": "chose_share"
+        },
+        {"text": "Precisamos conversar antes."}
+      ]
+    },
+    {"id": "chose_keep", "text": "É o que meu avô faria. Segurem a tocha para mim?"},
+    {"id": "chose_take", "text": "Está bem. A pedra esperou tanto tempo... Pode esperar mais um pouco. Não pode?"},
+    {"id": "chose_share", "text": "A vila inteira? Ele sempre quis pedir isso, e nunca teve coragem. Eu tenho. Segurem a tocha para mim!"},
+    {"id": "plaza", "text": "Falem com a Helena! Eu tentei contar, mas ela só me abraçava."},
+    {"id": "plaza_take", "text": "A Helena está esperando vocês. Escutaram os uivos no caminho? Eu contei cinco."},
+    {"id": "home", "text": "Vou ser ferreiro de dia e curioso só aos domingos. Prometi para a vó. Mas vocês viram aquele lobo de pedra? Acho que ele piscou."}
+  ]
+}

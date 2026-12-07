@@ -2,14 +2,101 @@
   "id": "forest",
   "name": "Floresta dos Lobos",
   "scene": "forest",
+  "mood": "mysterious",
   "entities": [
     {
-      "kind": "exit",
-      "id": "village_path",
-      "name": "Trilha da vila",
-      "spot": "village_exit",
-      "to": {"map": "village", "entry": "forest"}
+      "kind": "sign",
+      "id": "old_signpost",
+      "name": "Placa antiga",
+      "spot": "signpost",
+      "pages": [
+        "A OESTE, a Vila do Carvalho. AO NORTE, a Pedra do Lobo.",
+        "Embaixo, a canivete: \"Quem quiser saber por quê, procure a clareira, a leste, onde a trilha não vai.\""
+      ],
+      "effects": [{"reveal_objective": "find_glade", "of": "charcoal_trail"}]
     },
+    {
+      "kind": "clue",
+      "look": "charcoal",
+      "id": "river_marks",
+      "name": "Marcas de carvão",
+      "action": "Examinar as marcas na margem",
+      "spot": "riverbank",
+      "pages": ["Uma seta de carvão aponta para a ponte. Ao lado, o caroço de uma maçã, roído até o fim."],
+      "effects": [{"journal": "Téo parou na margem do rio e seguiu pela ponte."}]
+    },
+    {
+      "kind": "clue",
+      "look": "lumber",
+      "id": "lost_crate",
+      "name": "Caixa caída da carroça",
+      "action": "Recolher a encomenda de Lino",
+      "spot": "bridge_end",
+      "if": [
+        {"quest": "lino_crate", "is": "active"},
+        {"objective": "find_crate", "of": "lino_crate", "is": false}
+      ],
+      "pages": ["A caixa faz barulho de chocalho: trezentos botões, inteiros e secos."]
+    },
+    {
+      "kind": "clue",
+      "look": "basket",
+      "id": "moon_mushrooms",
+      "name": "Cogumelos-da-lua",
+      "action": "Colher cogumelos-da-lua",
+      "spot": "mushrooms",
+      "if": [
+        {"quest": "marta_tea", "is": "active"},
+        {"objective": "gather", "of": "marta_tea", "is": false}
+      ],
+      "pages": ["Na sombra mais funda, pequenos chapéus pálidos brilham sozinhos. Cabe um punhado na cesta."],
+      "effects": [
+        {
+          "reward": {"items": [{"id": "moon_mushrooms", "name": "Cogumelos-da-lua", "count": 5}]},
+          "id": "mushroom_harvest"
+        }
+      ]
+    },
+    {"kind": "region", "spot": "camp_fire", "id": "camp", "radius": 140},
+    {
+      "kind": "campfire",
+      "id": "camp_fire",
+      "name": "Fogueira do acampamento",
+      "spot": "camp_fire",
+      "pages": ["O fogo pega depressa. A lenha já estava arrumada, como Bento ensina."],
+      "rest_text": "O calor é bom, mas Téo ainda espera."
+    },
+    {
+      "kind": "clue",
+      "look": "papers",
+      "id": "camp_notes",
+      "name": "Papéis presos sob uma pedra",
+      "action": "Ler os papéis de Téo",
+      "spot": "camp_left",
+      "pages": [
+        "\"A caverna fica ao norte, como no mapa. Amanhã eu entro. Se a chama do vô ainda estiver acesa, conto tudo à vó.\"",
+        "\"Se não estiver, eu acendo.\""
+      ],
+      "effects": [{"journal": "Téo acampou na floresta e ia entrar na caverna do norte, atrás da chama do avô."}]
+    },
+    {"kind": "region", "spot": "hidden_glade", "id": "glade", "radius": 90},
+    {
+      "kind": "clue",
+      "look": "bones",
+      "id": "wolf_grave",
+      "name": "Túmulo coberto de flores",
+      "action": "Examinar o túmulo",
+      "spot": "hidden_glade",
+      "pages": [
+        "Ossos de um lobo enorme, arrumados com cuidado. Alguém trazia flores aqui.",
+        "Na lápide: \"Deste à vila teu coração, e a vila te deve uma luz. Que nunca a acenda um só.\""
+      ],
+      "effects": [
+        {"set_flag": "knows_pact"},
+        {"journal": "O lobo deu seu coração à vila, e a vila prometeu manter uma chama. A promessa era de todos, não de um só."}
+      ]
+    },
+    {"kind": "region", "spot": "cave_mouth", "id": "cave_entrance", "radius": 170},
     {
       "kind": "door",
       "look": "house",
@@ -17,7 +104,18 @@
       "name": "Entrada da caverna",
       "action": "Entrar na caverna",
       "spot": "cave_mouth",
+      "locked": {
+        "if": [{"not": {"quest": "charcoal_trail", "is": "completed"}}],
+        "text": "Um vento frio sai da escuridão. Antes de entrar, é melhor ter certeza de que Téo passou por aqui."
+      },
       "to": {"map": "cave", "entry": "mouth"}
+    },
+    {
+      "kind": "exit",
+      "id": "village_path",
+      "name": "Trilha da vila",
+      "spot": "village_exit",
+      "to": {"map": "village", "entry": "forest"}
     }
   ]
 }

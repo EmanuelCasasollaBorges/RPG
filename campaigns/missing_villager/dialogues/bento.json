@@ -1,0 +1,40 @@
+{
+  "id": "bento",
+  "starts": [
+    {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "trail", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "map_found", "if": [{"object": "teo_chest", "is": "open"}]},
+    {"node": "told", "if": [{"objective": "ask_smith", "of": "missing_teo"}]},
+    {"node": "worried", "if": [{"quest": "missing_teo", "is": "active"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {"id": "greeting", "text": "A forja está fria, e eu também. Sem o meu aprendiz não sai nem prego. Falem com a prefeita, na praça."},
+    {
+      "id": "worried",
+      "text": "Téo andava estranho. Sumia com o meu melhor carvão e voltava com as mãos pretas e a cabeça longe.",
+      "options": [
+        {"text": "Para que ele queria carvão?", "next": "charcoal"},
+        {
+          "text": "Esta forja é boa. Quem a assentou entendia de pedra.",
+          "if": [{"race": "dwarf"}],
+          "next": "stone"
+        }
+      ]
+    },
+    {
+      "id": "charcoal",
+      "text": "Para desenhar. Riscava lobos nas tábuas quando achava que eu não via. O baú dele é aquele ali, mas a chave ele nunca deixou comigo.",
+      "effects": [{"journal": "Bento contou que Téo levava carvão da forja e desenhava lobos."}]
+    },
+    {
+      "id": "stone",
+      "text": "Bom olho! Foi Anselmo, o avô de Téo, com pedra da floresta. Dizia que aquela pedra tem memória. Depois que ele morreu, o rapaz não falava de outra coisa.",
+      "next": "charcoal"
+    },
+    {"id": "told", "text": "O baú é aquele ali. Perguntem ao Ivo pela chave: o rapaz confiava nele."},
+    {"id": "map_found", "text": "Um mapa? Então era isso que ele copiava com o meu carvão. Mostrem à prefeita, depressa."},
+    {"id": "trail", "text": "Carvão de forja não some com a chuva. Se Téo marcou o caminho, as marcas ainda estão lá."},
+    {"id": "after", "text": "Ele voltou! Vai varrer esta ferraria por um mês. E depois vou ensinar o que sei, antes que ele invente outra."}
+  ]
+}

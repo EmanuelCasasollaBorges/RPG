@@ -1,0 +1,41 @@
+{
+  "id": "wolf_stone",
+  "name": "A Pedra do Lobo",
+  "description": "As pegadas de Téo entram na caverna e não saem. Encontre o aprendiz e traga-o de volta.",
+  "requires": [{"quest": "charcoal_trail", "is": "completed"}],
+  "objectives": [
+    {"id": "enter_cave", "text": "Entre na caverna.", "goal": {"visit": "cave"}},
+    {
+      "id": "read_book",
+      "text": "Leia o caderno do guardião.",
+      "after": ["enter_cave"],
+      "optional": true,
+      "goal": {"investigate": "keeper_book"}
+    },
+    {
+      "id": "open_grate",
+      "text": "Abra a grade do santuário com as três alavancas.",
+      "after": ["enter_cave"],
+      "goal": {"open": "shrine_grate"}
+    },
+    {
+      "id": "find_teo",
+      "text": "Fale com Téo.",
+      "after": ["open_grate"],
+      "goal": {"talk": "teo"}
+    },
+    {
+      "id": "choose",
+      "text": "Decida com Téo o destino do coração de prata.",
+      "after": ["find_teo"],
+      "goal": {"decide": "silver_heart"}
+    },
+    {
+      "id": "return_home",
+      "text": "Volte à vila e fale com a prefeita Helena.",
+      "after": ["choose"],
+      "goal": {"return": "helena"}
+    }
+  ],
+  "reward": {"text": "A gratidão da Vila do Carvalho", "experience": 150}
+}

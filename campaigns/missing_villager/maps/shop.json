@@ -2,7 +2,17 @@
   "id": "shop",
   "name": "Loja do Lino",
   "scene": "shop",
+  "mood": "cheerful",
   "entities": [
+    {"kind": "npc", "spot": "shopkeeper", "npc": "lino"},
+    {
+      "kind": "book",
+      "id": "price_list",
+      "name": "Tabela de preços",
+      "action": "Ler a tabela de preços",
+      "spot": "display",
+      "pages": ["Corda: em falta. Lanternas: em falta. Maçãs: Téo levou as últimas. Botões: CHEGANDO!"]
+    },
     {
       "kind": "exit",
       "id": "shop_exit",

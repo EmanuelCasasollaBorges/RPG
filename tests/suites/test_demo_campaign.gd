@@ -1,0 +1,483 @@
+extends TestSuite
+## Joga a campanha de demonstração do menu à narração final, só com os botões: os personagens andam
+## de verdade, então um portão fechado ou um caminho bloqueado reprova o teste.
+
+const _DEMO_DIRECTORY := "res://campaigns/missing_villager"
+## Passo da busca por caminhos e folga em volta dos obstáculos, em pixels.
+const _STEP := 16
+const _BODY_RADIUS := 9.0
+const _SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+var _world: World
+var _story: Story
+var _events: Array[GameEvent] = []
+## Quem age da próxima vez. Os jogadores se revezam.
+var _turn := 0
+
+
+func _ready() -> void:
+	GameEvents.published.connect(func(event: GameEvent) -> void: _events.append(event))
+
+
+func _exit_tree() -> void:
+	World.campaign_directory = _DEMO_DIRECTORY
+
+
+## Um jogador, sem desvios, devolvendo o coração.
+func test_one_player_keeps_the_heart() -> void:
+	await _start([InputDevice.KEYBOARD])
+	await _solve_disappearance()
+	await _follow_trail()
+	await _free_teo(["Devolva o coração à pedra."])
+	check(_story.get_object_state("altar_flame") == "lit", "a chama voltou")
+	await _go_home_and_finish("keep")
+	check(_story.get_quest_state("marta_tea") == QuestLog.AVAILABLE, "não aceita, não fracassa")
+
+
+## Dois jogadores que aceitam tudo, mas deixam o chá para depois.
+func test_two_players_take_the_heart() -> void:
+	await _start([0, 1])
+	await _solve_disappearance()
+	await _accept_side_quests()
+	await _follow_trail()
+	await _free_teo(["Precisamos conversar antes."])
+	check(_story.get_decision("silver_heart").is_empty(), "dá para adiar a decisão")
+	await _talk("teo", ["Vamos levar o coração."])
+	check(_story.get_object_state("altar_flame") == "unlit", "a chama continua apagada")
+	check(_story.has_received("silver_heart"), "o coração vai com o grupo")
+	await _go_home_and_finish("take")
+	check(_story.get_quest_state("marta_tea") == QuestLog.FAILED, "o chá não chegou a tempo")
+	check(_story.get_quest_state("lino_crate") == QuestLog.ACTIVE, "a encomenda ainda espera")
+
+
+## Três jogadores que fazem tudo e, por terem achado a clareira, têm uma terceira saída.
+func test_three_players_do_everything() -> void:
+	await _start([0, 1, 2])
+	await _use("notice_board")
+	await _visit("tavern")
+	await _talk("rosa")
+	await _use("teo_drawings")
+	await _leave()
+	await _solve_disappearance()
+	await _accept_side_quests()
+	await _visit("forest")
+	await _use("old_signpost")
+	await _use("lost_crate")
+	await _use("moon_mushrooms")
+	await _use("wolf_grave")
+	check(_story.is_objective_done("charcoal_trail", "find_glade"), "clareira encontrada")
+	await _use("camp_fire")
+	await _follow_trail()
+	await _visit("cave")
+	await _use("keeper_book")
+	await _use("teo_bag")
+	await _free_teo(["Devolva. E a vila inteira"])
+	await _leave()
+	await _leave()
+	await _visit("house")
+	await _talk("marta")
+	check(_story.get_quest_state("marta_tea") == QuestLog.COMPLETED, "o chá chegou a tempo")
+	await _leave()
+	await _visit("shop")
+	await _talk("lino")
+	check(_story.get_quest_state("lino_crate") == QuestLog.COMPLETED, "encomenda entregue")
+	await _leave()
+	await _go_home_and_finish("share")
+	for quest_id in _story.campaign.get_quest_ids():
+		check(_story.get_quest_state(quest_id) == QuestLog.COMPLETED, "%s concluída" % quest_id)
+		for objective: Dictionary in _story.campaign.find_quest(quest_id).objectives:
+			check(_story.is_objective_done(quest_id, objective.id), "%s feito" % objective.id)
+
+
+func test_four_players_finish_together() -> void:
+	await _start([InputDevice.KEYBOARD, 1, 2, 3])
+	await _solve_disappearance()
+	await _follow_trail()
+	await _free_teo(["Devolva o coração à pedra."])
+	await _go_home_and_finish("keep")
+
+
+## O que está fechado barra de verdade, e tentar antes da hora não estraga a história.
+func test_closed_ways_stay_closed_until_their_time() -> void:
+	await _start([0, 1])
+	check(not _can_walk_to("forest_path"), "o portão fecha a trilha")
+	await _use("forest_gate")
+	check(_story.get_object_state("forest_gate") == "closed", "trancado")
+	await _talk("ivo")
+	check(not _story.has_flag("has_chest_key"), "sem a missão, Ivo não entrega a chave")
+	await _visit("smithy")
+	await _use("teo_chest")
+	check(_story.get_object_state("teo_chest") == "closed", "baú trancado")
+	await _leave()
+	await _solve_disappearance()
+	await _visit("forest")
+	await _use("cave_mouth")
+	check(_story.current_map == "forest", "sem pistas, ninguém entra na caverna")
+	await _follow_trail()
+	await _visit("cave")
+	check(not _can_walk_to("altar"), "a grade fecha o santuário")
+	await _use("shrine_grate")
+	await _use("lever_west")
+	await _use("lever_east")
+	check(_story.get_object_state("shrine_grate") == "closed", "falta baixar a do meio")
+	await _use("lever_west")
+	await _use("lever_middle")
+	check(_story.get_object_state("shrine_grate") == "closed", "e a ordem não importa")
+	await _use("lever_west")
+	check(_story.get_object_state("shrine_grate") == "open", "combinação certa")
+	await wait_physics(60)
+	check(_can_walk_to("altar"), "passagem livre")
+
+
+## Ninguém fica fora dos mapas nem repete a mesma fala a história toda.
+func test_everyone_appears_and_changes_with_the_story() -> void:
+	var campaign := CampaignLoader.new().load_from(_DEMO_DIRECTORY)
+	var speakers: Dictionary[String, bool] = {}
+	for map_id: String in campaign.maps:
+		for entity: Dictionary in campaign.maps[map_id].entities:
+			if entity.kind == "npc":
+				speakers[entity.npc] = true
+	check(speakers.size() == campaign.npcs.size(), "todos aparecem em algum mapa")
+	for npc_id: String in campaign.npcs:
+		var dialogue := campaign.find_dialogue(campaign.npcs[npc_id].dialogue)
+		check(dialogue.starts.size() >= 4, "%s muda com a história" % npc_id)
+
+
+## Vai do menu à vila, com heróis salvos, um para cada jogador.
+func _start(devices: Array[int]) -> void:
+	var names: Array[String] = ["Ana", "Bia", "Caio", "Davi"]
+	for index in devices.size():
+		CharacterStore.save(create_sheet(names[index]))
+	_turn = 0
+	SceneRouter.go_to_main_menu()
+	await wait_frames(3)
+	await confirm(devices[0])
+	await wait_frames(3)
+	for device in devices:
+		await confirm(device)
+	await _press_start(devices[0])
+	check(current_screen() is CharacterCreation, "escolha dos personagens")
+	for index in devices.size():
+		for _row in index + 1:
+			await _press_down(devices[index])
+		await confirm(devices[index])
+	check(PlayerRoster.is_everyone_ready(), "todos com personagem")
+	await _press_start(devices[0])
+	_world = current_screen() as World
+	check(_world != null, "aventura iniciada")
+	_story = _world.get_node("Story")
+	check(_get_window() == null, "a narração espera a tela clarear")
+	await _read()
+	check(_story.has_told("opening") and _story.get_journal().size() == 1, "abertura no diário")
+
+
+## Capítulo 1: da prefeita ao mapa no baú, e de volta.
+func _solve_disappearance() -> void:
+	await _talk("helena", ["Quem é Téo?", "Vamos encontrá-lo."])
+	check(_story.get_quest_state("missing_teo") == QuestLog.ACTIVE, "missão recebida")
+	await _visit("house")
+	await _talk("marta")
+	await _leave()
+	await _talk("ivo", ["Ele pode estar em perigo."])
+	check(_story.has_flag("has_chest_key"), "chave do baú")
+	await _visit("smithy")
+	await _talk("bento")
+	await _use("teo_chest")
+	check(_story.has_received("forest_map"), "mapa do avô")
+	await _leave()
+	await _talk("helena", ["Ele seguiu este mapa"])
+	check(_story.get_quest_state("missing_teo") == QuestLog.COMPLETED, "capítulo 1")
+	check(_story.get_quest_state("charcoal_trail") == QuestLog.ACTIVE, "o mestre abre o capítulo 2")
+
+
+func _accept_side_quests() -> void:
+	await _visit("house")
+	await _talk("marta", ["Traremos os cogumelos."])
+	await _leave()
+	await _visit("shop")
+	await _talk("lino", ["O que há na caixa?", "Se estiver no caminho"])
+	await _leave()
+	for quest_id: String in ["marta_tea", "lino_crate"]:
+		check(_story.get_quest_state(quest_id) == QuestLog.ACTIVE, "%s aceita" % quest_id)
+
+
+## Capítulo 2: as pistas da floresta até a boca da caverna.
+func _follow_trail() -> void:
+	await _visit("forest")
+	await _use("river_marks")
+	await _use("camp_notes")
+	await _walk_to(_get_spot("cave_mouth"), 60.0)
+	await _read()
+	check(_story.get_quest_state("charcoal_trail") == QuestLog.COMPLETED, "capítulo 2")
+	check(_story.get_quest_state("wolf_stone") == QuestLog.ACTIVE, "o mestre abre o capítulo 3")
+
+
+## Capítulo 3: as alavancas, Téo e a decisão.
+func _free_teo(answers: Array[String]) -> void:
+	await _visit("cave")
+	for lever: String in ["lever_west", "lever_middle", "lever_east"]:
+		await _use(lever)
+	check(_story.get_object_state("shrine_grate") == "open", "o mestre abre a grade")
+	await wait_physics(60)
+	await _talk("teo", answers)
+	check(_story.is_objective_done("wolf_stone", "find_teo"), "Téo encontrado")
+
+
+func _go_home_and_finish(decision: String) -> void:
+	check(_story.get_decision("silver_heart") == decision, "decisão: %s" % decision)
+	for _trip in 3:
+		if _story.current_map != "village":
+			await _leave()
+	check(_find_entity("teo") != null, "Téo já está na praça")
+	await _talk("helena")
+	check(_story.get_quest_state("wolf_stone") == QuestLog.COMPLETED, "capítulo 3")
+	for ending: String in ["keep", "take", "share"]:
+		check(_story.has_told("ending_%s" % ending) == (ending == decision), "final %s" % ending)
+	check(_story.has_told("epilogue"), "narração de encerramento")
+	var told := _events.filter(func(event: GameEvent) -> bool:
+		return event.type == GameEvent.NARRATION_ENDED
+	)
+	check(told[-1].data.narration == "epilogue", "lida até o fim")
+	check(not _world.get_node("Party").is_frozen, "e a vila continua aberta")
+	await _visit("house")
+	check(_find_entity("teo") != null, "Téo voltou para casa")
+	await _talk("teo")
+
+
+## Vai a pé até a entidade, usa o botão e lê tudo o que aparecer.
+func _use(object_id: String) -> void:
+	await _interact(object_id)
+	await _read()
+
+
+## Conversa com o NPC. Cada resposta é dada, na ordem, quando aparecer; sem nenhuma, vale a
+## primeira.
+func _talk(npc_id: String, answers: Array[String] = []) -> void:
+	await _interact(npc_id)
+	check(_get_window() is DialogueBox, "conversa com %s" % npc_id)
+	var pending := answers.duplicate()
+	await _read(pending)
+	check(pending.is_empty(), "%s: faltou responder %s" % [npc_id, pending])
+
+
+## Leva o grupo pela passagem do mapa atual que dá no mapa pedido.
+func _visit(map_id: String) -> void:
+	if _story.current_map == map_id:
+		return
+	if map_id == "forest" and _story.get_object_state("forest_gate") == "closed":
+		await _use("forest_gate")
+		await wait_physics(60)
+	for entity: Dictionary in _story.campaign.maps[_story.current_map].entities:
+		if entity.get("to") == null or entity.to.map != map_id:
+			continue
+		if entity.kind == "exit":
+			await _walk_to(_get_spot(entity.spot), 4.0)
+		else:
+			await _interact(entity.id)
+		for _tick in 300:
+			await wait_physics(1)
+			if _story.current_map == map_id and not _is_travelling():
+				break
+		break
+	check(_story.current_map == map_id, "viagem para %s" % map_id)
+	await _read()
+
+
+## Sai do mapa pela passagem que volta.
+func _leave() -> void:
+	var parents := {"cave": "forest"}
+	await _visit(parents.get(_story.current_map, "village"))
+
+
+func _interact(id: String) -> void:
+	var entity := _find_entity(id)
+	check(entity != null, "%s está no mapa" % id)
+	if entity == null:
+		return
+	var interactable: Interactable = entity.get_node("Interactable")
+	await _walk_to(interactable.global_position, 30.0)
+	await _read()
+	var characters := get_characters(_world)
+	var character := characters[_turn % characters.size()]
+	_turn += 1
+	check(
+		character.interactor.target == interactable,
+		"%s ao alcance de %s" % [id, character.slot.get_label()]
+	)
+	await confirm(character.slot.device_id)
+	await wait_physics(2)
+
+
+## Passa por todas as janelas, com o botão de quem comanda cada uma. Antes, espera a viagem em
+## curso.
+func _read(answers: Array[String] = []) -> void:
+	for _tick in 300:
+		if not _is_travelling():
+			break
+		await wait_physics(1)
+	for _press in 200:
+		var window := _get_window()
+		if window == null:
+			break
+		var device := PlayerRoster.get_occupied_slots()[0].device_id
+		if window._slot != null:
+			device = window._slot.device_id
+		if window is DialogueBox:
+			await _choose(window, device, answers)
+		await confirm(device)
+		# Uma página nova da narração ignora os botões por um instante.
+		await wait_frames(26 if window is NarrationWindow else 1)
+	check(_get_window() == null, "todas as janelas fecham")
+	await wait_physics(2)
+
+
+## Seleciona a próxima resposta pedida, se ela estiver na tela.
+func _choose(box: DialogueBox, device: int, answers: Array[String]) -> void:
+	if answers.is_empty():
+		return
+	var titles := box.get_node("%Options").get_children().map(
+		func(row: MenuRow) -> String: return row.get_node("%TitleLabel").text
+	)
+	var index := titles.find_custom(
+		func(title: String) -> bool: return title.begins_with(answers[0])
+	)
+	if index < 0:
+		return
+	answers.pop_front()
+	for _row in index:
+		await _press_down(device)
+
+
+func _press_down(device: int) -> void:
+	if device == InputDevice.KEYBOARD:
+		await press_key(KEY_DOWN)
+	else:
+		await press(device, JOY_BUTTON_DPAD_DOWN)
+
+
+func _press_start(device: int) -> void:
+	if device == InputDevice.KEYBOARD:
+		await press_key(KEY_ENTER)
+	else:
+		await press(device, JOY_BUTTON_START)
+	await wait_frames(3)
+
+
+func _is_travelling() -> bool:
+	return _world.get_node("AdventureUi").is_on_hold
+
+
+func _get_window() -> AdventureWindow:
+	return _world.get_node("AdventureUi")._window
+
+
+func _get_spot(spot: String) -> Vector2:
+	return _world.get_node("Map").get_spot_position(spot)
+
+
+## NPC ou objeto que está no mapa agora.
+func _find_entity(id: String) -> MapEntity:
+	var definitions: Array = _story.campaign.maps[_story.current_map].entities
+	for index: int in _world._entities:
+		if definitions[index].get("id", definitions[index].get("npc")) == id:
+			return _world._entities[index]
+	return null
+
+
+func _can_walk_to(spot: String) -> bool:
+	var steps := _measure_steps(_get_spot(spot), 24.0)
+	return steps.has(_get_cell(get_characters(_world)[0].global_position))
+
+
+## O grupo anda junto até perto da posição, cada um com seu controle. Uma janela ou uma viagem
+## interrompe a caminhada.
+func _walk_to(target: Vector2, reach: float) -> void:
+	var steps := _measure_steps(target, reach)
+	var characters := get_characters(_world)
+	for character in characters:
+		if not steps.has(_get_cell(character.global_position)):
+			check(false, "%s: sem caminho até %s" % [_story.current_map, target])
+			return
+	for _tick in 3000:
+		var is_moving := false
+		for character in characters:
+			var direction := _get_direction(character.global_position, target, reach, steps)
+			_steer(character.slot.device_id, direction)
+			is_moving = is_moving or direction != Vector2.ZERO
+		if _is_travelling():
+			break
+		if _get_window() != null:
+			for character in characters:
+				_steer(character.slot.device_id, Vector2.ZERO)
+			await _read()
+		elif not is_moving:
+			break
+		await wait_physics(1)
+	for character in characters:
+		_steer(character.slot.device_id, Vector2.ZERO)
+	await wait_physics(3)
+
+
+func _get_direction(
+	position: Vector2, target: Vector2, reach: float, steps: Dictionary[Vector2i, int]
+) -> Vector2:
+	if position.distance_to(target) <= reach:
+		return Vector2.ZERO
+	var cell := _get_cell(position)
+	if steps.get(cell, 0) == 0:
+		return position.direction_to(target)
+	for side in _SIDES:
+		if steps.get(cell + side, steps[cell]) < steps[cell]:
+			# Antes de virar, alinha com a casa, para não raspar nas quinas.
+			var offset := Vector2(cell * _STEP) - position
+			var drift := offset - offset.project(Vector2(side))
+			return (Vector2(side) * 4.0 + drift).normalized()
+	return Vector2.ZERO
+
+
+## No teclado só há oito direções.
+func _steer(device: int, direction: Vector2) -> void:
+	if device != InputDevice.KEYBOARD:
+		tilt(device, direction)
+		return
+	set_key(KEY_LEFT, direction.x < -0.35)
+	set_key(KEY_RIGHT, direction.x > 0.35)
+	set_key(KEY_UP, direction.y < -0.35)
+	set_key(KEY_DOWN, direction.y > 0.35)
+
+
+func _get_cell(position: Vector2) -> Vector2i:
+	return Vector2i((position / _STEP).round())
+
+
+## Distância, em passos, de cada casa livre até o alvo. Onde não há caminho, não há casa.
+func _measure_steps(target: Vector2, reach: float) -> Dictionary[Vector2i, int]:
+	var steps: Dictionary[Vector2i, int] = {}
+	var pending: Array[Vector2i] = []
+	var bounds: Rect2 = _world.get_node("Map").get_bounds()
+	var center := _get_cell(target)
+	var span := ceili(reach / _STEP) + 1
+	for x in range(-span, span + 1):
+		for y in range(-span, span + 1):
+			var cell := center + Vector2i(x, y)
+			if Vector2(cell * _STEP).distance_to(target) <= maxf(reach, _STEP) and _is_free(cell):
+				steps[cell] = 0
+				pending.append(cell)
+	while not pending.is_empty():
+		var cell: Vector2i = pending.pop_front()
+		for side in _SIDES:
+			var next := cell + side
+			if steps.has(next) or not bounds.has_point(next * _STEP) or not _is_free(next):
+				continue
+			steps[next] = steps[cell] + 1
+			pending.append(next)
+	return steps
+
+
+func _is_free(cell: Vector2i) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = CircleShape2D.new()
+	query.shape.radius = _BODY_RADIUS
+	query.transform.origin = Vector2(cell * _STEP)
+	query.collision_mask = 1
+	return _world.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()

@@ -105,6 +105,10 @@ func test_single_player_goes_in_and_out() -> void:
 	var title: Control = world.get_node("AdventureUi/PlaceTitle")
 	check(title.get_node("Label").text == "Estalagem", "nome do lugar")
 	check(absf(title.get_global_rect().get_center().x - 640.0) < 1.0, "centralizado")
+	title.announce("W".repeat(CampaignSchema.MAX_NAME_LENGTH))
+	await wait_frames(2)
+	var rect := title.get_global_rect()
+	check(rect.position.x >= 420.0 and rect.end.x < 892.0, "um nome longo cabe no meio: %s" % rect)
 
 	# Pisar na saída basta, sem apertar nada.
 	tilt(0, Vector2.DOWN)

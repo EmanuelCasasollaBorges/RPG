@@ -1,0 +1,46 @@
+{
+  "id": "charcoal_trail",
+  "name": "O rastro de carvão",
+  "description": "Téo marcou o caminho com carvão de forja. Siga os sinais dele pela floresta.",
+  "requires": [{"quest": "missing_teo", "is": "completed"}],
+  "objectives": [
+    {
+      "id": "enter_forest",
+      "text": "Atravesse o portão leste e entre na floresta.",
+      "goal": {"visit": "forest"}
+    },
+    {
+      "id": "search_river",
+      "text": "Procure sinais de Téo na margem do rio.",
+      "after": ["enter_forest"],
+      "goal": {"investigate": "river_marks"}
+    },
+    {
+      "id": "search_camp",
+      "text": "Examine o acampamento abandonado.",
+      "after": ["enter_forest"],
+      "goal": {"investigate": "camp_notes"}
+    },
+    {
+      "id": "light_fire",
+      "text": "Acenda a fogueira do acampamento.",
+      "after": ["enter_forest"],
+      "optional": true,
+      "goal": {"activate": "camp_fire"}
+    },
+    {
+      "id": "find_glade",
+      "text": "Encontre a clareira fora da trilha, a leste.",
+      "hidden": true,
+      "optional": true,
+      "goal": {"reach": "glade"}
+    },
+    {
+      "id": "find_cave",
+      "text": "Siga a trilha do norte até a entrada da caverna.",
+      "after": ["search_river", "search_camp"],
+      "goal": {"reach": "cave_entrance"}
+    }
+  ],
+  "reward": {"experience": 75}
+}

@@ -3,11 +3,14 @@ extends VBoxContainer
 ## Acompanhamento no canto da tela: a missão que mudou por último e o que falta fazer nela.
 
 const _MAX_OBJECTIVES := 3
+## Folga do fundo escuro em volta do texto.
+const _PADDING := 12.0
 
 var _story: Story
 ## Missão exibida, ou vazio.
 var _quest_id := ""
 
+@onready var _background := get_theme_stylebox("panel", "TrackerPanel")
 @onready var _name_label: Label = %NameLabel
 @onready var _objective_labels: VBoxContainer = %Objectives
 @onready var _hint_label: Label = %HintLabel
@@ -21,6 +24,12 @@ func _ready() -> void:
 func setup(story: Story) -> void:
 	_story = story
 	_refresh()
+
+
+## O fundo fica atrás dos textos, que continuam alinhados à margem da TV.
+func _draw() -> void:
+	if not _quest_id.is_empty():
+		draw_style_box(_background, Rect2(Vector2.ZERO, size).grow(_PADDING))
 
 
 func _on_event_published(event: GameEvent) -> void:
@@ -43,6 +52,7 @@ func _refresh() -> void:
 	for label in _objective_labels.get_children():
 		_objective_labels.remove_child(label)
 		label.queue_free()
+	queue_redraw()
 	if _quest_id.is_empty():
 		return
 	_name_label.text = _story.campaign.find_quest(_quest_id).name

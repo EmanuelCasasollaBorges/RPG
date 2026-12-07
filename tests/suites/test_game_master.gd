@@ -323,6 +323,46 @@ func test_banner_does_not_stop_the_group() -> void:
 	check(order == ["one", "one", "two", "two"], "uma de cada vez: %s" % [order])
 
 
+func test_banner_does_not_cover_the_group() -> void:
+	var world := await _open([0], [
+		_narrate("high", {"event": "flag_changed", "flag": "a"}),
+		_narrate("low", {"event": "flag_changed", "flag": "b"}),
+	])
+	var character := get_characters(world)[0]
+	var banner := _get_banner(world)
+	_story.apply([{"set_flag": "b"}])
+	await wait_frames(40)
+	check(banner.get_global_rect().end.y > 600.0, "normalmente, embaixo")
+	await wait_frames(600)
+
+	# No pé do mapa a câmera para, e o grupo desce na tela.
+	character.global_position = Vector2(1024.0, 1240.0)
+	await wait_physics(90)
+	_story.apply([{"set_flag": "a"}])
+	await wait_frames(40)
+	var feet := character.get_global_transform_with_canvas().origin
+	check(feet.y > 500.0, "o grupo está embaixo: %s" % feet)
+	check(banner.visible and banner.get_global_rect().end.y < feet.y - 80.0, "a faixa sobe")
+	_check_fits(banner)
+
+
+func test_late_banner_is_dropped_after_a_trip() -> void:
+	var world := await _open([0], [
+		_narrate("one", {"event": "flag_changed", "flag": "a"}),
+		_narrate("two", {"event": "flag_changed", "flag": "a"}),
+		_narrate("three", {"event": "map_entered", "map": "woods"}),
+	])
+	_story.apply([{"set_flag": "a"}, {"travel": {"map": "woods", "entry": "village"}}])
+	for _frame in 2000:
+		await wait_frames(1)
+		if _find(GameEvent.NARRATION_ENDED).get("narration") == "three":
+			break
+	var shown := _events.filter(func(event: GameEvent) -> bool:
+		return event.type == GameEvent.NARRATION_ENDED
+	).map(func(event: GameEvent) -> String: return event.data.narration)
+	check(shown == ["one", "three"], "a da vila não aparece na mata: %s" % [shown])
+
+
 func test_narration_waits_for_the_trip() -> void:
 	var world := await _open([0], [
 		_narrate("arrival", {"event": "map_entered", "map": "woods"}, {"wait": true}),

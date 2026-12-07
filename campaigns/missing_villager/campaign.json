@@ -3,7 +3,7 @@
   "id": "missing_villager",
   "name": "O sumiço de Téo",
   "description": "Na Vila do Carvalho, o aprendiz do ferreiro não volta para casa há dois dias.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "start": {"map": "village", "entry": "start"},
   "chapters": [
     {
@@ -11,6 +11,18 @@
       "name": "Capítulo 1: O aprendiz",
       "description": "O grupo chega à vila e descobre o que Téo deixou para trás.",
       "quests": ["missing_teo"]
+    },
+    {
+      "id": "forest",
+      "name": "Capítulo 2: O rastro de carvão",
+      "description": "As marcas de Téo levam para dentro da floresta.",
+      "quests": ["charcoal_trail", "marta_tea", "lino_crate"]
+    },
+    {
+      "id": "stone",
+      "name": "Capítulo 3: A Pedra do Lobo",
+      "description": "O santuário do velho Anselmo guarda Téo e uma escolha.",
+      "quests": ["wolf_stone"]
     }
   ]
 }

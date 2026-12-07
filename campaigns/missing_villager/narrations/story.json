@@ -1,0 +1,163 @@
+[
+  {
+    "id": "opening",
+    "when": {"event": "adventure_started"},
+    "title": "O sino fora de hora",
+    "text": "O sino da praça toca fora de hora. Na Vila do Carvalho, isso só acontece quando falta alguém.\n\nVocês chegam com a poeira da estrada nas botas. Os moradores cochicham um nome, Téo, e olham para o portão leste, trancado. No meio da praça, a prefeita Helena espera por quem tenha coragem de perguntar.",
+    "wait": true,
+    "record": true
+  },
+  {
+    "id": "first_howl",
+    "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
+    "text": "Para os lados do portão leste, um lobo uiva em pleno dia. Bento para o martelo no ar."
+  },
+  {
+    "id": "gate_opens",
+    "when": {"event": "quest_completed", "quest": "missing_teo"},
+    "title": "O portão leste",
+    "text": "A ordem da prefeita corre mais depressa que vocês. No portão leste, Ivo solta a tranca, que geme como se não quisesse.\n\nDo outro lado, a trilha entra na mata e some. Na primeira árvore, alguém riscou uma seta a carvão.",
+    "wait": true,
+    "record": true,
+    "effects": [{"start_quest": "charcoal_trail"}]
+  },
+  {
+    "id": "forest_arrival",
+    "when": {"event": "map_entered", "map": "forest"},
+    "text": "A vila fica para trás, e com ela quase todo o barulho. Entre os pinheiros, só o rio fala."
+  },
+  {
+    "id": "camp_found",
+    "when": {"event": "region_entered", "region": "camp"},
+    "text": "Um acampamento para uma pessoa só. Nas bordas da clareira, dois pares de olhos amarelos observam, piscam e vão embora."
+  },
+  {
+    "id": "glade_found",
+    "when": {"event": "region_entered", "region": "glade"},
+    "text": "Fora da trilha, a mata se abre de repente. Até o vento passa por aqui na ponta dos pés."
+  },
+  {
+    "id": "cave_found",
+    "when": {"event": "quest_completed", "quest": "charcoal_trail"},
+    "title": "A boca da serra",
+    "text": "Diante da caverna, as pegadas de Téo são fáceis de ler: entram, e não saem.\n\nHá uma última marca de carvão na pedra. Não é uma seta. É um lobo, de peito vazio.",
+    "wait": true,
+    "record": true,
+    "effects": [{"start_quest": "wolf_stone"}]
+  },
+  {
+    "id": "cave_arrival",
+    "when": {"event": "map_entered", "map": "cave"},
+    "text": "O ar é frio e cheira a cinza. Em algum lugar, depois da grade, alguém bate na pedra: três vezes, e silêncio."
+  },
+  {
+    "id": "grate_opens",
+    "when": {"event": "object_state_changed"},
+    "if": [
+      {"object": "lever_west", "is": "on"},
+      {"object": "lever_middle", "is": "off"},
+      {"object": "lever_east", "is": "on"}
+    ],
+    "text": "Dentro da parede, as correntes se lembram do que fazer. A grade sobe, devagar, e uma voz grita lá dentro.",
+    "effects": [{"set_object": "shrine_grate", "to": "open"}]
+  },
+  {
+    "id": "grate_stuck",
+    "when": {"event": "object_used", "kind": "lever", "map": "cave"},
+    "if": [{"object": "shrine_grate", "is": "closed"}],
+    "text": "Uma corrente corre dentro da parede, mas a grade não se mexe.",
+    "repeat": true
+  },
+  {
+    "id": "shrine_found",
+    "when": {"event": "region_entered", "region": "shrine"},
+    "title": "A Pedra do Lobo",
+    "text": "O santuário é menor do que as histórias. Um lobo de pedra olha para a entrada, com uma bacia de cinzas aos pés e um vazio no peito.\n\nAo lado, um rapaz ruivo, preto de carvão, segura alguma coisa que brilha.",
+    "wait": true,
+    "record": true
+  },
+  {
+    "id": "decision_keep",
+    "when": {"event": "decision_made", "decision": "silver_heart", "choice": "keep"},
+    "title": "A chama",
+    "text": "Téo encaixa o coração no peito do lobo. Por um instante, nada. Então as cinzas se acendem sozinhas, em uma chama alta e calma, e lá fora os uivos se calam, um a um.\n\nO rapaz ri, com os olhos molhados, e sai correndo para contar à avó.",
+    "wait": true,
+    "record": true,
+    "effects": [{"set_object": "altar_flame", "to": "lit"}, {"mood": "calm"}]
+  },
+  {
+    "id": "decision_take",
+    "when": {"event": "decision_made", "decision": "silver_heart", "choice": "take"},
+    "title": "O coração de prata",
+    "text": "O coração pesa mais do que parece. Quando ele passa pela grade, as tochas tremem todas juntas. Lá fora, um uivo responde. Depois outro.\n\nTéo não diz nada. Só aperta o passo, sozinho, para casa.",
+    "wait": true,
+    "record": true,
+    "effects": [
+      {
+        "reward": {"items": [{"id": "silver_heart", "name": "Coração de prata"}]},
+        "id": "silver_heart_taken"
+      }
+    ]
+  },
+  {
+    "id": "decision_share",
+    "when": {"event": "decision_made", "decision": "silver_heart", "choice": "share"},
+    "title": "A promessa",
+    "text": "Téo encaixa o coração no peito do lobo e repete as palavras, meio sem jeito: uma luz que nunca acenda um só.\n\nAs cinzas se erguem em uma chama alta e calma. Lá fora, os lobos uivam juntos, uma única vez, e não parece ameaça. O rapaz já saiu correndo, para convencer a vila inteira.",
+    "wait": true,
+    "record": true,
+    "effects": [{"set_object": "altar_flame", "to": "lit"}, {"mood": "triumphant"}]
+  },
+  {
+    "id": "village_return",
+    "when": {"event": "map_entered", "map": "village"},
+    "if": [{"objective": "choose", "of": "wolf_stone"}],
+    "text": "O sino da praça toca de novo, desta vez de alegria. Téo chegou primeiro, e todos querem tocar nele para ter certeza.",
+    "effects": [{"mood": "cheerful"}]
+  },
+  {
+    "id": "tea_too_late",
+    "when": {"event": "quest_completed", "quest": "wolf_stone"},
+    "if": [{"quest": "marta_tea", "is": "active"}],
+    "effects": [{"fail_quest": "marta_tea"}]
+  },
+  {
+    "id": "ending_keep",
+    "when": {"event": "quest_completed", "quest": "wolf_stone"},
+    "if": [{"decision": "silver_heart", "is": "keep"}],
+    "title": "A luz na serra",
+    "text": "Naquela noite, a Vila do Carvalho deixa as janelas abertas pela primeira vez em muito tempo. Da casa de Marta vem cheiro de sopa, e a voz de Téo, que não para de falar.\n\nO inverno vai ser magro. Mas, no alto da serra, uma luz pequena pisca entre as árvores, e ninguém mais ri das histórias do velho Anselmo.",
+    "wait": true,
+    "record": true,
+    "effects": [{"mood": "triumphant"}, {"set_flag": "story_over"}]
+  },
+  {
+    "id": "ending_take",
+    "when": {"event": "quest_completed", "quest": "wolf_stone"},
+    "if": [{"decision": "silver_heart", "is": "take"}],
+    "title": "O preço da prata",
+    "text": "O coração de prata vira farinha, lã e sal. A vila agradece e come bem, como não comia há anos.\n\nMas toda noite os uivos chegam um pouco mais perto, e Ivo passa a dormir de armadura. Téo olha para a serra, escura, e não diz o que pensa. Há contas que demoram a chegar.",
+    "wait": true,
+    "record": true,
+    "effects": [
+      {"reward": {"gold": 50}, "id": "silver_heart_share"}, {"mood": "sad"}, {"set_flag": "story_over"}
+    ]
+  },
+  {
+    "id": "ending_share",
+    "when": {"event": "quest_completed", "quest": "wolf_stone"},
+    "if": [{"decision": "silver_heart", "is": "share"}],
+    "title": "A vigília",
+    "text": "Na lua cheia seguinte, a vila inteira sobe a trilha, com lanternas, crianças no colo e uma panela de sopa. Helena acende a chama. Téo conta a história, e só exagera um pouco.\n\nNa beira da mata, sentados como cães velhos, os lobos escutam até o fim.",
+    "wait": true,
+    "record": true,
+    "effects": [{"mood": "triumphant"}, {"set_flag": "story_over"}]
+  },
+  {
+    "id": "epilogue",
+    "when": {"event": "flag_changed", "flag": "story_over", "value": true},
+    "title": "Fim",
+    "text": "Assim termina O sumiço de Téo, que a Vila do Carvalho vai contar por muitos invernos, com o nome de vocês no meio.\n\nA vila continua aberta: conversem com os moradores ou voltem ao menu quando quiserem.",
+    "wait": true
+  }
+]

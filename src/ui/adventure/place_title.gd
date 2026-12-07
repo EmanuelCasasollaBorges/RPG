@@ -3,6 +3,8 @@ extends PanelContainer
 ## Nome do lugar em que o grupo acabou de chegar. Some sozinho.
 
 const _MARGIN := 40
+## Largura máxima do nome, entre o acompanhamento e as notificações. Um maior ocupa mais linhas.
+const _MAX_WIDTH := 340.0
 const _FADE_DURATION := 0.4
 const _READING_TIME := 2.2
 
@@ -12,7 +14,16 @@ var _tween: Tween
 
 
 func announce(place_name: String) -> void:
+	var font_size := _label.get_theme_font_size("font_size")
+	var width := _label.get_theme_font("font").get_string_size(
+		place_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+	).x
 	_label.text = place_name
+	if width > _MAX_WIDTH:
+		# Com linhas parecidas, em vez de uma palavra sozinha na última.
+		width = width / ceilf(width / _MAX_WIDTH) * 1.15
+	_label.custom_minimum_size.x = minf(ceilf(width) + 1.0, _MAX_WIDTH)
+	_label.size.x = _label.custom_minimum_size.x
 	# Ajusta a fita ao nome e a centraliza de novo.
 	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, _MARGIN)
 	modulate.a = 0.0

@@ -320,22 +320,6 @@ func test_longest_reading_fits_the_screen() -> void:
 		check(label.get_visible_line_count() == label.get_line_count(), "%s inteiro" % label.name)
 
 
-func test_demo_quest_goes_on_after_the_guard() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
-	var world := await open_adventure([0, 1])
-	var story: Story = world.get_node("Story")
-	var chest := _get_object(world, "teo_chest")
-	await _approach(world, 0, chest)
-	await press(0, JOY_BUTTON_A, 2)
-	check(story.get_object_state("teo_chest") == "closed", "trancado antes do Ivo")
-	story.apply([
-		{"start_quest": "missing_teo"}, {"complete_objective": "ask_guard", "of": "missing_teo"}
-	])
-	await press(0, JOY_BUTTON_A)
-	await press(0, JOY_BUTTON_A)
-	check(story.is_objective_done("missing_teo", "search_chest"), "a pista avança a missão")
-
-
 ## Lê uma campanha com estas entidades no mapa, sem abrir a aventura.
 func _begin(entities: Array) -> void:
 	var campaign := CampaignFixture.load_changed(_replace_entities.bind(entities))

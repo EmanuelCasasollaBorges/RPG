@@ -6,6 +6,14 @@
     {"kind": "npc", "spot": "plaza_center", "npc": "helena"},
     {"kind": "npc", "spot": "forest_guard", "npc": "ivo"},
     {
+      "kind": "npc",
+      "spot": "plaza_corner",
+      "npc": "teo",
+      "if": [
+        {"objective": "choose", "of": "wolf_stone"}, {"not": {"quest": "wolf_stone", "is": "completed"}}
+      ]
+    },
+    {
       "kind": "sign",
       "look": "board",
       "id": "notice_board",
@@ -15,22 +23,6 @@
       "pages": [
         "PROCURA-SE: Téo, aprendiz do ferreiro. Cabelo ruivo, avental de couro.",
         "Quem tiver notícias, fale com a prefeita Helena."
-      ]
-    },
-    {
-      "kind": "chest",
-      "id": "teo_chest",
-      "name": "Baú de Téo",
-      "action": "Abrir o baú de Téo",
-      "spot": "plaza_corner",
-      "locked": {
-        "if": [{"not": {"objective": "ask_guard", "of": "missing_teo"}}],
-        "text": "Está trancado. Alguém na vila deve saber da chave."
-      },
-      "pages": ["Entre as ferramentas há um mapa da floresta, marcado com carvão."],
-      "effects": [
-        {"set_flag": "has_forest_map"},
-        {"journal": "Téo guardava um mapa da floresta com um lugar marcado."}
       ]
     },
     {

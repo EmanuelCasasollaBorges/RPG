@@ -34,8 +34,7 @@ entre eles. Mudou a responsabilidade de um módulo? Atualize aqui no mesmo commi
 
 ### Sprint 03: mundo interativo e exploração
 
-Dividida em entregas independentes. Os módulos da tabela que não estão em uma entrega
-pronta foram planejados neste documento, mas ainda não existem.
+Dividida em entregas independentes, todas prontas.
 
 - **03.1, central de eventos** (`events`): pronta.
 - **03.2, motor de campanhas** (`campaign`): pronta. Lê e confere campanhas, com uma de
@@ -50,6 +49,8 @@ pronta foram planejados neste documento, mas ainda não existem.
   acompanhamento e as notificações): pronta.
 - **03.7, mestre automático** (`game_master`, `world/entities/map_region` e a narração em
   `ui/adventure`): pronta.
+- **03.8, integração** (`campaigns/missing_villager`): pronta. Campanha de demonstração completa, jogada do
+  menu ao final pelos testes, com 1 a 4 jogadores.
 
 | Requisito | Onde fica |
 | --- | --- |
@@ -515,7 +516,7 @@ mestre poder trazer alguém sem o grupo sair do mapa. A troca é aos poucos e s�
 some no meio de uma conversa.
 
 **Duas formas de narrar.** O que o grupo não pode perder para a aventura em uma janela (`wait`); o resto
-passa em uma faixa, que espera se uma janela abrir. Uma página nova da janela ignora os botões por um
+passa em uma faixa, que espera se uma janela abrir e é descartada se o grupo já estiver em outro mapa. Uma página nova da janela ignora os botões por um
 instante, porque ela pode surgir no meio de um toque e quatro pessoas podem confirmar juntas.
 
 **Regras do mestre na campanha.** Uma narração sem texto é uma regra pura, de evento, condição e efeitos.

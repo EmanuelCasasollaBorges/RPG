@@ -372,13 +372,16 @@ func test_demo_conversations_follow_the_story() -> void:
 	check(story.get_quest_state("missing_teo") == QuestLog.ACTIVE, "missão ativa")
 	await _talk(world, 1, "Prefeita Helena")
 	check(_get_text(box) != request, "Helena agora pergunta por notícias")
-	check(box.get_node("%Options").get_child_count() == 1, "sem o mapa, uma só resposta")
+	check(box.get_node("%Options").get_child_count() == 2, "sem o mapa, não há o que contar")
+	await press(1, JOY_BUTTON_DPAD_DOWN)
 	await press(1, JOY_BUTTON_A)
+	check(not box.visible, "ainda sem notícias")
 
 	# Ivo oferece uma resposta a mais ao guerreiro.
 	await _talk(world, 1, "Guarda Ivo")
 	check(box.get_node("%Options").get_child_count() == 1, "mago")
-	await press(1, JOY_BUTTON_A, 2)
+	while box.visible:
+		await press(1, JOY_BUTTON_A)
 	check(story.is_objective_done("missing_teo", "ask_guard"), "objetivo concluído")
 	await _talk(world, 0, "Guarda Ivo")
 	check(_get_text(box).begins_with("Já contei"), "Ivo lembra da conversa")

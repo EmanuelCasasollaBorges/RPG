@@ -54,6 +54,7 @@ func setup(story: Story, party: Party) -> void:
 	_prompts.setup(party)
 	_tracker.setup(story)
 	_notice.setup(story)
+	_banner.setup(story, party)
 
 
 func _unhandled_input(event: InputEvent) -> void:

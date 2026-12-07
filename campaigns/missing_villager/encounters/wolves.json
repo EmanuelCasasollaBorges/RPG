@@ -1,0 +1,10 @@
+{
+  "id": "bridge_wolves",
+  "name": "Lobos na ponte",
+  "description": "Dois lobos vigiam a outra margem do rio.",
+  "map": "forest",
+  "spot": "crossroads",
+  "when": {"event": "region_entered", "region": "camp"},
+  "enemies": [{"name": "Lobo", "count": 2}],
+  "on_victory": [{"journal": "O grupo espantou os lobos da ponte."}]
+}

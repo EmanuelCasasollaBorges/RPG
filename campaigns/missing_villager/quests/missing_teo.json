@@ -1,26 +1,39 @@
 {
   "id": "missing_teo",
   "name": "O sumiço de Téo",
-  "description": "Descubra para onde foi o aprendiz do ferreiro.",
+  "description": "Téo, o aprendiz do ferreiro, sumiu há dois dias. Alguém na vila deve saber para onde ele foi.",
   "objectives": [
+    {
+      "id": "ask_smith",
+      "text": "Converse com o ferreiro Bento, na ferraria.",
+      "goal": {"talk": "bento"}
+    },
+    {
+      "id": "ask_family",
+      "text": "Converse com Marta, a avó de Téo, na casa deles.",
+      "goal": {"talk": "marta"}
+    },
     {"id": "ask_guard", "text": "Pergunte ao guarda Ivo, no portão leste."},
     {
       "id": "read_notice",
       "text": "Leia o mural de avisos da praça.",
       "optional": true,
-      "done_when": {"event": "object_used", "object": "notice_board"}
+      "goal": {"investigate": "notice_board"}
     },
     {
       "id": "search_chest",
-      "text": "Procure pistas no baú de Téo.",
+      "text": "Abra o baú de Téo, na ferraria.",
       "after": ["ask_guard"],
-      "done_when": {"event": "flag_changed", "flag": "has_forest_map", "value": true}
+      "goal": {"open": "teo_chest"}
     },
     {
       "id": "report",
       "text": "Conte à prefeita Helena o que descobriu.",
-      "after": ["search_chest"]
+      "after": ["ask_smith", "ask_family", "search_chest"]
     }
   ],
-  "on_complete": [{"journal": "Téo entrou na floresta. A prefeita mandou destrancar o portão."}]
+  "reward": {"text": "A confiança da prefeita", "experience": 50},
+  "on_complete": [
+    {"journal": "Téo foi procurar a Pedra do Lobo. A prefeita mandou destrancar o portão leste."}
+  ]
 }

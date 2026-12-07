@@ -2,7 +2,18 @@
   "id": "tavern",
   "name": "Taverna do Carvalho",
   "scene": "tavern",
+  "mood": "cheerful",
   "entities": [
+    {"kind": "npc", "spot": "innkeeper", "npc": "rosa"},
+    {
+      "kind": "clue",
+      "look": "papers",
+      "id": "teo_drawings",
+      "name": "Desenhos esquecidos",
+      "action": "Olhar os desenhos na mesa do canto",
+      "spot": "corner",
+      "pages": ["Lobos, lobos e mais lobos, todos riscados a carvão. Em um deles, o peito do bicho ficou em branco, como se faltasse alguma coisa."]
+    },
     {
       "kind": "exit",
       "id": "tavern_exit",

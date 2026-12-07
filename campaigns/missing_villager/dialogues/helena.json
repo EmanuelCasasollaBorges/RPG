@@ -1,14 +1,21 @@
 {
   "id": "helena",
   "starts": [
-    {"node": "thanks", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "after_take", "if": [
+      {"quest": "wolf_stone", "is": "completed"}, {"decision": "silver_heart", "is": "take"}
+    ]},
+    {"node": "after", "if": [{"quest": "wolf_stone", "is": "completed"}]},
+    {"node": "back_keep", "if": [{"decision": "silver_heart", "is": "keep"}]},
+    {"node": "back_take", "if": [{"decision": "silver_heart", "is": "take"}]},
+    {"node": "back_share", "if": [{"decision": "silver_heart", "is": "share"}]},
+    {"node": "trail", "if": [{"quest": "missing_teo", "is": "completed"}]},
     {"node": "waiting", "if": [{"quest": "missing_teo", "is": "active"}]},
     {"node": "request"}
   ],
   "nodes": [
     {
       "id": "request",
-      "text": "Viajantes! Téo, o aprendiz do ferreiro, sumiu há dois dias. Podem nos ajudar?",
+      "text": "Viajantes! Téo, o aprendiz do ferreiro, sumiu há dois dias. Ninguém aqui tem coragem de procurar longe. Podem nos ajudar?",
       "options": [
         {
           "text": "Vamos encontrá-lo.",
@@ -21,29 +28,83 @@
     },
     {
       "id": "about_teo",
-      "text": "Um rapaz curioso demais. Vivia perguntando sobre a floresta.",
+      "text": "Um rapaz curioso demais para uma vila tão pequena. Mora com a avó, Marta, e vive perguntando sobre a floresta.",
       "next": "request"
     },
     {
       "id": "accepted",
-      "text": "Obrigada! Comecem pelo guarda Ivo, no portão leste. Ele vê todos que passam."
+      "text": "Obrigada! Falem com Bento, na ferraria, e com Marta, a avó dele. E com o guarda Ivo, no portão leste, que vê todos que passam."
     },
     {
       "id": "waiting",
       "text": "Alguma notícia de Téo?",
       "options": [
         {
-          "text": "Ele marcou um lugar neste mapa da floresta.",
-          "if": [{"flag": "has_forest_map"}],
+          "text": "Ele seguiu este mapa até a Pedra do Lobo.",
+          "if": [
+            {"objective": "ask_smith", "of": "missing_teo"},
+            {"objective": "ask_family", "of": "missing_teo"},
+            {"objective": "search_chest", "of": "missing_teo"}
+          ],
           "effects": [{"complete_objective": "report", "of": "missing_teo"}],
           "next": "thanks"
         },
+        {"text": "Com quem devemos falar?", "next": "directions"},
         {"text": "Ainda não."}
       ]
     },
     {
+      "id": "directions",
+      "text": "A ferraria de Bento fica a oeste da praça, com uma placa na porta. Marta mora mais acima, junto ao paredão de pedra, e Ivo guarda o portão leste, depois da ponte. Venham me contar o que acharem."
+    },
+    {
       "id": "thanks",
-      "text": "Então ele foi mesmo para a floresta. Mandei destrancar o portão leste. Tenham cuidado."
+      "text": "O mapa do velho Anselmo! Pensei que tivesse se perdido com ele. Então Téo foi atrás da Pedra do Lobo. Vou mandar destrancar o portão. Tragam o rapaz de volta, por favor."
+    },
+    {
+      "id": "trail",
+      "text": "O portão leste está aberto. Sigam as marcas de carvão que ele deixou, e não se separem na mata."
+    },
+    {
+      "id": "back_keep",
+      "text": "Vocês conseguiram! Téo passou por aqui correndo, sujo de carvão e rindo. Ele falou de um coração de prata. Onde está?",
+      "options": [
+        {"text": "No lugar dele. A chama do santuário voltou a arder.", "next": "keep_answer"}
+      ]
+    },
+    {
+      "id": "keep_answer",
+      "text": "Anselmo dizia que aquela chama guardava a vila, e eu ria dele. Nunca mais. Vocês deixaram uma fortuna para trás por nós. Obrigada."
+    },
+    {
+      "id": "back_take",
+      "text": "Vocês conseguiram! E isso na sua mão é... o coração de prata das histórias?",
+      "options": [
+        {"text": "É da vila. Deve pagar o inverno inteiro.", "next": "take_answer"}
+      ]
+    },
+    {
+      "id": "take_answer",
+      "text": "Paga este e o próximo. Nem sei como agradecer. Mas escutem... A floresta nunca ficou tão quieta. Ivo, dobre a guarda do portão."
+    },
+    {
+      "id": "back_share",
+      "text": "Vocês conseguiram! Téo me contou tudo, sem respirar: a pedra, a chama, a promessa. A vila inteira, cuidando do santuário?",
+      "options": [
+        {"text": "Um de vocês a cada lua cheia. Era o trato de Anselmo.", "next": "share_answer"}
+      ]
+    },
+    {
+      "id": "share_answer",
+      "text": "Ele carregou isso sozinho a vida toda. Pois não carrega mais ninguém sozinho. A primeira vigília é minha."
+    },
+    {
+      "id": "after",
+      "text": "A vila dorme melhor por causa de vocês. Sempre vai haver uma mesa e uma cama para o grupo aqui."
+    },
+    {
+      "id": "after_take",
+      "text": "O celeiro está cheio pela primeira vez em anos. Se ouvirem uivos à noite, fechem as janelas. É o que fazemos agora."
     }
   ]
 }

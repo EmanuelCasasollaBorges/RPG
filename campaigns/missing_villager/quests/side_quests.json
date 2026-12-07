@@ -1,0 +1,50 @@
+[
+  {
+    "id": "marta_tea",
+    "name": "O chá de Marta",
+    "description": "Marta não dorme desde que o neto sumiu. Um chá de cogumelos-da-lua ajudaria.",
+    "kind": "side",
+    "requires": [{"quest": "missing_teo", "is": "completed"}],
+    "objectives": [
+      {
+        "id": "gather",
+        "text": "Colha cogumelos-da-lua na floresta, a noroeste do rio.",
+        "goal": {"find": "moon_mushrooms"}
+      },
+      {
+        "id": "deliver",
+        "text": "Entregue os cogumelos a Marta antes do fim da história.",
+        "after": ["gather"],
+        "goal": {"return": "marta"}
+      }
+    ],
+    "reward": {
+      "text": "Uma noite de sono para Marta",
+      "experience": 25,
+      "items": [{"id": "wool_scarf", "name": "Cachecol de lã"}]
+    },
+    "on_complete": [{"journal": "Marta tomou o chá e dormiu sem sonhar."}],
+    "on_fail": [{"journal": "O chá não chegou a tempo. Marta passou todas as noites em claro."}]
+  },
+  {
+    "id": "lino_crate",
+    "name": "A encomenda de Lino",
+    "description": "Uma caixa da loja caiu da carroça na floresta, depois da ponte.",
+    "kind": "side",
+    "requires": [{"quest": "missing_teo", "is": "completed"}],
+    "objectives": [
+      {
+        "id": "find_crate",
+        "text": "Encontre a encomenda perto da ponte da floresta.",
+        "goal": {"investigate": "lost_crate"}
+      },
+      {
+        "id": "return_crate",
+        "text": "Leve a encomenda à loja do Lino.",
+        "after": ["find_crate"],
+        "goal": {"return": "lino"}
+      }
+    ],
+    "reward": {"gold": 15, "experience": 25}
+  }
+]

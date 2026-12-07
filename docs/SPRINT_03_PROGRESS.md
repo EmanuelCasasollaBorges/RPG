@@ -12,7 +12,7 @@ Para continuar em outra sessão, leia este arquivo, `ARQUITETURA.md` e `git log`
 | 03.5 Mapas e interiores | Pronta: 128 testes, janela real em 720p e 1080p | `feat: add map travel and interiors` |
 | 03.6 Missões | Pronta: 143 testes, janela real em 720p e 1080p | `feat: expand quests and add the journal` |
 | 03.7 Mestre automático | Pronta: 160 testes, janela real em 720p e 1080p | `feat: add the rule-based game master` |
-| 03.8 Integração | Em andamento | |
+| 03.8 Integração | Pronta: 167 testes, janela real em 720p e 1080p | `feat: complete the demo campaign`, tag `v0.2.0` |
 
 ## Regras desta sprint
 
@@ -61,10 +61,28 @@ texto e efeitos. Um mestre por IA troca só o script do nó `GameMaster`.
 da aventura publica também a narração inicial. `open_adventure`, nos testes, passa as narrações de abertura;
 `start_adventure` não passa.
 
-## Plano por etapa
+**Campanha jogada pelos testes.** `test_demo_campaign.gd` vai do menu à narração final com 1, 2, 3 e 4
+jogadores. Os personagens andam de verdade, por um caminho calculado sobre a colisão do mapa, então um
+portão que não abre ou um ponto inalcançável reprova o teste.
 
-**03.8:** campanha completa, teste do começo ao fim com 1 a 4 jogadores, capturas, documentação e
-tag `v0.2.0`.
+**Verificações antigas que mudaram na 03.8:** as que descreviam a campanha de demonstração antiga (versão,
+número de respostas, encontro). `test_demo_quest_goes_on_after_the_guard` saiu de `test_objects.gd`: o baú
+mudou para a ferraria, e `test_closed_ways_stay_closed_until_their_time` confere o mesmo, jogando.
+
+## Limitações conhecidas
+
+- O progresso da aventura não é salvo. A `Story` já guarda só dados simples, prontos para isso.
+- Ouro, experiência e itens ficam registrados e aparecem nos avisos, mas não há onde usá-los.
+- Os encontros são pedidos pelo mestre, e ninguém os atende. Descansar também não tem efeito.
+- Os controles, inclusive os de PlayStation, foram testados por eventos simulados, não com os aparelhos.
+- Em 1080p, o zoom afastado deixa os pixels do cenário levemente irregulares.
+- Antes de publicar o jogo, é preciso confirmar a licença da Tiny Swords (`assets/CREDITS.md`).
+
+Nenhum defeito conhecido ficou aberto.
+
+## Próximo passo
+
+A Sprint 03 terminou. A Sprint 04 ainda não foi definida e não deve ser iniciada sem pedido.
 
 ## Como testar
 
