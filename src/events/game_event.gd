@@ -28,6 +28,7 @@ const JOURNAL_ENTRY_ADDED := "journal_entry_added"
 const NARRATION_STARTED := "narration_started"
 const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
+const DICE_ROLLED := "dice_rolled"
 
 # Pedidos. O nome sempre termina em `_requested`.
 const EXIT_REQUESTED := "exit_requested"
@@ -74,6 +75,12 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	NARRATION_ENDED: {"narration": TYPE_STRING},
 	# O clima da cena, para quem for escolher a música.
 	MOOD_CHANGED: {"mood": TYPE_STRING},
+	# `player` é -1 se ninguém comanda o personagem. `kept` e `rerolled` são posições em `dice`.
+	DICE_ROLLED: {
+		"request": TYPE_STRING, "character": TYPE_STRING, "player": TYPE_INT, "purpose": TYPE_STRING,
+		"expression": TYPE_STRING, "dice": TYPE_ARRAY, "kept": TYPE_ARRAY, "rerolled": TYPE_INT,
+		"modifier": TYPE_INT, "total": TYPE_INT,
+	},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},

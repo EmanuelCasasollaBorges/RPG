@@ -372,6 +372,7 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `narration_started` | `narration`, `title`, `text`: o texto apareceu na tela |
 | `narration_ended` | `narration`: o grupo terminou de ler |
 | `mood_changed` | `mood` |
+| `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com
 `decision`. `quest_available` só ocorre em missões com `requires`.

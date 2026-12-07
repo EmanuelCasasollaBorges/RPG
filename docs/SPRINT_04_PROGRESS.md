@@ -9,7 +9,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | --- | --- | --- |
 | Ponto de partida | 167 testes, tag `v0.2.0` | `4b31100` |
 | 04.0 Preparação | Pronta | `docs: plan the rules engine` |
-| 04.1 Motor de dados | A fazer | |
+| 04.1 Motor de dados | Pronta: 177 testes | `feat: add the dice engine` |
 | 04.2 Atributos e ficha | A fazer | |
 | 04.3 Perícias | A fazer | |
 | 04.4 Testes de habilidade | A fazer | |

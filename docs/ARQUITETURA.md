@@ -116,6 +116,7 @@ src/
   events/             Central de eventos
   settings/           Preferências do computador
   input/              Leitura física de controles e teclado
+  dice/               Expressões, sorteio e histórico de rolagens
   character_sheet/    Ficha: raças, classes, atributos, aparência e gravação
   players/            Vagas e associação dispositivo ↔ jogador ↔ ficha
   interaction/        Quem pode interagir e com o quê
@@ -177,6 +178,18 @@ enviado a um futuro mestre por inteligência artificial.
   - `MenuInput` converte eventos em comandos de menu (cima, confirmar, voltar…) e
     informa de qual dispositivo veio cada um.
 - **Não faz:** saber quem é o jogador.
+
+### `dice`: rolagem de dados
+
+`DiceExpression`, `DiceRequest`, `DiceSource`, `DiceRoller` e `DiceRoll`
+
+- **Faz:** lê expressões como `2d6+2`, sorteia, escolhe os dados que contam, guarda o histórico e publica
+  `dice_rolled` com o resultado dado a dado e o personagem responsável.
+- **Não faz:** saber o que o resultado significa, nem desenhar.
+
+Cada rolagem é um pedido (`DiceRequest`) com identificador. Repetir o pedido devolve o mesmo `DiceRoll`,
+que não pode ser alterado. O acaso vem de um `DiceSource`: com uma semente, a sequência se repete; nos
+testes, `LoadedDice` devolve os valores combinados.
 
 ### `character_sheet`: ficha do personagem
 
@@ -444,7 +457,7 @@ party ───────────▶ characters, players
 characters ──────▶ interaction, players, character_sheet
 interaction ─────▶ players
 players ─────────▶ input, character_sheet
-events, core, settings, input, character_sheet ▶ (nenhum módulo)
+events, core, settings, input, character_sheet, dice ▶ (nenhum módulo)
 ```
 
 - Dependências seguem apenas o sentido das setas. Todos podem usar `events`.
