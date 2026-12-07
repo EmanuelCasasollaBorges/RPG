@@ -1,0 +1,58 @@
+# Andamento da Sprint 04: motor de regras
+
+Documento de retomada: o que está pronto, o que falta e por quê. Atualizado ao fim de cada etapa.
+Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA.md` e `git log`.
+
+## Situação
+
+| Etapa | Situação | Commit |
+| --- | --- | --- |
+| Ponto de partida | 167 testes, tag `v0.2.0` | `4b31100` |
+| 04.0 Preparação | Pronta | `docs: plan the rules engine` |
+| 04.1 Motor de dados | A fazer | |
+| 04.2 Atributos e ficha | A fazer | |
+| 04.3 Perícias | A fazer | |
+| 04.4 Testes de habilidade | A fazer | |
+| 04.5 Interface dos dados | A fazer | |
+| 04.6 Mestre e campanhas | A fazer | |
+| 04.7 Cálculos de combate | A fazer | |
+| 04.8 Campanha de demonstração | A fazer | |
+| 04.9 Validação e entrega | A fazer | tag `v0.3.0` |
+
+## Regras desta sprint
+
+- Só o SRD 5.1. Nada do SRD 5.2. O PDF consultado é o de <https://www.dndbeyond.com/srd>.
+- Um commit por etapa validada. Nada é publicado em repositório remoto.
+- O Git não tem identidade configurada: use `git -c user.name=… -c user.email=…`, com a mesma
+  autoria do commit `6387acf`, sem mudar a configuração.
+- Os personagens salvos em `user://characters` não podem mudar. Os testes gravam em `user://tests`.
+- Fora: combate por turnos, inventário, magias completas, rede, IA externa, trilha sonora, voz e
+  *Lost Mine of Phandelver*. Não avançar para a Sprint 05.
+
+## Plano técnico
+
+**Três camadas, cada uma com um dono.** O mestre ou um jogador pede um teste; o motor de regras rola e
+calcula; a `Story` aplica as consequências escritas na campanha. Nenhuma função aceita um resultado pronto
+de fora, então não há como o mestre escolher quem passa.
+
+```
+pedido (objeto, conversa, mestre) ─▶ Story ─ confere ─▶ check_requested ─▶ AdventureUi ─▶ CheckWindow
+                                                                                              │ rolar
+Story ◀─ consequências ─ CheckSession ◀─ resultado ─ D20Test ◀─ DiceRoller ◀──────────────────┘
+```
+
+**Módulos novos:** `dice` (expressões, sorteio, histórico) e `rules` (testes, ataques, dano, vida). Nenhum
+conhece a interface. O conhecimento sobre a ficha, como perícias e proficiências, fica em
+`character_sheet`.
+
+**Resultado antes da animação.** O dado na tela recebe o número já sorteado e só o representa.
+
+**Consequências ao fechar a janela.** O resultado é fixado na rolagem; os efeitos, aplicados quando o
+responsável confirma. Senão, o aviso de missão concluída contaria o fim antes de o dado parar.
+
+## Como testar
+
+```sh
+godot --headless --path . --import
+godot --headless --fixed-fps 60 --path . --quit-after 300000 res://tests/test_runner.tscn
+```

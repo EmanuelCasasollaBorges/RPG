@@ -5,7 +5,8 @@ inspirado em RPG de mesa. Feito em Godot 4 com GDScript.
 
 A organização do código está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o formato
 das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual está em
-[docs/ART_DIRECTION.md](docs/ART_DIRECTION.md).
+[docs/ART_DIRECTION.md](docs/ART_DIRECTION.md), e as regras do jogo, em
+[docs/RPG_RULES.md](docs/RPG_RULES.md).
 
 ## Requisitos
 
@@ -104,6 +105,17 @@ Para adicionar uma suíte, crie em `tests/suites` um script que estenda `TestSui
 métodos iniciados por `test_`.
 
 ## Licenças
+
+### Regras
+
+This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of
+the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The
+SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at
+https://creativecommons.org/licenses/by/4.0/legalcode.
+
+O material foi resumido, traduzido e adaptado, como explica [docs/RPG_RULES.md](docs/RPG_RULES.md).
+
+### Fontes e arte
 
 As fontes Cinzel e Alegreya usam a SIL Open Font License, incluída em `assets/fonts`.
 

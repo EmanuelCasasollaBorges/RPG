@@ -66,7 +66,20 @@ Dividida em entregas independentes, todas prontas.
 | Taverna, residência, ferraria, loja, floresta, caverna | `world/maps`, `campaigns/missing_villager` |
 | Missão do morador desaparecido | `campaigns/missing_villager` |
 
-Fora do escopo atual: combate, inventário, compra e venda, escolha entre campanhas, mestre por
+### Sprint 04: motor de regras
+
+Em andamento. As regras adotadas estão em [RPG_RULES.md](RPG_RULES.md), e a situação de cada etapa, em
+[SPRINT_04_PROGRESS.md](SPRINT_04_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Rolagem de dados, com histórico | `dice` |
+| Atributos, perícias, proficiências, vida e armadura | `character_sheet` |
+| Testes, resistências, disputas, ataques e dano | `rules` |
+| Testes pedidos por objetos, conversas e pelo mestre | `campaign` (formato), `story` (estado e consequências) |
+| Janela dos dados | `ui/adventure` |
+
+Fora do escopo atual: combate por turnos, inventário, compra e venda, escolha entre campanhas, mestre por
 inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
 e rede. Raça, classe e atributos já abrem opções em diálogos; nada mais depende deles.
 
