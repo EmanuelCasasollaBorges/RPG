@@ -109,6 +109,18 @@ func clear() -> void:
 	_sources.clear()
 
 
+## Motivos de cada condição, só com dados simples. A exaustão é guardada à parte.
+func to_dict() -> Dictionary:
+	return _sources.duplicate(true)
+
+
+func load_dict(data: Dictionary) -> void:
+	_sources.clear()
+	for condition: String in data:
+		for source: String in data[condition]:
+			add(condition, source)
+
+
 ## Verdadeiro se a condição está valendo, mesmo que venha junto com outra. Na pedra, o veneno fica
 ## suspenso.
 func has(condition: String) -> bool:

@@ -88,6 +88,18 @@ static func get_scene_path(scene_name: String) -> String:
 	return _SCENES_DIRECTORY.path_join(scene_name + ".tscn")
 
 
+## Caminhos dos nós de um cenário, como `./Entries/start`, sem precisar abri-lo. Vazio se ele não
+## existir.
+static func list_scene_nodes(scene_name: String) -> Dictionary[String, bool]:
+	var nodes: Dictionary[String, bool] = {}
+	var scene_path := get_scene_path(scene_name)
+	if ResourceLoader.exists(scene_path):
+		var state := (load(scene_path) as PackedScene).get_state()
+		for index in state.get_node_count():
+			nodes[String(state.get_node_path(index))] = true
+	return nodes
+
+
 ## Caminho da aparência de um objeto, que pode não existir. Sem `look`, vale a do seu tipo.
 static func get_look_path(object: Dictionary) -> String:
 	var look: String = object.kind if object.look.is_empty() else object.look

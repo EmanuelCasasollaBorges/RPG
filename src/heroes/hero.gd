@@ -318,10 +318,11 @@ func _is_hit_die_worth() -> bool:
 	return missing > 0 and (missing >= average or vitality.hit_points <= missing * 2)
 
 
-## O que muda durante a partida, só com dados simples.
+## O herói inteiro, só com dados simples. A ficha vai junto: a aventura não depende do arquivo do
+## personagem.
 func to_dict() -> Dictionary:
 	return {
-		"vitality": vitality.to_dict(), "spent_hit_dice": spent_hit_dice,
+		"sheet": sheet.to_dict(), "vitality": vitality.to_dict(), "spent_hit_dice": spent_hit_dice,
 		"equipment": sheet.equipment.to_dict(), "pack": pack.to_dict(),
 		"level": sheet.level, "experience": sheet.experience, "grown_level": _grown_level,
 		"growth": sheet.growth.to_dict(), "magic": magic.to_dict(),
@@ -329,6 +330,7 @@ func to_dict() -> Dictionary:
 	}
 
 
+## Volta ao que era, com a mesma ficha.
 func load_dict(data: Dictionary) -> void:
 	sheet.equipment.load_dict(data.equipment)
 	pack.load_dict(data.pack)

@@ -86,7 +86,8 @@ encontra o `.tmp` completo.
 
 ## Leitura
 
-Procura, nesta ordem, o primeiro arquivo inteiro: `.save`, `.tmp`, `.bak`. A soma diz se está inteiro.
+Procura, nesta ordem, o primeiro arquivo inteiro: `.tmp`, `.save`, `.bak`. Um `.tmp` só existe se a última
+gravação foi interrompida e, se estiver inteiro, é o mais novo. Quem diz se um arquivo está inteiro é a soma.
 
 | Situação | O que o jogo faz |
 | --- | --- |

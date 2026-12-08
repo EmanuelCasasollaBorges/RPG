@@ -106,6 +106,15 @@ func get_quest_state(quest_id: String) -> String:
 	return QuestLog.AVAILABLE if is_available else QuestLog.LOCKED
 
 
+## Capítulo mais adiantado que já tem uma missão em andamento ou encerrada.
+func get_chapter() -> Dictionary:
+	var current: Dictionary = campaign.chapters[0]
+	for chapter: Dictionary in campaign.chapters:
+		if chapter.quests.any(func(id: String) -> bool: return _quests.get_state(id) != QuestLog.INACTIVE):
+			current = chapter
+	return current
+
+
 ## Missões que já começaram, da mais antiga para a mais nova.
 func get_started_quests() -> Array[String]:
 	return _quests.get_started_ids()
@@ -278,6 +287,22 @@ func save() -> Dictionary:
 		"market": market.to_dict(),
 		"heroes": saved_heroes,
 	}
+
+
+## Retrato para gravar, que também serve depois de o jogo fechar. Ver `resume`.
+func save_for_later() -> Dictionary:
+	return save().merged({"rolls": dice.to_list()})
+
+
+## Continua de um `save_for_later`, já conferido, em uma história que acabou de ser criada. Os heróis
+## vêm do retrato.
+func resume(saved: Dictionary) -> void:
+	heroes.clear()
+	_heroes.clear()
+	for player: String in saved.heroes:
+		heroes[int(player)] = CharacterSheet.from_dict(saved.heroes[player].sheet)
+	restore(saved)
+	dice.load_list(saved.rolls)
 
 
 ## Volta ao momento de um `save` da mesma partida. Quem mostra a história deve lê-la de novo.

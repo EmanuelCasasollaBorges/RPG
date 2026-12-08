@@ -202,6 +202,7 @@ func to_dict() -> Dictionary:
 		"hit_points": hit_points,
 		"temporary": _temporary_hit_points,
 		"exhaustion": conditions.exhaustion,
+		"conditions": conditions.to_dict(),
 		"is_dead": is_dead,
 		"wards": wards.duplicate(),
 		"boons": _boons.to_dict(),
@@ -212,6 +213,7 @@ func load_dict(data: Dictionary) -> void:
 	conditions.clear()
 	_boons.load_dict(data.boons)
 	conditions.exhaustion = data.exhaustion
+	conditions.load_dict(data.conditions)
 	_reset_death_saves()
 	_is_stable = false
 	_is_dead = data.is_dead

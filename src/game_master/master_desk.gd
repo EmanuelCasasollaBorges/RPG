@@ -58,6 +58,11 @@ func request_check(check_id: String) -> bool:
 	return campaign.checks.has(check_id) and _story.request_check(check_id)
 
 
+## Pede para guardar este momento. A gravação acontece assim que o grupo estiver livre.
+func request_save() -> void:
+	GameEvents.publish(GameEvent.SAVE_REQUESTED)
+
+
 ## Aplica efeitos criados pelo mestre, no mesmo formato das campanhas. Com qualquer problema, nada é
 ## aplicado, e a lista do que corrigir é retornada.
 func act(effects: Array) -> Array[String]:

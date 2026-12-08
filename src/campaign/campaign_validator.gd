@@ -813,13 +813,7 @@ func _check_marker(
 ## Caminhos dos nós de um cenário, sem precisar abri-lo. Vazio se ele não existir.
 func _get_scene_nodes(scene_name: String) -> Dictionary:
 	if not _scene_nodes.has(scene_name):
-		var nodes := {}
-		var scene_path := Campaign.get_scene_path(scene_name)
-		if ResourceLoader.exists(scene_path):
-			var state := (load(scene_path) as PackedScene).get_state()
-			for index in state.get_node_count():
-				nodes[String(state.get_node_path(index))] = true
-		_scene_nodes[scene_name] = nodes
+		_scene_nodes[scene_name] = Campaign.list_scene_nodes(scene_name)
 	return _scene_nodes[scene_name]
 
 

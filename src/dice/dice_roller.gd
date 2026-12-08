@@ -2,6 +2,9 @@ class_name DiceRoller
 extends RefCounted
 ## Rola os dados, guarda o histórico e publica cada resultado. Não conhece regras nem interface.
 
+## Rolagens que vão para o salvamento, da mais nova para trás.
+const _MAX_SAVED := 200
+
 var source: DiceSource
 
 var _history: Array[DiceRoll] = []
@@ -57,6 +60,22 @@ func has_rolled(request_id: String) -> bool:
 ## Todas as rolagens, da mais antiga para a mais nova.
 func get_history() -> Array[DiceRoll]:
 	return _history.duplicate()
+
+
+## As últimas rolagens, como no evento `dice_rolled`.
+func to_list() -> Array[Dictionary]:
+	var rolls: Array[Dictionary] = []
+	for result in _history.slice(-_MAX_SAVED):
+		rolls.append(result.to_dict())
+	return rolls
+
+
+## Recupera o histórico. Só para consulta: um pedido novo sempre rola de novo.
+func load_list(rolls: Array) -> void:
+	_history.clear()
+	_by_request.clear()
+	for data: Dictionary in rolls:
+		_history.append(DiceRoll.new(data))
 
 
 ## Posições dos dados que contam. Entre iguais, vale o primeiro.

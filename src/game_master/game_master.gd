@@ -17,3 +17,14 @@ func setup(master_desk: MasterDesk) -> void:
 ## tempo para pensar pode responder mais tarde: a mesa confere os pedidos na hora em que chegam.
 func observe(_event: GameEvent) -> void:
 	pass
+
+
+## O que o mestre precisa lembrar depois de o jogo fechar, só com dados simples. O resto está na
+## história, que é gravada à parte.
+func save_state() -> Dictionary:
+	return {}
+
+
+## Recupera um `save_state`. Outro mestre pode tê-lo feito: o que não for reconhecido é ignorado.
+func load_state(_state: Dictionary) -> void:
+	pass

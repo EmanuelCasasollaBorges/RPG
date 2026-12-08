@@ -22,6 +22,18 @@ func observe(event: GameEvent) -> void:
 			desk.request_encounter(encounter_id)
 
 
+func save_state() -> Dictionary:
+	return {"waiting": _waiting.duplicate()}
+
+
+func load_state(state: Dictionary) -> void:
+	_waiting.clear()
+	if state.get("waiting") is Array:
+		for narration_id: Variant in state.waiting:
+			if desk.campaign.narrations.has(narration_id):
+				_waiting.append(narration_id)
+
+
 func _react(narration_id: String) -> void:
 	var narration: Dictionary = desk.campaign.narrations[narration_id]
 	if narration.after.all(desk.has_told):

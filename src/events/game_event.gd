@@ -7,6 +7,7 @@ extends RefCounted
 
 # Fatos.
 const ADVENTURE_STARTED := "adventure_started"
+const ADVENTURE_RESUMED := "adventure_resumed"
 const MAP_ENTERED := "map_entered"
 const REGION_ENTERED := "region_entered"
 const OBJECT_USED := "object_used"
@@ -66,11 +67,14 @@ const INVENTORY_REQUESTED := "inventory_requested"
 const SHOP_REQUESTED := "shop_requested"
 const GRIMOIRE_REQUESTED := "grimoire_requested"
 const GROWTH_REQUESTED := "growth_requested"
+const SAVE_REQUESTED := "save_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
 const SCHEMA: Dictionary[String, Dictionary] = {
 	ADVENTURE_STARTED: {"campaign": TYPE_STRING},
+	# Uma aventura gravada continua. Não é uma chegada: nada do começo nem do mapa se repete.
+	ADVENTURE_RESUMED: {"campaign": TYPE_STRING, "map": TYPE_STRING},
 	MAP_ENTERED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	REGION_ENTERED: {"region": TYPE_STRING, "map": TYPE_STRING, "player": TYPE_INT},
 	OBJECT_USED: {
@@ -179,6 +183,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	GRIMOIRE_REQUESTED: {"player": TYPE_INT},
 	# Alguém do grupo tem um nível esperando.
 	GROWTH_REQUESTED: {},
+	# O mestre quer guardar este momento. A gravação espera o grupo ficar livre.
+	SAVE_REQUESTED: {},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.

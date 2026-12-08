@@ -7,6 +7,7 @@ extends RefCounted
 ##
 ## - `{"list_of": tipo}`, que pode ter `min` e `max` itens;
 ## - `{"map_of": tipo}`, que pode ter em `keys` as chaves aceitas;
+## - `{"maybe": tipo}`, que também aceita `{}`;
 ## - `{"int": [menor, maior]}`, `{"choice": [valores]}`;
 ## - `{"line": letras}`, sem quebra de linha, e `{"text": letras}`;
 ## - `{"variant": formatos, "what": nome}`, em que um campo identifica o formato.
@@ -15,8 +16,13 @@ const ID := "id"
 const BOOL := "bool"
 ## Uma expressão de dados, como `2d6+2`.
 const DICE := "dice"
+## Qualquer texto, inclusive vazio.
+const STRING := "string"
+## Um objeto com qualquer conteúdo, que outro módulo confere.
+const RECORD := "record"
 
 const _MAX_NUMBER := 1_000_000
+const _MAX_INTEGER := 9_007_199_254_740_992.0
 
 ## O que foi encontrado de errado, com o lugar de cada problema.
 var problems: Array[String] = []
@@ -38,6 +44,13 @@ func read(value: Variant, type: Variant, path: String) -> Variant:
 		DICE:
 			if value is not String or DiceExpression.parse(value) == null:
 				return _report(path, "deve ser uma expressão de dados, como \"2d6+2\"")
+		STRING:
+			if value is not String:
+				return _report(path, "deve ser um texto")
+		RECORD:
+			if value is not Dictionary:
+				return _report(path, "deve ser um objeto { }")
+			return PlainData.restore_integers(value)
 	return value
 
 
@@ -46,6 +59,8 @@ func _read_composite(value: Variant, type: Dictionary, path: String) -> Variant:
 		return _read_list(value, type, path)
 	if type.has("map_of"):
 		return _read_map(value, type, path)
+	if type.has("maybe"):
+		return value if value is Dictionary and value.is_empty() else read(value, type.maybe, path)
 	if type.has("int"):
 		return _read_count(value, path, type.int[1], type.int[0])
 	if type.has("choice"):
@@ -154,7 +169,7 @@ func _read_count(value: Variant, path: String, limit := _MAX_NUMBER, minimum := 
 func _is_integer(value: Variant) -> bool:
 	if value is not float and value is not int:
 		return false
-	return value == floorf(value) and absf(value) <= _MAX_NUMBER
+	return value == floorf(value) and absf(value) <= _MAX_INTEGER
 
 
 ## Sempre retorna `null`, para encerrar a leitura do valor na mesma linha.

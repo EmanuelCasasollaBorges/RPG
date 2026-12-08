@@ -467,7 +467,7 @@ func _begin(narrations: Array, change := Callable(), master: GameMaster = null) 
 func _open(devices: Array[int], narrations: Array, change := Callable()) -> World:
 	_clear()
 	CampaignFixture.save(_create_files(narrations, change))
-	World.campaign_directory = CampaignFixture.DIRECTORY
+	NextAdventure.campaign_directory = CampaignFixture.DIRECTORY
 	var world := await open_adventure(devices)
 	_story = world.get_node("Story")
 	_events.clear()

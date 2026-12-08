@@ -25,7 +25,10 @@ func _ready() -> void:
 	get_tree().current_scene = null
 	# Os testes gravam à parte, sem tocar nos personagens e preferências do jogador.
 	CharacterStore.directory = _DATA_DIRECTORY.path_join("characters")
+	SaveStore.directory = _DATA_DIRECTORY.path_join("saves")
 	DisplaySettings.file_path = _DATA_DIRECTORY.path_join("settings.cfg")
+	# Um controle de verdade ligado no computador não muda os nomes dos botões.
+	InputDevice.reads_names = false
 	# Só os testes da janela de evolução escolhem à mão.
 	GrowthWindow.is_automatic = true
 
@@ -75,8 +78,9 @@ func _prepare() -> void:
 
 
 func _clear_data() -> void:
-	DirAccess.make_dir_recursive_absolute(CharacterStore.directory)
-	for file_name in DirAccess.get_files_at(CharacterStore.directory):
-		DirAccess.remove_absolute(CharacterStore.directory.path_join(file_name))
+	for directory: String in [CharacterStore.directory, SaveStore.directory]:
+		DirAccess.make_dir_recursive_absolute(directory)
+		for file_name in DirAccess.get_files_at(directory):
+			DirAccess.remove_absolute(directory.path_join(file_name))
 	if FileAccess.file_exists(DisplaySettings.file_path):
 		DirAccess.remove_absolute(DisplaySettings.file_path)
