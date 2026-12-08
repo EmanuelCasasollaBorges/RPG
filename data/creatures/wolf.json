@@ -1,0 +1,44 @@
+{
+  "id": "wolf",
+  "name": "Lobo",
+  "plural": "Lobos",
+  "description": "Caça em matilha: com outro lobo ao lado da presa, quase não erra, e a mordida derruba.",
+  "kind": "beast",
+  "size": "medium",
+  "armor_class": 13,
+  "hit_points": 11,
+  "hit_dice": "2d8+2",
+  "speed": 40,
+  "attributes": {
+    "strength": 12,
+    "dexterity": 15,
+    "constitution": 12,
+    "intelligence": 3,
+    "wisdom": 12,
+    "charisma": 6
+  },
+  "skills": {"perception": 3, "stealth": 4},
+  "attacks": [
+    {
+      "id": "bite",
+      "name": "Mordida",
+      "bonus": 4,
+      "damage": "2d4+2",
+      "type": "piercing",
+      "on_hit": {"save": "strength", "difficulty": 11, "condition": "prone"}
+    }
+  ],
+  "traits": ["keen_senses", "pack_tactics"],
+  "behavior": "aggressive",
+  "challenge": "1/4",
+  "experience": 50,
+  "art": {
+    "sheet": "wolf",
+    "frame": [64, 64],
+    "feet": 56,
+    "walk": [0, 5],
+    "rest": [5, 1],
+    "attack": [6, 5],
+    "fall": [11, 4]
+  }
+}

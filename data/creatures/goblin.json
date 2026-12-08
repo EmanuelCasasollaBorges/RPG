@@ -1,0 +1,47 @@
+{
+  "id": "goblin",
+  "name": "Goblin",
+  "plural": "Goblins",
+  "description": "Pequeno, rápido e traiçoeiro. Ataca, some entre as árvores e volta por outro lado.",
+  "kind": "humanoid",
+  "size": "small",
+  "armor_class": 15,
+  "hit_points": 7,
+  "hit_dice": "2d6",
+  "speed": 30,
+  "attributes": {
+    "strength": 8,
+    "dexterity": 14,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 8,
+    "charisma": 8
+  },
+  "skills": {"stealth": 6},
+  "attacks": [
+    {"id": "scimitar", "name": "Cimitarra", "bonus": 4, "damage": "1d6+2", "type": "slashing"},
+    {
+      "id": "shortbow",
+      "name": "Arco curto",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "piercing",
+      "range": [80, 320],
+      "projectile": "arrow"
+    }
+  ],
+  "traits": ["nimble_escape"],
+  "behavior": "stealthy",
+  "challenge": "1/4",
+  "experience": 50,
+  "art": {
+    "sheet": "goblin",
+    "frame": [128, 128],
+    "feet": 94,
+    "walk": [0, 8],
+    "rest": [8, 2],
+    "attack": [10, 6],
+    "shoot": [16, 8],
+    "fall": [24, 6]
+  }
+}

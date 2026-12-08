@@ -16,6 +16,10 @@ const RADIANT := "radiant"
 const SLASHING := "slashing"
 const THUNDER := "thunder"
 
+const ALL: Array[String] = [
+	ACID, BLUDGEONING, COLD, FIRE, FORCE, LIGHTNING, NECROTIC, PIERCING, POISON, PSYCHIC, RADIANT,
+	SLASHING, THUNDER,
+]
 const NAMES: Dictionary[String, String] = {
 	ACID: "ácido",
 	BLUDGEONING: "contundente",

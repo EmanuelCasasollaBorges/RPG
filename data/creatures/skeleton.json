@@ -1,0 +1,54 @@
+{
+  "id": "skeleton",
+  "name": "Esqueleto",
+  "plural": "Esqueletos",
+  "description": "Ossos erguidos por magia antiga. Não sente veneno nem cansaço, mas se parte com golpes contundentes.",
+  "kind": "undead",
+  "size": "medium",
+  "armor_class": 13,
+  "hit_points": 13,
+  "hit_dice": "2d8+4",
+  "speed": 30,
+  "attributes": {
+    "strength": 10,
+    "dexterity": 14,
+    "constitution": 15,
+    "intelligence": 6,
+    "wisdom": 8,
+    "charisma": 5
+  },
+  "attacks": [
+    {
+      "id": "shortsword",
+      "name": "Espada curta",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "piercing"
+    },
+    {
+      "id": "shortbow",
+      "name": "Arco curto",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "piercing",
+      "range": [80, 320],
+      "projectile": "arrow"
+    }
+  ],
+  "vulnerabilities": ["bludgeoning"],
+  "immunities": ["poison"],
+  "condition_immunities": ["exhaustion", "poisoned"],
+  "behavior": "defensive",
+  "challenge": "1/4",
+  "experience": 50,
+  "art": {
+    "sheet": "skeleton",
+    "frame": [128, 128],
+    "feet": 94,
+    "walk": [0, 8],
+    "rest": [8, 2],
+    "attack": [10, 6],
+    "shoot": [16, 8],
+    "fall": [24, 6]
+  }
+}

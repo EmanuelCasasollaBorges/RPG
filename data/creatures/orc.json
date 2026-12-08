@@ -1,0 +1,52 @@
+{
+  "id": "orc",
+  "name": "Orc",
+  "plural": "Orcs",
+  "description": "Avança sem medir o perigo e bate com toda a força do machado.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 13,
+  "hit_points": 15,
+  "hit_dice": "2d8+6",
+  "speed": 30,
+  "attributes": {
+    "strength": 16,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 7,
+    "wisdom": 11,
+    "charisma": 10
+  },
+  "skills": {"intimidation": 2},
+  "attacks": [
+    {
+      "id": "greataxe",
+      "name": "Machado grande",
+      "bonus": 5,
+      "damage": "1d12+3",
+      "type": "slashing"
+    },
+    {
+      "id": "javelin",
+      "name": "Azagaia",
+      "bonus": 5,
+      "damage": "1d6+3",
+      "type": "piercing",
+      "range": [30, 120],
+      "projectile": "javelin"
+    }
+  ],
+  "traits": ["aggressive"],
+  "behavior": "aggressive",
+  "challenge": "1/2",
+  "experience": 100,
+  "art": {
+    "sheet": "orc",
+    "frame": [128, 128],
+    "feet": 94,
+    "walk": [0, 8],
+    "rest": [8, 2],
+    "attack": [10, 6],
+    "fall": [16, 6]
+  }
+}

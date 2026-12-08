@@ -130,6 +130,20 @@ func get_passive_score() -> int:
 	return score
 
 
+## Chance de passar, de 0 a 1, sem contar o que pode ser rolado de novo.
+func get_chance(difficulty: int) -> float:
+	var winning := 0
+	for natural in range(1, 21):
+		winning += int(_is_success(natural, natural + get_total_modifier(), difficulty))
+	var chance := winning / 20.0
+	match get_stance():
+		Stance.ADVANTAGE:
+			return 1.0 - (1.0 - chance) ** 2
+		Stance.DISADVANTAGE:
+			return chance ** 2
+	return chance
+
+
 ## Rola e fixa o resultado. Repetir o mesmo `id` devolve o que já saiu. Fora dos ataques, só o total
 ## importa: um 1 ou um 20 natural não decidem nada.
 func roll(

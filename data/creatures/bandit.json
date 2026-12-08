@@ -1,0 +1,45 @@
+{
+  "id": "bandit",
+  "name": "Bandido",
+  "plural": "Bandidos",
+  "description": "Vive de assaltar quem passa. Prefere atirar de longe e não morre por teimosia.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 12,
+  "hit_points": 11,
+  "hit_dice": "2d8+2",
+  "speed": 30,
+  "attributes": {
+    "strength": 11,
+    "dexterity": 12,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10
+  },
+  "attacks": [
+    {"id": "scimitar", "name": "Cimitarra", "bonus": 3, "damage": "1d6+1", "type": "slashing"},
+    {
+      "id": "light_crossbow",
+      "name": "Besta leve",
+      "bonus": 3,
+      "damage": "1d8+1",
+      "type": "piercing",
+      "range": [80, 320],
+      "projectile": "bolt"
+    }
+  ],
+  "behavior": "ranged",
+  "challenge": "1/8",
+  "experience": 25,
+  "art": {
+    "sheet": "bandit",
+    "frame": [128, 128],
+    "feet": 94,
+    "walk": [0, 8],
+    "rest": [8, 2],
+    "attack": [10, 6],
+    "shoot": [16, 8],
+    "fall": [24, 6]
+  }
+}

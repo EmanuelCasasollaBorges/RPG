@@ -24,6 +24,10 @@ const RESTRAINED := "restrained"
 const STUNNED := "stunned"
 const UNCONSCIOUS := "unconscious"
 
+const ALL: Array[String] = [
+	BLINDED, CHARMED, DEAFENED, EXHAUSTION, FRIGHTENED, GRAPPLED, INCAPACITATED, INVISIBLE, PARALYZED,
+	PETRIFIED, POISONED, PRONE, RESTRAINED, STUNNED, UNCONSCIOUS,
+]
 const NAMES: Dictionary[String, String] = {
 	BLINDED: "Cegueira",
 	CHARMED: "Encanto",
@@ -56,9 +60,13 @@ const _HELPLESS: Array[String] = [PARALYZED, PETRIFIED, STUNNED, UNCONSCIOUS]
 const _DEFENSELESS: Array[String] = [PARALYZED, UNCONSCIOUS]
 const _UNAWARE: Array[String] = [PETRIFIED, UNCONSCIOUS]
 
+## Condições que a criatura nunca tem.
+var immunities: Array[String] = []
 ## Nível de exaustão, de 0 a 6.
 var exhaustion := 0:
 	set(value):
+		if EXHAUSTION in immunities:
+			return
 		exhaustion = clampi(value, 0, EXHAUSTED_DEATH)
 		exhaustion_changed.emit()
 
@@ -70,7 +78,7 @@ var _sources: Dictionary[String, Array] = {}
 ## `false` se ela já existia por esse motivo ou se a criatura é imune.
 func add(condition: String, source := "") -> bool:
 	assert(NAMES.has(condition) and condition != EXHAUSTION, "Use `exhaustion` para a exaustão.")
-	if condition == POISONED and has(PETRIFIED):
+	if condition in immunities or (condition == POISONED and has(PETRIFIED)):
 		return false
 	var sources: Array = _sources.get_or_add(condition, [])
 	if source in sources:
@@ -112,7 +120,7 @@ func get_sources(condition: String) -> Array[String]:
 
 
 func get_all() -> Array[String]:
-	return NAMES.keys().filter(has)
+	return ALL.filter(has)
 
 
 ## Ações e reações.

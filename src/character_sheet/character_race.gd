@@ -12,6 +12,8 @@ extends Resource
 @export var attribute_bonuses: Dictionary[String, int]
 
 @export_group("Regras")
+## Um dos tamanhos de `BodySize`.
+@export var size := "medium"
 ## Deslocamento por rodada, em pés.
 @export var speed := 30
 @export var skill_proficiencies: Array[String]
@@ -26,6 +28,8 @@ extends Resource
 @export var is_lucky: bool
 ## A armadura pesada não atrasa.
 @export var is_sturdy: bool
+## Passa pelo espaço de uma criatura maior.
+@export var is_nimble: bool
 
 @export_group("Aparência")
 ## Bloco da raça na imagem de cabeças.

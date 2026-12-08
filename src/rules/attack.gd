@@ -46,6 +46,19 @@ static func with_weapon(
 	return attack
 
 
+## Dano em texto, como "1d8+3 cortante".
+func get_damage_text() -> String:
+	var amount := str(_fixed_damage) if _dice == null else str(_dice)
+	return "%s %s" % [amount, Damage.NAMES[_damage_type]]
+
+
+## Média do dano de um acerto comum.
+func get_average_damage() -> float:
+	if _dice == null:
+		return maxf(_fixed_damage, 0.0)
+	return maxf(_dice.count * (_dice.sides + 1) / 2.0 + _dice.modifier, 0.0)
+
+
 ## Rola contra a classe de armadura. Acertou se `is_success`.
 func roll(
 	roller: DiceRoller, id: String, armor_class: int, player := DiceRequest.NO_PLAYER

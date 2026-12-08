@@ -1,6 +1,5 @@
 class_name Weapons
-## Armas que combinam com o desenho de cada classe, e o golpe sem arma. As demais virão com o
-## inventário.
+## Armas que combinam com cada classe, e o golpe sem arma. As demais virão com o inventário.
 
 const SIMPLE := "simple"
 const MARTIAL := "martial"
@@ -10,14 +9,23 @@ const UNARMED := "unarmed"
 const UNARMED_DAMAGE := 1
 
 ## `dice` é o dano com uma das mãos, e `two_handed`, se existir, com as duas. Uma arma ágil, com
-## `is_finesse`, usa Força ou Destreza.
+## `is_finesse`, usa Força ou Destreza. `range` é a distância normal e a longa, em pés: de uma arma de
+## tiro, com `is_ranged`, ou de uma que também se arremessa.
 const TABLE: Dictionary[String, Dictionary] = {
 	"unarmed": {
 		"name": "Golpe desarmado", "category": UNARMED, "type": Damage.BLUDGEONING,
 	},
 	"dagger": {
 		"name": "Adaga", "category": SIMPLE, "dice": "1d4", "type": Damage.PIERCING,
-		"is_finesse": true,
+		"is_finesse": true, "range": [20, 60], "projectile": "dagger",
+	},
+	"handaxe": {
+		"name": "Machadinha", "category": SIMPLE, "dice": "1d6", "type": Damage.SLASHING,
+		"range": [20, 60], "projectile": "axe",
+	},
+	"javelin": {
+		"name": "Azagaia", "category": SIMPLE, "dice": "1d6", "type": Damage.PIERCING,
+		"range": [30, 120], "projectile": "javelin",
 	},
 	"mace": {"name": "Maça", "category": SIMPLE, "dice": "1d6", "type": Damage.BLUDGEONING},
 	"quarterstaff": {
@@ -26,11 +34,11 @@ const TABLE: Dictionary[String, Dictionary] = {
 	},
 	"light_crossbow": {
 		"name": "Besta leve", "category": SIMPLE, "dice": "1d8", "type": Damage.PIERCING,
-		"is_ranged": true,
+		"is_ranged": true, "range": [80, 320], "projectile": "bolt",
 	},
 	"shortbow": {
 		"name": "Arco curto", "category": SIMPLE, "dice": "1d6", "type": Damage.PIERCING,
-		"is_ranged": true,
+		"is_ranged": true, "range": [80, 320], "projectile": "arrow",
 	},
 	"longsword": {
 		"name": "Espada longa", "category": MARTIAL, "dice": "1d8", "type": Damage.SLASHING,

@@ -12,8 +12,10 @@ attribute_bonuses = Dictionary[String, int]({
 "dexterity": 2,
 "charisma": 1
 })
+size = "small"
 speed = 25
 saving_throw_advantages = Array[String](["fear"])
 is_lucky = true
+is_nimble = true
 sprite_row = 3
 height_reduction = 8
