@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings/settings_screen.gd" id="1_settings"]
+[ext_resource type="PackedScene" path="res://src/ui/common/village_background.tscn" id="2_background"]
+[ext_resource type="Script" path="res://src/ui/common/fullscreen_toggle.gd" id="3_fullscreen"]
+[ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="4_difficulty"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Background" parent="." instance=ExtResource("2_background")]
+modulate = Color(0.85, 0.82, 0.9, 1)
+layout_mode = 1
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Configurações"
+horizontal_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="Center/Content"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Content/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Options" type="VBoxContainer" parent="Center/Content/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="FullscreenToggle" type="Button" parent="Center/Content/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Tela cheia"
+script = ExtResource("3_fullscreen")
+
+[node name="DifficultyToggle" type="Button" parent="Center/Content/Panel/Margin/Options" node_paths=PackedStringArray("description_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Dificuldade"
+script = ExtResource("4_difficulty")
+description_label = NodePath("../DifficultyLabel")
+
+[node name="DifficultyLabel" type="Label" parent="Center/Content/Panel/Margin/Options"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NoteLabel" type="Label" parent="Center/Content/Panel/Margin/Options"]
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+text = "A dificuldade escolhida aqui vale para campanhas novas. Cada aventura salva guarda a sua, que muda na pausa."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="Center/Content/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Voltar"

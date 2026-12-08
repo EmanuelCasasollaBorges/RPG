@@ -6,7 +6,7 @@ const _SAFE_AREA := Rect2(48.0, 28.0, 1184.0, 664.0)
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	CampaignFixture.clear()
 
 
@@ -347,7 +347,7 @@ func test_pages_end_with_a_sentence() -> void:
 
 
 func test_demo_conversations_follow_the_story() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	var world := await open_adventure([InputDevice.KEYBOARD, 1])
 	var box := _get_box(world)
 	var story: Story = world.get_node("Story")

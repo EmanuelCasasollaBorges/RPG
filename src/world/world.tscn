@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://src/game_master/scripted_game_master.gd" id="10_master"]
 [ext_resource type="PackedScene" path="res://src/world/battle/encounter_keeper.tscn" id="11_encounters"]
 [ext_resource type="Script" path="res://src/world/map_magic.gd" id="12_magic"]
+[ext_resource type="Script" path="res://src/world/save_keeper.gd" id="13_saves"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -49,6 +50,9 @@ z_index = 1
 script = ExtResource("12_magic")
 
 [node name="EncounterKeeper" parent="." instance=ExtResource("11_encounters")]
+
+[node name="SaveKeeper" type="Node" parent="."]
+script = ExtResource("13_saves")
 
 [node name="AdventureUi" parent="." instance=ExtResource("7_ui")]
 

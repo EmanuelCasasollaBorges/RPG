@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/common/list_screen.tscn" id="1_list"]
+[ext_resource type="Script" path="res://src/ui/characters/characters_screen.gd" id="2_characters"]
+
+[node name="CharactersScreen" instance=ExtResource("1_list")]
+script = ExtResource("2_characters")

@@ -27,6 +27,8 @@ var _battle: Battle
 var _mode := Mode.WATCH
 ## Vaga de quem comanda agora, ou `null`.
 var _slot: PlayerSlot
+## Vaga do herói que age. Se o dono não veio, quem comanda é outro.
+var _player := -1
 ## Listas de opções abertas, da principal à atual, e a posição escolhida em cada uma.
 var _menus: Array[Array] = []
 var _indexes: Array[int] = []
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_menu_input.set_active(false)
 	_command_bar.option_hovered.connect(_on_option_hovered)
 	_command_bar.option_clicked.connect(_on_option_clicked)
-	PlayerRoster.slots_changed.connect(_refresh_hint)
+	PlayerRoster.slots_changed.connect(_on_slots_changed)
 	_announcement.hide()
 	hide()
 
@@ -155,7 +157,7 @@ func announce(text: String, duration := 1.1) -> void:
 
 ## Passa o comando ao jogador da vez. A resposta vem em `command_chosen`.
 func ask(combatant: Combatant) -> void:
-	_slot = PlayerRoster.get_slots()[combatant.player]
+	_obey(combatant.player)
 	_hero_panel.refresh(combatant)
 	_open_menus(Mode.MENU, BattleMenu.create(_battle))
 
@@ -163,9 +165,21 @@ func ask(combatant: Combatant) -> void:
 ## Pergunta a um jogador se ele quer reagir. A resposta vem em `reaction_answered`.
 func ask_reaction() -> void:
 	var combatant := _battle.find(_battle.reaction.combatant)
-	_slot = PlayerRoster.get_slots()[combatant.player]
+	_obey(combatant.player)
 	_hero_panel.show_fighter(combatant)
 	_open_menus(Mode.REACTION, BattleMenu.create_reaction(_battle))
+
+
+func _obey(player: int) -> void:
+	_player = player
+	_slot = PlayerRoster.get_commander(player)
+
+
+## O dono de um herói pode chegar no meio da vez dele.
+func _on_slots_changed() -> void:
+	if is_asking():
+		_obey(_player)
+		_refresh_hint()
 
 
 ## Verdadeiro enquanto espera um jogador.
@@ -379,6 +393,11 @@ func _refresh_hint() -> void:
 		hint += "   %s: detalhes" % InputDevice.get_button_name(
 			_slot.device_id, MenuInput.Command.JOURNAL
 		)
+	if _slot.index != _player:
+		hint = "%s joga por %s    %s" % [
+			_slot.sheet.character_name, _battle.get_current().name
+			if _mode != Mode.REACTION else _battle.find(_battle.reaction.combatant).name, hint
+		]
 	_command_bar.show_hint(hint)
 
 

@@ -183,6 +183,29 @@ func start_adventure(devices: Array[int]) -> World:
 	return current_screen() as World
 
 
+## Fecha a aventura, como quem sai do jogo, e continua a gravada por último. `devices` são os dos
+## jogadores que vieram, pela vaga do herói de cada um.
+func resume_adventure(devices: Dictionary[int, int]) -> World:
+	if current_screen() != null:
+		get_tree().unload_current_scene()
+		await wait_frames(1)
+	var adventure := SaveStore.load_latest()
+	if adventure == null:
+		check(false, "não há aventura gravada")
+		return null
+	NextAdventure.resume(adventure, NextAdventure.campaign_directory)
+	PlayerRoster.seat(adventure.create_sheets())
+	for player in devices:
+		PlayerRoster.claim(devices[player])
+		for _step in PlayerSlot.COLORS.size():
+			if PlayerRoster.find_by_device(devices[player]).index != player:
+				PlayerRoster.change_seat(devices[player], 1)
+	PlayerRoster.lock()
+	SceneRouter.go_to_world()
+	await wait_frames(3)
+	return current_screen() as World
+
+
 ## Espera a viagem em curso e passa as narrações que param o grupo, até ele ficar livre.
 func finish_narrations(world: World) -> void:
 	var ui: AdventureUi = world.get_node("AdventureUi")
@@ -200,7 +223,7 @@ func finish_narrations(world: World) -> void:
 ## Abre a aventura com a campanha de teste, antes alterada por `change`.
 func open_fixture(devices: Array[int], change := Callable()) -> World:
 	CampaignFixture.load_changed(change)
-	World.campaign_directory = CampaignFixture.DIRECTORY
+	NextAdventure.campaign_directory = CampaignFixture.DIRECTORY
 	return await open_adventure(devices)
 
 

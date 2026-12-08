@@ -16,7 +16,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	BattleStage.is_instant = false
 	BattleStage.is_automatic = false
-	World.campaign_directory = "res://campaigns/missing_villager"
+	NextAdventure.campaign_directory = "res://campaigns/missing_villager"
 	CampaignFixture.clear()
 
 

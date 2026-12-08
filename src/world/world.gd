@@ -10,9 +10,6 @@ const _ENTITY_SCENES: Dictionary[String, PackedScene] = {
 }
 const _OBJECT_SCENE := preload("res://src/world/entities/map_object.tscn")
 
-## Pasta da campanha que será jogada.
-static var campaign_directory := "res://campaigns/missing_villager"
-
 var _map: GameMap
 ## Por onde o grupo entrou no mapa.
 var _place: Dictionary = {}
@@ -37,6 +34,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _magic: MapMagic = $MapMagic
 @onready var _encounters: EncounterKeeper = $EncounterKeeper
 @onready var _ui: AdventureUi = $AdventureUi
+@onready var _saves: SaveKeeper = $SaveKeeper
 @onready var _fade: ScreenFade = $ScreenFade
 @onready var _pause_menu: PauseMenu = $PauseMenu
 
@@ -44,17 +42,36 @@ var _entities: Dictionary[int, MapEntity] = {}
 func _ready() -> void:
 	assert(PlayerRoster.is_everyone_ready(), "A aventura exige jogadores com personagem.")
 
+	var saved := NextAdventure.take_saved()
 	var loader := CampaignLoader.new()
-	var campaign := loader.load_from(campaign_directory)
-	if campaign == null:
-		push_error("Campanha recusada:\n%s" % "\n".join(loader.problems))
+	var campaign := loader.load_from(NextAdventure.campaign_directory)
+	var problems := loader.problems.duplicate()
+	if campaign != null and saved != null:
+		problems = SaveChecker.find_problems(saved, campaign)
+	if not problems.is_empty():
+		push_error("Aventura recusada:\n%s" % "\n".join(problems))
 		SceneRouter.go_to_main_menu()
 		return
 
 	_story.campaign = campaign
-	for slot in PlayerRoster.get_occupied_slots():
-		_story.heroes[slot.index] = slot.sheet.create_copy()
-	_story.difficulty = DifficultySetting.load_preference()
+	if saved == null:
+		for slot in PlayerRoster.get_occupied_slots():
+			_story.heroes[slot.index] = slot.sheet.create_copy()
+		_story.difficulty = DifficultySetting.load_preference()
+	else:
+		_story.resume(saved.state.story)
+		DifficultySetting.save_preference(_story.difficulty)
+	_connect_parts()
+	_is_travelling = true
+	_ui.is_on_hold = true
+	_update_freeze()
+	if saved == null:
+		_begin()
+	else:
+		_resume(saved)
+
+
+func _connect_parts() -> void:
 	_party.max_spread = _camera.get_max_spread()
 	_party.spawn(PlayerRoster.get_occupied_slots())
 	_group_exit.setup(_party)
@@ -75,13 +92,70 @@ func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
 	_master.setup(MasterDesk.new(_story))
 	GameEvents.published.connect(_master.observe)
+	_saves.setup(_story, _master, find_save_problem, _describe_party)
+	_saves.finished.connect(_ui.show_save_result)
+	_pause_menu.setup(_saves.find_problem, _saves.save, _saves.get_minutes_since)
 
-	_is_travelling = true
-	_ui.is_on_hold = true
-	_update_freeze()
-	_open_map(campaign.start)
-	GameEvents.publish(GameEvent.ADVENTURE_STARTED, {"campaign": campaign.id})
-	_arrive(campaign.start)
+
+func _begin() -> void:
+	var start: Dictionary = _story.campaign.start
+	_open_map(start)
+	GameEvents.publish(GameEvent.ADVENTURE_STARTED, {"campaign": _story.campaign.id})
+	_arrive(start)
+
+
+## Continua de onde o grupo estava. Se a campanha mudou depois do salvamento, o chão também pode ter
+## mudado, e o grupo volta à entrada por onde chegou.
+func _resume(saved: SavedAdventure) -> void:
+	var party: Dictionary = saved.state.party
+	_saves.resume(saved)
+	_open_map({"map": _story.current_map, "entry": party.entry})
+	for player in _story.heroes:
+		_dress(player)
+	if saved.campaign_version == _story.campaign.version:
+		_place_party(party.positions)
+	for entity: MapEntity in _entities.values():
+		if entity is MapRegion:
+			entity.is_quiet = true
+	_master.load_state(saved.state.master)
+	GameEvents.publish(GameEvent.ADVENTURE_RESUMED, {
+		"campaign": _story.campaign.id, "map": _story.current_map
+	})
+	await _fade.reveal()
+	for entity: MapEntity in _entities.values():
+		if entity is MapRegion:
+			entity.is_quiet = false
+	_take_control()
+
+
+## Explica por que não se pode gravar agora, ou retorna vazio. Só em repouso a partida inteira está na
+## história.
+func find_save_problem() -> String:
+	if _encounters.is_fighting or not _story.get_current_encounter().is_empty():
+		return "Não dá para salvar durante uma luta."
+	if _is_travelling or not _next_place.is_empty():
+		return "Não dá para salvar no meio de uma viagem."
+	if _is_casting:
+		return "Há uma magia em curso."
+	return _ui.find_save_problem()
+
+
+func _describe_party() -> Dictionary:
+	var positions := {}
+	for character in _party.get_characters():
+		var position := character.global_position.round()
+		positions[str(character.slot.index)] = {"x": int(position.x), "y": int(position.y)}
+	return {"entry": _place.entry, "positions": positions}
+
+
+func _place_party(saved: Dictionary) -> void:
+	var positions := _map.get_entry_positions(_place.entry)
+	for player: String in saved:
+		var position := Vector2(saved[player].x, saved[player].y)
+		if _map.get_bounds().has_point(position):
+			positions[int(player)] = position
+	_party.place(positions)
+	_camera.follow(_party, _map.get_bounds())
 
 
 ## Troca o mapa com a tela escura. Um pedido feito no meio de uma viagem é ignorado: vale o
@@ -106,8 +180,13 @@ func _travel(place: Dictionary) -> void:
 func _arrive(place: Dictionary) -> void:
 	GameEvents.publish(GameEvent.MAP_ENTERED, place)
 	await _fade.reveal()
+	_take_control()
+
+
+func _take_control() -> void:
 	_is_travelling = false
 	_ui.is_on_hold = false
+	_ui.offer_growth()
 	_update_freeze()
 	_refresh_entities()
 	_start_next()

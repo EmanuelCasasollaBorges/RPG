@@ -7,6 +7,9 @@ class_name InputDevice
 const NONE := -1
 const KEYBOARD := -2
 
+## Os testes desligam a leitura dos nomes, para não dependerem dos controles ligados no computador.
+static var reads_names := true
+
 
 static func get_display_name(device_id: int) -> String:
 	match device_id:
@@ -14,7 +17,7 @@ static func get_display_name(device_id: int) -> String:
 			return ""
 		KEYBOARD:
 			return "Teclado e mouse"
-	var joy_name := Input.get_joy_name(device_id)
+	var joy_name := _read_name(device_id)
 	return joy_name if not joy_name.is_empty() else "Controle %d" % (device_id + 1)
 
 
@@ -52,10 +55,14 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 	return ""
 
 
+static func _read_name(device_id: int) -> String:
+	return Input.get_joy_name(device_id) if reads_names else ""
+
+
 static func _is_playstation(device_id: int) -> bool:
 	if device_id == NONE:
 		return false
-	var joy_name := Input.get_joy_name(device_id).to_lower()
+	var joy_name := _read_name(device_id).to_lower()
 	for hint: String in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony"]:
 		if joy_name.contains(hint):
 			return true

@@ -23,16 +23,20 @@ func _process(delta: float) -> void:
 	_guard = maxf(_guard - delta, 0.0)
 
 
-## Só aparece quem tem um nível à espera.
+## Vagas com um nível à espera. As escolhas são permanentes: quem não veio as faz quando voltar.
+static func list_slots(story: Story) -> Array[PlayerSlot]:
+	return PlayerRoster.get_present_slots().filter(func(slot: PlayerSlot) -> bool:
+		return story.get_hero(slot.index).get_next_level() > 0
+	)
+
+
 func open(story: Story) -> void:
 	_guard = _GUARD_TIME
 	for panel in _panel_box.get_children():
 		_panel_box.remove_child(panel)
 		panel.queue_free()
 	_panels.clear()
-	var slots := PlayerRoster.get_occupied_slots().filter(func(slot: PlayerSlot) -> bool:
-		return story.get_hero(slot.index).get_next_level() > 0
-	)
+	var slots := list_slots(story)
 	var width := floorf((_AVAILABLE_WIDTH - _GAP * (slots.size() - 1)) / slots.size())
 	for slot: PlayerSlot in slots:
 		var panel := GrowthPanel.new()

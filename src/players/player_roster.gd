@@ -1,16 +1,19 @@
 extends Node
 ## Autoload `PlayerRoster`: associa dispositivos e personagens aos jogadores.
 ##
-## Na sala, a lista fica aberta: jogadores entram e saem. Depois dela, fica travada:
-## ninguém entra ou sai, e uma vaga cujo controle caiu espera outro controle.
+## Na sala, a lista fica aberta: jogadores entram e saem. Ao retomar uma aventura, as vagas já têm
+## heróis, e cada pessoa assume um. Depois, fica travada: ninguém sai, uma vaga cujo controle caiu
+## espera outro controle, e a de quem não veio pode ser assumida a qualquer momento.
 
 ## Emitido sempre que uma vaga muda de ocupação, de dispositivo ou de personagem.
 signal slots_changed
 
+enum _Mode { OPEN, SEATING, LOCKED }
+
 const MAX_PLAYERS := 4
 
 var _slots: Array[PlayerSlot] = []
-var _is_locked := false
+var _mode := _Mode.OPEN
 
 
 func _init() -> void:
@@ -23,23 +26,37 @@ func _ready() -> void:
 
 ## Esvazia todas as vagas e passa a aceitar jogadores.
 func reset() -> void:
-	_is_locked = false
+	_mode = _Mode.OPEN
 	_create_slots()
 	slots_changed.emit()
 
 
 ## Volta a aceitar jogadores, mantendo os atuais, que escolherão o personagem de novo.
 func open() -> void:
-	_is_locked = false
+	_mode = _Mode.OPEN
 	for slot in _slots:
 		slot.sheet = null
+		slot.is_absent = false
 		slot.is_occupied = slot.has_controller()
 	slots_changed.emit()
 
 
-## Fixa os jogadores atuais.
+## Põe nas vagas os heróis de uma aventura gravada, todos sem ninguém, para cada pessoa assumir o seu.
+func seat(sheets: Dictionary[int, CharacterSheet]) -> void:
+	_mode = _Mode.SEATING
+	_create_slots()
+	for player in sheets:
+		_slots[player].is_occupied = true
+		_slots[player].is_absent = true
+		_slots[player].sheet = sheets[player]
+	slots_changed.emit()
+
+
+## Fixa os jogadores atuais. Se ninguém ficou com o teclado, ele acompanha o primeiro que veio.
 func lock() -> void:
-	_is_locked = true
+	if _mode == _Mode.SEATING and find_by_device(InputDevice.KEYBOARD) == null:
+		_give_keyboard(get_present_slots()[0])
+	_mode = _Mode.LOCKED
 
 
 func get_slots() -> Array[PlayerSlot]:
@@ -48,6 +65,19 @@ func get_slots() -> Array[PlayerSlot]:
 
 func get_occupied_slots() -> Array[PlayerSlot]:
 	return _slots.filter(func(slot: PlayerSlot) -> bool: return slot.is_occupied)
+
+
+## Vagas de quem veio jogar, mesmo que o controle tenha caído.
+func get_present_slots() -> Array[PlayerSlot]:
+	return _slots.filter(
+		func(slot: PlayerSlot) -> bool: return slot.is_occupied and not slot.is_absent
+	)
+
+
+## Quem decide pelo herói da vaga: o dono ou, se ele não veio, o primeiro que veio.
+func get_commander(player: int) -> PlayerSlot:
+	var slot := _slots[player]
+	return get_present_slots()[0] if slot.is_absent else slot
 
 
 ## Verdadeiro se há jogadores e todos já escolheram um personagem.
@@ -104,15 +134,29 @@ func get_button_names(command: MenuInput.Command) -> String:
 func claim(device_id: int) -> bool:
 	if find_by_device(device_id) != null:
 		return false
-	var slot := _find_available_slot()
-	if device_id == InputDevice.KEYBOARD:
-		slot = _make_room_for_keyboard(slot)
+	var slot := _find_slot_for(device_id)
 	if slot == null:
 		return false
-	slot.is_occupied = true
-	slot.device_id = device_id
+	_occupy(slot, device_id)
 	slots_changed.emit()
 	return true
+
+
+## Passa quem está escolhendo para o próximo herói sem ninguém. Retorna `false` se não houver outro ou
+## se a aventura já continuou.
+func change_seat(device_id: int, step: int) -> bool:
+	var slot := find_by_device(device_id)
+	if _mode != _Mode.SEATING or slot == null:
+		return false
+	for distance in range(1, MAX_PLAYERS):
+		var other := _slots[posmod(slot.index + step * distance, MAX_PLAYERS)]
+		if other.is_absent:
+			slot.device_id = InputDevice.NONE
+			slot.is_absent = true
+			_occupy(other, device_id)
+			slots_changed.emit()
+			return true
+	return false
 
 
 ## Desfaz a associação do dispositivo. Com a lista travada, o jogador continua nela.
@@ -121,7 +165,8 @@ func release(device_id: int) -> void:
 	if slot == null:
 		return
 	slot.device_id = InputDevice.NONE
-	slot.is_occupied = _is_locked
+	slot.is_occupied = _mode != _Mode.OPEN
+	slot.is_absent = _mode == _Mode.SEATING
 	slots_changed.emit()
 
 
@@ -143,24 +188,45 @@ func is_sheet_taken(sheet: CharacterSheet, slot: PlayerSlot) -> bool:
 	)
 
 
-func _find_available_slot() -> PlayerSlot:
+func _occupy(slot: PlayerSlot, device_id: int) -> void:
+	slot.is_occupied = true
+	slot.is_absent = false
+	slot.device_id = device_id
+	if device_id == InputDevice.KEYBOARD:
+		_give_keyboard(slot)
+
+
+func _give_keyboard(owner_slot: PlayerSlot) -> void:
 	for slot in _slots:
-		var is_available := slot.is_missing_controller() if _is_locked else not slot.is_occupied
-		if is_available:
-			return slot
-	return null
+		slot.has_keyboard = slot == owner_slot
 
 
-## O teclado só serve à vaga 1. Na sala, se um controle estiver nela, ele passa para a
-## vaga livre. Retorna `null` se não for possível.
-func _make_room_for_keyboard(available: PlayerSlot) -> PlayerSlot:
-	if available == null or available.accepts_keyboard():
-		return available
-	if _is_locked:
+## Vaga que o dispositivo pode assumir, ou `null`. Depois que a aventura começa, quem perdeu o controle
+## vem antes de quem não veio, e o teclado só serve à vaga dele.
+func _find_slot_for(device_id: int) -> PlayerSlot:
+	var is_keyboard := device_id == InputDevice.KEYBOARD
+	var free := _slots.filter(func(slot: PlayerSlot) -> bool:
+		if _mode == _Mode.OPEN:
+			return not slot.is_occupied
+		if _mode == _Mode.LOCKED and is_keyboard and not slot.accepts_keyboard():
+			return false
+		return slot.is_missing_controller()
+	)
+	if free.is_empty():
 		return null
+	if _mode == _Mode.OPEN and is_keyboard:
+		return _make_room_for_keyboard(free[0])
+	for slot: PlayerSlot in free:
+		if not slot.is_absent:
+			return slot
+	return free[0]
+
+
+## Na sala, o teclado só serve à vaga 1. Se um controle estiver nela, ele passa para a vaga livre.
+func _make_room_for_keyboard(free: PlayerSlot) -> PlayerSlot:
 	var first := _slots[0]
-	available.is_occupied = true
-	available.device_id = first.device_id
+	if free != first:
+		_occupy(free, first.device_id)
 	return first
 
 

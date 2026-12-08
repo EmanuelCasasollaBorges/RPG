@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	CampaignFixture.clear()
 
 
@@ -414,7 +414,7 @@ func _open(devices: Array[int], quests: Dictionary) -> World:
 	if is_instance_valid(_story):
 		_story.free()
 	CampaignFixture.save(_create_files(quests, []))
-	World.campaign_directory = CampaignFixture.DIRECTORY
+	NextAdventure.campaign_directory = CampaignFixture.DIRECTORY
 	var world := await open_adventure(devices)
 	_story = world.get_node("Story")
 	_events.clear()

@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/inventory/loot_window.tscn" id="15_loot"]
 [ext_resource type="PackedScene" path="res://src/ui/magic/grimoire_window.tscn" id="16_grimoire"]
 [ext_resource type="PackedScene" path="res://src/ui/magic/growth_window.tscn" id="17_growth"]
+[ext_resource type="PackedScene" path="res://src/ui/saves/save_notice.tscn" id="18_save"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -42,6 +43,9 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="QuestNotice" parent="Notices" instance=ExtResource("8_notice")]
+visible = false
+
+[node name="SaveNotice" parent="." instance=ExtResource("18_save")]
 visible = false
 
 [node name="NarrationBanner" parent="." instance=ExtResource("10_banner")]

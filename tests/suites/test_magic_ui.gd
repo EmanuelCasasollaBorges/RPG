@@ -10,7 +10,7 @@ var _story: Story
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	GrowthWindow.is_automatic = true
 	CampaignFixture.clear()
 
@@ -275,7 +275,7 @@ func test_far_or_hidden_objects_are_out_of_reach() -> void:
 
 
 func test_carried_light_shows_on_the_map() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	GrowthWindow.is_automatic = true
 	party_classes = ["mage", "warrior"]
 	_world = await open_adventure([0, 1])

@@ -38,6 +38,7 @@ var _cast_on_object: Callable
 @onready var _tracker: QuestTracker = $QuestTracker
 @onready var _notices: Control = $Notices
 @onready var _notice: QuestNotice = $Notices/QuestNotice
+@onready var _save_notice: SaveNotice = $SaveNotice
 @onready var _banner: NarrationBanner = $NarrationBanner
 @onready var _dialogue_box: DialogueBox = $DialogueBox
 @onready var _reading_window: ReadingWindow = $ReadingWindow
@@ -61,7 +62,6 @@ func _ready() -> void:
 		window.pause_requested.connect(pause_requested.emit)
 	GameEvents.published.connect(_on_event_published)
 
-
 func setup(
 	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable
 ) -> void:
@@ -72,6 +72,7 @@ func setup(
 	_tracker.setup(story)
 	_notice.setup(story)
 	_banner.setup(story, party)
+	PlayerRoster.slots_changed.connect(offer_growth)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -107,6 +108,22 @@ func has_window() -> bool:
 	return _window != null
 
 
+## Explica por que a interface impede de gravar, ou retorna vazio.
+func find_save_problem() -> String:
+	if _is_dialogue_suspended or _window == _dialogue_box:
+		return "Terminem a conversa para salvar."
+	if _window == _check_window:
+		return "Terminem o teste para salvar."
+	if has_window() or not _waiting.is_empty():
+		return "Fechem a janela aberta para salvar."
+	return ""
+
+
+## Avisa que a aventura foi gravada ou, com `problem`, por que não foi.
+func show_save_result(problem: String) -> void:
+	_save_notice.announce(problem)
+
+
 ## Mostra quem falta chegar a uma saída. Ninguém, para esconder o aviso.
 func show_missing(missing: Array[PlayerSlot]) -> void:
 	_waiting_notice.show_missing(missing)
@@ -114,7 +131,7 @@ func show_missing(missing: Array[PlayerSlot]) -> void:
 
 func _on_event_published(event: GameEvent) -> void:
 	match event.type:
-		GameEvent.MAP_ENTERED:
+		GameEvent.MAP_ENTERED, GameEvent.ADVENTURE_RESUMED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
 		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED, \
 		GameEvent.GRIMOIRE_REQUESTED:
@@ -172,10 +189,10 @@ func _open(request: GameEvent) -> void:
 				_story, _get_slot(request.data.player), _list_objects, _cast_on_object
 			)
 		GameEvent.GROWTH_REQUESTED:
-			# O mesmo nível pode ter sido pedido por mais de uma recompensa.
 			if GrowthWindow.is_automatic:
 				_story.grow_alone()
-			if not _story.has_growth():
+			# O mesmo nível pode ter sido pedido por mais de uma recompensa.
+			if GrowthWindow.list_slots(_story).is_empty():
 				return
 			_window = _growth_window
 			_growth_window.open(_story)
@@ -231,11 +248,18 @@ func _open_dialogue(request: Dictionary) -> void:
 	_dialogue_box.open(runner, campaign.create_npc_sheet(request.npc), slot)
 
 
-## Vaga de quem provocou o pedido. Sem ninguém, a do primeiro jogador.
+## Vaga de quem responde ao pedido: a de quem o provocou ou, sem ninguém, a do primeiro jogador.
 func _get_slot(player: int) -> PlayerSlot:
-	if player < 0:
-		return PlayerRoster.get_occupied_slots()[0]
-	return PlayerRoster.get_slots()[player]
+	return PlayerRoster.get_present_slots()[0] if player < 0 else PlayerRoster.get_commander(player)
+
+
+## Abre a evolução se alguém presente tiver um nível à espera, como quem chegou depois dos outros.
+func offer_growth() -> void:
+	var is_asked := _window == _growth_window or _waiting.any(
+		func(event: GameEvent) -> bool: return event.type == GameEvent.GROWTH_REQUESTED
+	)
+	if not is_asked and not GrowthWindow.list_slots(_story).is_empty():
+		GameEvents.publish(GameEvent.GROWTH_REQUESTED)
 
 
 func _on_window_closed() -> void:

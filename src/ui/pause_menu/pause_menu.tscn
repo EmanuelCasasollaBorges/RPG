@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/pause_menu/pause_menu.gd" id="1_pause"]
 [ext_resource type="Script" path="res://src/ui/common/fullscreen_toggle.gd" id="2_fullscreen"]
 [ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="3_difficulty"]
+[ext_resource type="PackedScene" path="res://src/ui/common/confirm_box.tscn" id="4_confirm"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -38,7 +39,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="Options" type="VBoxContainer" parent="Center/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="ResumeButton" type="Button" parent="Center/Panel/Margin/Options"]
 unique_name_in_owner = true
@@ -46,6 +47,21 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Continuar"
+
+[node name="SaveButton" type="Button" parent="Center/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Salvar"
+
+[node name="SaveLabel" type="Label" parent="Center/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="FullscreenToggle" type="Button" parent="Center/Panel/Margin/Options"]
 custom_minimum_size = Vector2(0, 56)
@@ -75,7 +91,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "Menu principal"
+text = "Salvar e sair"
 
 [node name="Overlay" type="Control" parent="Center/Panel"]
 layout_mode = 2
@@ -100,3 +116,5 @@ theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 26
 text = "Pausa"
 horizontal_alignment = 1
+
+[node name="ConfirmBox" parent="." instance=ExtResource("4_confirm")]

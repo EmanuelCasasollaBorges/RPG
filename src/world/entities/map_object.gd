@@ -87,7 +87,8 @@ func _get_action() -> String:
 
 func _on_threshold_entered(body: Node2D) -> void:
 	var character := body as PlayerCharacter
-	if character != null and not character.is_frozen:
+	# Quem só acompanha o grupo não decide sair.
+	if character != null and not character.is_frozen and not character.slot.is_absent:
 		_use(character.slot)
 
 

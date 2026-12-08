@@ -24,7 +24,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	CampaignFixture.clear()
 
 

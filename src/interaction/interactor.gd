@@ -40,7 +40,7 @@ func _is_confirm_press(event: InputEvent) -> bool:
 
 
 func _update_target() -> void:
-	var nearest := _find_nearest() if is_active else null
+	var nearest := _find_nearest() if is_active and not slot.is_absent else null
 	if nearest == target:
 		return
 	if target != null:

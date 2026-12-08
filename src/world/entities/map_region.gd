@@ -2,6 +2,9 @@ class_name MapRegion
 extends MapEntity
 ## Área invisível do mapa. Avisa quando o grupo chega a ela.
 
+## Enquanto verdadeiro, quem aparece dentro da área já estava nela, e ninguém é avisado.
+var is_quiet := false
+
 var _definition: Dictionary
 var _map_id: String
 ## Quantos personagens estão dentro. Só a chegada do primeiro conta.
@@ -34,7 +37,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if _count == 1:
 		_last_player = character.slot.index
 		_is_waiting = character.is_in_battle
-		if not _is_waiting:
+		if not _is_waiting and not is_quiet:
 			_announce()
 
 

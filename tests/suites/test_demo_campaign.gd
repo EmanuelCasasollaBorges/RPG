@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	BattleStage.is_instant = false
 	BattleStage.is_automatic = false
 	GrowthWindow.is_automatic = true

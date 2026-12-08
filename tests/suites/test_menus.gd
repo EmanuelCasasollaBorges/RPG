@@ -49,7 +49,11 @@ func test_fullscreen_choice_is_saved() -> void:
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
 	check(not DisplaySettings.load_fullscreen_preference(), "desligada por padrão")
-	await press_key(KEY_DOWN)
+	# Depois de nova campanha, carregar e personagens.
+	await press_key(KEY_DOWN, 3)
+	await press_key(KEY_ENTER)
+	await wait_frames(3)
+	check(current_screen() is SettingsScreen, "o menu abre as configurações")
 	await press_key(KEY_ENTER)
 	check(DisplaySettings.load_fullscreen_preference(), "ligada pelo menu e gravada")
 	DisplaySettings.set_fullscreen(false)
@@ -60,7 +64,7 @@ func test_fullscreen_choice_is_saved() -> void:
 func test_credits_carry_the_licence_of_the_rules() -> void:
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
-	await press(0, JOY_BUTTON_DPAD_DOWN, 2)
+	await press(0, JOY_BUTTON_DPAD_DOWN, 4)
 	await press(0, JOY_BUTTON_A)
 	await wait_frames(3)
 	var credits := current_screen() as CreditsScreen
@@ -121,8 +125,8 @@ func test_pause_works_with_a_players_controller() -> void:
 func test_pause_returns_to_main_menu() -> void:
 	await open_adventure([0])
 	await press_key(KEY_ESCAPE)
-	# Depois de continuar, tela cheia e dificuldade.
-	await press_key(KEY_DOWN, 3)
+	# Depois de continuar, salvar, tela cheia e dificuldade.
+	await press_key(KEY_DOWN, 4)
 	await press_key(KEY_ENTER)
 	await wait_frames(3)
 	check(current_screen() is MainMenu, "menu principal aberto")

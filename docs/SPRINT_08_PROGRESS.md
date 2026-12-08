@@ -8,11 +8,11 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [SAVE_DES
 | Etapa | Situação |
 | --- | --- |
 | 08.0 Preparação | Pronta: 620 testes passam em `v0.6.0`, e os quatro arquivos de personagens foram conferidos |
-| 08.1 Salvamento completo | Em andamento |
-| 08.2 Segurança | |
-| 08.3 Automático e manual | |
-| 08.4 Menu de campanhas | |
-| 08.5 Reconexão | |
+| 08.1 Salvamento completo | Pronta: `SavedAdventure`, `SaveFormat`, `SaveStore`, com testes em `test_saves` |
+| 08.2 Segurança | Pronta: `SafeFile` com reserva e conferência, `SaveChecker` contra a campanha instalada |
+| 08.3 Automático e manual | Pronta: `SaveKeeper` no mundo e Salvar na pausa, com testes em `test_resume` |
+| 08.4 Menu de campanhas | Pronta: menu inicial, salvamentos, campanhas, personagens e configurações |
+| 08.5 Reconexão | Pronta: tela de reunião, heróis ausentes que seguem o grupo e voltam a qualquer hora |
 | 08.6 Descanso curto | |
 | 08.7 Descanso longo | |
 | 08.8 Acampamentos | |
@@ -24,4 +24,4 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [SAVE_DES
 
 ## Último ponto seguro
 
-A etiqueta `v0.6.0`.
+O registro do salvamento, da reconexão e dos menus, com 658 testes passando.

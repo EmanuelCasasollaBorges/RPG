@@ -1,6 +1,7 @@
 class_name ControllerNotice
 extends CanvasLayer
-## Aviso exibido enquanto algum jogador estiver sem controle.
+## Aviso exibido enquanto algum jogador estiver sem controle. Quem não veio não é cobrado, mas um
+## controle livre pode assumir o herói dele.
 
 @onready var _panel: PanelContainer = %Panel
 @onready var _label: Label = %Label
@@ -26,7 +27,7 @@ func _refresh() -> void:
 	var names := PackedStringArray()
 	var can_use_keyboard := false
 	for slot in PlayerRoster.get_slots():
-		if slot.is_missing_controller():
+		if slot.is_missing_controller() and not slot.is_absent:
 			names.append(_get_player_name(slot))
 			can_use_keyboard = can_use_keyboard or slot.accepts_keyboard()
 

@@ -4,17 +4,37 @@ extends CanvasLayer
 
 signal difficulty_changed(difficulty: String)
 
+## Explica por que não dá para salvar agora, ou retorna vazio.
+var _find_save_problem: Callable
+## Salva e retorna o que impediu, ou vazio.
+var _save: Callable
+## Minutos desde o último salvamento, ou -1.
+var _get_minutes: Callable
+
 @onready var _resume_button: Button = %ResumeButton
+@onready var _save_button: Button = %SaveButton
+@onready var _save_label: Label = %SaveLabel
+@onready var _main_menu_button: Button = %MainMenuButton
+@onready var _confirm_box: ConfirmBox = $ConfirmBox
 
 
 func _ready() -> void:
 	_resume_button.pressed.connect(close)
+	_save_button.pressed.connect(_on_save_pressed)
 	%DifficultyToggle.changed.connect(difficulty_changed.emit)
-	%MainMenuButton.pressed.connect(_go_to_main_menu)
+	_main_menu_button.pressed.connect(_leave)
 	hide()
 
 
+func setup(find_save_problem: Callable, save: Callable, get_minutes: Callable) -> void:
+	_find_save_problem = find_save_problem
+	_save = save
+	_get_minutes = get_minutes
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _confirm_box.visible:
+		return
 	if _is_toggle_press(event):
 		get_viewport().set_input_as_handled()
 		if visible:
@@ -28,6 +48,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	get_tree().paused = true
+	var problem: String = _find_save_problem.call()
+	_save_label.text = SaveTexts.get_last(_get_minutes.call()) if problem.is_empty() else problem
+	_main_menu_button.text = "Salvar e sair" if problem.is_empty() else "Sair sem salvar"
 	show()
 	_resume_button.grab_focus()
 
@@ -43,6 +66,17 @@ func _is_toggle_press(event: InputEvent) -> bool:
 	return Keyboard.is_key_press(event, [KEY_ESCAPE])
 
 
-func _go_to_main_menu() -> void:
+func _on_save_pressed() -> void:
+	var problem: String = _save.call()
+	_save_label.text = "Aventura salva." if problem.is_empty() else problem
+
+
+## Volta ao menu principal, com tudo gravado ou com a certeza de que podem perder o que não foi.
+func _leave() -> void:
+	var problem: String = _save.call()
+	if not problem.is_empty() and not await _confirm_box.ask(
+		"Sair sem salvar?", "%s\n%s" % [problem, SaveTexts.get_loss(_get_minutes.call())], "Sair"
+	):
+		return
 	close()
 	SceneRouter.go_to_main_menu()

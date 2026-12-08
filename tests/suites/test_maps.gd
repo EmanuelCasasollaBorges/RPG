@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	CampaignFixture.clear()
 
 
@@ -280,7 +280,7 @@ func test_nothing_opens_or_pauses_the_trip() -> void:
 
 
 func test_camera_fits_every_map() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	var world := await open_adventure([0, 1, 2, 3])
 	var story: Story = world.get_node("Story")
 	var camera: PartyCamera = world.get_node("PartyCamera")
@@ -311,7 +311,7 @@ func test_camera_fits_every_map() -> void:
 
 
 func test_characters_carry_light_only_in_the_dark() -> void:
-	World.campaign_directory = _DEMO_DIRECTORY
+	NextAdventure.campaign_directory = _DEMO_DIRECTORY
 	var world := await open_adventure([0, 1])
 	var story: Story = world.get_node("Story")
 	var places: Array[Array] = [

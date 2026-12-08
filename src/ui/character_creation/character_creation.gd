@@ -5,6 +5,9 @@ extends Control
 const _PANEL_SCENE := preload("res://src/ui/character_creation/creation_panel.tscn")
 const _MAX_PANEL_WIDTH := 720.0
 
+## Verdadeiro se é só para criar heróis, sem começar uma aventura.
+static var is_workshop := false
+
 ## Painel de cada jogador, pela posição da vaga.
 var _panels: Dictionary[int, CreationPanel] = {}
 
@@ -19,6 +22,8 @@ func _ready() -> void:
 	_create_panels()
 	_menu_input.command_issued.connect(_on_command_issued)
 	_start_button.pressed.connect(_start_adventure)
+	if is_workshop:
+		_start_button.text = "Voltar aos heróis"
 	PlayerRoster.slots_changed.connect(_refresh)
 	_update_typing()
 	_refresh()
@@ -57,11 +62,17 @@ func _on_leave_requested(panel: CreationPanel) -> void:
 		if not other.is_at_first_step():
 			panel.show_message("Os outros ainda estão aqui.")
 			return
-	SceneRouter.go_to_lobby()
+	if is_workshop:
+		SceneRouter.go_to_characters()
+	else:
+		SceneRouter.go_to_lobby()
 
 
 func _start_adventure() -> void:
-	SceneRouter.go_to_world()
+	if is_workshop:
+		SceneRouter.go_to_characters()
+	else:
+		SceneRouter.go_to_world()
 
 
 ## Enquanto o jogador 1 escreve o nome, as letras do teclado não são comandos.
@@ -75,7 +86,9 @@ func _refresh() -> void:
 		if slot.sheet == null:
 			waiting.append(slot.get_label())
 	_start_button.disabled = not PlayerRoster.is_everyone_ready()
-	if waiting.is_empty():
+	if waiting.is_empty() and is_workshop:
+		_status_label.text = "Herói salvo. Enter, A (Xbox) ou X (PlayStation) volta à lista"
+	elif waiting.is_empty():
 		_status_label.text = "Todos prontos! Aperte Enter, A (Xbox) ou X (PlayStation)"
 	else:
 		_status_label.text = "Escolhendo: %s" % ", ".join(waiting)

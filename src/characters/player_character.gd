@@ -2,6 +2,8 @@ class_name PlayerCharacter
 extends CharacterBody2D
 ## Presença de um jogador no mapa, movida conforme a sua vaga.
 
+const _ABSENT_ALPHA := 0.35
+
 ## Velocidade máxima, em pixels por segundo.
 @export var speed := 140.0
 
@@ -9,6 +11,8 @@ var slot: PlayerSlot
 ## Ajuste opcional do deslocamento, definido por quem criou o personagem.
 ## Recebe `(personagem, deslocamento)` e retorna o deslocamento permitido.
 var motion_limiter: Callable
+## Conduz o personagem enquanto o jogador dele não vem. Recebe `(personagem, tempo)` e retorna a direção.
+var guide: Callable
 ## Parado por uma janela aberta, por exemplo: não anda nem interage.
 var is_frozen := false:
 	set(value):
@@ -37,20 +41,35 @@ func _ready() -> void:
 	_name_label.modulate = slot.get_color()
 	interactor.slot = slot
 	interactor.target_used.connect(_face_target)
+	PlayerRoster.slots_changed.connect(_refresh_ring)
+	_refresh_ring()
 
 
 func _physics_process(delta: float) -> void:
-	var direction := Vector2.ZERO if is_frozen else slot.get_move_vector()
+	var direction := _get_direction(delta)
 	visual.face_toward(direction)
-	visual.pace = direction.length()
+	visual.pace = minf(direction.length(), 1.0)
 	if direction != Vector2.ZERO:
 		interactor.direction = direction.normalized()
 
 	var motion := direction * speed * delta
-	if motion_limiter.is_valid():
+	if motion_limiter.is_valid() and not slot.is_absent:
 		motion = motion_limiter.call(self, motion)
 	velocity = motion / delta
 	move_and_slide()
+
+
+func _get_direction(delta: float) -> Vector2:
+	if is_frozen:
+		return Vector2.ZERO
+	if slot.is_absent:
+		return guide.call(self, delta) if guide.is_valid() else Vector2.ZERO
+	return slot.get_move_vector()
+
+
+## O anel mais apagado mostra quem só acompanha o grupo.
+func _refresh_ring() -> void:
+	_ring.modulate.a = _ABSENT_ALPHA if slot.is_absent else 1.0
 
 
 func _face_target() -> void:
