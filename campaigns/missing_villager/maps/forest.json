@@ -58,6 +58,46 @@
       ],
       "check": "mushroom_spores"
     },
+    {"kind": "region", "spot": "rat_nest", "id": "rat_feast", "radius": 84},
+    {
+      "kind": "clue",
+      "look": "basket",
+      "id": "apple_basket",
+      "name": "Cesta tombada",
+      "action": "Atirar uma maçã para longe",
+      "spot": "apple_basket",
+      "if": [{"not": {"encounter": "basket_rats", "is": "over"}}],
+      "pages": ["Alguém largou a cesta às pressas. As maçãs rolaram pela trilha, e ratos enormes as seguem, de nariz no chão."],
+      "check": "distract_rats"
+    },
+    {
+      "kind": "npc",
+      "spot": "toll_lookout",
+      "npc": "vado",
+      "if": [{"not": {"encounter": "toll_gang", "is": "over"}}]
+    },
+    {
+      "kind": "clue",
+      "look": "lumber",
+      "id": "toll_logs",
+      "name": "Pilha de toras",
+      "action": "Examinar a pilha de toras",
+      "spot": "toll_logs",
+      "pages": ["Toras roubadas da serraria, mal empilhadas. Um empurrão, e descem todas de uma vez."]
+    },
+    {
+      "kind": "chest",
+      "id": "toll_chest",
+      "name": "Baú do pedágio",
+      "spot": "toll_stash",
+      "locked": {
+        "if": [{"not": {"encounter": "toll_gang", "is": "over"}}],
+        "text": "Ruga pigarreia. É um som parecido com o de um machado saindo do tronco."
+      },
+      "pages": ["Moedas de muitos bolsos, um pente de prata e um saco de botões que Lino vai querer ver."],
+      "empty_text": "Só sobrou uma tabuleta: \"Não aceitamos galinhas\".",
+      "loot": {"gold": 40, "items": [{"id": "silver_comb", "name": "Pente de prata"}]}
+    },
     {"kind": "region", "spot": "crossroads", "id": "forest_crossroads", "radius": 110},
     {"kind": "region", "spot": "camp_fire", "id": "camp", "radius": 140},
     {
@@ -66,7 +106,20 @@
       "name": "Fogueira do acampamento",
       "spot": "camp_fire",
       "pages": ["O fogo pega depressa. A lenha já estava arrumada, como Bento ensina."],
-      "rest_text": "O calor é bom, mas Téo ainda espera."
+      "rest_text": "O calor é bom, mas Téo ainda espera.",
+      "rest": "short"
+    },
+    {"kind": "region", "spot": "wolf_watch", "id": "wolf_watch", "radius": 96},
+    {
+      "kind": "clue",
+      "look": "charcoal",
+      "id": "wolf_signs",
+      "name": "Rastro de lobos",
+      "action": "Aproximar-se devagar dos lobos",
+      "spot": "camp_edge",
+      "if": [{"not": {"encounter": "camp_wolves", "is": "over"}}],
+      "pages": ["Os lobos estão deitados ao lado dos papéis de Téo, como quem guarda um lugar. Nenhum rosna. Ainda."],
+      "check": "calm_wolves"
     },
     {
       "kind": "clue",

@@ -37,9 +37,10 @@ func refresh(combatant: Combatant, is_instant := false) -> void:
 	_points_label.text = "%d/%d" % [vitality.hit_points, vitality.max_hit_points]
 	if vitality.temporary_hit_points > 0:
 		_points_label.text += " +%d" % vitality.temporary_hit_points
-	_action.modulate = _get_color(combatant.has_action or combatant.attacks_left > 0)
-	_bonus.modulate = _get_color(combatant.has_bonus_action)
-	_reaction.modulate = _get_color(combatant.has_reaction)
+	var is_able := combatant.is_able()
+	_action.modulate = _get_color(is_able and (combatant.has_action or combatant.attacks_left > 0))
+	_bonus.modulate = _get_color(is_able and combatant.has_bonus_action)
+	_reaction.modulate = _get_color(is_able and combatant.has_reaction)
 
 
 func _get_color(is_available: bool) -> Color:

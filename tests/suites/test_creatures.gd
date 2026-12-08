@@ -80,6 +80,23 @@ func test_art_has_every_frame() -> void:
 		check(not shoots or not creature.art.shoot.is_empty() or id == "orc", "%s: tiro" % id)
 
 
+## As camadas de um herói são irmãs, de trás para a frente. Soltas na folha, sem um pai em comum, o
+## cabelo já saiu atrás da cabeça.
+func test_hero_layers_are_drawn_in_order() -> void:
+	var layers := CharacterLayers.new("res://assets/characters", 11)
+	add_child(layers)
+	var root := layers.get_child(0)
+	check(layers.get_child_count() == 1 and root is Node2D, "um pai em comum")
+	var order: Array = []
+	for layer: String in ["outfit_back", "body", "head", "beard", "hair", "outfit_front"]:
+		check(layers._sprites[layer].get_parent() == root, "%s" % layer)
+		order.append(layers._sprites[layer].get_index())
+	var sorted := order.duplicate()
+	sorted.sort()
+	check(order == sorted, "de trás para a frente: %s" % [order])
+	layers.free()
+
+
 func test_bad_data_is_refused() -> void:
 	var good: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(CreatureCatalog.DIRECTORY.path_join("wolf.json"))

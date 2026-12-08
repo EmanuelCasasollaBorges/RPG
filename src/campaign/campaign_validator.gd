@@ -36,6 +36,8 @@ var _acted_checks: Dictionary[String, bool] = {}
 var _effect_checks: Dictionary[String, bool] = {}
 ## Encontros que algum efeito começa ou evita.
 var _started_encounters: Dictionary[String, bool] = {}
+## Descansos que a campanha permite, pelo identificador.
+var _rests: Dictionary[String, bool] = {}
 ## Caminhos dos nós de cada cenário já consultado.
 var _scene_nodes: Dictionary[String, Dictionary] = {}
 
@@ -119,6 +121,8 @@ func _collect_effect(effect: Dictionary) -> void:
 		_effect_checks[effect.check] = true
 	elif effect.has("start_encounter"):
 		_started_encounters[effect.start_encounter] = true
+	elif effect.has("rest"):
+		_rests[effect.id] = true
 
 
 func _collect_items(reward: Dictionary) -> void:
@@ -136,6 +140,8 @@ func _collect_objects(map_id: String) -> void:
 		if entity.kind == "region":
 			continue
 		_acted_checks[entity.check] = true
+		if not entity.get("rest", "").is_empty():
+			_rests[entity.id] = true
 		if entity.locked != null:
 			_acted_checks[entity.locked.check] = true
 
@@ -411,6 +417,8 @@ func _check_encounter(encounter: Dictionary, path: String) -> void:
 			_report(path, "não existe a criatura '%s'" % enemy.creature)
 		if not enemy.spot.is_empty():
 			_check_spot(encounter.map, enemy.spot, path)
+		if not enemy.npc.is_empty():
+			_check_fighting_npc(encounter, enemy, path)
 	if encounter.goal != null and encounter.goal.has("defeat") and encounter.goal.defeat not in groups:
 		_report(path, "nenhum inimigo é do grupo '%s'" % encounter.goal.defeat)
 	for object: Dictionary in encounter.objects:
@@ -420,6 +428,18 @@ func _check_encounter(encounter: Dictionary, path: String) -> void:
 		if not entities.any(func(entity: Dictionary) -> bool: return entity.get("id") == object.object):
 			_report(path, "o objeto '%s' não está no mapa da luta" % object.object)
 	_check_enemy_count(encounter, path)
+
+
+## Uma pessoa só: precisa estar no mapa da luta, e nunca em dobro.
+func _check_fighting_npc(encounter: Dictionary, enemy: Dictionary, path: String) -> void:
+	if not _check_reference("npcs", enemy.npc, path):
+		return
+	var entities: Array = _definition.maps.get(encounter.map, {}).get("entities", [])
+	if not entities.any(func(entity: Dictionary) -> bool: return entity.get("npc") == enemy.npc):
+		_report(path, "'%s' não está no mapa da luta" % enemy.npc)
+	for amounts: Variant in [enemy.count, enemy.story, enemy.challenge]:
+		if amounts != null and amounts.max() > 1:
+			_report(path, "'%s' é uma pessoa só: no máximo 1 em cada quantidade" % enemy.npc)
 
 
 ## Em todo tamanho de grupo e dificuldade, alguém precisa estar lá desde o começo, sem passar do
@@ -479,6 +499,9 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 		_check_skill(condition.passive, path)
 	elif condition.has("check"):
 		_check_reference("checks", condition.check, path)
+	elif condition.has("rested"):
+		if not _rests.has(condition.rested):
+			_report(path, "nada permite o descanso '%s'" % condition.rested)
 	elif condition.has("encounter"):
 		_check_reference("encounters", condition.encounter, path)
 	elif condition.has("any"):

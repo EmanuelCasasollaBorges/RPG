@@ -63,6 +63,7 @@ func test_one_player_keeps_the_heart() -> void:
 	_check_all_checks(CheckLog.FAILED, [
 		"read_tracks", "convince_ivo", "notice_glade", "falling_stones"
 	])
+	_check_encounters({"basket_rats": "won", "camp_wolves": "won", "hall_watch": "won"})
 
 
 ## Dois jogadores que aceitam tudo, mas deixam o chá para depois.
@@ -79,9 +80,10 @@ func test_two_players_take_the_heart() -> void:
 	await _go_home_and_finish("take")
 	check(_story.get_quest_state("marta_tea") == QuestLog.FAILED, "o chá não chegou a tempo")
 	check(_story.get_quest_state("lino_crate") == QuestLog.ACTIVE, "a encomenda ainda espera")
+	_check_encounters({"basket_rats": "won", "camp_wolves": "won", "hall_watch": "won"})
 
 
-## Três jogadores que fazem tudo, passam em tudo e têm uma terceira saída.
+## Três jogadores que fazem tudo, passam em tudo, não lutam com ninguém e têm uma terceira saída.
 func test_three_players_do_everything() -> void:
 	await _start([0, 1, 2], _ALWAYS_PASS)
 	await _use("gate_tracks")
@@ -92,15 +94,26 @@ func test_three_players_do_everything() -> void:
 	await _leave()
 	await _solve_disappearance()
 	await _accept_side_quests()
+	await _talk("ivo", ["Mais alguma coisa", "Deixe com a gente."])
+	check(_story.get_quest_state("forest_toll") == QuestLog.ACTIVE, "o pedágio, para quem quiser")
 	await _visit("forest")
+	await _use("apple_basket")
+	await _talk("vado", ["Quanto isso rende"])
+	check(_heard("padaria"), "Vado muda de ramo")
+	check(_find_entity("vado") == null, "e vai embora")
+	await _use("toll_chest")
+	check(_story.has_received("silver_comb"), "o baú fica para o grupo")
 	await _use("old_signpost")
 	await _use("lost_crate")
 	await _use("moon_mushrooms")
 	await _use("wolf_grave")
 	check(_story.is_objective_done("charcoal_trail", "find_glade"), "clareira encontrada")
 	await _use("camp_fire")
+	await _use("wolf_signs")
+	check(_story.has_told("camp_free"), "os lobos mostram o caminho")
 	await _follow_trail()
 	await _visit("cave")
+	await _use("fallen_watcher")
 	await _use("keeper_book")
 	await _use("teo_bag")
 	await _use("alcove_chest")
@@ -111,6 +124,8 @@ func test_three_players_do_everything() -> void:
 	check(_heard("Vocês não são lobos!"), "Téo recebe o grupo sem susto")
 	await _leave()
 	await _leave()
+	await _talk("ivo")
+	check(_story.get_quest_state("forest_toll") == QuestLog.COMPLETED, "Ivo paga o combinado")
 	await _visit("house")
 	await _talk("marta")
 	check(_story.get_quest_state("marta_tea") == QuestLog.COMPLETED, "o chá chegou a tempo")
@@ -126,8 +141,15 @@ func test_three_players_do_everything() -> void:
 			check(_story.is_objective_done(quest_id, objective.id), "%s feito" % objective.id)
 	_check_all_checks(CheckLog.PASSED, [
 		"read_tracks", "convince_ivo", "notice_glade", "mushroom_spores", "force_alcove",
-		"falling_stones", "read_inscription",
+		"falling_stones", "read_inscription", "distract_rats", "reason_toll", "calm_wolves",
+		"dismiss_watch",
 	])
+	_check_encounters({
+		"basket_rats": "avoided", "toll_gang": "avoided", "camp_wolves": "avoided",
+		"hall_watch": "avoided",
+	})
+	check(_fights.is_empty(), "sem nenhuma luta")
+	check(_get_experience() == _count_possible_experience(), "e com toda a experiência")
 
 
 ## Quatro jogadores que tentam tudo e falham em tudo. Ainda assim, há saída, e até recompensa.
@@ -150,20 +172,67 @@ func test_four_players_fail_every_check() -> void:
 	await _solve_disappearance()
 	await _accept_side_quests()
 	await _visit("forest")
+	await _use("apple_basket")
 	await _use("moon_mushrooms")
+	await _talk("vado", ["A guarda da vila"])
+	check(_heard("não leram a tabuleta"), "Vado chama Ruga")
+	check(_story.is_encounter("toll_gang", "won"), "e o pedágio acaba à força")
+	check(_find_entity("vado") == null, "sem Vado no mapa")
+	await _use("camp_fire")
+	await _use("wolf_signs")
+	await _use("camp_fire")
+	check(_story.is_met([{"rested": "camp_fire", "is": true}]), "o grupo se recupera junto ao fogo")
 	await _follow_trail()
 	await _visit("cave")
+	await _use("fallen_watcher")
 	await _use("alcove_chest")
 	check(_story.get_object_state("alcove_chest") == "open", "o baú abre, mas quebra")
 	check(not _story.has_received("wolf_medal"), "e a medalha se perde")
-	check(_get_gold() == 10, "sobra um pouco de ouro: %d" % _get_gold())
+	check(_story.get_rewards()[-1].gold == 10, "sobra um pouco de ouro: %d" % _story.get_rewards()[-1].gold)
 	await _open_grate()
 	for _time in 5:
 		await _use("wolf_inscription")
 	check(not _story.has_flag("knows_pact"), "ninguém entende a inscrição")
 	await _free_teo(["Devolva o coração à pedra."])
 	await _go_home_and_finish("keep")
-	_check_all_checks(CheckLog.FAILED, _story.campaign.checks.keys())
+	# Com Vado, ou se assusta ou se negocia: a primeira tentativa já decide.
+	var tried := _story.campaign.checks.keys()
+	tried.erase("reason_toll")
+	_check_all_checks(CheckLog.FAILED, tried)
+	_check_encounters({
+		"basket_rats": "won", "toll_gang": "won", "camp_wolves": "won", "hall_watch": "won"
+	})
+
+
+## Quem está ferido dorme na taverna, uma noite em cada parte da história.
+func test_tired_party_sleeps_at_the_tavern() -> void:
+	await _start([0, 1], _ALWAYS_PASS)
+	await _solve_disappearance()
+	for player in 2:
+		hurt(_story.get_hero(player).vitality, 1)
+	await _visit("tavern")
+	await _talk("rosa", ["Queremos camas"])
+	for player in 2:
+		var vitality := _story.get_hero(player).vitality
+		check(vitality.hit_points == vitality.max_hit_points, "acordam inteiros")
+	await _talk("rosa", ["Fica para a volta."])
+	await _leave()
+	hurt(_story.get_hero(0).vitality, 1)
+	await _visit("tavern")
+	await _talk("rosa", ["Cante para nós."])
+	check(_story.get_hero(0).vitality.hit_points == 1, "a segunda noite é só no capítulo 3")
+
+
+## Vencido o pedágio antes do pedido, Ivo já sabe e paga na primeira conversa.
+func test_toll_can_be_solved_before_it_is_asked() -> void:
+	await _start([0, 1], _ALWAYS_PASS)
+	await _solve_disappearance()
+	await _visit("forest")
+	await _talk("vado", ["A guarda da vila"])
+	await _leave()
+	await _talk("ivo")
+	check(_heard("Foram vocês?"), "Ivo ouviu falar")
+	check(_story.get_quest_state("forest_toll") == QuestLog.COMPLETED, "missão concluída na hora")
 
 
 ## Um ladino abre o baú antes de falar com Ivo. A história muda, mas continua.
@@ -365,10 +434,33 @@ func _heard(text: String) -> bool:
 	return _last_talk.any(func(line: String) -> bool: return text in line)
 
 
-func _get_gold() -> int:
+## Confere como acabou cada encontro citado, e que os outros nem aconteceram. As lutas perdidas
+## foram repetidas, então a última de cada encontro é uma vitória.
+func _check_encounters(outcomes: Dictionary) -> void:
+	for encounter_id: String in _story.campaign.encounters:
+		var expected: String = outcomes.get(encounter_id, "pending")
+		check(_story.is_encounter(encounter_id, expected), "%s: %s" % [encounter_id, expected])
+		var fights := _fights.filter(
+			func(fight: Dictionary) -> bool: return fight.encounter == encounter_id
+		)
+		var has_won: bool = not fights.is_empty() and fights[-1].outcome == Battle.VICTORY
+		check(has_won == (expected == "won"), "%s: %d lutas" % [encounter_id, fights.size()])
+
+
+func _get_experience() -> int:
 	return _story.get_rewards().reduce(
-		func(sum: int, reward: Dictionary) -> int: return sum + reward.gold, 0
+		func(sum: int, reward: Dictionary) -> int: return sum + reward.experience, 0
 	)
+
+
+## Toda a experiência das missões e dos encontros, para este grupo.
+func _count_possible_experience() -> int:
+	var total := 0
+	for quest_id in _story.campaign.get_quest_ids():
+		total += _story.campaign.find_quest(quest_id).reward.experience
+	for encounter_id: String in _story.campaign.encounters:
+		total += _story.get_encounter_reward(encounter_id).experience
+	return total
 
 
 func _go_home_and_finish(decision: String) -> void:

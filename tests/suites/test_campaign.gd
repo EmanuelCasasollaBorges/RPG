@@ -17,14 +17,14 @@ func test_demo_campaign_loads() -> void:
 	if campaign == null:
 		return
 	check(campaign.id == "missing_villager" and campaign.name == "O sumiço de Téo", "nome")
-	check(not campaign.description.is_empty() and campaign.version == "0.3.0", "descrição e versão")
+	check(not campaign.description.is_empty() and campaign.version == "0.4.0", "descrição e versão")
 	check(campaign.chapters[0].quests == ["missing_teo"], "missões do capítulo")
-	check(campaign.chapters.size() == 3 and campaign.get_quest_ids().size() == 5, "três capítulos")
+	check(campaign.chapters.size() == 3 and campaign.get_quest_ids().size() == 6, "três capítulos")
 	check(campaign.maps.village.entities.size() == 11, "objetos do mapa")
 	check(campaign.npcs.ivo.name == "Guarda Ivo", "NPC")
 	check(campaign.find_dialogue("helena").find_node("waiting").options.size() == 3, "diálogo")
 	check(campaign.find_quest("missing_teo").find_objective("read_notice").optional, "missão")
-	check(campaign.encounters.bridge_wolves.enemies[0].creature == "wolf", "encontro")
+	check(campaign.encounters.camp_wolves.enemies[0].creature == "wolf", "encontro")
 	check(campaign.narrations.opening.wait, "narração")
 
 

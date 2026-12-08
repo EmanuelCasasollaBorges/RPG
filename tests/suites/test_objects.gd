@@ -130,6 +130,29 @@ func test_campfire_prepares_the_rest() -> void:
 	check(_events[-1].data == {"object": "fire", "player": 2}, "dados: %s" % [_events[-1].data])
 
 
+## Só o fogo que a campanha marcou descansa, uma vez, e só quando alguém precisa.
+func test_campfire_can_allow_one_rest() -> void:
+	_begin([{
+		"kind": "campfire", "spot": "plaza_corner", "id": "fire", "name": "Fogueira",
+		"state": "lit", "rest": "short",
+	}])
+	_story.heroes[0] = create_sheet_as("warrior", "human", {})
+	_story.dice.source = LoadedDice.new([6])
+	var vitality := _story.get_hero(0).vitality
+	_story.use_object("fire", 0, null)
+	check(_events[-1].type == GameEvent.HEROES_RESTED and _events[-1].data.healed.is_empty(), "inteiro")
+	check(not _story.is_met([{"rested": "fire", "is": true}]), "então o descanso fica para depois")
+	hurt(vitality, 1)
+	_story.use_object("fire", 0, null)
+	check(vitality.hit_points == 6, "um dado de vida: %d" % vitality.hit_points)
+	check(_events[-1].data.healed[0].amount == 5, "conta quanto")
+	check(_story.is_met([{"rested": "fire", "is": true}]), "e a história sabe")
+	hurt(vitality, 1)
+	_story.get_hero(0).spent_hit_dice = 0
+	_story.use_object("fire", 0, null)
+	check(vitality.hit_points == 1, "uma vez só")
+
+
 func test_object_conditions_and_initial_state() -> void:
 	var open_box := _BOX.duplicate()
 	open_box.state = "open"

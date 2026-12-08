@@ -15,10 +15,10 @@ const DESCRIPTIONS: Dictionary[String, String] = {
 	CHALLENGE: "Mais inimigos, que se juntam contra o mesmo herói.",
 }
 
-## Na História, os inimigos fogem ao menos quando restar esta parte deles.
+## Na História, os inimigos fogem ao menos quando restar esta parte da força deles.
 const _STORY_FLEE_AT := 0.5
 
 
-## Parte dos inimigos que, ao restar, foge. `planned` é a que a campanha definiu.
+## Parte da força dos inimigos que, ao restar, põe todos em fuga. `planned` é a que a campanha definiu.
 static func get_flee_at(difficulty: String, planned: float) -> float:
 	return maxf(planned, _STORY_FLEE_AT) if difficulty == STORY else planned

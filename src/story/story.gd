@@ -35,6 +35,8 @@ var _told: Dictionary[String, bool] = {}
 var _regions: Dictionary[String, bool] = {}
 ## Como acabou cada encontro que já aconteceu, entre os `CampaignSchema.ENCOUNTER_OUTCOMES`.
 var _encounters: Dictionary[String, String] = {}
+## Lugares e momentos em que o grupo já descansou.
+var _rests: Dictionary[String, bool] = {}
 ## Encontro pedido e ainda não resolvido, ou vazio. Só há um de cada vez.
 var _current_encounter := ""
 ## Estado de cada personagem do grupo, criado quando alguém precisa dele.
@@ -228,6 +230,7 @@ func save() -> Dictionary:
 		"told": _told.duplicate(),
 		"regions": _regions.duplicate(),
 		"encounters": _encounters.duplicate(),
+		"rests": _rests.duplicate(),
 		"checks": _checks.to_dict(),
 		"heroes": saved_heroes,
 	}
@@ -249,6 +252,7 @@ func restore(saved: Dictionary) -> void:
 	_told.assign(saved.told)
 	_regions.assign(saved.regions)
 	_encounters.assign(saved.encounters)
+	_rests.assign(saved.rests)
 	_checks.load_dict(saved.checks)
 	for player: String in saved.heroes:
 		get_hero(int(player)).load_dict(saved.heroes[player])
@@ -405,6 +409,8 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 	GameEvents.publish(GameEvent.OBJECT_USED, use)
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
+		if not object.rest.is_empty():
+			_rest(object.rest, object_id)
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
 	if not object.check.is_empty():
 		request_check(object.check, player, object_id)
@@ -439,6 +445,8 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return get_object_state(condition.object) == condition["is"]
 	if condition.has("check"):
 		return get_check_state(condition.check) == condition["is"]
+	if condition.has("rested"):
+		return _rests.has(condition.rested) == condition["is"]
 	if condition.has("encounter"):
 		return is_encounter(condition.encounter, condition["is"])
 	if condition.has("passive"):
@@ -511,6 +519,29 @@ func _apply_effect(effect: Dictionary) -> void:
 		request_encounter(effect.start_encounter)
 	elif effect.has("avoid_encounter"):
 		_avoid_encounter(campaign.encounters[effect.avoid_encounter])
+	elif effect.has("rest"):
+		_rest(effect.rest, effect.id)
+
+
+## O grupo descansa, se ainda não tiver descansado aqui. Nada se recupera sem a campanha autorizar, e
+## um descanso de que ninguém precisa fica para depois.
+func _rest(kind: String, source: String) -> void:
+	if _rests.has(source):
+		return
+	var healed: Array = []
+	for player in heroes:
+		var hero := get_hero(player)
+		if not hero.needs_rest(kind):
+			continue
+		_rests[source] = true
+		healed.append({
+			"name": hero.sheet.character_name, "player": player,
+			"amount": (
+				hero.take_long_rest() if kind == Hero.LONG_REST
+				else hero.take_short_rest(dice, "rest/%s" % source, player)
+			),
+		})
+	GameEvents.publish(GameEvent.HEROES_RESTED, {"kind": kind, "source": source, "healed": healed})
 
 
 func _avoid_encounter(encounter: Dictionary) -> void:

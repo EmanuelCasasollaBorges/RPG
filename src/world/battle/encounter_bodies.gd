@@ -15,11 +15,13 @@ var enemies: Array[Dictionary] = []
 var bodies: Array[CreatureBody] = []
 
 var _party: Party
+var _is_dark := false
 var _watch_time := 0.0
 
 
 func setup(encounter: Dictionary, story: Story, map: GameMap, party: Party) -> void:
 	_party = party
+	_is_dark = map.is_dark()
 	for enemy in EncounterPlan.list_enemies(encounter, story.heroes.size(), story.difficulty):
 		if enemy.round == 1:
 			enemies.append(enemy)
@@ -37,8 +39,12 @@ func setup(encounter: Dictionary, story: Story, map: GameMap, party: Party) -> v
 		var cell := BattleGround.find_place(grid, spot + _FORMATION[number], size)
 		var body := CreatureBody.new(creature)
 		body.position = BattleGround.to_position(cell, size)
+		# Quem é também um NPC aparece como ele até a luta começar.
+		body.visible = enemy.npc.is_empty()
 		bodies.append(body)
 		add_child(body)
+		if _is_dark:
+			body.add_gleam()
 	y_sort_enabled = true
 
 
@@ -63,12 +69,30 @@ func appear() -> void:
 		body.appear()
 
 
+## A luta vai começar: os inimigos param de só olhar.
+func begin() -> void:
+	set_process(false)
+	for body in bodies:
+		body.show()
+
+
+## NPCs que lutam neste encontro.
+func list_npcs() -> Array[String]:
+	var npcs: Array[String] = []
+	for enemy in enemies:
+		if not enemy.npc.is_empty():
+			npcs.append(enemy.npc)
+	return npcs
+
+
 ## Alguém que chegou no meio da luta.
 func add_late(creature: Creature, point: Vector2) -> CreatureBody:
 	var body := CreatureBody.new(creature)
 	bodies.append(body)
 	add_child(body)
 	body.global_position = point
+	if _is_dark:
+		body.add_gleam()
 	body.appear()
 	return body
 

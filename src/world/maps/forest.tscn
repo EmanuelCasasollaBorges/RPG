@@ -789,11 +789,6 @@ position = Vector2(112, 473)
 frame = 3
 speed_scale = 0.93
 
-[node name="Tree138" parent="Props" instance=ExtResource("p_tree")]
-position = Vector2(415, 983)
-frame = 1
-speed_scale = 0.88
-
 [node name="Tree139" parent="Props" instance=ExtResource("p_tree")]
 position = Vector2(952, 293)
 frame = 1
@@ -944,20 +939,10 @@ position = Vector2(1778, 1156)
 frame = 0
 speed_scale = 1.09
 
-[node name="Tree169" parent="Props" instance=ExtResource("p_tree")]
-position = Vector2(564, 923)
-frame = 2
-speed_scale = 1.12
-
 [node name="Tree170" parent="Props" instance=ExtResource("p_tree")]
 position = Vector2(1096, 412)
 frame = 3
 speed_scale = 0.8
-
-[node name="Tree171" parent="Props" instance=ExtResource("p_tree")]
-position = Vector2(441, 904)
-frame = 3
-speed_scale = 0.86
 
 [node name="Tree172" parent="Props" instance=ExtResource("p_tree")]
 position = Vector2(1042, 274)
@@ -2045,13 +2030,6 @@ texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="GrassLarge33" type="Sprite2D" parent="Plants"]
-material = ExtResource("6_sway")
-position = Vector2(485, 963)
-texture = ExtResource("t_grass_large")
-centered = false
-offset = Vector2(-32, -48)
-
 [node name="Bush24" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(451, 973)
@@ -2169,13 +2147,6 @@ offset = Vector2(-32, -48)
 material = ExtResource("6_sway")
 position = Vector2(1696, 204)
 texture = ExtResource("t_grass_large")
-centered = false
-offset = Vector2(-32, -48)
-
-[node name="GrassSmall39" type="Sprite2D" parent="Plants"]
-material = ExtResource("6_sway")
-position = Vector2(548, 988)
-texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
@@ -2879,12 +2850,6 @@ offset = Vector2(-32, -48)
 material = ExtResource("6_sway")
 position = Vector2(1534, 207)
 texture = ExtResource("t_bush_small")
-centered = false
-offset = Vector2(-32, -48)
-
-[node name="Mushroom12" type="Sprite2D" parent="Plants"]
-position = Vector2(516, 951)
-texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
@@ -5831,6 +5796,30 @@ position = Vector2(1414, 420)
 position = Vector2(1466, 420)
 
 [node name="Spots" type="Node2D" parent="."]
+
+[node name="rat_nest" type="Marker2D" parent="Spots"]
+position = Vector2(430, 640)
+
+[node name="apple_basket" type="Marker2D" parent="Spots"]
+position = Vector2(290, 596)
+
+[node name="wolf_watch" type="Marker2D" parent="Spots"]
+position = Vector2(1200, 920)
+
+[node name="camp_edge" type="Marker2D" parent="Spots"]
+position = Vector2(1336, 870)
+
+[node name="toll_lookout" type="Marker2D" parent="Spots"]
+position = Vector2(580, 905)
+
+[node name="toll_chief" type="Marker2D" parent="Spots"]
+position = Vector2(508, 960)
+
+[node name="toll_stash" type="Marker2D" parent="Spots"]
+position = Vector2(440, 1024)
+
+[node name="toll_logs" type="Marker2D" parent="Spots"]
+position = Vector2(610, 1010)
 
 [node name="village_exit" type="Marker2D" parent="Spots"]
 position = Vector2(14, 640)

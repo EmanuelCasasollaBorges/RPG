@@ -15,6 +15,11 @@ func check(condition: bool, description: String) -> void:
 		printerr("    FALHOU: ", description)
 
 
+## Fere até sobrar `left` de vida.
+func hurt(vitality: Vitality, left: int) -> void:
+	vitality.take([Damage.new(vitality.hit_points - left, Damage.PSYCHIC)])
+
+
 ## Aperta e solta um botão de controle, `times` vezes.
 func press(device: int, button: JoyButton, times := 1) -> void:
 	for _time in times:

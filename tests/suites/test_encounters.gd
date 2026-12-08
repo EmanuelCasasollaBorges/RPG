@@ -71,6 +71,10 @@ func test_broken_encounters_are_refused() -> void:
 			"não existe o objeto 'moon'",
 		],
 		[{"flee_at": 100}, "flee_at"],
+		[{"enemies": [{"creature": "bandit", "npc": "moon", "count": [1, 1, 1, 1]}]}, "'moon' em npcs"],
+		[{"enemies": [{"creature": "bandit", "npc": "ana", "count": [1, 1, 2, 2]}]}, "uma pessoa só"],
+		[{"on_avoid": [{"rest": "nap", "id": "x"}]}, "rest"],
+		[{"if": [{"rested": "moon", "is": true}]}, "nada permite o descanso 'moon'"],
 	]:
 		var problems := _find_problems(case[0])
 		check(
@@ -204,6 +208,55 @@ func test_fallen_heroes_get_up_after_the_battle() -> void:
 	var test := D20Test.for_skill(dead.sheet, Skills.STEALTH)
 	dead.vitality.conditions.affect_check(test)
 	check(test.get_stance() == D20Test.Stance.DISADVANTAGE, "e sente isso nos testes")
+
+
+## As regras do descanso: dados de vida no curto; vida, metade dos dados e um nível de exaustão no
+## longo.
+func test_rests_follow_the_rules() -> void:
+	_begin({})
+	var hero := _story.get_hero(0)
+	hero.sheet.level = 3
+	hero.vitality = Vitality.for_sheet(hero.sheet)
+	var maximum := hero.vitality.max_hit_points
+	var roller := DiceRoller.new(LoadedDice.new([4]))
+	check(not hero.needs_rest(Hero.SHORT_REST) and not hero.needs_rest(Hero.LONG_REST), "inteiro")
+	hurt(hero.vitality, maximum - 1)
+	check(not hero.needs_rest(Hero.SHORT_REST), "um arranhão não gasta um dado")
+	check(hero.needs_rest(Hero.LONG_REST), "mas uma noite o cura")
+	hurt(hero.vitality, 1)
+	var gain := 4 + hero.sheet.get_modifier(Attributes.CONSTITUTION)
+	var healed := hero.take_short_rest(roller, "a", 0)
+	check(healed == gain * 3 and hero.get_hit_dice_left() == 0, "três dados: %d" % healed)
+	check(not hero.needs_rest(Hero.SHORT_REST), "sem dados, sem descanso curto")
+	hero.vitality.conditions.exhaustion = 2
+	var copy := Hero.new(hero.sheet)
+	copy.load_dict(JSON.parse_string(JSON.stringify(hero.to_dict())))
+	check(copy.get_hit_dice_left() == 0 and copy.vitality.conditions.exhaustion == 2, "grava tudo")
+	hero.take_long_rest()
+	check(hero.vitality.hit_points == maximum, "vida inteira")
+	check(hero.vitality.conditions.exhaustion == 1, "um nível a menos")
+	check(hero.get_hit_dice_left() == 1, "metade dos dados, ao menos um")
+	hero.vitality.take([Damage.new(200, Damage.FIRE)])
+	check(not hero.needs_rest(Hero.LONG_REST), "dormir não traz ninguém de volta")
+
+
+## Um efeito descansa o grupo uma vez por identificador, mesmo que a conversa se repita.
+func test_rest_effect_happens_once() -> void:
+	_begin({"on_avoid": [{"rest": "long", "id": "inn"}]})
+	for player in 2:
+		hurt(_story.get_hero(player).vitality, 2)
+	var saved := _story.save()
+	_story.apply([{"rest": "long", "id": "inn"}])
+	for player in 2:
+		var vitality := _story.get_hero(player).vitality
+		check(vitality.hit_points == vitality.max_hit_points, "o grupo inteiro")
+		hurt(vitality, 2)
+	_story.apply([{"rest": "long", "id": "inn"}])
+	check(_story.get_hero(0).vitality.hit_points == 2, "uma vez")
+	check(_count(GameEvent.HEROES_RESTED) == 1, "e um aviso")
+	_story.restore(saved)
+	check(not _story.is_met([{"rested": "inn", "is": true}]), "voltar no tempo devolve o descanso")
+	check(not MasterDesk.new(_story).act([{"rest": "long", "id": "gift"}]).is_empty(), "nem o mestre dá")
 
 
 ## A luta usa uma cópia: nada do que acontece na partida muda a ficha escolhida.

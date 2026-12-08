@@ -30,6 +30,7 @@ const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
+const HEROES_RESTED := "heroes_rested"
 const ENCOUNTER_RESOLVED := "encounter_resolved"
 const CHECKPOINT_RESTORED := "checkpoint_restored"
 const BATTLE_STARTED := "battle_started"
@@ -97,6 +98,9 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	CHECK_RESOLVED: {
 		"check": TYPE_STRING, "passed": TYPE_BOOL, "player": TYPE_INT, "results": TYPE_ARRAY
 	},
+	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player` e `amount`. Vazia,
+	# ninguém precisava descansar, e o descanso ficou para depois.
+	HEROES_RESTED: {"kind": TYPE_STRING, "source": TYPE_STRING, "healed": TYPE_ARRAY},
 	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
 	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
 	# A história voltou para antes de um encontro: o que se sabia dela precisa ser lido de novo.

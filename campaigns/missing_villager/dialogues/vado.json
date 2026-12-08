@@ -1,0 +1,52 @@
+{
+  "id": "vado",
+  "starts": [
+    {"node": "again", "if": [{"encounter": "toll_gang", "is": "fled"}]},
+    {"node": "famous", "if": [{"quest": "wolf_stone", "is": "completed"}]},
+    {"node": "sent", "if": [{"quest": "forest_toll", "is": "active"}]},
+    {"node": "toll"}
+  ],
+  "nodes": [
+    {
+      "id": "toll",
+      "text": "Alto lá! Esta clareira é do Ruga, e a trilha também, desde terça-feira. O pedágio é simples: tudo o que vocês têm.",
+      "options": [
+        {
+          "text": "A guarda da vila vem logo atrás. (Intimidação)",
+          "check": {"id": "scare_toll", "success": "run", "failure": "fight"}
+        },
+        {
+          "text": "Quanto isso rende por semana, descontado o risco? (Persuasão)",
+          "check": {"id": "reason_toll", "success": "quit", "failure": "fight"}
+        },
+        {"text": "O pedágio quem cobra somos nós.", "next": "fight"},
+        {"text": "Estávamos só de passagem."}
+      ]
+    },
+    {
+      "id": "famous",
+      "text": "Ora, os heróis da cantiga! Gostei do segundo verso. Herói paga dobrado, é da tabela.",
+      "next": "toll"
+    },
+    {
+      "id": "sent",
+      "text": "Foi o guarda do portão que mandou vocês, não foi? Ele deve três travessias.",
+      "next": "toll"
+    },
+    {
+      "id": "again",
+      "text": "Voltaram! Ruga, eles voltaram! Trouxeram o troco?",
+      "options": [{"text": "Trouxemos coisa melhor.", "next": "fight"}, {"text": "Ainda não."}]
+    },
+    {"id": "run", "text": "Tambores! Eu ouvi tambores! Ruga, deixa o baú, o baú não corre!"},
+    {
+      "id": "quit",
+      "text": "Minha mãe sempre disse: abre uma padaria, Vado. Vamos, Ruga. Você leva jeito com a massa."
+    },
+    {
+      "id": "fight",
+      "text": "Ruga! Mais uns que não leram a tabuleta!",
+      "effects": [{"start_encounter": "toll_gang"}]
+    }
+  ]
+}

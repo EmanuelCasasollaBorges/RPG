@@ -12,11 +12,23 @@
       "pages": [
         "\"Três mãos de ferro fecham a grade. Para quem vier depois de mim:\"",
         "\"a do poente, a oeste, fica erguida. A do nascente, a leste, também.\"",
-        "\"A do meio é do lobo. Deixe que ela descanse, sempre baixa.\""
+        "\"A do meio é do lobo. Deixe que ela descanse, sempre baixa.\"",
+        "\"Os vigias do salão juraram ficar, e ficaram. Se for preciso, dispense-os com respeito, pela promessa que fizeram.\""
       ],
       "effects": [
         {"journal": "Alavancas do santuário: a do oeste e a do leste erguidas, a do meio baixa."}
       ]
+    },
+    {"kind": "region", "spot": "hall", "id": "old_watch", "radius": 130},
+    {
+      "kind": "clue",
+      "look": "bones",
+      "id": "fallen_watcher",
+      "name": "Vigia caído",
+      "action": "Examinar o vigia caído",
+      "spot": "entrance",
+      "pages": ["Um vigia que não se levantou mais. No escudo, riscado à faca: \"Juramos guardar o lobo até que alguém nos diga que basta.\" No salão, os outros continuam de pé."],
+      "check": "dismiss_watch"
     },
     {
       "kind": "lever",

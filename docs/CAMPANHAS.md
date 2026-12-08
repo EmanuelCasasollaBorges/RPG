@@ -4,9 +4,8 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** tudo o que está abaixo funciona, menos três coisas, que só ficam registradas: os
-encontros são pedidos, mas não há combate; ouro, experiência e itens esperam o inventário e os níveis; e o
-clima das cenas espera a trilha sonora.
+**Situação atual:** tudo o que está abaixo funciona, menos duas coisas, que só ficam registradas: ouro,
+experiência e itens esperam o inventário e os níveis; e o clima das cenas espera a trilha sonora.
 
 ## Pasta
 
@@ -110,6 +109,10 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Teste pedido pelo mestre, com dificuldade secreta, que quem tem Percepção passiva alta nem precisa fazer | `notice_glade`, em `checks/story.json`, e `glade_noticed`, em `narrations/story.json` |
 | Teste em grupo e teste de resistência | `falling_stones` e `mushroom_spores`, em `checks/story.json` |
 | Um teste que ajuda em outro | `read_tracks` dá vantagem em `convince_ivo`, que dá vantagem em `notice_glade` |
+| Encontro com uma saída sem luta | `basket_rats`, em `encounters/story.json`, e `distract_rats`, em `checks/story.json` |
+| Inimigos que mudam com o tamanho do grupo e a dificuldade, NPC que luta, reforços e objeto usado como arma | `toll_gang`, em `encounters/story.json`, e `dialogues/vado.json` |
+| Descanso em uma fogueira e em uma conversa | `camp_fire`, em `maps/forest.json`, e `dialogues/rosa.json` |
+| Missão cumprida antes de ser pedida | `toll_news`, em `dialogues/ivo.json` |
 | Enigma de alavancas | `maps/cave.json`, com as regras `grate_opens` e `grate_stuck`, em `narrations/story.json` |
 | NPC que muda de lugar | Téo, em `maps/cave.json`, `maps/village.json` e `maps/house.json` |
 | Objeto que só existe durante uma missão | `lost_crate`, em `maps/forest.json` |
@@ -151,7 +154,7 @@ Cenários disponíveis:
 | `house` | `door` | `exit`, `resident`, `bedside`, `table`, `dresser`, `corner` |
 | `smithy` | `door` | `exit`, `smith`, `chest`, `workbench`, `anvil`, `corner` |
 | `shop` | `door` | `exit`, `shopkeeper`, `display`, `shelf`, `crates` |
-| `forest` | `village`, `cave` | `village_exit`, `cave_mouth`, `signpost`, `riverbank`, `bridge_end`, `crossroads`, `camp_fire`, `camp_left`, `camp_right`, `camp_log`, `mushrooms`, `old_oak`, `cave_side`, `trail`, `hidden_glade` |
+| `forest` | `village`, `cave` | `village_exit`, `cave_mouth`, `signpost`, `riverbank`, `bridge_end`, `crossroads`, `camp_fire`, `camp_left`, `camp_right`, `camp_log`, `mushrooms`, `old_oak`, `cave_side`, `trail`, `hidden_glade`, `apple_basket`, `rat_nest`, `camp_edge`, `wolf_watch`, `toll_lookout`, `toll_chief`, `toll_stash`, `toll_logs` |
 | `cave` | `mouth` | `exit`, `gate`, `lever_left`, `lever_middle`, `lever_right`, `book`, `bones`, `alcove`, `hall`, `entrance`, `altar`, `captive`, `shrine_left`, `shrine_right` |
 
 Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa. Se elas
@@ -187,7 +190,7 @@ Campos, estados e aparências de cada tipo:
 | `book` | **`pages`** | `unread`, `read` | `table` |
 | `lever` | `pages`, `toggles`, `effects_off` | `off`, `on` | |
 | `clue` | **`pages`** | `hidden`, `found` | `papers`, `bones`, `charcoal`, `tools`, `basket`, `lumber`. Sem `look`, só o brilho |
-| `campfire` | `pages` (lido ao acender), `rest_text` (lido ao descansar) | `unlit`, `lit` | |
+| `campfire` | `pages` (lido ao acender), `rest_text` (lido ao usar o fogo aceso), [`rest`](#descansos) | `unlit`, `lit` | |
 | `exit` | **`to`** (`map` e `entry`), `pages` (lido na primeira vez) | `unused`, `used` | Sem desenho |
 
 - O estado de um objeto vale até o fim da aventura, mesmo que o grupo saia do mapa e volte.
@@ -200,7 +203,6 @@ Campos, estados e aparências de cada tipo:
 - Uma alavanca com `effects_off` pode voltar atrás: cada movimento aplica `effects` ou
   `effects_off`. Com `"toggles": true`, também volta atrás, sem precisar de efeitos: serve para enigmas em
   que o que importa é a posição de várias. Sem nenhum dos dois, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
-- Usar uma fogueira acesa pede um descanso, que ainda não tem efeito.
 
 ### `npcs`
 
@@ -274,6 +276,7 @@ efeito `complete_objective`.
 | `{"visit": "forest"}` | Está no mapa |
 | `{"reach": "clearing"}` | Chega à região |
 | `{"decide": "fate"}` | Toma a decisão |
+| `{"overcome": "wolves"}` | Vence ou evita o encontro |
 
 Fora as conversas, vale o que já foi feito: se o baú já estava aberto quando o objetivo aparece, ele é
 concluído na hora.
@@ -291,14 +294,77 @@ dos níveis.
 
 | Campo | Conteúdo |
 | --- | --- |
-| **`id`**, **`name`**, **`description`** | Identificador, nome e descrição |
+| **`id`**, **`name`**, **`description`** | Identificador, nome e descrição, lida ao começar |
 | **`map`**, **`spot`** | Onde ocorre |
-| **`when`**, `if` | Evento que o provoca e condições para isso |
-| **`enemies`** | Inimigos: **`name`** e **`count`** |
-| `on_victory` | Efeitos de vencer |
+| **`enemies`** | Inimigos, como descrito abaixo. No máximo 8 em cada tamanho de grupo |
+| `when`, `if` | Evento que o provoca e condições para isso. Sem `when`, use o efeito `start_encounter` |
+| `visible` | `false` para os inimigos só aparecerem quando a luta começar. Sem ele, esperam à vista |
+| `ambush` | `true` se os inimigos atacam escondidos: quem não os notar perde o primeiro turno. Pede `"visible": false` |
+| `surprised_if` | Condições para os inimigos serem pegos de surpresa |
+| `goal` | `{"defeat": "grupo"}` para bastar vencer um grupo, ou `{"survive": 5}` para aguentar essas rodadas. Sem ele, é preciso vencer todos |
+| `retreat` | `false` se o grupo não puder fugir pela borda |
+| `flee_at` | De 0 a 99: os inimigos fogem quando restar esta porcentagem da força deles, somando a vida de cada um. Com 0, lutam até o fim |
+| `objects` | Até 4 objetos do mapa que servem de arma |
+| `reward` | [Recompensa](#recompensas), somada à experiência de cada inimigo |
+| `victory_text`, `retreat_text`, `defeat_text` | O que se lê no resumo |
+| `on_victory`, `on_retreat`, `on_avoid` | Efeitos de vencer, de fugir e de evitar |
 
-O mestre pede cada encontro uma só vez, com o evento `encounter_requested`. O combate ainda não existe,
-então ninguém atende. Os atributos dos inimigos serão definidos com ele.
+Cada item de `enemies`:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`creature`** | Criatura do catálogo: `bandit`, `giant_rat`, `goblin`, `orc`, `skeleton` ou `wolf` |
+| **`count`** | Quantos, para grupos de 1, 2, 3 e 4 heróis: `[1, 1, 2, 3]` |
+| `story`, `challenge` | As mesmas quantidades nas dificuldades História e Desafio. Sem elas, vale `count` |
+| `name` | Nome próprio |
+| `spot` | Ponto de partida, se não for o do encontro |
+| `npc` | NPC do mesmo mapa que entra na luta. O combatente toma o lugar dele, e ele volta depois, se as condições dele ainda valerem |
+| `behavior` | `aggressive`, `defensive`, `stealthy` ou `ranged`, no lugar do jeito da criatura |
+| `group` | Nome do grupo, para `goal` |
+| `round` | Rodada em que chega, de 1 a 20 |
+
+Cada item de `objects` tem **`object`**, o objeto do mapa; **`action`**, o que o jogador lê, como
+`"Derrubar as toras"`; **`damage`**, como `"2d6"`; **`type`**, o tipo do dano; **`save`** e
+**`difficulty`**, o atributo e a dificuldade da resistência, que corta o dano pela metade; e `radius`, em
+pés, `uses` e `condition`, como `prone`, opcionais.
+
+```json
+{
+  "id": "camp_wolves",
+  "name": "Os lobos do acampamento",
+  "description": "Lobos guardam o acampamento.",
+  "map": "forest",
+  "spot": "camp_left",
+  "when": {"event": "region_entered", "region": "camp"},
+  "enemies": [{"creature": "wolf", "count": [1, 1, 2, 2], "challenge": [1, 2, 3, 3]}],
+  "flee_at": 34,
+  "on_victory": [{"journal": "O grupo venceu os lobos."}]
+}
+```
+
+Um encontro acaba de três jeitos: `won`, vencido; `avoided`, evitado; `fled`, com a fuga do grupo. Os dois
+primeiros, juntos, são `over`, e valem a mesma recompensa, uma só vez. Depois de uma fuga, ele pode
+acontecer de novo. Na derrota, a história volta para antes da luta, então não há efeito de derrota.
+
+**Ofereça uma saída sem luta.** O efeito `avoid_encounter`, no sucesso de um teste, em uma resposta ou no
+uso de um objeto, resolve o encontro em paz. Todo encontro da campanha de demonstração tem uma.
+
+#### Como calibrar
+
+Um grupo começa no nível 1, e os dados são de verdade. Como referência, na campanha de demonstração um
+lobo ou um esqueleto é um bom desafio para um ou dois heróis, e dois são para três ou quatro. Use `story`
+para quem só quer a história e `challenge` para quem quer sofrer. O jogo nunca muda dados nem atributos.
+
+### Descansos
+
+Nada se recupera sozinho entre as lutas: quem autoriza um descanso é a campanha, e cada um vale uma vez.
+
+- Uma `campfire` com `"rest": "short"` ou `"long"` dá esse descanso a quem usa o fogo já aceso.
+- O efeito `{"rest": "long", "id": "inn_night"}` dá um descanso em uma conversa, narração ou teste.
+- A condição `{"rested": "inn_night"}` diz se ele já foi usado. O de uma fogueira tem o `id` dela.
+
+No descanso curto, cada um gasta os dados de vida que valerem a pena. No longo, recupera a vida toda,
+metade dos dados de vida e um nível de exaustão. Se ninguém precisar, o descanso fica para depois.
 
 ### `narrations`
 
@@ -395,6 +461,8 @@ escrito, marque o teste com `decisive`.
 | `{"proficient": "stealth"}` | Ele é proficiente nessa perícia ou ferramenta |
 | `{"passive": "perception", "min": 14}` | O valor passivo da perícia é ao menos esse: o dele ou, se ninguém age, o melhor do grupo |
 | `{"check": "gate_tracks", "is": "passed"}` | O último resultado do teste foi `passed` ou `failed`, ou ele ainda está `untried` |
+| `{"encounter": "wolves", "is": "over"}` | O encontro está `pending`, `won`, `avoided`, `fled` ou `over`, que é vencido ou evitado |
+| `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos). Com `"is": false`, quando não usou |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
 | `{"not": { … }}` | A condição não é verdade |
 
@@ -413,6 +481,9 @@ escrito, marque o teste com `decisive`.
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
 | `{"mood": "tense"}` | Muda o clima, até o grupo trocar de mapa |
 | `{"check": "gate_tracks"}` | Pede um teste, se alguém puder fazê-lo agora |
+| `{"start_encounter": "wolves"}` | Começa um encontro, se ele ainda não foi superado e o grupo estiver no mapa |
+| `{"avoid_encounter": "wolves"}` | Resolve um encontro sem luta, com a recompensa |
+| `{"rest": "long", "id": "inn_night"}` | Descansa o grupo, `short` ou `long`, uma só vez para cada `id` |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
@@ -440,6 +511,8 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `narration_ended` | `narration`: o grupo terminou de ler |
 | `mood_changed` | `mood` |
 | `check_resolved` | `check`, `passed` (`true` ou `false`), `player` (-1 em um teste em grupo), `results` |
+| `encounter_resolved` | `encounter`, `outcome` (`won`, `avoided` ou `fled`) |
+| `heroes_rested` | `kind`, `source`, `healed` |
 | `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com

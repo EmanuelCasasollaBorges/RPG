@@ -46,5 +46,26 @@
       }
     ],
     "reward": {"gold": 15, "experience": 25}
+  },
+  {
+    "id": "forest_toll",
+    "name": "O pedágio da mata",
+    "description": "Alguém cobra pedágio na margem sul do rio. Ivo não pode sair do portão, e a paciência dele também não.",
+    "kind": "side",
+    "requires": [{"quest": "missing_teo", "is": "completed"}],
+    "objectives": [
+      {
+        "id": "clear",
+        "text": "Acabe com o pedágio da floresta, a sudoeste do rio, do jeito que preferir.",
+        "goal": {"overcome": "toll_gang"}
+      },
+      {
+        "id": "report",
+        "text": "Conte a Ivo, no portão leste.",
+        "after": ["clear"],
+        "goal": {"return": "ivo"}
+      }
+    ],
+    "reward": {"gold": 20, "experience": 25}
   }
 ]

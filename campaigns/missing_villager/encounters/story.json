@@ -1,0 +1,129 @@
+[
+  {
+    "id": "basket_rats",
+    "name": "Ratos na trilha",
+    "description": "Ratos gigantes disputam as maçãs de uma cesta tombada, no meio do caminho.",
+    "map": "forest",
+    "spot": "rat_nest",
+    "when": {"event": "region_entered", "region": "rat_feast"},
+    "enemies": [
+      {
+        "creature": "giant_rat",
+        "count": [1, 2, 2, 3],
+        "story": [1, 1, 2, 2],
+        "challenge": [2, 3, 4, 5]
+      }
+    ],
+    "flee_at": 34,
+    "victory_text": "O último rato leva uma maçã na boca e a dignidade debaixo do rabo.",
+    "defeat_text": "Os ratos não fazem prisioneiros. Fazem lanche. Melhor contar esta história de outro jeito.",
+    "on_victory": [
+      {
+        "journal": "Ratos gigantes atacaram na trilha da floresta. Eles estão mais ousados do que deviam."
+      }
+    ],
+    "on_avoid": [
+      {
+        "journal": "Os ratos gigantes da trilha trocaram o grupo por uma maçã. Bom negócio para todos."
+      }
+    ]
+  },
+  {
+    "id": "camp_wolves",
+    "name": "Os lobos do acampamento",
+    "description": "Lobos guardam o que Téo deixou no acampamento.",
+    "map": "forest",
+    "spot": "wolf_watch",
+    "when": {"event": "region_entered", "region": "wolf_watch"},
+    "enemies": [{"creature": "wolf", "count": [1, 1, 2, 2], "story": [1, 1, 1, 2], "challenge": [1, 2, 3, 3]}],
+    "flee_at": 34,
+    "victory_text": "Os que podem correr correm. Da mata, um uivo pergunta alguma coisa, e ninguém responde.",
+    "retreat_text": "Os lobos não perseguem. Voltam para junto dos papéis e se deitam, de olhos abertos.",
+    "on_victory": [{"journal": "O grupo venceu os lobos que guardavam o acampamento de Téo."}]
+  },
+  {
+    "id": "hall_watch",
+    "name": "Os vigias do salão",
+    "description": "Esqueletos cumprem, há muito tempo, um juramento que ninguém desfez.",
+    "map": "cave",
+    "spot": "hall",
+    "when": {"event": "region_entered", "region": "old_watch"},
+    "enemies": [
+      {
+        "creature": "skeleton",
+        "count": [1, 1, 2, 3],
+        "story": [1, 1, 1, 2],
+        "challenge": [1, 2, 3, 4]
+      }
+    ],
+    "victory_text": "O último vigia cai de joelhos. Parece cansado. Parece, até, agradecido.",
+    "on_victory": [{"journal": "Os vigias do salão caíram em combate, ainda de guarda."}],
+    "on_avoid": [{"journal": "Os vigias do salão foram dispensados do juramento e descansaram."}]
+  },
+  {
+    "id": "toll_gang",
+    "name": "O pedágio de Ruga",
+    "description": "Ruga, o vigia Vado e a turma deles cobram por uma trilha que não é de ninguém.",
+    "map": "forest",
+    "spot": "toll_chief",
+    "when": {"event": "object_refused", "object": "toll_chest"},
+    "enemies": [
+      {
+        "creature": "bandit",
+        "name": "Vado",
+        "npc": "vado",
+        "spot": "toll_lookout",
+        "count": [1, 1, 1, 1]
+      },
+      {
+        "creature": "orc",
+        "name": "Ruga",
+        "count": [0, 1, 1, 1],
+        "story": [0, 0, 1, 1],
+        "challenge": [1, 1, 1, 1]
+      },
+      {
+        "creature": "goblin",
+        "name": "Ruga",
+        "count": [1, 0, 0, 0],
+        "story": [1, 1, 0, 0],
+        "challenge": [0, 0, 0, 0]
+      },
+      {
+        "creature": "goblin",
+        "count": [0, 0, 1, 2],
+        "story": [0, 0, 0, 1],
+        "challenge": [0, 0, 1, 2]
+      },
+      {
+        "creature": "goblin",
+        "spot": "toll_stash",
+        "count": [0, 0, 0, 0],
+        "challenge": [0, 1, 1, 1],
+        "round": 3
+      }
+    ],
+    "flee_at": 34,
+    "objects": [
+      {
+        "object": "toll_logs",
+        "action": "Derrubar as toras",
+        "damage": "2d6",
+        "type": "bludgeoning",
+        "save": "dexterity",
+        "difficulty": 12,
+        "radius": 10,
+        "condition": "prone"
+      }
+    ],
+    "reward": {"text": "A trilha sem pedágio"},
+    "victory_text": "O pedágio fecha as portas, por falta de funcionários.",
+    "retreat_text": "\"E não voltem sem troco!\", grita Vado, de longe.",
+    "on_victory": [{"journal": "O pedágio de Ruga acabou à força. O baú dele ficou sem dono, a sudoeste do rio."}],
+    "on_avoid": [
+      {
+        "journal": "Ruga e Vado mudaram de ramo. O baú do pedágio ficou sem dono, a sudoeste do rio."
+      }
+    ]
+  }
+]

@@ -51,6 +51,12 @@ func _on_event_published(event: GameEvent) -> void:
 			var reward := QuestTexts.get_reward(event.data)
 			if not reward.is_empty():
 				_announce("Recompensa", reward, _GOOD_COLOR)
+		GameEvent.HEROES_RESTED:
+			var is_needed: bool = not event.data.healed.is_empty()
+			_announce(
+				QuestTexts.get_rest_name(event.data.kind), QuestTexts.get_rest(event.data),
+				_GOOD_COLOR if is_needed else _COMMON_COLOR
+			)
 
 
 func _get_quest_name(event: GameEvent) -> String:

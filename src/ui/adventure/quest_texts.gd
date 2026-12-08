@@ -32,3 +32,20 @@ static func get_reward(reward: Dictionary) -> String:
 	for item: Dictionary in reward.items:
 		parts.append(item.name if item.count == 1 else "%s (%d)" % [item.name, item.count])
 	return ", ".join(parts)
+
+
+static func get_rest_name(kind: String) -> String:
+	return "Descanso longo" if kind == Hero.LONG_REST else "Descanso curto"
+
+
+## Quem recuperou o quê, como "Bia +6, Caio +3 de vida".
+static func get_rest(rest: Dictionary) -> String:
+	var parts: Array[String] = []
+	for healed: Dictionary in rest.healed:
+		if healed.amount > 0:
+			parts.append("%s +%d" % [healed.name, healed.amount])
+	if rest.healed.is_empty():
+		return "Ninguém precisa dele agora. Fica para depois."
+	if parts.is_empty():
+		return "Todos já estavam inteiros, e o cansaço passou"
+	return "%s de vida" % ", ".join(parts)

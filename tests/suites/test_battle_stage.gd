@@ -70,6 +70,24 @@ func test_every_party_size_fights_to_the_end() -> void:
 			PlayerRoster.reset()
 
 
+## Quem conversa também pode lutar: no lugar do NPC fica o combatente, e depois ele volta.
+func test_npc_joins_the_battle() -> void:
+	await _open([0, 1], {"enemies": [
+		{"creature": "bandit", "npc": "ana", "name": "Ana", "spot": "plaza_center", "count": [1, 1, 1, 1]}
+	]})
+	var npc: MapEntity = _world._entities[0]
+	var body := _find_bodies().bodies[0]
+	check(npc.visible and not body.visible, "antes, só o NPC")
+	await _start_battle([20])
+	check(not npc.visible and body.visible, "na luta, só o combatente")
+	check(_get_battle().find("bandit_1").name == "Ana", "com o nome dele")
+	BattleStage.is_automatic = true
+	await _choose("end_turn")
+	await _wait_summary()
+	await _confirm_summary(BattleSummary.CONTINUE)
+	check(npc.visible, "e ele volta")
+
+
 func test_only_the_current_player_commands() -> void:
 	await _open([0, 1])
 	await _start_battle([10])

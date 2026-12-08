@@ -2,8 +2,8 @@ class_name EncounterPlan
 ## Quem aparece em um encontro, conforme o tamanho do grupo e a dificuldade.
 
 
-## Um dicionário por inimigo, com `creature`, `name`, `spot`, `behavior`, `group` e `round`. Os que
-## chegam em rodadas seguintes também estão na lista.
+## Um dicionário por inimigo, com `creature`, `name`, `spot`, `npc`, `behavior`, `group` e `round`.
+## Os que chegam em rodadas seguintes também estão na lista.
 static func list_enemies(
 	encounter: Dictionary, heroes: int, difficulty: String
 ) -> Array[Dictionary]:
@@ -14,6 +14,7 @@ static func list_enemies(
 				"creature": enemy.creature,
 				"name": enemy.name,
 				"spot": encounter.spot if enemy.spot.is_empty() else enemy.spot,
+				"npc": enemy.npc,
 				"behavior": enemy.behavior,
 				"group": enemy.group,
 				"round": enemy.round,

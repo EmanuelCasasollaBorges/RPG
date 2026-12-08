@@ -3,6 +3,7 @@ extends Node2D
 ## Presença de uma criatura no mapa, antes e durante uma luta.
 
 const _FADE_DURATION := 0.5
+const _GLEAM_SCENE := preload("res://src/world/light/gleam.tscn")
 const _RING := preload("res://assets/placeholder/player_ring.png")
 
 var visual := CreatureVisual.new()
@@ -24,6 +25,11 @@ func _init(creature: Creature) -> void:
 
 func _ready() -> void:
 	visual.display(_creature)
+
+
+## Nos lugares escuros, uma luz fraca, para ninguém lutar contra o que não vê.
+func add_gleam() -> void:
+	add_child(_GLEAM_SCENE.instantiate())
 
 
 ## O anel só marca quem está lutando.

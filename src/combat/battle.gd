@@ -35,7 +35,7 @@ var target_group := ""
 var rounds_to_survive := 0
 ## Os heróis podem deixar a luta pela borda.
 var can_retreat := true
-## Os inimigos fogem quando restar esta parte deles, de 0 a 1.
+## Os inimigos fogem quando restar esta parte da força deles, de 0 a 1.
 var flee_at := 0.0
 ## Os inimigos esperam escondidos: quem não os notar perde o primeiro turno.
 var is_ambush := false
@@ -221,17 +221,21 @@ func can_see(viewer: Combatant, other: Combatant) -> bool:
 	)
 
 
-## Verdadeiro se os inimigos restantes perderam a coragem.
+## Verdadeiro se os inimigos restantes perderam a coragem. A força de um bando é a vida que resta a
+## cada um, em partes, somada: quem caiu não conta, e quem está sozinho e ferido também foge.
 func is_routed() -> bool:
 	if flee_at <= 0.0:
 		return false
-	var enemies := get_all().filter(
-		func(combatant: Combatant) -> bool: return not combatant.is_hero()
-	)
-	var left := enemies.filter(
-		func(combatant: Combatant) -> bool: return combatant.is_present()
-	)
-	return left.size() < enemies.size() and left.size() <= enemies.size() * flee_at
+	var count := 0
+	var strength := 0.0
+	for combatant in get_all():
+		if combatant.is_hero():
+			continue
+		count += 1
+		if combatant.is_present():
+			var vitality := combatant.vitality
+			strength += float(vitality.hit_points) / vitality.max_hit_points
+	return strength <= count * flee_at
 
 
 ## Experiência dos inimigos vencidos. Quem fugiu também foi vencido.

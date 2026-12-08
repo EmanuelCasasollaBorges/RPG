@@ -13,14 +13,14 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [COMBAT_D
 | 05.4 Criaturas | Prontas e testadas |
 | 05.5 Inteligência dos inimigos | Pronta e testada |
 | 05.6 Vida e morte | Pronta e testada |
-| 05.7 Interface | Pronta, falta revisar em 1080p |
+| 05.7 Interface | Pronta, vista em 720p e 1080p |
 | 05.8 Cooperação | Pronta e testada |
-| 05.9 Integração narrativa | Motor pronto. Falta escrever os encontros da campanha |
+| 05.9 Integração narrativa | Pronta: quatro encontros, todos com saída sem luta, e descansos autorizados pela campanha |
 | 05.10 Validação | |
 
 ## Último ponto seguro
 
-O commit "show battles on the map", com todos os testes passando.
+O commit "fill the campaign with encounters", com 396 testes passando.
 
 ## Decisões
 
@@ -29,4 +29,7 @@ O commit "show battles on the map", com todos os testes passando.
 | Casa de 32 pixels, igual a 5 pés | Combina com o tamanho dos personagens e deixa 20×11 casas na tela com a câmera perto |
 | Animações do mesmo gerador LPC dos heróis | Mesmo corpo, mesma paleta e mesmo contorno. Todas as peças têm licença OGA-BY ou CC0 |
 | Armas e escudo em camadas próprias | A Sprint 06 troca o equipamento no desenho |
+| A fuga dos inimigos depende da vida que resta ao bando, e não só de quantos caíram | Contra um herói sozinho há um só inimigo, que antes nunca fugia |
+| Quantidades acertadas com 30 lutas simuladas para cada grupo, encontro e dificuldade | Com os heróis no nível 1, dois lobos venciam a maioria das duplas |
+| Descansos só onde a campanha autoriza, uma vez cada | A Sprint 07 completa o contrato, e a 08 traz o acampamento |
 | Lobo e rato de outros autores, em CC-BY e OGA-BY | O gerador não tem quadrúpedes |

@@ -113,6 +113,8 @@ func _visit(entity: Dictionary) -> void:
 		_apply(entity.effects_off)
 	if entity.get("loot") != null:
 		_receive(entity.loot)
+	if not entity.get("rest", "").is_empty():
+		_add("rest", entity.id)
 	if not entity.check.is_empty():
 		_attempt(entity.check)
 	if entity.get("to") != null:
@@ -281,6 +283,8 @@ func _apply(effects: Array) -> void:
 		elif effect.has("avoid_encounter"):
 			var encounter: Dictionary = _definition.encounters[effect.avoid_encounter]
 			_finish_encounter(encounter, "avoided", encounter.on_avoid)
+		elif effect.has("rest"):
+			_add("rest", effect.id)
 
 
 func _receive(reward: Dictionary) -> void:
@@ -379,6 +383,8 @@ func _can_be_true(condition: Dictionary) -> bool:
 			"failed":
 				return _facts.has("missed/%s" % condition.check)
 		return true
+	if condition.has("rested"):
+		return not condition["is"] or _facts.has("rest/%s" % condition.rested)
 	if condition.has("encounter") and condition["is"] != "pending":
 		return _facts.has("encounter/%s/%s" % [condition.encounter, condition["is"]])
 	if condition.has("any"):
@@ -402,6 +408,8 @@ func _can_be_false(condition: Dictionary) -> bool:
 		)
 	if condition.has("check") and condition["is"] == "untried":
 		return _can_resolve({"check": condition.check})
+	if condition.has("rested"):
+		return condition["is"] or _facts.has("rest/%s" % condition.rested)
 	if condition.has("encounter") and condition["is"] == "pending":
 		return _has_met(condition.encounter)
 	if condition.has("any"):

@@ -55,6 +55,9 @@ func _init(folder: String, columns: int, flat_column := columns) -> void:
 	transparent_bg = true
 	gui_disable_input = true
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
+	# Sem um pai em comum, a ordem em que as camadas são desenhadas não é garantida.
+	var root := Node2D.new()
+	add_child(root)
 	for layer in _LAYERS:
 		var path := folder.path_join(layer[0] + ".png")
 		# A folha de combate não traz as armas: elas passam dos limites do quadro.
@@ -70,7 +73,7 @@ func _init(folder: String, columns: int, flat_column := columns) -> void:
 		layer_material.set_shader_parameter("flat_column", float(flat_column))
 		sprite.material = layer_material
 		_sprites[layer[0]] = sprite
-		add_child(sprite)
+		root.add_child(sprite)
 
 
 ## `weapon` é uma das `WEAPONS`, ou vazio se as mãos estiverem livres.

@@ -215,6 +215,8 @@ const _ENEMY := {
 	"optional": {
 		"name": [Type.NAME, ""],
 		"spot": [Type.ID, ""],
+		# Alguém que já está no mapa, com quem se pode conversar, e que entra na luta.
+		"npc": [Type.ID, ""],
 		"story": [_AMOUNTS, null],
 		"challenge": [_AMOUNTS, null],
 		"behavior": [{"choice": CreatureSchema.BEHAVIORS}, ""],
@@ -260,7 +262,7 @@ const _ENCOUNTER := {
 		"surprised_if": [_CONDITIONS, []],
 		"goal": [{"variant": BATTLE_GOALS, "what": "um objetivo de luta"}, null],
 		"retreat": [Type.BOOL, true],
-		# Porcentagem de inimigos que, ao restar, foge.
+		# Porcentagem da força dos inimigos que, ao restar, põe todos em fuga.
 		"flee_at": [{"int": [0, 99]}, 0],
 		"objects": [{"list_of": _BATTLE_OBJECT, "max": 4}, []],
 		"reward": [_REWARD, null],
@@ -371,7 +373,9 @@ static var ENTITIES: Dictionary[String, Dictionary] = {
 	}),
 	"clue": _create_object({"pages": _TEXTS}),
 	"campfire": _create_object({}, {
-		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."]
+		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."],
+		# Descanso que este fogo permite, uma só vez. Sem ele, só o texto.
+		"rest": [{"choice": Hero.RESTS}, ""],
 	}),
 	"exit": _create_object({"to": _PLACE}, {"pages": [_TEXTS, []]}),
 }
@@ -394,6 +398,8 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	"encounter": {
 		"required": {"encounter": Type.ID, "is": {"choice": ENCOUNTER_STATES}}, "optional": {}
 	},
+	# O grupo já descansou no lugar ou no momento com esse identificador.
+	"rested": {"required": {"rested": Type.ID}, "optional": {"is": [Type.BOOL, true]}},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
 	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
 }
@@ -423,6 +429,8 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"check": {"required": {"check": Type.ID}, "optional": {}},
 	"start_encounter": {"required": {"start_encounter": Type.ID}, "optional": {}},
 	"avoid_encounter": {"required": {"avoid_encounter": Type.ID}, "optional": {}},
+	# O grupo descansa uma só vez por `id`.
+	"rest": {"required": {"rest": {"choice": Hero.RESTS}, "id": Type.ID}, "optional": {}},
 }
 
 ## Metas dos objetivos, pelo campo que identifica cada uma.

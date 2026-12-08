@@ -208,20 +208,30 @@ func _start_next() -> void:
 		_refresh_entities()
 
 
-func _on_battle_started() -> void:
+func _on_battle_started(npcs: Array[String]) -> void:
 	_group_exit.cancel()
+	_show_npcs(npcs, false)
 	_ui.is_on_hold = true
 	_update_freeze()
 
 
 func _on_battle_finished() -> void:
 	_update_difficulty()
+	_show_npcs([], true)
 	_ui.is_on_hold = false
 	_update_freeze()
 	for entity: MapEntity in _entities.values():
 		if entity is MapRegion:
 			entity.announce_late()
 	_start_next()
+
+
+## Esconde os NPCs da lista ou mostra todos.
+func _show_npcs(npcs: Array[String], is_visible: bool) -> void:
+	for index: int in _entities:
+		var npc: String = _get_entity_definitions()[index].get("npc", "")
+		if not npc.is_empty() and (is_visible or npc in npcs):
+			_entities[index].visible = is_visible
 
 
 ## A derrota devolve o grupo à entrada do mapa, com a história como estava antes da luta.

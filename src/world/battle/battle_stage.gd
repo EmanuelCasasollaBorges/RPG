@@ -77,7 +77,6 @@ func play(
 	_facts.clear()
 	_fighters.clear()
 	_battle.happened.connect(_facts.append)
-	bodies.set_process(false)
 	_hud.open(battle)
 	_add_fighters(characters)
 	_grid_view.open(battle.grid)

@@ -5,8 +5,8 @@ extends Node
 ## Antes de cada luta guarda um retrato da história, na memória. É para ele que se volta em uma
 ## derrota, até existir o salvamento da campanha.
 
-## A luta tomou a tela. O mundo deve parar o resto.
-signal started
+## A luta tomou a tela. O mundo deve parar o resto e esconder os NPCs que entraram nela.
+signal started(npcs: Array[String])
 ## O grupo volta a andar pelo mapa.
 signal finished
 ## A história voltou para antes da luta, e o grupo, para a entrada do mapa.
@@ -92,7 +92,10 @@ func rebuild() -> void:
 func fight(encounter_id: String) -> void:
 	_is_fighting = true
 	_attempts += 1
-	started.emit()
+	if not _groups.has(encounter_id):
+		_add_group(encounter_id).appear()
+	_groups[encounter_id].begin()
+	started.emit(_groups[encounter_id].list_npcs())
 	var encounter: Dictionary = _story.campaign.encounters[encounter_id]
 	var saved := _story.save()
 	var positions: Dictionary[int, Vector2] = {}
@@ -101,8 +104,6 @@ func fight(encounter_id: String) -> void:
 		positions[character.slot.index] = character.global_position
 		characters[character.slot.index] = character
 		character.is_in_battle = true
-	if not _groups.has(encounter_id):
-		_add_group(encounter_id).appear()
 	var battle := BattleSetup.create(
 		encounter, _story, _map, positions, _groups[encounter_id], _attempts
 	)

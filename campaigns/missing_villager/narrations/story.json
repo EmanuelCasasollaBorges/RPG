@@ -42,7 +42,7 @@
   {
     "id": "camp_found",
     "when": {"event": "region_entered", "region": "camp"},
-    "text": "Um acampamento para uma pessoa só. Nas bordas da clareira, dois pares de olhos amarelos observam, piscam e vão embora."
+    "text": "Um acampamento para uma pessoa só. A oeste da fogueira, junto a uns papéis, olhos amarelos observam o grupo e não piscam."
   },
   {
     "id": "glade_found",
@@ -62,6 +62,15 @@
     "id": "cave_arrival",
     "when": {"event": "map_entered", "map": "cave"},
     "text": "O ar é frio e cheira a cinza. Em algum lugar, depois da grade, alguém bate na pedra: três vezes, e silêncio."
+  },
+  {
+    "id": "camp_free",
+    "when": {"event": "encounter_resolved", "encounter": "camp_wolves", "outcome": "avoided"},
+    "text": "O maior dos lobos olha para o leste, onde não há trilha, e depois para vocês. Só então some entre as árvores.",
+    "effects": [
+      {"reveal_objective": "find_glade", "of": "charcoal_trail"},
+      {"journal": "Os lobos do acampamento abriram caminho. Olhavam para o leste, fora da trilha."}
+    ]
   },
   {
     "id": "grate_opens",

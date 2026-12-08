@@ -124,5 +124,75 @@
       {"set_flag": "knows_pact"},
       {"journal": "No chão do santuário: a chama do lobo é uma promessa da vila inteira, não de um só."}
     ]
+  },
+  {
+    "id": "distract_rats",
+    "name": "Maçã ao longe",
+    "text": "Um rato do seu tamanho, sentado, levanta o focinho. A maçã está na sua mão. A ideia é ele querer a maçã, e não a mão.",
+    "skill": "animal_handling",
+    "difficulty": 10,
+    "who": "actor",
+    "success_text": "A maçã some na mata, e os ratos atrás dela. Um ainda volta para buscar a cesta.",
+    "failure_text": "A maçã bate em um tronco e volta. Os ratos também.",
+    "on_success": [{"avoid_encounter": "basket_rats"}],
+    "on_failure": [{"start_encounter": "basket_rats"}]
+  },
+  {
+    "id": "calm_wolves",
+    "name": "Olhos amarelos",
+    "text": "O maior se levanta. Um passo errado, e todos se levantam. Um passo certo, e talvez nem seja preciso outro.",
+    "skill": "animal_handling",
+    "difficulty": 13,
+    "who": "actor",
+    "advantage": [
+      {"text": "Conselho de Ivo", "if": [{"check": "convince_ivo", "is": "passed"}]},
+      {"text": "Fogo aceso", "if": [{"object": "camp_fire", "is": "lit"}]}
+    ],
+    "success_text": "Você olha para onde eles olham e espera. O maior bufa, dá as costas e leva os outros.",
+    "failure_text": "Um galho estala sob a sua bota. O maior mostra os dentes, um de cada vez, para dar tempo de contar.",
+    "on_success": [{"avoid_encounter": "camp_wolves"}],
+    "on_failure": [{"start_encounter": "camp_wolves"}]
+  },
+  {
+    "id": "dismiss_watch",
+    "name": "O fim da vigília",
+    "text": "No salão, os vigias esperam, de espada na mão. Alguém precisa dizer que basta, e dizer direito.",
+    "skill": "religion",
+    "difficulty": 13,
+    "if": [{"not": {"encounter": "hall_watch", "is": "over"}}],
+    "who": "actor",
+    "advantage": [
+      {"text": "Caderno do guardião", "if": [{"object": "keeper_book", "is": "read"}]},
+      {"text": "Palavras de fé", "if": [{"class": "cleric"}]}
+    ],
+    "success_text": "\"Basta\", você diz, e a palavra ecoa. Um a um, os vigias se ajoelham e viram só ossos.",
+    "failure_text": "\"Basta\", você diz, com uma tosse no meio. Os crânios se viram, todos juntos.",
+    "on_success": [{"avoid_encounter": "hall_watch"}],
+    "on_failure": [{"start_encounter": "hall_watch"}]
+  },
+  {
+    "id": "scare_toll",
+    "name": "A guarda invisível",
+    "text": "Vado estica o pescoço, à procura da guarda que você inventou. Ele quase vê.",
+    "skill": "intimidation",
+    "difficulty": 14,
+    "who": "actor",
+    "advantage": [{"text": "Cara de poucos amigos", "if": [{"class": "warrior"}]}],
+    "success_text": "Vado jura que ouviu tambores. Ruga não espera pela banda.",
+    "failure_text": "\"Guarda? Que guarda?\" Ruga ri, e a floresta se cala para ouvir.",
+    "on_success": [{"avoid_encounter": "toll_gang"}],
+    "on_failure": [{"start_encounter": "toll_gang"}]
+  },
+  {
+    "id": "reason_toll",
+    "name": "Um mau negócio",
+    "text": "Vado coça a cabeça. Ninguém nunca tinha feito as contas do pedágio com ele.",
+    "skill": "persuasion",
+    "difficulty": 14,
+    "who": "actor",
+    "success_text": "\"Três galinhas em uma semana\", Vado resume. Ruga concorda: há profissões melhores, e mais longe.",
+    "failure_text": "\"Se a conta não fecha\", decide Ruga, levantando o machado, \"é só cobrar mais.\"",
+    "on_success": [{"avoid_encounter": "toll_gang"}],
+    "on_failure": [{"start_encounter": "toll_gang"}]
   }
 ]

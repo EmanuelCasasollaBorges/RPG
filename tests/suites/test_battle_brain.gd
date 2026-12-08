@@ -117,6 +117,21 @@ func test_routed_enemies_run() -> void:
 	check(fixture.battle.outcome == Battle.VICTORY, "e isso é uma vitória")
 
 
+## A coragem depende da força que resta ao bando, e não só de quantos caíram: um inimigo sozinho e
+## ferido também foge.
+func test_lone_wounded_enemy_runs() -> void:
+	var fixture := _create(["........", "1..w....", "........"])
+	fixture.battle.flee_at = 0.34
+	fixture.battle.start()
+	var wolf := fixture.find("wolf_1")
+	hurt(wolf.vitality, ceili(wolf.vitality.max_hit_points * 0.5))
+	check(not fixture.battle.is_routed(), "com metade da vida, continua")
+	hurt(wolf.vitality, floori(wolf.vitality.max_hit_points * 0.34))
+	check(fixture.battle.is_routed(), "com um terço, foge")
+	fixture.battle.flee_at = 0.0
+	check(not fixture.battle.is_routed(), "a não ser que a campanha não deixe")
+
+
 func test_searches_for_the_hidden() -> void:
 	var fixture := _create([".....", "1T.w.", "....."], 1, "rogue")
 	fixture.battle.start()

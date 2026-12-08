@@ -1,10 +1,17 @@
 {
   "id": "ivo",
   "starts": [
+    {"node": "toll_done", "if": [
+      {"quest": "forest_toll", "is": "active"}, {"objective": "clear", "of": "forest_toll"}
+    ]},
+    {"node": "toll_news", "if": [
+      {"quest": "forest_toll", "is": "available"}, {"encounter": "toll_gang", "is": "over"}
+    ]},
     {"node": "after_take", "if": [
       {"quest": "wolf_stone", "is": "completed"}, {"decision": "silver_heart", "is": "take"}
     ]},
     {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "toll_waiting", "if": [{"quest": "forest_toll", "is": "active"}]},
     {"node": "gate_open_quiet", "if": [
       {"quest": "missing_teo", "is": "completed"}, {"check": "convince_ivo", "is": "failed"}
     ]},
@@ -82,12 +89,48 @@
     {"id": "reminder", "text": "Já contei o que sabia. O baú de Téo fica na ferraria, e a chave está com vocês."},
     {
       "id": "gate_open_quiet",
-      "text": "O portão é de vocês. E eu não contei segredo nenhum, certo? Quem volta da mata jura que os lobos só ficam olhando."
+      "text": "O portão é de vocês. E eu não contei segredo nenhum, certo? Quem volta da mata jura que os lobos só ficam olhando.",
+      "options": [
+        {
+          "text": "Mais alguma coisa que a gente deva saber?",
+          "if": [{"quest": "forest_toll", "is": "available"}],
+          "next": "toll_request"
+        },
+        {"text": "Certo. Até a volta."}
+      ]
     },
     {
       "id": "gate_open",
-      "text": "O portão é de vocês. Quem volta da mata jura que os lobos só ficam olhando. Por enquanto."
+      "text": "O portão é de vocês. Quem volta da mata jura que os lobos só ficam olhando. Por enquanto.",
+      "options": [
+        {
+          "text": "Mais alguma coisa que a gente deva saber?",
+          "if": [{"quest": "forest_toll", "is": "available"}],
+          "next": "toll_request"
+        },
+        {"text": "Até a volta."}
+      ]
     },
+    {
+      "id": "toll_request",
+      "text": "Um tal de Ruga cobra pedágio na floresta, ao sul, antes da ponte. Dizem que é grande, verde e não dá recibo. Eu não posso sair daqui. Vocês podem.",
+      "options": [
+        {"text": "Deixe com a gente.", "effects": [{"start_quest": "forest_toll"}], "next": "toll_thanks"},
+        {"text": "Téo vem primeiro."}
+      ]
+    },
+    {"id": "toll_thanks", "text": "Na conversa ou no braço, tanto faz. Só não briguem com ele cansados: já vi o machado, de longe. Longe é bom."},
+    {"id": "toll_waiting", "text": "O pedágio ainda está de pé? Fica na margem sul, antes da ponte. Descansem antes: Ruga não cansa."},
+    {
+      "id": "toll_news",
+      "text": "Um carroceiro jurou que o pedágio da mata acabou. Foram vocês? E eu aqui, juntando moedas para pagar. Tomem, antes que eu gaste.",
+      "effects": [
+        {"start_quest": "forest_toll"},
+        {"complete_objective": "clear", "of": "forest_toll"},
+        {"complete_objective": "report", "of": "forest_toll"}
+      ]
+    },
+    {"id": "toll_done", "text": "Sem pedágio? Ouvi daqui a alegria dos carroceiros. Tomem: é o que eu tinha juntado para pagar a próxima travessia."},
     {
       "id": "after",
       "text": "Quando o rapaz atravessou o portão, entrou um cisco no meu olho. Nos dois. Dentro do elmo."

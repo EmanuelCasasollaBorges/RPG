@@ -21,6 +21,14 @@
       "text": "A Pedra do Lobo! Anselmo cantava sobre ela, quando bebia. E só quando bebia.",
       "options": [
         {"text": "Cante para nós.", "next": "song"},
+        {"text": "Queremos camas para esta noite.", "if": [{"rested": "rosa_room", "is": false}], "next": "room"},
+        {
+          "text": "Outra noite aqui, se ainda houver cama.",
+          "if": [
+            {"rested": "rosa_room"}, {"rested": "rosa_room_again", "is": false}, {"quest": "wolf_stone", "is": "active"}
+          ],
+          "next": "room_again"
+        },
         {"text": "Fica para a volta."}
       ]
     },
@@ -30,6 +38,16 @@
       "effects": [
         {"journal": "Cantiga de Anselmo: \"Ergue a mão do poente, ergue a do nascente também. No meio o lobo descansa.\""}
       ]
+    },
+    {
+      "id": "room",
+      "text": "Quatro camas, cinco cobertores e nenhuma pulga que eu conheça. Por conta da vila. Durmam, que a mata não vai a lugar nenhum.",
+      "effects": [{"rest": "long", "id": "rosa_room"}]
+    },
+    {
+      "id": "room_again",
+      "text": "Deixei a lareira acesa. Só não me acordem com histórias de esqueleto antes do café.",
+      "effects": [{"rest": "long", "id": "rosa_room_again"}]
     },
     {"id": "after", "text": "Agora a cantiga tem um verso novo, com vocês dentro. Rima mal, mas a taverna inteira canta."}
   ]
