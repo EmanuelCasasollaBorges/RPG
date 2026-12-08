@@ -26,6 +26,11 @@ extends Resource
 @export var damage_resistances: Array[String]
 ## Rola de novo um 1 natural em testes, resistências e ataques.
 @export var is_lucky: bool
+## Magia nenhuma o faz dormir.
+@export var is_sleepless: bool
+## Classe de quem sabe um truque, e o atributo com que o usa. Vazio, se não souber nenhum.
+@export var cantrip_class: String
+@export var cantrip_attribute: String
 ## A armadura pesada não atrasa.
 @export var is_sturdy: bool
 ## Passa pelo espaço de uma criatura maior.

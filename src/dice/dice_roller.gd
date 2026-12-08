@@ -24,6 +24,9 @@ func roll(request: DiceRequest) -> DiceRoll:
 	var rerolled := dice.find(1) if request.rerolls_one else -1
 	if rerolled >= 0:
 		dice[rerolled] = source.roll_die(expression.sides)
+	for index in dice.size():
+		if dice[index] <= request.rerolls_up_to:
+			dice[index] = source.roll_die(expression.sides)
 
 	var kept := _choose_kept(dice, request.keep)
 	var total := expression.modifier

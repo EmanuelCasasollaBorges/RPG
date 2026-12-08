@@ -68,6 +68,14 @@ func _init(data: Dictionary) -> void:
 	_data = PlainData.copy_read_only(data)
 
 
+## O mesmo ataque, se a defesa do alvo mudar depois do dado.
+func against(new_difficulty: int) -> D20Result:
+	return D20Result.new(_data.merged({
+		"difficulty": new_difficulty,
+		"is_success": natural == 20 or (natural != 1 and total >= new_difficulty),
+	}, true))
+
+
 ## Os mesmos dados, simples e somente leitura.
 func to_dict() -> Dictionary:
 	return _data

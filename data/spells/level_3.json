@@ -1,0 +1,85 @@
+[
+  {
+    "id": "beacon_of_hope", "name": "Farol da Esperança", "srd": "Beacon of Hope",
+    "description": "Seus companheiros têm vantagem para resistir com Sabedoria e à morte, e toda cura que recebem rende o máximo.",
+    "school": "abjuration", "level": 3, "classes": ["cleric"], "components": "VS", "range": 30,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "ally", "count": 8},
+    "effects": [
+      {"grant": {"save_advantages": ["wisdom"], "death_advantage": true, "max_healing": true}}
+    ],
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+  },
+  {
+    "id": "dispel_magic", "name": "Dissipar Magia", "srd": "Dispel Magic",
+    "description": "Encerra as magias de nível 3 ou menor em uma criatura ou em um objeto. As mais fortes exigem um teste.",
+    "higher_text": "Encerra sem teste magias de até o nível do espaço.",
+    "school": "abjuration", "level": 3, "classes": ["mage", "cleric"], "components": "VS", "range": 120,
+    "targets": {"who": "any"},
+    "effects": [{"dispel": 3}],
+    "world": ["object"],
+    "look": {"color": "c8d8ff", "impact": "arcane"}
+  },
+  {
+    "id": "fireball", "name": "Bola de Fogo", "srd": "Fireball",
+    "description": "Um risco de luz vira uma explosão de 6 metros de raio, que contorna os obstáculos. Queima amigos também.",
+    "higher_text": "+1d6 de dano por nível de espaço.",
+    "school": "evocation", "level": 3, "classes": ["mage"],
+    "components": "VSM", "material": "uma bolinha de guano e enxofre", "range": 150,
+    "area": {"shape": "sphere", "size": 20, "spreads": true},
+    "save": {"attribute": "dexterity", "half": true},
+    "effects": [{"damage": "8d6", "type": "fire", "higher": "1d6"}],
+    "look": {"color": "ff6a1f", "projectile": "fire", "area": "explosion"}
+  },
+  {
+    "id": "lightning_bolt", "name": "Relâmpago", "srd": "Lightning Bolt",
+    "description": "Um raio de 30 metros sai de você em linha reta e atinge todos no caminho.",
+    "higher_text": "+1d6 de dano por nível de espaço.",
+    "school": "evocation", "level": 3, "classes": ["mage"],
+    "components": "VSM", "material": "um pouco de pelo e uma vareta de âmbar", "range": 0,
+    "area": {"shape": "line", "size": 100},
+    "save": {"attribute": "dexterity", "half": true},
+    "effects": [{"damage": "8d6", "type": "lightning", "higher": "1d6"}],
+    "look": {"color": "b9e0ff", "area": "lightning"}
+  },
+  {
+    "id": "mass_healing_word", "name": "Palavra Curativa em Massa", "srd": "Mass Healing Word",
+    "description": "Com a ação bônus, até seis companheiros recuperam 1d4 de vida mais o seu atributo de conjuração.",
+    "higher_text": "+1d4 de cura por nível de espaço.",
+    "school": "evocation", "level": 3, "classes": ["cleric"], "components": "V", "range": 60,
+    "time": "bonus",
+    "targets": {"who": "ally", "count": 6, "state": "alive", "not_kinds": ["undead"]},
+    "effects": [{"heal": "1d4", "higher": "1d4"}],
+    "world": ["party"],
+    "look": {"color": "8ff0a0", "impact": "healing"}
+  },
+  {
+    "id": "revivify", "name": "Reviver", "srd": "Revivify",
+    "description": "Quem morreu há menos de um minuto volta com 1 ponto de vida. Gasta um diamante de 300 peças de ouro.",
+    "school": "necromancy", "level": 3, "classes": ["cleric"],
+    "components": "VSM", "material": "diamantes que valem 300 PO, gastos na magia",
+    "cost": {"item": "diamond"}, "range": 5,
+    "targets": {"who": "ally", "state": "dead"},
+    "effects": [{"revive": 1}],
+    "look": {"color": "fff3b0", "impact": "holy"}
+  },
+  {
+    "id": "spirit_guardians", "name": "Guardiões Espirituais", "srd": "Spirit Guardians",
+    "description": "Espíritos giram a até 4,5 metros de você e o acompanham. Os inimigos andam mais devagar ali e se ferem ao entrar ou ao começar o turno.",
+    "higher_text": "+1d8 de dano por nível de espaço.",
+    "school": "conjuration", "level": 3, "classes": ["cleric"],
+    "components": "VSM", "material": "um símbolo sagrado", "range": 0,
+    "duration": "ten_minutes", "concentration": true,
+    "area": {"shape": "sphere", "size": 15},
+    "save": {"attribute": "wisdom", "half": true},
+    "effects": [
+      {
+        "zone": {
+          "slows": true, "follows": true, "who": "enemy", "when": ["enter", "start"],
+          "effects": [{"damage": "3d8", "type": "radiant", "higher": "1d8"}]
+        }
+      }
+    ],
+    "look": {"color": "ffe9a8", "area": "spirits"}
+  }
+]

@@ -92,10 +92,10 @@ static func get_distance(
 ## Casas alcançáveis e o menor custo de cada uma, em pés, até `budget`.
 ##
 ## `occupied` são as casas de outras criaturas: `true` se dá para passar por elas, mas não parar.
-## Cada casa traz `cost`, `from`, a anterior no caminho, e `can_stop`.
+## `slow` são as que custam o dobro além das difíceis do terreno. Cada casa traz `cost`, `from`, a anterior no caminho, e `can_stop`.
 func find_reach(
 	start: Vector2i, budget: int, occupied: Dictionary[Vector2i, bool], size := 1,
-	is_crawling := false
+	is_crawling := false, slow: Dictionary[Vector2i, bool] = {}
 ) -> Dictionary[Vector2i, Dictionary]:
 	var reach: Dictionary[Vector2i, Dictionary] = {
 		start: {"cost": 0, "from": start, "can_stop": true}
@@ -112,12 +112,12 @@ func find_reach(
 				continue
 			for direction in DIRECTIONS:
 				var next := cell + direction
-				if not _can_step(cell, direction, size):
+				if not can_step(cell, direction, size):
 					continue
 				var pass_kind := _get_passage(next, size, occupied)
 				if pass_kind == _Passage.CLOSED:
 					continue
-				var is_hard := pass_kind == _Passage.SHARED or _is_hard(next, size)
+				var is_hard := pass_kind == _Passage.SHARED or _is_hard(next, size, slow)
 				var next_step := step + 1 + int(is_hard) + int(is_crawling)
 				var cost := next_step * FEET_PER_CELL
 				if next_step > steps or (reach.has(next) and reach[next].cost <= cost):
@@ -152,7 +152,7 @@ func get_cover(from: Vector2i, to: Vector2i, from_size := 1, to_size := 1) -> Co
 func crosses_any(
 	from: Vector2i, to: Vector2i, cells: Dictionary[Vector2i, bool], from_size := 1, to_size := 1
 ) -> bool:
-	var line := _list_line(
+	var line := list_line(
 		Vector2(from) + Vector2.ONE * from_size / 2.0, Vector2(to) + Vector2.ONE * to_size / 2.0
 	)
 	var ends := list_cells(from, from_size) + list_cells(to, to_size)
@@ -176,12 +176,14 @@ func _get_passage(cell: Vector2i, size: int, occupied: Dictionary[Vector2i, bool
 	return passage
 
 
-func _is_hard(cell: Vector2i, size: int) -> bool:
-	return list_cells(cell, size).any(is_difficult)
+func _is_hard(cell: Vector2i, size: int, slow: Dictionary[Vector2i, bool]) -> bool:
+	return list_cells(cell, size).any(
+		func(part: Vector2i) -> bool: return is_difficult(part) or slow.has(part)
+	)
 
 
 ## Um passo na diagonal não corta a quina de um obstáculo.
-func _can_step(cell: Vector2i, direction: Vector2i, size: int) -> bool:
+func can_step(cell: Vector2i, direction: Vector2i, size := 1) -> bool:
 	if direction.x == 0 or direction.y == 0:
 		return true
 	return (
@@ -198,7 +200,7 @@ func _measure_cover(from: Vector2i, to: Vector2i, from_size: int, to_size: int) 
 		var counts: Array[int] = [4, 0, 0, 0]
 		for corner in _list_corners(to, to_size):
 			var line_cover := Cover.NONE
-			for cell in _list_line(eye, corner):
+			for cell in list_line(eye, corner):
 				if cell not in ends:
 					line_cover = maxi(line_cover, _covers.get(cell, Cover.NONE)) as Cover
 			for level in range(1, line_cover + 1):
@@ -220,7 +222,7 @@ func _list_corners(cell: Vector2i, size: int) -> Array[Vector2]:
 
 
 ## Casas por onde uma linha passa, na ordem.
-func _list_line(from: Vector2, to: Vector2) -> Array[Vector2i]:
+func list_line(from: Vector2, to: Vector2) -> Array[Vector2i]:
 	var cell := Vector2i(from.floor())
 	var last := Vector2i(to.floor())
 	var cells: Array[Vector2i] = [cell]

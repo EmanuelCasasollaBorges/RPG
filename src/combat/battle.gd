@@ -40,10 +40,15 @@ var flee_at := 0.0
 ## Os inimigos esperam escondidos: quem não os notar perde o primeiro turno.
 var is_ambush := false
 
-## Reação à espera de um jogador: `combatant`, `kind`, `target` e `strike`. Vazio, se não houver.
+## Reação à espera de um jogador: `combatant`, `kind`, `target`, `strike` e `ally`, quem ela protege.
+## Vazio, se não houver.
 var reaction: Dictionary = {}
 ## Efeitos que duram, como descrito em `BattleEffects`.
 var effects: Array[Dictionary] = []
+## Áreas de magia, como descrito em `BattleZones`.
+var zones: Array[Dictionary] = []
+## Armas mágicas, como descrito em `BattleWeapons`.
+var weapons: Array[Dictionary] = []
 ## Quem ajudou a atacar cada inimigo, pelo identificador do alvo.
 var help: Dictionary[String, String] = {}
 ## Coisas do cenário que podem ser usadas, como descrito em `BattleActions`.
@@ -52,7 +57,9 @@ var features: Array[Dictionary] = []
 var _combatants: Dictionary[String, Combatant] = {}
 var _order: Array[String] = []
 var _turn := -1
+var _turn_count := 0
 var _roll_count := 0
+var _id_count := 0
 ## Grupos que chegam no começo de uma rodada.
 var _reinforcements: Dictionary[int, Array] = {}
 
@@ -68,6 +75,7 @@ func add(combatant: Combatant) -> void:
 	assert(not _combatants.has(combatant.id), "Já está na luta: %s" % combatant.id)
 	_combatants[combatant.id] = combatant
 	combatant.last_seen = combatant.cell
+	BattleSpells.import_boons(self, combatant)
 
 
 ## Alguém que chega no começo da rodada, se a luta ainda não tiver acabado.
@@ -145,13 +153,15 @@ func answer_reaction(accepts: bool) -> void:
 		_reaction_answered.emit(accepts)
 
 
-## Pergunta se alguém quer reagir. Quem não tem jogador sempre reage.
-func ask_reaction(combatant: Combatant, kind: String, target: Combatant, strike: Strike) -> bool:
+## Pergunta se alguém quer reagir a `target`. Quem não tem jogador sempre reage.
+func ask_reaction(
+	combatant: Combatant, kind: String, target: Combatant, strike: Strike, ally: Combatant = null
+) -> bool:
 	if combatant.player == Combatant.NO_PLAYER:
 		return true
 	reaction = {
 		"combatant": combatant.id, "kind": kind, "target": target.id,
-		"strike": strike.name if strike != null else "",
+		"strike": strike.name if strike != null else "", "ally": "" if ally == null else ally.id,
 	}
 	phase = Phase.REACTION
 	tell("reaction_offered", reaction)
@@ -174,6 +184,17 @@ func tell(what: String, data := {}) -> void:
 func create_roll_id() -> String:
 	_roll_count += 1
 	return "%s/%d" % [id, _roll_count]
+
+
+## Identificador novo para algo que surge na arena.
+func create_id() -> String:
+	_id_count += 1
+	return "thing_%d" % _id_count
+
+
+## Distingue um turno de todos os outros da luta.
+func get_turn_key() -> String:
+	return str(_turn_count)
 
 
 ## Casas ocupadas para quem quer se mover: `true` se dá para passar, mas não parar.
@@ -249,6 +270,7 @@ func get_experience() -> int:
 
 func _run(actor: Combatant, command: Dictionary) -> void:
 	await BattleActions.run(self, actor, command)
+	BattleSpells.sweep(self)
 	_check_end()
 	if phase == Phase.ENDED:
 		return
@@ -285,7 +307,9 @@ func _roll_initiative(combatant: Combatant, initiative: Initiative) -> void:
 
 func _finish_turn(actor: Combatant) -> void:
 	actor.is_surprised = false
+	BattleZones.update(self, actor, "end")
 	BattleEffects.update(self, actor, "end")
+	BattleSpells.sweep(self)
 	tell("turn_ended", {"combatant": actor.id})
 	_check_end()
 
@@ -301,12 +325,17 @@ func _pass_turn() -> void:
 			_start_round()
 			if phase == Phase.ENDED:
 				return
+		_turn_count += 1
 		var actor := find(_order[_turn])
 		if not actor.is_present():
+			_count_down(actor)
 			continue
 		actor.refresh_turn()
 		_forget_help_from(actor)
+		BattleWeapons.update(self, actor)
+		BattleZones.update(self, actor, "start")
 		BattleEffects.update(self, actor, "start")
+		BattleSpells.sweep(self)
 		_check_end()
 		if phase == Phase.ENDED or not actor.is_present():
 			continue
@@ -319,6 +348,15 @@ func _pass_turn() -> void:
 		_finish_turn(actor)
 	push_error("Ninguém consegue agir na luta %s." % id)
 	_end(RETREAT)
+
+
+## O tempo do que alguém deixou na arena corre mesmo sem ele.
+func _count_down(actor: Combatant) -> void:
+	BattleWeapons.update(self, actor)
+	for when: String in ["start", "end"]:
+		BattleZones.update(self, actor, when)
+		BattleEffects.update(self, actor, when)
+	BattleSpells.sweep(self)
 
 
 func _start_round() -> void:

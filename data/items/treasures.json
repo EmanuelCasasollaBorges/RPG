@@ -1,5 +1,10 @@
 [
   {
+    "id": "diamond", "name": "Diamante",
+    "description": "Pequeno e perfeito. Dizem que chama de volta quem acabou de partir.",
+    "category": "treasure", "icon": "diamond", "rarity": "uncommon", "value": 30000, "stack": 10
+  },
+  {
     "id": "agate",
     "name": "Ágata",
     "description": "Uma pedra polida, com faixas claras.",

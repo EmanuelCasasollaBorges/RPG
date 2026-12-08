@@ -17,6 +17,12 @@ var long_range := 0
 var projectile := ""
 ## Arma do `ItemCatalog`, ou vazio se for de uma criatura.
 var weapon := ""
+## Magia do `SpellCatalog`, ou vazio.
+var spell := ""
+## Arma ágil ou de longe, que serve para o Ataque Furtivo.
+var is_precise := false
+## Acerta mais fácil quem veste metal.
+var favors_metal := false
 ## Desenho da arma na mão, ou vazio.
 var art := ""
 ## O que o acerto provoca além do dano, como no `CreatureSchema`, ou vazio.
@@ -65,6 +71,7 @@ static func from_weapon(
 	strike.is_off_hand = uses_off_hand
 	strike.is_light = data.get("light", false) and data.range.is_empty()
 	strike.is_slow = data.get("loading", false)
+	strike.is_precise = data.get("finesse", false) or not data.get("range", []).is_empty()
 	strike._create = Attack.with_weapon.bind(sheet, weapon_id, uses_two_hands, uses_off_hand)
 	return strike
 
@@ -92,6 +99,44 @@ static func from_splash(sheet: CharacterSheet, item: Item) -> Strike:
 			Attributes.NAMES[Attributes.DEXTERITY], sheet.get_modifier(Attributes.DEXTERITY)
 		)
 		attack.test.add_armor_penalty(sheet, Attributes.DEXTERITY)
+		return attack
+	return strike
+
+
+## Ataque de uma magia, já conjurada. O de uma arma mágica é de perto e parte dela.
+static func from_spell(caster: Combatant, cast_spell: Spell, slot: int) -> Strike:
+	var magic := caster.magic
+	var strike := Strike.new()
+	strike.id = cast_spell.id
+	strike.name = cast_spell.name
+	strike.spell = cast_spell.id
+	strike.favors_metal = cast_spell.favors_metal
+	strike.is_ranged = cast_spell.attack == "ranged"
+	strike.normal_range = cast_spell.distance
+	strike.long_range = cast_spell.distance
+	strike.projectile = cast_spell.look.projectile
+	var effect := cast_spell.get_effect("damage")
+	var dice: String
+	if effect.is_empty():
+		effect = cast_spell.get_effect("weapon")
+		dice = SpellTexts.add_modifier(
+			cast_spell.get_dice(
+				effect.weapon, effect.higher, slot, magic.get_level(), effect.step
+			),
+			magic.get_modifier(cast_spell)
+		)
+	else:
+		dice = cast_spell.get_dice(effect.damage, effect.higher, slot, magic.get_level())
+	strike._create = func() -> Attack:
+		var attack := Attack.new(caster.name, cast_spell.name, dice, effect.type)
+		attack.test.rerolls_one = caster.sheet != null and caster.sheet.race.is_lucky
+		attack.test.add_modifier(
+			Attributes.NAMES[magic.get_attribute(cast_spell)], magic.get_modifier(cast_spell)
+		)
+		attack.test.add_modifier(
+			D20Test.PROFICIENCY,
+			magic.get_attack_bonus(cast_spell) - magic.get_modifier(cast_spell)
+		)
 		return attack
 	return strike
 

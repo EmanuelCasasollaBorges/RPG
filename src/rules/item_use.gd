@@ -23,14 +23,12 @@ static func apply(
 		if not _is_useful(effect, vitality):
 			continue
 		if effect.has("heal"):
-			var request := DiceRequest.new(
-				roll_id, DiceExpression.parse(effect.heal), user, player
-			)
-			request.purpose = "Cura: %s" % item.name
 			var woke_up := vitality.hit_points == 0
+			var amount := Healing.roll(
+				roller, roll_id, effect.heal, user, player, "Cura: %s" % item.name, vitality
+			)
 			results.append({
-				"effect": "heal", "amount": vitality.heal(roller.roll(request).total),
-				"woke_up": woke_up,
+				"effect": "heal", "amount": vitality.heal(amount), "woke_up": woke_up
 			})
 		elif effect.has("temporary"):
 			vitality.gain_temporary(effect.temporary)

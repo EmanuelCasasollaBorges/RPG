@@ -8,8 +8,17 @@ class_name BattleEffects
 ## - `condition`: a condição imposta, ou vazio;
 ## - `rounds`: quantas vezes ainda passa por `when` antes de acabar;
 ## - `owner` e `when`: em que turno a contagem anda, e se no começo ou no fim dele;
-## - `save`: atributo e dificuldade para se livrar dele no fim do próprio turno, ou vazio;
-## - `burn`: dano no começo de cada turno do alvo, como em `Strike`, se houver.
+## - `save`: atributo e dificuldade para se livrar dele no fim do próprio turno, ou vazio.
+##
+## E, se for o caso:
+##
+## - `burn`: dano no começo de cada turno do alvo, como em `Strike`;
+## - `key`: o motivo da condição, se não for `source`;
+## - `boon`: a chave do bônus em `Vitality.boons`;
+## - `spell`, `slot` e `is_concentration`: a magia de que vem, e se acaba com a concentração;
+## - `until_hurt`: acaba se o alvo sofrer dano;
+## - `is_fragile`: acaba se o alvo atacar ou conjurar;
+## - `can_shake`: alguém ao lado pode acabar com ele.
 
 ## Ameaça de cada condição, para os traços que ajudam a resistir a ela.
 const _THREATS: Dictionary[String, String] = {
@@ -37,14 +46,49 @@ static func deal(
 		"temporary": target.vitality.temporary_hit_points,
 	})
 	if target.vitality.is_dead:
-		_let_go(battle, target)
-		battle.tell("died", {"combatant": target.id})
+		_die(battle, target)
 	elif was_standing and target.vitality.hit_points == 0:
 		_let_go(battle, target)
 		battle.tell("fell", {"combatant": target.id})
+		BattleSpells.drop_concentration(battle, target)
 	elif target.vitality.death_failures > failures:
 		battle.tell("death_save_changed", _describe_death(target))
+	if amount > 0 and target.is_present():
+		for effect in list_marked(battle, target, "until_hurt"):
+			end(battle, effect)
+		BattleSpells.test_concentration(battle, target, amount)
 	return amount
+
+
+## Acaba com alguém sem dano nenhum.
+static func destroy(battle: Battle, target: Combatant, source: Combatant) -> void:
+	target.vitality.destroy()
+	battle.tell("destroyed", {"combatant": target.id, "source": source.id})
+	_die(battle, target)
+
+
+## Dados sem teste, como os de um dano.
+static func roll_dice(
+	battle: Battle, source: Combatant, dice: String, purpose: String
+) -> int:
+	var request := DiceRequest.new(
+		battle.create_roll_id(), DiceExpression.parse(dice), source.name, source.player
+	)
+	request.purpose = purpose
+	return battle.roller.roll(request).total
+
+
+## Efeitos em alguém que têm uma das marcas opcionais.
+static func list_marked(battle: Battle, target: Combatant, mark: String) -> Array[Dictionary]:
+	return battle.effects.filter(func(effect: Dictionary) -> bool:
+		return effect.target == target.id and effect.get(mark, false)
+	)
+
+
+## Encerra o que não resiste a um ataque ou a uma magia de quem o recebeu.
+static func break_fragile(battle: Battle, actor: Combatant) -> void:
+	for effect in list_marked(battle, actor, "is_fragile"):
+		end(battle, effect)
 
 
 ## Cura. Quem estava a 0 acorda, ainda no chão.
@@ -103,6 +147,8 @@ static func add_condition(
 	if not target.conditions.add(condition, reason):
 		return false
 	battle.tell("condition_added", {"combatant": target.id, "condition": condition})
+	if not target.conditions.can_act():
+		BattleSpells.drop_concentration(battle, target)
 	return true
 
 
@@ -155,7 +201,8 @@ static func forget(battle: Battle, target: Combatant, condition: String) -> void
 	)
 
 
-## Avança os efeitos no começo ou no fim do turno de alguém.
+## Avança os efeitos no começo ou no fim do turno de alguém. O prazo corre mesmo para quem já saiu da
+## luta.
 static func update(battle: Battle, actor: Combatant, when: String) -> void:
 	if when == "start":
 		_burn(battle, actor)
@@ -164,7 +211,9 @@ static func update(battle: Battle, actor: Combatant, when: String) -> void:
 			continue
 		if when == "end" and effect.target == actor.id and not effect.save.is_empty():
 			var save: Dictionary = effect.save
-			if resist(battle, actor, save.attribute, save.difficulty, effect.name):
+			if actor.is_present() and resist(
+				battle, actor, save.attribute, save.difficulty, effect.name
+			):
 				end(battle, effect)
 				continue
 		if effect.owner == actor.id and effect.when == when:
@@ -174,21 +223,26 @@ static func update(battle: Battle, actor: Combatant, when: String) -> void:
 
 
 static func end(battle: Battle, effect: Dictionary) -> void:
+	if effect not in battle.effects:
+		return
 	battle.effects.erase(effect)
+	var target := battle.find(effect.target)
 	if not effect.condition.is_empty():
-		remove_condition(battle, battle.find(effect.target), effect.condition, effect.source)
+		remove_condition(battle, target, effect.condition, effect.get("key", effect.source))
+	if effect.has("boon"):
+		target.vitality.boons.remove(effect.boon)
+		battle.tell("effect_ended", {
+			"combatant": target.id, "spell": effect.get("spell", ""), "name": effect.name,
+			"hit_points": target.vitality.hit_points,
+		})
 
 
 static func _burn(battle: Battle, target: Combatant) -> void:
 	for effect in list_burns(battle, target):
 		if not target.is_present():
 			return
-		var request := DiceRequest.new(
-			battle.create_roll_id(), DiceExpression.parse(effect.burn.damage), target.name
-		)
-		request.purpose = "Dano: %s" % effect.name
-		var damage := Damage.new(battle.roller.roll(request).total, effect.burn.type)
-		deal(battle, target, [damage], battle.find(effect.source))
+		var amount := roll_dice(battle, target, effect.burn.damage, "Dano: %s" % effect.name)
+		deal(battle, target, [Damage.new(amount, effect.burn.type)], battle.find(effect.source))
 
 
 ## Quem está morrendo enfrenta a morte.
@@ -198,7 +252,7 @@ static func roll_death_save(battle: Battle, target: Combatant) -> void:
 	)
 	battle.tell("death_save_rolled", _describe_death(target).merged({"roll": result.to_dict()}))
 	if target.vitality.is_dead:
-		battle.tell("died", {"combatant": target.id})
+		_die(battle, target)
 	elif target.vitality.hit_points > 0:
 		battle.tell("healed", {
 			"combatant": target.id, "source": target.id, "amount": target.vitality.hit_points,
@@ -213,6 +267,13 @@ static func _describe_death(target: Combatant) -> Dictionary:
 		"combatant": target.id, "successes": target.vitality.death_successes,
 		"failures": target.vitality.death_failures,
 	}
+
+
+static func _die(battle: Battle, target: Combatant) -> void:
+	target.death_round = battle.round_number
+	_let_go(battle, target)
+	battle.tell("died", {"combatant": target.id})
+	BattleSpells.drop_concentration(battle, target)
 
 
 ## Quem cai deixa de se esquivar, de se esconder e de esperar.

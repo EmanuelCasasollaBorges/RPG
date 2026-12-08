@@ -1,0 +1,177 @@
+[
+  {
+    "id": "bane", "name": "Perdição", "srd": "Bane",
+    "description": "Até três inimigos que não resistirem tiram 1d4 de cada ataque e de cada teste de resistência.",
+    "higher_text": "Um alvo a mais por nível de espaço.",
+    "school": "enchantment", "level": 1, "classes": ["cleric"],
+    "components": "VSM", "material": "uma gota de sangue", "range": 30,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "enemy", "count": 3, "higher": 1},
+    "save": {"attribute": "charisma"},
+    "effects": [{"grant": {"attack_die": "1d4", "save_die": "1d4", "is_penalty": true}}],
+    "look": {"color": "9a6bd1", "impact": "curse", "aura": "shadow"}
+  },
+  {
+    "id": "bless", "name": "Bênção", "srd": "Bless",
+    "description": "Até três criaturas somam 1d4 a cada ataque e a cada teste de resistência.",
+    "higher_text": "Um alvo a mais por nível de espaço.",
+    "school": "enchantment", "level": 1, "classes": ["cleric"],
+    "components": "VSM", "material": "gotas de água benta", "range": 30,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "ally", "count": 3, "higher": 1},
+    "effects": [{"grant": {"attack_die": "1d4", "save_die": "1d4"}}],
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+  },
+  {
+    "id": "burning_hands", "name": "Mãos Flamejantes", "srd": "Burning Hands",
+    "description": "Um leque de chamas sai das suas mãos e queima todos em um cone de 4,5 metros. Cuidado com os amigos.",
+    "higher_text": "+1d6 de dano por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["mage"], "components": "VS", "range": 0,
+    "area": {"shape": "cone", "size": 15},
+    "save": {"attribute": "dexterity", "half": true},
+    "effects": [{"damage": "3d6", "type": "fire", "higher": "1d6"}],
+    "look": {"color": "ff7a1f", "area": "flames"}
+  },
+  {
+    "id": "cure_wounds", "name": "Curar Ferimentos", "srd": "Cure Wounds",
+    "description": "Quem você toca recupera 1d8 de vida mais o seu atributo de conjuração.",
+    "higher_text": "+1d8 de cura por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["cleric"], "components": "VS", "range": 5,
+    "targets": {"who": "ally", "state": "alive", "not_kinds": ["undead"]},
+    "effects": [{"heal": "1d8", "higher": "1d8"}],
+    "world": ["ally"],
+    "look": {"color": "8ff0a0", "impact": "healing"}
+  },
+  {
+    "id": "detect_magic", "name": "Detectar Magia", "srd": "Detect Magic",
+    "description": "Por um tempo, você sente a magia a até 9 metros, e o que é mágico brilha para o grupo. Também é um ritual: sem pressa, não gasta espaço.",
+    "school": "divination", "level": 1, "classes": ["mage", "cleric"], "components": "VS", "range": 0,
+    "duration": "ten_minutes", "concentration": true, "ritual": true,
+    "effects": [{"sense": "magic"}],
+    "world": ["self"],
+    "look": {"color": "b08cff", "impact": "arcane"}
+  },
+  {
+    "id": "false_life", "name": "Vida Falsa", "srd": "False Life",
+    "description": "Uma imitação de vida lhe dá 1d4+4 pontos de vida temporários.",
+    "higher_text": "+5 pontos temporários por nível de espaço.",
+    "school": "necromancy", "level": 1, "classes": ["mage"],
+    "components": "VSM", "material": "um gole de bebida forte", "range": 0,
+    "duration": "hour",
+    "targets": {"who": "self"},
+    "effects": [{"temporary": "1d4+4", "higher_amount": 5}],
+    "world": ["self"],
+    "look": {"color": "b06bd1", "impact": "curse"}
+  },
+  {
+    "id": "grease", "name": "Área Escorregadia", "srd": "Grease",
+    "description": "O chão fica coberto de gordura. Andar ali custa o dobro, e quem aparece, entra ou termina o turno ali pode cair.",
+    "school": "conjuration", "level": 1, "classes": ["mage"],
+    "components": "VSM", "material": "um pedaço de toucinho", "range": 60,
+    "duration": "minute",
+    "area": {"shape": "square", "size": 10},
+    "save": {"attribute": "dexterity"},
+    "effects": [
+      {"zone": {"slows": true, "when": ["appear", "enter", "end"], "effects": [{"condition": "prone"}]}}
+    ],
+    "look": {"color": "b9a24a", "area": "grease"}
+  },
+  {
+    "id": "guiding_bolt", "name": "Raio Guiador", "srd": "Guiding Bolt",
+    "description": "Um clarão fere o alvo e o deixa brilhando: o próximo ataque contra ele, até o fim do seu próximo turno, tem vantagem.",
+    "higher_text": "+1d6 de dano por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["cleric"], "components": "VS", "range": 120,
+    "duration": "round",
+    "targets": {"who": "enemy"},
+    "attack": "ranged",
+    "effects": [
+      {"damage": "4d6", "type": "radiant", "higher": "1d6"},
+      {"grant": {"exposed": true, "once": true}, "until": "caster_end"}
+    ],
+    "look": {"color": "ffe27a", "projectile": "light", "impact": "holy", "aura": "glow"}
+  },
+  {
+    "id": "healing_word", "name": "Palavra Curativa", "srd": "Healing Word",
+    "description": "Uma palavra, de longe e com a ação bônus, devolve 1d4 de vida mais o seu atributo de conjuração.",
+    "higher_text": "+1d4 de cura por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["cleric"], "components": "V", "range": 60,
+    "time": "bonus",
+    "targets": {"who": "ally", "state": "alive", "not_kinds": ["undead"]},
+    "effects": [{"heal": "1d4", "higher": "1d4"}],
+    "world": ["ally"],
+    "look": {"color": "8ff0a0", "impact": "healing"}
+  },
+  {
+    "id": "inflict_wounds", "name": "Infligir Ferimentos", "srd": "Inflict Wounds",
+    "description": "Seu toque apodrece a carne. Um dos golpes mais fortes de perto, se acertar.",
+    "higher_text": "+1d10 de dano por nível de espaço.",
+    "school": "necromancy", "level": 1, "classes": ["cleric"], "components": "VS", "range": 5,
+    "targets": {"who": "enemy"},
+    "attack": "melee",
+    "effects": [{"damage": "3d10", "type": "necrotic", "higher": "1d10"}],
+    "look": {"color": "8a5bb0", "impact": "curse"}
+  },
+  {
+    "id": "mage_armor", "name": "Armadura Arcana", "srd": "Mage Armor",
+    "description": "Uma força mágica envolve quem não veste armadura: a classe de armadura passa a ser 13 mais a Destreza. Dura até o descanso longo.",
+    "school": "abjuration", "level": 1, "classes": ["mage"],
+    "components": "VSM", "material": "um pedaço de couro curtido", "range": 5,
+    "duration": "eight_hours",
+    "targets": {"who": "ally", "unarmored": true},
+    "effects": [{"grant": {"armor_class": 3, "unarmored": true}}],
+    "world": ["ally"],
+    "look": {"color": "7fb4ff", "impact": "ward"}
+  },
+  {
+    "id": "magic_missile", "name": "Mísseis Mágicos", "srd": "Magic Missile",
+    "description": "Três dardos de energia que nunca erram. Mande todos em um alvo ou espalhe.",
+    "higher_text": "Um dardo a mais por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["mage"], "components": "VS", "range": 120,
+    "targets": {"who": "enemy", "count": 3, "higher": 1, "repeat": true},
+    "effects": [{"damage": "1d4+1", "type": "force"}],
+    "look": {"color": "c9a8ff", "projectile": "arcane", "impact": "arcane"}
+  },
+  {
+    "id": "shield", "name": "Escudo", "srd": "Shield",
+    "description": "Quando um ataque acerta você, uma barreira soma 5 à sua classe de armadura, já contra ele, até o seu próximo turno.",
+    "school": "abjuration", "level": 1, "classes": ["mage"], "components": "VS", "range": 0,
+    "time": "reaction", "duration": "round",
+    "targets": {"who": "self"},
+    "effects": [
+      {"grant": {"armor_class": 5, "blocks": ["magic_missile"]}, "until": "caster_start"}
+    ],
+    "look": {"color": "7fb4ff", "impact": "ward", "aura": "bubble"}
+  },
+  {
+    "id": "shield_of_faith", "name": "Escudo da Fé", "srd": "Shield of Faith",
+    "description": "Com a ação bônus, um campo cintilante soma 2 à classe de armadura de alguém.",
+    "school": "abjuration", "level": 1, "classes": ["cleric"],
+    "components": "VSM", "material": "um trecho de texto sagrado", "range": 60,
+    "time": "bonus", "duration": "ten_minutes", "concentration": true,
+    "targets": {"who": "ally"},
+    "effects": [{"grant": {"armor_class": 2}}],
+    "world": ["ally"],
+    "look": {"color": "ffe9a8", "impact": "ward", "aura": "bubble"}
+  },
+  {
+    "id": "sleep", "name": "Sono", "srd": "Sleep",
+    "description": "Adormece criaturas em um raio de 6 metros, das mais feridas às mais fortes, até somar 5d8 de vida. Dano ou uma sacudida acordam. Mortos-vivos e elfos não dormem.",
+    "higher_text": "+2d8 por nível de espaço.",
+    "school": "enchantment", "level": 1, "classes": ["mage"],
+    "components": "VSM", "material": "uma pitada de areia fina", "range": 90,
+    "duration": "minute",
+    "area": {"shape": "sphere", "size": 20},
+    "effects": [{"sleep": "5d8", "higher": "2d8"}],
+    "look": {"color": "a9a0ff", "area": "mist"}
+  },
+  {
+    "id": "thunderwave", "name": "Onda Trovejante", "srd": "Thunderwave",
+    "description": "Um estrondo varre um quadrado de 4,5 metros à sua frente. Quem não resiste ainda é jogado 3 metros para trás.",
+    "higher_text": "+1d8 de dano por nível de espaço.",
+    "school": "evocation", "level": 1, "classes": ["mage"], "components": "VS", "range": 0,
+    "area": {"shape": "cube", "size": 15},
+    "save": {"attribute": "constitution", "half": true},
+    "effects": [{"damage": "2d8", "type": "thunder", "higher": "1d8"}, {"push": 10}],
+    "look": {"color": "cfe4ff", "area": "shockwave"}
+  }
+]

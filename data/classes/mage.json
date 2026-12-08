@@ -1,0 +1,40 @@
+{
+  "id": "mage",
+  "path": {
+    "level": 2, "name": "Escola de Evocação",
+    "description": "O estudo do fogo, do gelo, do raio e do trovão, e de como não ferir os amigos com eles."
+  },
+  "casting": {
+    "attribute": "intelligence",
+    "cantrips": [3, 3, 3, 4, 4],
+    "slots": [[2], [3], [4, 2], [4, 3], [4, 3, 2]],
+    "book": [6, 2, 2, 2, 2],
+    "suggested_cantrips": ["fire_bolt", "light", "ray_of_frost", "mage_hand", "shocking_grasp"],
+    "suggested_spells": [
+      "fireball", "misty_step", "scorching_ray", "shield", "magic_missile", "mage_armor", "sleep",
+      "lightning_bolt", "shatter", "burning_hands", "hold_person", "detect_magic", "thunderwave",
+      "dispel_magic", "invisibility", "grease", "false_life", "blur", "knock"
+    ]
+  },
+  "talents": [
+    {
+      "id": "spellbook", "name": "Grimório", "icon": "spellbook", "level": 1,
+      "description": "Seu livro guarda as magias que você conhece. A cada nível, entram mais duas. Depois de um descanso longo, prepare as que vai usar."
+    },
+    {
+      "id": "arcane_recovery", "name": "Recuperação Arcana", "icon": "arcane_recovery", "level": 1,
+      "description": "Uma vez por dia, um descanso curto devolve espaços de magia que somem até metade do seu nível, arredondada para cima.",
+      "uses": [1, 1, 1, 1, 1], "recovery": "long"
+    },
+    {
+      "id": "sculpt_spells", "name": "Esculpir Magias", "icon": "sculpt_spells", "level": 2,
+      "description": "Suas evocações poupam os aliados que estiverem na área: até 1 mais o nível da magia.",
+      "from_path": true
+    },
+    {
+      "id": "attribute_4", "name": "Aumento de Atributo", "icon": "attribute", "level": 4,
+      "description": "Mais 2 pontos em um atributo, ou 1 em dois. Nenhum passa de 20.",
+      "choice": {"kind": "attribute", "count": 2}
+    }
+  ]
+}

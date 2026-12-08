@@ -85,6 +85,12 @@ func get_save_bonus(attribute: String) -> int:
 	return _data.saves.get(attribute, get_modifier(attribute))
 
 
+## Nível de desafio em número, como 0.25.
+func get_challenge_value() -> float:
+	var parts := challenge.split("/")
+	return parts[0].to_float() / (parts[1].to_float() if parts.size() > 1 else 1.0)
+
+
 func has_trait(trait_id: String) -> bool:
 	return trait_id in _data.traits
 

@@ -8,7 +8,8 @@ static func find_reach(
 ) -> Dictionary[Vector2i, Dictionary]:
 	return battle.grid.find_reach(
 		mover.cell, mover.get_movement_left() if budget < 0 else budget,
-		battle.list_occupied(mover), mover.size, mover.conditions.has(Conditions.PRONE)
+		battle.list_occupied(mover), mover.size, mover.conditions.has(Conditions.PRONE),
+		BattleZones.list_slow_cells(battle, mover)
 	)
 
 
@@ -24,6 +25,8 @@ static func find_problem(battle: Battle, mover: Combatant, to: Vector2i) -> Stri
 		return "Já há alguém nessa casa."
 	if _approaches_fear(battle, mover, to):
 		return "Tem medo demais para se aproximar."
+	if BattleTalents.is_repelled(battle, mover, to):
+		return "Não consegue chegar perto de quem o expulsou."
 	return ""
 
 
@@ -47,10 +50,20 @@ static func walk(battle: Battle, mover: Combatant, to: Vector2i) -> void:
 				_step_back(battle, mover, reach)
 				return
 		var ready_ones := _list_waiting(battle, mover)
+		var previous := mover.cell
 		mover.movement_used += reach[next].cost - reach[mover.cell].cost
 		mover.cell = next
 		walked.append(next)
 		update_sight(battle)
+		BattleZones.follow(battle, mover)
+		if BattleZones.would_enter(battle, mover, previous):
+			_tell_steps(battle, mover, from, walked)
+			from = mover.cell
+			walked = []
+			BattleZones.enter(battle, mover, previous)
+			if not _can_go_on(battle, mover) or mover.conditions.has(Conditions.PRONE) != was_prone:
+				_step_back(battle, mover, reach)
+				return
 		for enemy: Combatant in ready_ones:
 			if not BattleAttacks.find_problem(battle, enemy, enemy.readied, mover).is_empty():
 				continue
@@ -137,7 +150,7 @@ static func _react(
 	enemy.has_reaction = false
 	if kind == "ready":
 		enemy.readied = null
-	BattleAttacks.resolve(battle, enemy, strike, mover, true)
+	await BattleAttacks.resolve(battle, enemy, strike, mover, true)
 
 
 static func _can_go_on(battle: Battle, mover: Combatant) -> bool:

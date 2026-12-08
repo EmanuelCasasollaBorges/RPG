@@ -1,0 +1,112 @@
+[
+  {
+    "id": "aid", "name": "Auxílio", "srd": "Aid",
+    "description": "Até três companheiros ganham 5 pontos de vida, no máximo e nos atuais, até o descanso longo.",
+    "higher_text": "+5 pontos por nível de espaço.",
+    "school": "abjuration", "level": 2, "classes": ["cleric"],
+    "components": "VSM", "material": "uma tira de pano branco", "range": 30,
+    "duration": "eight_hours",
+    "targets": {"who": "ally", "count": 3, "state": "alive"},
+    "effects": [{"grant": {"hit_points": 5}, "higher_amount": 5}],
+    "world": ["party"],
+    "look": {"color": "ffc27a", "impact": "blessing"}
+  },
+  {
+    "id": "blur", "name": "Nublar", "srd": "Blur",
+    "description": "Seu corpo treme e se desfaz aos olhos dos outros: quem o vê ataca você com desvantagem.",
+    "school": "illusion", "level": 2, "classes": ["mage"], "components": "V", "range": 0,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "self"},
+    "effects": [{"grant": {"blurred": true}}],
+    "look": {"color": "b7b0d8", "impact": "arcane", "aura": "blur"}
+  },
+  {
+    "id": "hold_person", "name": "Imobilizar Pessoa", "srd": "Hold Person",
+    "description": "Um humanoide que não resistir fica paralisado. Ele tenta de novo no fim de cada turno. De perto, todo acerto nele é crítico.",
+    "higher_text": "Um alvo a mais por nível de espaço, perto do primeiro.",
+    "school": "enchantment", "level": 2, "classes": ["mage", "cleric"],
+    "components": "VSM", "material": "um pedacinho reto de ferro", "range": 60,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "enemy", "higher": 1, "spread": 30, "kinds": ["humanoid"]},
+    "save": {"attribute": "wisdom", "repeat": true},
+    "effects": [{"condition": "paralyzed"}],
+    "look": {"color": "9a8cff", "impact": "curse", "aura": "chains"}
+  },
+  {
+    "id": "invisibility", "name": "Invisibilidade", "srd": "Invisibility",
+    "description": "Quem você toca some da vista, com tudo o que leva, até atacar ou conjurar.",
+    "higher_text": "Um alvo a mais por nível de espaço.",
+    "school": "illusion", "level": 2, "classes": ["mage"],
+    "components": "VSM", "material": "um cílio envolto em resina", "range": 5,
+    "duration": "hour", "concentration": true,
+    "targets": {"who": "ally", "higher": 1},
+    "effects": [{"condition": "invisible", "is_fragile": true}],
+    "look": {"color": "d6ecff", "impact": "arcane"}
+  },
+  {
+    "id": "knock", "name": "Arrombar", "srd": "Knock",
+    "description": "Uma fechadura, trava ou porta emperrada se abre, com uma batida que se ouve de longe.",
+    "school": "transmutation", "level": 2, "classes": ["mage"], "components": "V", "range": 60,
+    "effects": [{"open": true}],
+    "world": ["object"],
+    "look": {"color": "ffd18a", "impact": "arcane"}
+  },
+  {
+    "id": "lesser_restoration", "name": "Restauração Menor", "srd": "Lesser Restoration",
+    "description": "Seu toque acaba com uma cegueira, surdez, paralisia ou envenenamento.",
+    "school": "abjuration", "level": 2, "classes": ["cleric"], "components": "VS", "range": 5,
+    "targets": {"who": "ally"},
+    "effects": [{"cure": ["paralyzed", "blinded", "poisoned", "deafened"]}],
+    "look": {"color": "b8f5c0", "impact": "healing"}
+  },
+  {
+    "id": "misty_step", "name": "Passo Nebuloso", "srd": "Misty Step",
+    "description": "Envolto em névoa prateada, você surge em um lugar à vista, a até 9 metros. Usa a ação bônus e não provoca ataques.",
+    "school": "conjuration", "level": 2, "classes": ["mage"], "components": "V", "range": 0,
+    "time": "bonus",
+    "targets": {"who": "self"},
+    "effects": [{"teleport": 30}],
+    "look": {"color": "d6e4ff", "impact": "mist"}
+  },
+  {
+    "id": "prayer_of_healing", "name": "Oração Curativa", "srd": "Prayer of Healing",
+    "description": "Dez minutos de oração devolvem 2d8 de vida, mais o seu atributo, a cada um do grupo. Só fora da luta.",
+    "higher_text": "+1d8 de cura por nível de espaço.",
+    "school": "evocation", "level": 2, "classes": ["cleric"], "components": "V", "range": 30,
+    "time": "ten_minutes",
+    "effects": [{"heal": "2d8", "higher": "1d8"}],
+    "world": ["party"],
+    "look": {"color": "8ff0a0", "impact": "healing"}
+  },
+  {
+    "id": "scorching_ray", "name": "Raio Ardente", "srd": "Scorching Ray",
+    "description": "Três raios de fogo. Mande todos em um alvo ou espalhe; cada um precisa acertar.",
+    "higher_text": "Um raio a mais por nível de espaço.",
+    "school": "evocation", "level": 2, "classes": ["mage"], "components": "VS", "range": 120,
+    "targets": {"who": "enemy", "count": 3, "higher": 1, "repeat": true},
+    "attack": "ranged",
+    "effects": [{"damage": "2d6", "type": "fire"}],
+    "look": {"color": "ff6a1f", "projectile": "fire", "impact": "flame"}
+  },
+  {
+    "id": "shatter", "name": "Despedaçar", "srd": "Shatter",
+    "description": "Um som agudo e doloroso explode em um raio de 3 metros.",
+    "higher_text": "+1d8 de dano por nível de espaço.",
+    "school": "evocation", "level": 2, "classes": ["mage"],
+    "components": "VSM", "material": "uma lasca de mica", "range": 60,
+    "area": {"shape": "sphere", "size": 10},
+    "save": {"attribute": "constitution", "half": true},
+    "effects": [{"damage": "3d8", "type": "thunder", "higher": "1d8"}],
+    "look": {"color": "cfe4ff", "area": "shockwave"}
+  },
+  {
+    "id": "spiritual_weapon", "name": "Arma Espiritual", "srd": "Spiritual Weapon",
+    "description": "Uma arma de luz surge ao lado de um inimigo e ataca. Nos seus próximos turnos, a ação bônus a move até 6 metros e ataca de novo.",
+    "higher_text": "+1d8 de dano a cada dois níveis de espaço.",
+    "school": "evocation", "level": 2, "classes": ["cleric"], "components": "VS", "range": 60,
+    "time": "bonus", "duration": "minute",
+    "targets": {"who": "enemy"},
+    "effects": [{"weapon": "1d8", "type": "force", "higher": "1d8", "step": 2}],
+    "look": {"color": "ffe9a8", "impact": "holy"}
+  }
+]

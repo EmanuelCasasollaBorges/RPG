@@ -1,0 +1,48 @@
+{
+  "id": "warrior",
+  "path": {
+    "level": 3, "name": "Campeão",
+    "description": "O caminho de quem confia no corpo e treina até o golpe sair perfeito."
+  },
+  "talents": [
+    {
+      "id": "fighting_style", "name": "Estilo de Luta", "icon": "fighting_style", "level": 1,
+      "description": "O jeito de lutar em que você se especializou.",
+      "choice": {
+        "kind": "style", "count": 1, "suggested": ["dueling"],
+        "options": [
+          {"id": "archery", "name": "Arquearia", "description": "+2 nos ataques com arcos, bestas e outras armas de longe."},
+          {"id": "defense", "name": "Defesa", "description": "+1 na classe de armadura enquanto veste uma armadura."},
+          {"id": "dueling", "name": "Duelo", "description": "+2 no dano com uma arma em uma só mão e nenhuma na outra. O escudo não atrapalha."},
+          {"id": "great_weapon", "name": "Armas Grandes", "description": "Com uma arma nas duas mãos, cada dado de dano que der 1 ou 2 é rolado de novo."},
+          {"id": "protection", "name": "Proteção", "description": "De escudo, gaste a reação para dar desvantagem a quem ataca um aliado ao seu lado."},
+          {"id": "two_weapons", "name": "Duas Armas", "description": "O ataque da outra mão também soma o atributo ao dano."}
+        ]
+      }
+    },
+    {
+      "id": "second_wind", "name": "Recuperar o Fôlego", "icon": "second_wind", "level": 1,
+      "description": "Recupera 1d10 de vida mais o seu nível.",
+      "time": "bonus", "uses": [1, 1, 1, 1, 1], "recovery": "short"
+    },
+    {
+      "id": "action_surge", "name": "Surto de Ação", "icon": "action_surge", "level": 2,
+      "description": "Ganha mais uma ação neste turno.",
+      "time": "free", "uses": [0, 1, 1, 1, 1], "recovery": "short"
+    },
+    {
+      "id": "improved_critical", "name": "Crítico Aprimorado", "icon": "improved_critical", "level": 3,
+      "description": "Seus ataques com armas são críticos com 19 ou 20 no dado.",
+      "from_path": true
+    },
+    {
+      "id": "attribute_4", "name": "Aumento de Atributo", "icon": "attribute", "level": 4,
+      "description": "Mais 2 pontos em um atributo, ou 1 em dois. Nenhum passa de 20.",
+      "choice": {"kind": "attribute", "count": 2}
+    },
+    {
+      "id": "extra_attack", "name": "Ataque Extra", "icon": "extra_attack", "level": 5,
+      "description": "Ataca duas vezes sempre que usa a ação para atacar."
+    }
+  ]
+}

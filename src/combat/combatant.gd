@@ -22,6 +22,10 @@ var creature: Creature
 var vitality: Vitality
 ## Mochila de um herói, ou `null`.
 var pack: Inventory
+## Magias de um herói, ou `null`.
+var magic: Spellcasting
+## Talentos de classe de um herói, ou `null`.
+var talents: TalentUses
 ## Grupo de inimigos a que pertence no encontro.
 var group := ""
 ## Um dos comportamentos de `CreatureSchema`.
@@ -45,6 +49,11 @@ var dash_count := 0
 var has_interaction := true
 ## Já atacou com uma arma leve: pode atacar com a da outra mão.
 var has_light_attack := false
+## Conjurou com a ação bônus, ou gastou um espaço, neste turno.
+var has_cast_bonus := false
+var has_cast_spell := false
+## Turno do último Ataque Furtivo, como em `Battle.get_turn_key`.
+var last_sneak := ""
 ## Armas lentas que já dispararam com a ação em curso.
 var fired: Array[String] = []
 ## Munição gasta e armas arremessadas na luta, com a quantidade de cada uma.
@@ -65,6 +74,8 @@ var is_hidden := false
 var last_seen := Vector2i.ZERO
 ## Ataque preparado, à espera de um alvo, ou `null`.
 var readied: Strike
+## Rodada em que morreu.
+var death_round := 0
 ## Saiu da luta por vontade própria.
 var has_left := false
 
@@ -79,8 +90,10 @@ var size: int:
 var _strikes: Array[Strike] = []
 
 
+## Sem `hero_magic` e `hero_talents`, só luta com o que carrega.
 static func from_hero(
-	slot: int, hero_sheet: CharacterSheet, hero_vitality: Vitality, hero_pack: Inventory
+	slot: int, hero_sheet: CharacterSheet, hero_vitality: Vitality, hero_pack: Inventory,
+	hero_magic: Spellcasting = null, hero_talents: TalentUses = null
 ) -> Combatant:
 	var combatant := Combatant.new()
 	combatant.id = "hero_%d" % slot
@@ -90,6 +103,8 @@ static func from_hero(
 	combatant.sheet = hero_sheet
 	combatant.vitality = hero_vitality
 	combatant.pack = hero_pack
+	combatant.magic = hero_magic
+	combatant.talents = hero_talents
 	for hand: String in [Equipment.MAIN_HAND, Equipment.OFF_HAND]:
 		var item := hero_sheet.equipment.get_item(hand)
 		if item != null:
@@ -144,20 +159,31 @@ func is_able() -> bool:
 
 
 func can_react() -> bool:
-	return is_able() and has_reaction and not is_surprised
+	return (
+		is_able() and has_reaction and not is_surprised
+		and not vitality.boons.is_any("no_reactions")
+	)
 
 
 func get_size_name() -> String:
 	return sheet.race.size if sheet != null else creature.size
 
 
+## Um dos `CreatureSchema.KINDS`.
+func get_kind() -> String:
+	return "humanoid" if creature == null else creature.kind
+
+
 func get_armor_class() -> int:
-	return sheet.get_armor_class() if sheet != null else creature.armor_class
+	if sheet == null:
+		return creature.armor_class + vitality.boons.get_armor_bonus(false)
+	return sheet.get_armor_class() + vitality.boons.get_armor_bonus(sheet.is_unarmored())
 
 
-## Deslocamento agora, em pés, já com as condições.
+## Deslocamento agora, em pés, já com as magias e as condições.
 func get_speed() -> int:
-	return conditions.get_speed(sheet.get_speed() if sheet != null else creature.speed)
+	var speed := sheet.get_speed() if sheet != null else creature.speed
+	return conditions.get_speed(maxi(speed + vitality.boons.get_speed_bonus(), 0))
 
 
 ## Movimento que resta no turno, em pés.
@@ -171,6 +197,10 @@ func get_attribute(attribute: String) -> int:
 
 func has_trait(trait_id: String) -> bool:
 	return creature != null and creature.has_trait(trait_id)
+
+
+func has_talent(talent_id: String) -> bool:
+	return talents != null and sheet.growth.has(talent_id)
 
 
 ## Ataques que tem agora. Os de um herói dependem das mãos e da mochila.
@@ -197,7 +227,9 @@ func get_melee_strike() -> Strike:
 
 ## Ataques feitos com uma só ação.
 func get_attack_count() -> int:
-	return maxi(creature.multiattack.size(), 1) if creature != null else 1
+	if creature != null:
+		return maxi(creature.multiattack.size(), 1)
+	return 2 if has_talent("extra_attack") else 1
 
 
 ## Teste de resistência, já com as condições. Antes, veja se elas o fazem falhar sem rolar.
@@ -209,6 +241,7 @@ func create_save(attribute: String, against := "") -> D20Test:
 		test = D20Test.new(name, "Resistência de %s" % Attributes.NAMES[attribute])
 		test.add_modifier(Attributes.NAMES[attribute], creature.get_save_bonus(attribute))
 	conditions.affect_save(test, attribute)
+	vitality.boons.affect_save(test, attribute)
 	if against in vitality.wards:
 		test.add_advantage("Proteção")
 	if is_dodging and attribute == Attributes.DEXTERITY:
@@ -226,6 +259,7 @@ func create_check(skill: String) -> D20Test:
 	if skill == Skills.PERCEPTION and has_trait("keen_senses"):
 		test.add_advantage("Sentidos aguçados")
 	conditions.affect_check(test)
+	vitality.boons.affect_check(test)
 	return test
 
 
@@ -238,6 +272,7 @@ func create_ability_check(attribute: String) -> D20Test:
 		test = D20Test.new(name, Attributes.NAMES[attribute])
 		test.add_modifier(Attributes.NAMES[attribute], creature.get_modifier(attribute))
 	conditions.affect_check(test)
+	vitality.boons.affect_check(test)
 	return test
 
 
@@ -251,6 +286,7 @@ func create_initiative() -> D20Test:
 			Attributes.NAMES[Attributes.DEXTERITY], creature.get_modifier(Attributes.DEXTERITY)
 		)
 	conditions.affect_check(test)
+	vitality.boons.affect_check(test)
 	return test
 
 
@@ -265,6 +301,8 @@ func refresh_turn() -> void:
 	has_reaction = true
 	has_interaction = true
 	has_light_attack = false
+	has_cast_bonus = false
+	has_cast_spell = false
 	fired.clear()
 	attacks_left = 0
 	movement_used = 0

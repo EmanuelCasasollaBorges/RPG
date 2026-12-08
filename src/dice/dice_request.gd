@@ -19,6 +19,8 @@ var purpose := ""
 var keep := Keep.ALL
 ## Um dado que der 1 é rolado de novo, uma só vez no pedido.
 var rerolls_one := false
+## Cada dado que der até este valor é rolado de novo, uma vez. Com 0, nenhum.
+var rerolls_up_to := 0
 
 
 func _init(

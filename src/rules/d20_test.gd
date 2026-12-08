@@ -11,6 +11,7 @@ const PASSIVE_BASE := 10
 const PASSIVE_STANCE := 5
 
 const PROFICIENCY := "Proficiência"
+const EXPERTISE := "Especialização"
 
 ## Ameaças a que alguma raça resiste melhor.
 const THREATS: Array[String] = ["poison", "charm", "fear"]
@@ -26,6 +27,8 @@ var rerolls_one := false
 var is_decided_by_naturals := false
 
 var _modifiers: Array[Dictionary] = []
+## Dados somados ou subtraídos, com `reason`, `dice`, `sign` e `on_rolled`.
+var _dice: Array[Dictionary] = []
 var _advantages: Array[String] = []
 var _disadvantages: Array[String] = []
 
@@ -49,11 +52,15 @@ static func for_ability(
 	if not details.is_empty():
 		test.title += " (%s)" % ", ".join(details)
 	test.add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
-	if (
-		(not skill.is_empty() and sheet.has_skill(skill))
-		or (not tool.is_empty() and sheet.has_tool(tool))
-	):
+	var known: Array[String] = []
+	if not skill.is_empty() and sheet.has_skill(skill):
+		known.append(skill)
+	if not tool.is_empty() and sheet.has_tool(tool):
+		known.append(tool)
+	if not known.is_empty():
 		test.add_modifier(PROFICIENCY, sheet.get_proficiency_bonus())
+	if known.any(func(one: String) -> bool: return one in sheet.growth.expertise):
+		test.add_modifier(EXPERTISE, sheet.get_proficiency_bonus())
 	test._add_items(sheet, "checks")
 	test.add_armor_penalty(sheet, attribute)
 	if skill == Skills.STEALTH and Armor.is_noisy(sheet.equipment):
@@ -95,6 +102,24 @@ func add_armor_penalty(sheet: CharacterSheet, attribute: String) -> void:
 ## Soma `value` ao dado. O motivo aparece na tela e no histórico.
 func add_modifier(reason: String, value: int) -> void:
 	_modifiers.append({"reason": reason, "value": value})
+
+
+## Soma ou, com `is_penalty`, subtrai um dado rolado junto com o d20. `on_rolled` é chamado se o teste
+## for mesmo rolado.
+func add_die(
+	reason: String, dice: DiceExpression, is_penalty := false, on_rolled := Callable()
+) -> void:
+	_dice.append({
+		"reason": reason, "dice": dice, "sign": -1 if is_penalty else 1, "on_rolled": on_rolled
+	})
+
+
+## Dados que entram na conta, como "Bênção +1d4".
+func get_dice_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for extra in _dice:
+		texts.append("%s %s%s" % [extra.reason, "+" if extra.sign > 0 else "−", extra.dice])
+	return texts
 
 
 func add_advantage(reason: String) -> void:
@@ -146,10 +171,12 @@ func get_passive_score() -> int:
 
 ## Chance de passar, de 0 a 1, sem contar o que pode ser rolado de novo.
 func get_chance(difficulty: int) -> float:
-	var winning := 0
+	var chance := 0.0
+	var extras := _list_extra_chances()
 	for natural in range(1, 21):
-		winning += int(_is_success(natural, natural + get_total_modifier(), difficulty))
-	var chance := winning / 20.0
+		for extra: int in extras:
+			if _is_success(natural, natural + get_total_modifier() + extra, difficulty):
+				chance += extras[extra] / 20.0
 	match get_stance():
 		Stance.ADVANTAGE:
 			return 1.0 - (1.0 - chance) ** 2
@@ -177,22 +204,53 @@ func roll(
 		Stance.DISADVANTAGE:
 			request.keep = DiceRequest.Keep.LOWEST
 	var rolled := roller.roll(request)
+	var modifiers := _modifiers.duplicate()
+	var total := rolled.total
+	for index in _dice.size():
+		var extra := _roll_extra(roller, "%s/extra_%d" % [id, index], player, _dice[index])
+		modifiers.append({"reason": _dice[index].reason, "value": extra})
+		total += extra
 	return D20Result.new({
 		"id": id,
 		"character": character,
 		"player": player,
 		"title": title,
-		"modifiers": _modifiers,
+		"modifiers": modifiers,
 		"advantages": _advantages,
 		"disadvantages": _disadvantages,
 		"stance": stance,
 		"dice": rolled.dice,
 		"kept": rolled.kept[0],
 		"rerolled": rolled.rerolled,
-		"total": rolled.total,
+		"total": total,
 		"difficulty": difficulty,
-		"is_success": _is_success(rolled.dice[rolled.kept[0]], rolled.total, difficulty),
+		"is_success": _is_success(rolled.dice[rolled.kept[0]], total, difficulty),
 	})
+
+
+## Repetir o mesmo `id` não gasta nada outra vez.
+func _roll_extra(roller: DiceRoller, id: String, player: int, extra: Dictionary) -> int:
+	var is_new := not roller.has_rolled(id)
+	var request := DiceRequest.new(id, extra.dice, character, player)
+	request.purpose = extra.reason
+	var value: int = roller.roll(request).total * extra.sign
+	if is_new and extra.on_rolled.is_valid():
+		extra.on_rolled.call()
+	return value
+
+
+## Chance de cada soma dos dados extras.
+func _list_extra_chances() -> Dictionary[int, float]:
+	var chances: Dictionary[int, float] = {0: 1.0}
+	for extra in _dice:
+		for _die in extra.dice.count:
+			var next: Dictionary[int, float] = {}
+			for sum in chances:
+				for face in range(1, extra.dice.sides + 1):
+					var key: int = sum + face * extra.sign
+					next[key] = next.get(key, 0.0) + chances[sum] / extra.dice.sides
+			chances = next
+	return chances
 
 
 func _is_success(natural: int, total: int, difficulty: int) -> bool:

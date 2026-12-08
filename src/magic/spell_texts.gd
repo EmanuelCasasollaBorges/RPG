@@ -1,0 +1,122 @@
+class_name SpellTexts
+## Números de uma magia em texto, para as telas e para o registro da luta.
+
+
+## Força de cada efeito com certo espaço, como "3d6 fogo" ou "Cura 1d8+3". Vazio, se não houver
+## números.
+static func describe_power(spell: Spell, slot: int, magic: Spellcasting) -> String:
+	var parts := PackedStringArray()
+	for effect: Dictionary in spell.effects:
+		var text := _describe(spell, effect, maxi(slot, spell.level), magic)
+		if not text.is_empty():
+			parts.append(text)
+	var count := spell.get_target_count(slot)
+	if not spell.targets.is_empty() and spell.targets.repeat and not parts.is_empty():
+		parts[0] = "%d × %s" % [count, parts[0]]
+	return ", ".join(parts)
+
+
+## Como o alvo escapa, como "Resistência de Destreza 13, metade do dano" ou "Ataque +5".
+static func describe_test(spell: Spell, magic: Spellcasting) -> String:
+	if not spell.attack.is_empty():
+		return "Ataque %+d" % magic.get_attack_bonus(spell)
+	if spell.save.is_empty():
+		return ""
+	return "Resistência de %s %d%s" % [
+		Attributes.NAMES[spell.save.attribute], magic.get_difficulty(spell),
+		", metade do dano" if spell.save.half else "",
+	]
+
+
+static func describe_range(spell: Spell) -> String:
+	if not spell.area.is_empty() and spell.distance == 0:
+		return _describe_area(spell.area)
+	var distance := "Você" if spell.distance == 0 else "%s m" % to_meters(spell.distance)
+	if spell.distance == Spell.TOUCH:
+		distance = "Toque"
+	if spell.area.is_empty():
+		return distance
+	return "%s, %s" % [distance, _describe_area(spell.area).to_lower()]
+
+
+static func describe_duration(spell: Spell) -> String:
+	var text := SpellLife.NAMES[spell.duration]
+	return "%s, com concentração" % text if spell.needs_concentration else text
+
+
+## Componentes, como "Verbal, gestual e material (uma gota de sangue)".
+static func describe_components(spell: Spell) -> String:
+	var names := PackedStringArray()
+	for letter in spell.components:
+		names.append(Spell.COMPONENT_NAMES[letter])
+	var text := names[0]
+	if names.size() > 1:
+		text = "%s e %s" % [", ".join(names.slice(0, -1)), names[-1]]
+	if not spell.material.is_empty():
+		text += " (%s)" % spell.material
+	return text[0].to_upper() + text.substr(1)
+
+
+## Pés em metros, com 5 pés iguais a 1,5 m.
+static func to_meters(feet: int) -> String:
+	return ("%.1f" % (feet * 0.3)).trim_suffix(".0").replace(".", ",")
+
+
+static func _describe(
+	spell: Spell, effect: Dictionary, slot: int, magic: Spellcasting
+) -> String:
+	var level := magic.get_level()
+	if effect.has("damage"):
+		return "%s %s" % [
+			spell.get_dice(effect.damage, effect.higher, slot, level), Damage.NAMES[effect.type]
+		]
+	if effect.has("heal"):
+		return "Cura %s" % add_modifier(
+			spell.get_dice(effect.heal, effect.higher, slot, level),
+			magic.get_modifier(spell) if effect.modifier else 0
+		)
+	if effect.has("temporary"):
+		return "%s pontos temporários" % add_modifier(
+			effect.temporary, effect.higher_amount * (slot - spell.level)
+		)
+	if effect.has("sleep"):
+		return "%s de vida" % spell.get_dice(effect.sleep, effect.higher, slot, level)
+	if effect.has("weapon"):
+		return "%s %s por turno" % [
+			add_modifier(
+				spell.get_dice(effect.weapon, effect.higher, slot, level, effect.step),
+				magic.get_modifier(spell)
+			),
+			Damage.NAMES[effect.type],
+		]
+	if effect.has("zone"):
+		for zone_effect: Dictionary in effect.zone.effects:
+			if zone_effect.has("damage"):
+				return "%s %s" % [
+					spell.get_dice(zone_effect.damage, zone_effect.higher, slot, level),
+					Damage.NAMES[zone_effect.type],
+				]
+	if effect.has("grant") and effect.grant.hit_points > 0:
+		return "+%d de vida" % (
+			effect.grant.hit_points + effect.higher_amount * (slot - spell.level)
+		)
+	return ""
+
+
+## Dados com mais um ajuste, como "1d8+3".
+static func add_modifier(dice: String, modifier: int) -> String:
+	var expression := DiceExpression.parse(dice)
+	expression.modifier += modifier
+	return str(expression)
+
+
+static func _describe_area(area: Dictionary) -> String:
+	var size := to_meters(area.size)
+	match area.shape:
+		SpellSchema.SPHERE:
+			return "Raio de %s m" % size
+		SpellSchema.CONE:
+			return "Cone de %s m" % size
+		SpellSchema.LINE:
+			return "Linha de %s m" % size
+	return "Quadrado de %s m" % size

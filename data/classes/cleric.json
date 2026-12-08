@@ -1,0 +1,54 @@
+{
+  "id": "cleric",
+  "path": {
+    "level": 1, "name": "Domínio da Vida",
+    "description": "A fé que cura os feridos, ampara os fracos e não dá trégua à morte."
+  },
+  "casting": {
+    "attribute": "wisdom",
+    "cantrips": [3, 3, 3, 4, 4],
+    "slots": [[2], [3], [4, 2], [4, 3], [4, 3, 2]],
+    "always": [
+      {"level": 1, "spells": ["bless", "cure_wounds"]},
+      {"level": 3, "spells": ["lesser_restoration", "spiritual_weapon"]},
+      {"level": 5, "spells": ["beacon_of_hope", "revivify"]}
+    ],
+    "suggested_cantrips": ["sacred_flame", "guidance", "spare_the_dying", "light", "resistance"],
+    "suggested_spells": [
+      "spirit_guardians", "healing_word", "guiding_bolt", "shield_of_faith", "mass_healing_word",
+      "aid", "hold_person", "prayer_of_healing", "inflict_wounds", "detect_magic", "dispel_magic",
+      "bane"
+    ]
+  },
+  "talents": [
+    {
+      "id": "disciple_of_life", "name": "Discípulo da Vida", "icon": "disciple_of_life", "level": 1,
+      "description": "Suas magias de cura devolvem mais 2 pontos, mais o nível da magia. O domínio também ensina a usar armaduras pesadas.",
+      "from_path": true, "armor": ["heavy"]
+    },
+    {
+      "id": "channel_divinity", "name": "Canalizar Divindade", "icon": "channel_divinity", "level": 2,
+      "description": "A energia divina que move Expulsar Mortos-Vivos e Preservar a Vida. Volta com qualquer descanso.",
+      "uses": [0, 1, 1, 1, 1], "recovery": "short"
+    },
+    {
+      "id": "turn_undead", "name": "Expulsar Mortos-Vivos", "icon": "turn_undead", "level": 2,
+      "description": "Os mortos-vivos a até 9 metros que não resistirem com Sabedoria fogem de você por um minuto, ou até se ferirem.",
+      "time": "action", "spends": "channel_divinity"
+    },
+    {
+      "id": "preserve_life", "name": "Preservar a Vida", "icon": "preserve_life", "level": 2,
+      "description": "Reparte cinco pontos de cura por nível entre os feridos a até 9 metros, sem passar da metade da vida de cada um.",
+      "time": "action", "spends": "channel_divinity", "from_path": true
+    },
+    {
+      "id": "attribute_4", "name": "Aumento de Atributo", "icon": "attribute", "level": 4,
+      "description": "Mais 2 pontos em um atributo, ou 1 em dois. Nenhum passa de 20.",
+      "choice": {"kind": "attribute", "count": 2}
+    },
+    {
+      "id": "destroy_undead", "name": "Destruir Mortos-Vivos", "icon": "destroy_undead", "level": 5,
+      "description": "Mortos-vivos fracos que não resistirem a Expulsar são destruídos na hora."
+    }
+  ]
+}

@@ -7,7 +7,9 @@ const MAX_TEXT_LENGTH := 240
 const KINDS: Array[String] = ["beast", "giant", "humanoid", "monstrosity", "undead"]
 const BEHAVIORS: Array[String] = ["aggressive", "defensive", "stealthy", "ranged"]
 ## Traços que o combate conhece.
-const TRAITS: Array[String] = ["aggressive", "keen_senses", "nimble_escape", "pack_tactics"]
+const TRAITS: Array[String] = [
+	"aggressive", "keen_senses", "metal_armor", "nimble_escape", "pack_tactics"
+]
 
 const _NAME := {"line": MAX_NAME_LENGTH}
 const _SCORE := {"int": [1, 30]}

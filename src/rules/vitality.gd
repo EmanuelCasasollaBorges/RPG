@@ -14,6 +14,9 @@ var conditions: Conditions:
 	get:
 		return _conditions
 var defenses := Defenses.new()
+var boons: Boons:
+	get:
+		return _boons
 ## Ameaças de `D20Test` a que resiste com vantagem até o próximo descanso.
 var wards: Array[String] = []
 ## Um inimigo comum morre ao chegar a 0, sem cair inconsciente.
@@ -22,9 +25,10 @@ var dies_at_zero := false
 ## A exaustão pode reduzir o máximo à metade.
 var max_hit_points: int:
 	get:
+		var full := _max_hit_points + _boons.get_hit_point_bonus()
 		var is_halved := conditions.exhaustion >= Conditions.EXHAUSTED_HIT_POINTS
 		@warning_ignore("integer_division")
-		return maxi(_max_hit_points / 2, 1) if is_halved else _max_hit_points
+		return maxi(full / 2, 1) if is_halved else full
 var hit_points: int:
 	get:
 		return 0 if is_dead else _hit_points
@@ -51,6 +55,7 @@ var is_dying: bool:
 		return hit_points == 0 and not is_stable and not is_dead
 
 var _conditions := Conditions.new()
+var _boons := Boons.new()
 var _max_hit_points: int
 var _hit_points: int
 var _temporary_hit_points := 0
@@ -70,6 +75,7 @@ func _init(creature_name: String, maximum: int, current := maximum) -> void:
 	if _hit_points == 0:
 		conditions.add(Conditions.UNCONSCIOUS, _DYING)
 	conditions.exhaustion_changed.connect(_on_exhaustion_changed)
+	_boons.hit_points_changed.connect(_on_bonus_hit_points_changed)
 
 
 static func for_sheet(sheet: CharacterSheet) -> Vitality:
@@ -118,15 +124,33 @@ func gain_temporary(amount: int) -> void:
 		_temporary_hit_points = maxi(_temporary_hit_points, amount)
 
 
+## Muda o máximo, como ao subir de nível. O que ele ganhar também entra nos pontos atuais.
+func grow(maximum: int) -> void:
+	var difference := maximum - _max_hit_points
+	_max_hit_points = maximum
+	if difference > 0 and not is_dead:
+		heal(difference)
+	_hit_points = mini(_hit_points, max_hit_points)
+
+
 ## Fim do perigo: as condições passageiras acabam, e quem está vivo a 0 acorda com 1 ponto.
 func settle() -> void:
 	if is_dead:
 		return
 	_reset_death_saves()
 	_is_stable = false
-	_temporary_hit_points = 0
 	conditions.clear()
 	_hit_points = maxi(_hit_points, 1)
+
+
+func lose_temporary() -> void:
+	_temporary_hit_points = 0
+
+
+## Acaba com a criatura, sem golpe nem chance.
+func destroy() -> void:
+	_hit_points = 0
+	_is_dead = true
 
 
 ## Traz de volta quem morreu, com 1 ponto.
@@ -157,6 +181,7 @@ func roll_death_save(
 	var test := D20Test.new(_name, "Resistência contra a morte")
 	test.rerolls_one = _rerolls_one
 	conditions.affect_save(test)
+	_boons.affect_death_save(test)
 	var result := test.roll(roller, id, player, DEATH_DIFFICULTY)
 	if is_repeated:
 		return result
@@ -179,11 +204,13 @@ func to_dict() -> Dictionary:
 		"exhaustion": conditions.exhaustion,
 		"is_dead": is_dead,
 		"wards": wards.duplicate(),
+		"boons": _boons.to_dict(),
 	}
 
 
 func load_dict(data: Dictionary) -> void:
 	conditions.clear()
+	_boons.load_dict(data.boons)
 	conditions.exhaustion = data.exhaustion
 	_reset_death_saves()
 	_is_stable = false
@@ -224,6 +251,14 @@ func _fail_death_saves(count: int) -> void:
 func _reset_death_saves() -> void:
 	_death_successes = 0
 	_death_failures = 0
+
+
+## Um bônus no máximo também entra nos pontos atuais, e pode acordar quem estava a 0. Quando acaba, só
+## se perde o que passar do máximo.
+func _on_bonus_hit_points_changed(difference: int) -> void:
+	if difference > 0:
+		heal(difference)
+	_hit_points = mini(_hit_points, max_hit_points)
 
 
 ## Os pontos acima do máximo novo se perdem. Descansar devolve o máximo, não os pontos.

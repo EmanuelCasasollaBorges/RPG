@@ -37,7 +37,9 @@ static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) 
 		return "A sua classe não sabe usar isso."
 	if item.use.is_empty() and item.splash.is_empty():
 		return "Não serve na luta."
-	if item.use.get("time", "") == "bonus":
+	if command.get("bonus", false) and not allows_bonus(actor, item):
+		return "Nada permite fazer isso com a ação bônus."
+	if _takes_bonus(item, command):
 		if not actor.has_bonus_action:
 			return "Já usou a ação bônus deste turno."
 	elif not actor.has_action:
@@ -56,10 +58,15 @@ static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) 
 	return ItemUse.find_problem(item, target.vitality)
 
 
+## Mãos Rápidas usa um item comum com a ação bônus. Beber uma poção não é usar um objeto.
+static func allows_bonus(actor: Combatant, item: Item) -> bool:
+	return actor.has_talent("fast_hands") and item.category != ItemSchema.POTION
+
+
 static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 	var item := ItemCatalog.find(command.item)
 	var target := battle.find(command.target)
-	if item.use.get("time", "") == "bonus":
+	if _takes_bonus(item, command):
 		actor.has_bonus_action = false
 	else:
 		actor.has_action = false
@@ -68,13 +75,17 @@ static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 		"combatant": actor.id, "target": target.id, "item": item.id, "name": item.name
 	})
 	if not item.splash.is_empty():
-		BattleAttacks.resolve(battle, actor, Strike.from_splash(actor.sheet, item), target)
+		await BattleAttacks.resolve(battle, actor, Strike.from_splash(actor.sheet, item), target)
 		return
 	var results := ItemUse.apply(
 		item, target.vitality, battle.roller, battle.create_roll_id(), actor.name, actor.player
 	)
 	for result in results:
 		_tell(battle, actor, target, result)
+
+
+static func _takes_bonus(item: Item, command: Dictionary) -> bool:
+	return command.get("bonus", false) or item.use.get("time", "") == "bonus"
 
 
 static func _tell(

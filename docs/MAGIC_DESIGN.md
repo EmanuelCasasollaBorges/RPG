@@ -1,36 +1,79 @@
-# Magias, habilidades e progressão
+# Magias, talentos e progressão
 
-Projeto da Sprint 07. As regras vêm do SRD 5.1 (2014), p. 100 a 103 para a conjuração e p. 114 em diante para
-as magias.
+Projeto da Sprint 07. As regras vêm do SRD 5.1 (2014), p. 100 a 105 para a conjuração, p. 114 em diante para
+as magias e p. 15, 24, 39 e 52 para as classes. O jogo chama de **talento** o que o SRD chama de *class
+feature*, porque "habilidade" já é outra coisa.
 
 ## Módulos
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| `src/magic` | Catálogo, em `data/spells`, espaços, preparo e concentração |
-| `src/features` | O que cada classe ganha em cada nível, usos e recuperação |
-| `src/combat` | Executa os efeitos, com os mesmos dados, defesas e condições dos ataques |
-| `src/ui/magic` | Grimório, habilidades e subida de nível |
+| `data/spells` | As magias. `data/pending_spells.json` lista as que o motor ainda não faz |
+| `data/classes` | O que cada classe ganha em cada nível, até o 5 |
+| `src/magic` | Catálogo, espaços, preparo, concentração e as contas de uma conjuração |
+| `src/talents` | Catálogo dos talentos e usos de cada um |
+| `src/rules` | `Boons`, os bônus e penalidades passageiros de uma criatura |
+| `src/character_sheet` | `Growth`, as escolhas feitas ao subir de nível |
+| `src/heroes` | Descansos, subida de nível e `PartyMagic`, que conjura fora da luta |
+| `src/combat` | Conjuração, áreas, zonas e talentos durante a luta |
+| `src/ui/magic` | Grimório, talentos e subida de nível |
 
-## Regras
+## Magias
 
-- **Espaços de magia, sem barra de mana.** A tabela da classe diz quantos (p. 16 e 52).
-- **Uma magia é uma lista de efeitos genéricos**, como dano, cura, condição, bônus, área, teleporte e luz.
-  Uma magia nova é um arquivo novo.
-- **Só entra no jogo o que o motor faz certo.** As outras ficam marcadas como pendentes no catálogo, e
-  ninguém as vê.
+Uma magia é um arquivo com alvo, alcance, teste e uma lista de efeitos genéricos. O motor só conhece os
+efeitos; nenhuma magia tem código próprio.
+
+| Efeito | O que faz |
+| --- | --- |
+| `damage`, `heal`, `temporary` | Dano, cura e pontos temporários, com o que cada espaço maior acrescenta |
+| `condition`, `cure` | Impõe uma condição enquanto a magia dura, ou remove uma |
+| `grant` | Bônus ou penalidade que dura: armadura, dados em testes, deslocamento, vantagem |
+| `sleep` | Adormece quem couber em uma soma de pontos de vida |
+| `push`, `teleport` | Empurra o alvo, ou muda quem conjura de lugar |
+| `zone` | Área que fica no chão ou acompanha quem conjura |
+| `weapon` | Arma que luta sozinha, com a ação bônus |
+| `stabilize`, `revive`, `dispel` | Socorre, traz de volta, encerra magias |
+| `light`, `sense`, `hand` | Luz, sentir magia e mexer de longe, na exploração |
+
+- **Espaços de magia, sem barra de mana.** A tabela da classe diz quantos.
 - **Magia com ação bônus:** no mesmo turno, a outra só pode ser um truque com tempo de uma ação (p. 101).
 - **Concentração:** uma por vez. Ao sofrer dano, resistência de Constituição contra 10 ou metade do dano, o
-  que for maior (p. 102).
+  que for maior (p. 102). Acaba também se quem conjura ficar incapaz.
+- **Armadura:** quem veste uma que não domina não conjura (p. 100).
+- **Só entra no jogo o que o motor faz certo.**
+
+## Duração
+
+O jogo não conta horas. Cada duração do SRD acaba em um momento que todos veem:
+
+| No SRD | No jogo |
+| --- | --- |
+| 1 rodada, 1 minuto | Contada em rodadas. Acaba com a luta |
+| 10 minutos | Até o fim da próxima luta ou até trocar de mapa |
+| 1 hora | Até o próximo descanso |
+| 8 horas | Até o próximo descanso longo |
+
+## Adaptações
+
+| Adaptação | Motivo |
+| --- | --- |
+| Uma área redonda parte do centro de uma casa, e não de uma quina | O cursor anda de casa em casa |
+| A interação livre do turno basta para ter a mão livre ao conjurar | O clérigo não precisa guardar a maça a cada cura |
+| Escudo só é oferecido quando impede o acerto | A janela não aparece à toa |
+| Esculpir Magias protege sozinho os aliados na área, até o limite | Ninguém escolhe queimar um amigo |
+| Preservar a Vida reparte sozinho, começando por quem está pior | Evita uma tela de contas no meio da luta |
+| Recuperação Arcana devolve sozinha os maiores espaços que couberem | Quase sempre é a melhor escolha |
 
 ## Descanso
 
 Contrato definitivo, com uso limitado até a Sprint 08. `Hero.take_short_rest` e `Hero.take_long_rest` fazem o
-que o SRD manda (p. 87). Quem autoriza é a campanha, em pontos definidos, cada um uma vez. Não há recuperação
-depois de cada luta.
+que o SRD manda (p. 87): dados de vida, vida, espaços, talentos e exaustão. Quem autoriza é a campanha, em
+pontos definidos, cada um uma vez. Não há recuperação depois de cada luta.
 
-## Experiência
+## Experiência e níveis
 
-A tabela do SRD (p. 56). Criaturas, missões, descobertas e soluções pacíficas dão experiência uma só vez, e
-todos os heróis recebem a mesma parte. A evolução acontece em uma tela, quando o grupo está livre. O nível e a
-experiência são da partida: a ficha gravada não muda.
+A tabela do SRD (p. 56), do nível 1 ao 5. Criaturas, missões, descobertas e soluções pacíficas dão experiência
+uma só vez. A dos inimigos é dividida pelo grupo (a quantidade deles já depende do tamanho do grupo); a das
+recompensas é de cada um. A evolução acontece em uma janela, quando o grupo está livre, e todos escolhem ao
+mesmo tempo. As escolhas do nível 1, que o SRD põe na criação, abrem a aventura na mesma janela, com uma
+sugestão já marcada. O nível, a experiência e as escolhas são da partida: a ficha gravada não muda.

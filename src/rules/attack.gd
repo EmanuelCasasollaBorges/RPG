@@ -5,6 +5,10 @@ extends RefCounted
 ## Só calcula. Quem ataca quem, de onde e em que turno é assunto do combate. Crie um para cada
 ## ataque, porque as vantagens ficam guardadas nele.
 
+const _ARCHERY_BONUS := 2
+const _DUELING_BONUS := 2
+const _GREAT_WEAPON_REROLL := 2
+
 ## Rolagem contra a classe de armadura. Um 1 natural sempre erra, e um 20 natural sempre acerta.
 var test: D20Test
 
@@ -12,6 +16,8 @@ var test: D20Test
 var _dice: DiceExpression
 var _fixed_damage := 0
 var _damage_type: String
+## Dados de dano que derem até este valor são rolados de novo, uma vez.
+var _rerolls_up_to := 0
 
 
 ## Ataque de quem não tem ficha, como um animal: some a `test` o bônus dele. `damage` é uma
@@ -35,18 +41,32 @@ static func with_weapon(
 	var data := Weapons.find(weapon)
 	var attribute := Weapons.get_attribute(weapon, sheet)
 	var modifier := sheet.get_modifier(attribute)
-	var extra := mini(modifier, 0) if is_off_hand else modifier
+	var style := sheet.growth.style
+	var has_full_damage := not is_off_hand or style == Growth.TWO_WEAPONS
+	var extra := modifier if has_full_damage else mini(modifier, 0)
 	var damage := str(Weapons.UNARMED_DAMAGE + extra)
+	var is_held_in_both := false
 	if not data.is_empty():
-		var is_stronger: bool = uses_two_hands and not data.versatile.is_empty()
+		# Quem duela prefere uma mão só: o bônus do estilo rende mais que o dado maior.
+		var is_stronger: bool = (
+			uses_two_hands and not data.versatile.is_empty() and style != Growth.DUELING
+		)
+		is_held_in_both = data.two_handed or is_stronger
+		if style == Growth.DUELING and _is_duel(sheet, data, is_off_hand):
+			extra += _DUELING_BONUS
 		extra += data.bonus
 		damage = data.versatile if is_stronger else data.damage
 		damage += "%+d" % extra if extra != 0 else ""
 	var attack := Attack.new(
 		sheet.character_name, Weapons.get_title(weapon), damage, data.get("type", Damage.BLUDGEONING)
 	)
+	var is_shot: bool = not data.is_empty() and not data.range.is_empty()
+	if style == Growth.GREAT_WEAPON and is_held_in_both and not is_shot:
+		attack._rerolls_up_to = _GREAT_WEAPON_REROLL
 	attack.test.rerolls_one = sheet.race.is_lucky
 	attack.test.add_modifier(Attributes.NAMES[attribute], modifier)
+	if style == Growth.ARCHERY and is_shot:
+		attack.test.add_modifier("Arquearia", _ARCHERY_BONUS)
 	if Weapons.is_proficient(weapon, sheet):
 		attack.test.add_modifier(D20Test.PROFICIENCY, sheet.get_proficiency_bonus())
 	if data.get("bonus", 0) > 0:
@@ -55,6 +75,15 @@ static func with_weapon(
 		attack.test.add_disadvantage("Arma pesada")
 	attack.test.add_armor_penalty(sheet, attribute)
 	return attack
+
+
+## Uma arma de perto em uma só mão, e nenhuma na outra.
+static func _is_duel(sheet: CharacterSheet, weapon: Dictionary, is_off_hand: bool) -> bool:
+	var other := sheet.equipment.get_item(Equipment.OFF_HAND)
+	return (
+		weapon.range.is_empty() and not weapon.two_handed and not is_off_hand
+		and (other == null or other.weapon.is_empty())
+	)
 
 
 ## Dano em texto, como "1d8+3 cortante".
@@ -78,9 +107,9 @@ func roll(
 
 
 ## Verdadeiro se o acerto é crítico: com um 20 natural ou contra quem não pode se defender, como diz
-## `Conditions.is_helpless`.
-static func is_critical(result: D20Result, is_target_helpless := false) -> bool:
-	return result.is_success and (result.natural == 20 or is_target_helpless)
+## `Conditions.is_helpless`. `lowest` é o menor valor do dado que já serve.
+static func is_critical(result: D20Result, is_target_helpless := false, lowest := 20) -> bool:
+	return result.is_success and (result.natural >= lowest or is_target_helpless)
 
 
 ## Rola o dano de um acerto. O crítico dobra os dados, mas não o ajuste.
@@ -92,4 +121,5 @@ func roll_damage(
 	var dice := _dice.with_double_dice() if has_critical else _dice
 	var request := DiceRequest.new(id, dice, test.character, player)
 	request.purpose = "Dano: %s" % test.title
+	request.rerolls_up_to = _rerolls_up_to
 	return Damage.new(roller.roll(request).total, _damage_type, has_critical)

@@ -3,7 +3,8 @@ class_name BattleActions
 ##
 ## Um comando é um dicionário com `do` e o que ele precisar: `to`, a casa; `strike`, o ataque;
 ## `target`, o identificador de alguém; `object`, o de algo do cenário; `item`, o de algo da mochila.
-## Com `bonus`, gasta a ação bônus, se algum traço permitir.
+## Com `bonus`, gasta a ação bônus, se algum traço permitir. As magias estão em `BattleMagic`, e os
+## talentos, em `BattleTalents`.
 ##
 ## Uma coisa do cenário, em `Battle.features`, tem `id`, `name`, `cell`, `uses` e `effect`: dano em
 ## quem estiver a até `radius` pés, com resistência.
@@ -23,6 +24,7 @@ const ACTIONS: Dictionary[String, String] = {
 	"use_object": "Usar objeto",
 	"swap_shield": "Trocar o escudo",
 	"extinguish": "Apagar o fogo",
+	"wake": "Acordar",
 }
 
 const _NO_ACTION := "Já usou a ação deste turno."
@@ -31,6 +33,9 @@ const _NO_ACTION := "Já usou a ação deste turno."
 static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) -> String:
 	if actor.vitality.is_dying:
 		return "" if command.do == "death_save" else "Está lutando contra a morte."
+	var turned := BattleTalents.find_turned_problem(actor, command)
+	if not turned.is_empty():
+		return turned
 	match command.do:
 		"end_turn":
 			return ""
@@ -46,6 +51,12 @@ static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) 
 			return _find_attack_problem(battle, actor, command)
 		"use_item":
 			return BattleItems.find_problem(battle, actor, command)
+		"cast":
+			return BattleMagic.find_problem(battle, actor, command)
+		"weapon":
+			return BattleWeapons.find_problem(battle, actor, battle.find(command.get("target", "")))
+		"talent":
+			return BattleTalents.find_problem(battle, actor, command.get("talent", ""))
 	if not ACTIONS.has(command.do):
 		return "Esse comando não existe."
 	var problem := _find_cost_problem(actor, command)
@@ -68,9 +79,15 @@ static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 			var strike := actor.find_strike(command.strike)
 			Arsenal.spend_turn(actor, strike)
 			Arsenal.prepare(battle, actor, strike)
-			BattleAttacks.resolve(battle, actor, strike, battle.find(command.target))
+			await BattleAttacks.resolve(battle, actor, strike, battle.find(command.target))
 		"use_item":
-			BattleItems.run(battle, actor, command)
+			await BattleItems.run(battle, actor, command)
+		"cast":
+			await BattleSpells.run(battle, actor, command)
+		"weapon":
+			await BattleWeapons.run(battle, actor, battle.find(command.target))
+		"talent":
+			BattleTalents.run(battle, actor, command.talent)
 	if ACTIONS.has(command.do):
 		_spend(actor, command)
 		_act(battle, actor, command)
@@ -84,14 +101,26 @@ static func reveal(battle: Battle, combatant: Combatant) -> void:
 		battle.tell("revealed", {"combatant": combatant.id})
 
 
-## Traço que permite o comando com a ação bônus.
+## Traço ou talento que permite o comando com a ação bônus.
 static func allows_bonus(actor: Combatant, command: String) -> bool:
 	match command:
 		"disengage", "hide":
-			return actor.has_trait("nimble_escape")
+			return actor.has_trait("nimble_escape") or actor.has_talent("cunning_action")
 		"dash":
-			return actor.has_trait("aggressive")
+			return actor.has_trait("aggressive") or actor.has_talent("cunning_action")
+		"use_object":
+			return actor.has_talent("fast_hands")
 	return false
+
+
+## Companheiros ao lado que uma sacudida acordaria.
+static func list_sleepers(battle: Battle, actor: Combatant) -> Array[Combatant]:
+	return battle.get_present().filter(func(other: Combatant) -> bool:
+		return (
+			not actor.is_against(other) and battle.get_distance(actor, other) <= BattleAttacks.NEAR
+			and not BattleEffects.list_marked(battle, other, "can_shake").is_empty()
+		)
+	)
 
 
 ## Companheiros caídos ao alcance das mãos.
@@ -177,6 +206,9 @@ static func _find_action_problem(
 		"extinguish":
 			if BattleEffects.list_burns(battle, actor).is_empty():
 				return "Nada está pegando fogo."
+		"wake":
+			if target == null or target not in list_sleepers(battle, actor):
+				return "Só dá para acordar quem dorme ao lado."
 		"stabilize":
 			if target == null or target not in list_fallen(battle, actor):
 				return "Só dá para socorrer quem está morrendo ao lado."
@@ -227,6 +259,10 @@ static func _act(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 			Arsenal.swap_shield(battle, actor)
 		"extinguish":
 			_extinguish(battle, actor)
+		"wake":
+			var sleeper := battle.find(command.target)
+			for effect in BattleEffects.list_marked(battle, sleeper, "can_shake"):
+				BattleEffects.end(battle, effect)
 		"stabilize":
 			_stabilize(battle, actor, battle.find(command.target))
 		"use_object":

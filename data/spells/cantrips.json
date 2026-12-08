@@ -1,0 +1,110 @@
+[
+  {
+    "id": "acid_splash", "name": "Respingo Ácido", "srd": "Acid Splash",
+    "description": "Uma bolha de ácido atinge uma criatura, ou duas que estejam lado a lado. Quem desvia não sofre nada.",
+    "school": "conjuration", "level": 0, "classes": ["mage"], "components": "VS", "range": 60,
+    "targets": {"who": "enemy", "count": 2, "spread": 5},
+    "save": {"attribute": "dexterity"},
+    "effects": [{"damage": "1d6", "type": "acid"}],
+    "look": {"color": "9bd43a", "projectile": "acid", "impact": "splash"}
+  },
+  {
+    "id": "fire_bolt", "name": "Raio de Fogo", "srd": "Fire Bolt",
+    "description": "Uma centelha voa até o alvo e queima. Também acende o que pega fogo.",
+    "school": "evocation", "level": 0, "classes": ["mage"], "components": "VS", "range": 120,
+    "targets": {"who": "enemy"},
+    "attack": "ranged",
+    "effects": [{"damage": "1d10", "type": "fire"}],
+    "world": ["object"],
+    "look": {"color": "ff8a2b", "projectile": "fire", "impact": "flame"}
+  },
+  {
+    "id": "guidance", "name": "Orientação", "srd": "Guidance",
+    "description": "Você toca um companheiro, e ele soma 1d4 ao próximo teste de habilidade que fizer.",
+    "school": "divination", "level": 0, "classes": ["cleric"], "components": "VS", "range": 5,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "ally"},
+    "effects": [{"grant": {"check_die": "1d4", "once": true}}],
+    "world": ["ally"],
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+  },
+  {
+    "id": "light", "name": "Luz", "srd": "Light",
+    "description": "Um objeto que você leva brilha como uma tocha e ilumina tudo a 6 metros.",
+    "school": "evocation", "level": 0, "classes": ["mage", "cleric"],
+    "components": "VM", "material": "um vaga-lume ou musgo que brilha", "range": 5,
+    "duration": "hour",
+    "effects": [{"light": 20}],
+    "world": ["self"],
+    "look": {"color": "fff3b0", "impact": "blessing"}
+  },
+  {
+    "id": "mage_hand", "name": "Mãos Mágicas", "srd": "Mage Hand",
+    "description": "Uma mão espectral pega, empurra ou aciona, a até 9 metros, o que uma mão comum conseguiria.",
+    "school": "conjuration", "level": 0, "classes": ["mage"], "components": "VS", "range": 30,
+    "duration": "minute",
+    "effects": [{"hand": 30}],
+    "world": ["object"],
+    "look": {"color": "a9c8ff", "impact": "arcane"}
+  },
+  {
+    "id": "poison_spray", "name": "Rajada de Veneno", "srd": "Poison Spray",
+    "description": "Um jato de gás sai da sua mão e atinge uma criatura bem perto.",
+    "school": "conjuration", "level": 0, "classes": ["mage"], "components": "VS", "range": 10,
+    "targets": {"who": "enemy"},
+    "save": {"attribute": "constitution"},
+    "effects": [{"damage": "1d12", "type": "poison"}],
+    "look": {"color": "7fbf3f", "impact": "cloud"}
+  },
+  {
+    "id": "ray_of_frost", "name": "Raio de Gelo", "srd": "Ray of Frost",
+    "description": "Um feixe gelado fere o alvo e tira 3 metros do deslocamento dele até o seu próximo turno.",
+    "school": "evocation", "level": 0, "classes": ["mage"], "components": "VS", "range": 60,
+    "targets": {"who": "enemy"},
+    "attack": "ranged",
+    "effects": [
+      {"damage": "1d8", "type": "cold"},
+      {"grant": {"speed": -10}, "until": "caster_start"}
+    ],
+    "look": {"color": "8fdcff", "projectile": "ice", "impact": "frost"}
+  },
+  {
+    "id": "resistance", "name": "Proteção Menor", "srd": "Resistance",
+    "description": "Você toca um companheiro, e ele soma 1d4 ao próximo teste de resistência que fizer.",
+    "school": "abjuration", "level": 0, "classes": ["cleric"],
+    "components": "VSM", "material": "uma capa em miniatura", "range": 5,
+    "duration": "minute", "concentration": true,
+    "targets": {"who": "ally"},
+    "effects": [{"grant": {"save_die": "1d4", "once": true}}],
+    "look": {"color": "bcd7ff", "impact": "blessing", "aura": "glow"}
+  },
+  {
+    "id": "sacred_flame", "name": "Chama Sagrada", "srd": "Sacred Flame",
+    "description": "Uma luz em forma de chama desce sobre o alvo. Esconder-se atrás de algo não ajuda a desviar.",
+    "school": "evocation", "level": 0, "classes": ["cleric"], "components": "VS", "range": 60,
+    "targets": {"who": "enemy"},
+    "save": {"attribute": "dexterity", "ignores_cover": true},
+    "effects": [{"damage": "1d8", "type": "radiant"}],
+    "look": {"color": "ffe27a", "impact": "holy"}
+  },
+  {
+    "id": "shocking_grasp", "name": "Toque Chocante", "srd": "Shocking Grasp",
+    "description": "Um choque pela mão. O alvo não pode reagir até o próximo turno dele. É mais fácil acertar quem veste metal.",
+    "school": "evocation", "level": 0, "classes": ["mage"], "components": "VS", "range": 5,
+    "targets": {"who": "enemy"},
+    "attack": "melee", "favors_metal": true,
+    "effects": [
+      {"damage": "1d8", "type": "lightning"},
+      {"grant": {"no_reactions": true}, "until": "target_start"}
+    ],
+    "look": {"color": "b9e0ff", "impact": "spark"}
+  },
+  {
+    "id": "spare_the_dying", "name": "Poupar os Moribundos", "srd": "Spare the Dying",
+    "description": "Você toca alguém que está morrendo e o estabiliza, sem dados.",
+    "school": "necromancy", "level": 0, "classes": ["cleric"], "components": "VS", "range": 5,
+    "targets": {"who": "ally", "state": "dying", "not_kinds": ["undead"]},
+    "effects": [{"stabilize": true}],
+    "look": {"color": "d9c8ff", "impact": "healing"}
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "id": "rogue",
+  "path": {
+    "level": 3, "name": "Gatuno",
+    "description": "O caminho de quem vive de mãos leves, portas trancadas e saídas rápidas."
+  },
+  "talents": [
+    {
+      "id": "expertise", "name": "Especialização", "icon": "expertise", "level": 1,
+      "description": "Soma a proficiência em dobro em duas perícias, ou em uma e nas ferramentas de ladrão.",
+      "choice": {
+        "kind": "expertise", "count": 2,
+        "suggested": ["stealth", "thieves_tools", "sleight_of_hand", "perception", "investigation"]
+      }
+    },
+    {
+      "id": "sneak_attack", "name": "Ataque Furtivo", "icon": "sneak_attack", "level": 1,
+      "description": "Uma vez por turno, dano a mais com uma arma ágil ou de longe, se tiver vantagem ou se um aliado estiver ao lado do alvo.",
+      "dice": ["1d6", "1d6", "2d6", "2d6", "3d6"]
+    },
+    {
+      "id": "cunning_action", "name": "Ação Ardilosa", "icon": "cunning_action", "level": 2,
+      "description": "Disparada, Desengajar e Esconder-se podem usar a ação bônus."
+    },
+    {
+      "id": "fast_hands", "name": "Mãos Rápidas", "icon": "fast_hands", "level": 3,
+      "description": "Usar um objeto do cenário ou um item comum, como um curativo, pode gastar a ação bônus. Poções não contam.",
+      "from_path": true
+    },
+    {
+      "id": "attribute_4", "name": "Aumento de Atributo", "icon": "attribute", "level": 4,
+      "description": "Mais 2 pontos em um atributo, ou 1 em dois. Nenhum passa de 20.",
+      "choice": {"kind": "attribute", "count": 2}
+    },
+    {
+      "id": "uncanny_dodge", "name": "Esquiva Sobrenatural", "icon": "uncanny_dodge", "level": 5,
+      "description": "Quando alguém que você vê o acerta, gaste a reação para sofrer só metade do dano.",
+      "time": "reaction"
+    }
+  ]
+}

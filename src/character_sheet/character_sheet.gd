@@ -24,8 +24,10 @@ var appearance := CharacterAppearance.new()
 ## O que usa e veste. Começa com o da classe, muda durante a partida e não vai para o arquivo.
 var equipment := Equipment.create(CharacterCatalog.CLASSES[0].starting_equipment)
 var level := 1
-## Experiência total. Não muda o nível: a progressão ainda não existe.
+## Experiência total. Não muda o nível sozinha: quem sobe de nível é o `Hero`.
 var experience := 0
+## O que ganhou com os níveis. Também é da partida.
+var growth := Growth.new()
 ## Pontos de vida atuais, de 0 ao máximo.
 var hit_points: int:
 	get:
@@ -72,10 +74,15 @@ func get_base_attribute(attribute: String) -> int:
 	return _base_attributes[attribute]
 
 
-## Valor final do atributo, com o bônus da raça e os itens mágicos.
+## Valor final do atributo, com a raça, os níveis e os itens mágicos.
 func get_attribute(attribute: String) -> int:
-	return maxi(
-		_base_attributes[attribute] + race.get_bonus(attribute), equipment.get_attribute(attribute)
+	return maxi(get_natural_attribute(attribute), equipment.get_attribute(attribute))
+
+
+## O mesmo, sem os itens mágicos.
+func get_natural_attribute(attribute: String) -> int:
+	return (
+		_base_attributes[attribute] + race.get_bonus(attribute) + growth.get_increase(attribute)
 	)
 
 
@@ -97,7 +104,12 @@ func get_max_hit_points() -> int:
 
 
 func get_armor_class() -> int:
-	return Armor.get_class_for(equipment, get_modifier(Attributes.DEXTERITY))
+	var is_defensive := growth.style == Growth.DEFENSE and not is_unarmored()
+	return Armor.get_class_for(equipment, get_modifier(Attributes.DEXTERITY)) + int(is_defensive)
+
+
+func is_unarmored() -> bool:
+	return equipment.get_item(Equipment.ARMOR) == null
 
 
 ## Deslocamento por rodada, em pés.
@@ -121,7 +133,7 @@ func has_tool(tool: String) -> bool:
 
 ## `category` é uma das de `Armor`, ou `Armor.SHIELD`.
 func has_armor(category: String) -> bool:
-	return category in character_class.armor_proficiencies
+	return category in character_class.armor_proficiencies + growth.armor_proficiencies
 
 
 ## Verdadeiro se sabe usar a armadura e o escudo que está usando. Sem isso, tudo o que depende de
@@ -271,6 +283,7 @@ func create_copy() -> CharacterSheet:
 		copy.appearance.set_choice(option, appearance.get_choice(option))
 	copy.level = level
 	copy.experience = experience
+	copy.growth = growth.create_copy()
 	copy._base_attributes = _base_attributes.duplicate()
 	copy._skills = _skills.duplicate()
 	copy._lost_hit_points = _lost_hit_points
