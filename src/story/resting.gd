@@ -7,6 +7,8 @@ extends RefCounted
 
 const _SHORT_TIME := Clock.HOUR
 const _LONG_TIME := 8 * Clock.HOUR
+## Quanto o grupo fica acordado entre duas noites, no mínimo.
+const _AWAKE_TIME := 12 * Clock.HOUR
 ## Limites dos descontos e aumentos somados, em porcentagem.
 const _PRICE_LIMITS: Array[int] = [-100, 100]
 
@@ -67,6 +69,8 @@ func enter_inn(inn_id: String) -> String:
 
 
 func _enter(place: Dictionary) -> String:
+	if not _place.is_empty():
+		return "O grupo já está descansando."
 	var problem := find_place_problem(place)
 	if problem.is_empty():
 		_place = place
@@ -96,17 +100,20 @@ func is_at_inn() -> bool:
 	return _place.has("price")
 
 
-## Quanto tempo o descanso leva. O longo que acabaria de noite vai até o amanhecer.
+## Quanto tempo o descanso leva.
 func get_duration(kind: String) -> int:
-	return _SHORT_TIME if kind == Hero.SHORT_REST else _get_long_end(_story.clock.now) - _story.clock.now
+	if kind == Hero.SHORT_REST:
+		return _SHORT_TIME
+	return _get_long_end(_story.clock.now) - _story.clock.now
 
 
+## São 8 horas de sono. Quem não acordaria de manhã dorme até o amanhecer seguinte.
 func _get_long_end(start: int) -> int:
 	var end := start + _LONG_TIME
-	if Clock.get_period_at(end) != Clock.NIGHT:
+	if Clock.get_period_at(end) == Clock.MORNING:
 		return end
-	var time := end % Clock.DAY
-	return end - time + Clock.DAWN + (0 if time < Clock.DAWN else Clock.DAY)
+	var dawn := end - end % Clock.DAY + Clock.DAWN
+	return dawn if dawn > end else dawn + Clock.DAY
 
 
 ## Descansos curtos que ainda cabem antes do próximo longo.
@@ -117,7 +124,10 @@ func get_short_rests_left() -> int:
 ## Minuto em que o grupo pode começar o próximo descanso longo. É agora, se já puder.
 func get_next_long() -> int:
 	var start := _story.clock.now
-	while _last_long >= 0 and _get_long_end(start) < _last_long + Clock.DAY:
+	if _last_long < 0:
+		return start
+	start = maxi(start, _last_long + _AWAKE_TIME)
+	while _get_long_end(start) < _last_long + Clock.DAY:
 		start += 1
 	return start
 
@@ -137,7 +147,10 @@ func find_limit(kind: String) -> String:
 		if hero.vitality.hit_points < 1:
 			return "%s precisa de ao menos 1 ponto de vida para dormir." % hero.sheet.character_name
 	if get_next_long() > _story.clock.now and _allowance != kind:
-		return "O grupo já dormiu há pouco. Só dá para dormir uma vez por dia."
+		var hours := ceili((get_next_long() - _story.clock.now) / float(Clock.HOUR))
+		return "O grupo já dormiu há pouco. Dá para dormir de novo daqui a %s." % (
+			"1 hora" if hours == 1 else "%d horas" % hours
+		)
 	return ""
 
 
@@ -231,10 +244,10 @@ func _begin_long(opened: RestSession) -> String:
 	if not problem.is_empty():
 		return problem
 	var duration := get_duration(Hero.LONG_REST)
-	_is_night_open = _has_night(duration)
+	_is_night_open = true
 	_asked_night = ""
 	_announce(Hero.LONG_REST)
-	var night := _choose_night() if _is_night_open else {}
+	var night := _choose_night()
 	_is_night_open = false
 	if not night.is_empty():
 		_nights[_get_key(night)] = true
@@ -242,8 +255,9 @@ func _begin_long(opened: RestSession) -> String:
 			"source": _place.id, "night": night.id, "interrupts": night.interrupts
 		})
 	if night.get("interrupts", false):
+		# No meio das horas de sono, e não do tempo até elas.
 		@warning_ignore("integer_division")
-		_story.pass_time(duration / 2)
+		_story.pass_time(duration - _LONG_TIME / 2)
 	else:
 		_sleep(opened, duration)
 	opened.end_night(night)
@@ -285,14 +299,6 @@ func note_long_rest() -> void:
 	_short_count = 0
 
 
-## Verdadeiro se o descanso passaria pela noite.
-func _has_night(duration: int) -> bool:
-	for minute in range(_story.clock.now, _story.clock.now + duration, Clock.HOUR):
-		if Clock.get_period_at(minute) == Clock.NIGHT:
-			return true
-	return false
-
-
 ## O que o mestre pediu ou o primeiro que puder acontecer. Vazio, se a noite for tranquila.
 func _choose_night() -> Dictionary:
 	for night: Dictionary in _place.nights:
@@ -324,7 +330,7 @@ func ask_night(night_id: String) -> bool:
 ## se ninguém precisar ou se não houver onde.
 func advise() -> bool:
 	var kind := Hero.LONG_REST if find_limit(Hero.LONG_REST).is_empty() else Hero.SHORT_REST
-	if not find_limit(kind).is_empty() or not _is_party_tired():
+	if not _place.is_empty() or not find_limit(kind).is_empty() or not _is_party_tired():
 		return false
 	for camp: Dictionary in _story.campaign.camps.values():
 		if (

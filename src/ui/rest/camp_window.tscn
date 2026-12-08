@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/rest/camp_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
+
+[node name="CampWindow" type="PanelContainer"]
+offset_left = 48.0
+offset_top = 76.0
+offset_right = 468.0
+offset_bottom = 684.0
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_window")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("2_input")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="MomentLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="SuppliesLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="TextLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="PanelContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -62.0
+grow_horizontal = 2
+theme_type_variation = &"RibbonPanel"
+
+[node name="TitleLabel" type="Label" parent="Overlay/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1

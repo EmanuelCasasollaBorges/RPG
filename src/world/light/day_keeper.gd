@@ -55,5 +55,7 @@ func _has_clock() -> bool:
 
 ## Um descanso ou a volta a um momento anterior também mudam a hora.
 func _on_event_published(event: GameEvent) -> void:
-	if event.type in [GameEvent.PERIOD_CHANGED, GameEvent.CHECKPOINT_RESTORED]:
+	if event.type in [
+		GameEvent.PERIOD_CHANGED, GameEvent.HEROES_RESTED, GameEvent.CHECKPOINT_RESTORED
+	]:
 		_refresh()

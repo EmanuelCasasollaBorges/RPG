@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Interface da aventura: avisos, acompanhamento das missões e janelas, uma de cada vez.
 ##
 ## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa, o diário, a
-## mochila e o grimório, que só fazem sentido na hora em que o jogador os pede.
+## mochila e o grimório, que só fazem sentido na hora em que o jogador os pede. A janela do acampamento
+## dá a vez a todas as outras e volta depois delas.
 
 ## Uma janela abriu e o grupo deve esperar.
 signal window_opened
@@ -25,12 +26,15 @@ var _story: Story
 var _window: AdventureWindow
 ## Pedidos que esperam a janela atual fechar.
 var _waiting: Array[GameEvent] = []
-## Verdadeiro se há uma conversa à espera do teste aberto.
-var _is_dialogue_suspended := false
+## Janelas que esperam a atual, e a última volta primeiro: a conversa, durante um teste, e o
+## acampamento.
+var _suspended: Array[AdventureWindow] = []
 ## Recebe a vaga e o alcance em pés, e retorna os objetos que uma magia alcança.
 var _list_objects: Callable
 ## Recebe o objeto, a vaga, a magia e o espaço, e a conjura no mapa.
 var _cast_on_object: Callable
+## Grava a aventura. Retorna o que impediu, ou vazio.
+var _save: Callable
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -50,9 +54,12 @@ var _cast_on_object: Callable
 @onready var _loot_window: LootWindow = $LootWindow
 @onready var _grimoire_window: GrimoireWindow = $GrimoireWindow
 @onready var _growth_window: GrowthWindow = $GrowthWindow
+@onready var _camp_window: CampWindow = $CampWindow
+@onready var _rest_window: RestWindow = $RestWindow
 @onready var _windows: Array[AdventureWindow] = [
 	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window,
 	_inventory_window, _shop_window, _loot_window, _grimoire_window, _growth_window,
+	_camp_window, _rest_window,
 ]
 
 
@@ -60,12 +67,15 @@ func _ready() -> void:
 	for window in _windows:
 		window.closed.connect(_on_window_closed)
 		window.pause_requested.connect(pause_requested.emit)
+	_camp_window.rest_requested.connect(_open_rest)
 	GameEvents.published.connect(_on_event_published)
 
+
 func setup(
-	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable
+	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable, save: Callable
 ) -> void:
 	_story = story
+	_save = save
 	_list_objects = list_objects
 	_cast_on_object = cast_on_object
 	_prompts.setup(party)
@@ -108,13 +118,20 @@ func has_window() -> bool:
 	return _window != null
 
 
+## Verdadeiro se outra janela pode abrir agora.
+func _can_open() -> bool:
+	return not is_on_hold and (_window == null or _window == _camp_window)
+
+
 ## Explica por que a interface impede de gravar, ou retorna vazio.
 func find_save_problem() -> String:
-	if _is_dialogue_suspended or _window == _dialogue_box:
+	if _window == _dialogue_box or _dialogue_box in _suspended:
 		return "Terminem a conversa para salvar."
 	if _window == _check_window:
 		return "Terminem o teste para salvar."
-	if has_window() or not _waiting.is_empty():
+	if _window == _rest_window:
+		return "Terminem o descanso para salvar."
+	if not _can_open() or not _waiting.is_empty():
 		return "Fechem a janela aberta para salvar."
 	return ""
 
@@ -135,9 +152,10 @@ func _on_event_published(event: GameEvent) -> void:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
 		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED, \
 		GameEvent.GRIMOIRE_REQUESTED:
-			if not has_window() and not is_on_hold:
+			if _can_open():
 				_open(event)
-		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED, GameEvent.GROWTH_REQUESTED:
+		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED, GameEvent.GROWTH_REQUESTED, \
+		GameEvent.CAMP_STARTED, GameEvent.INN_REQUESTED:
 			_wait_turn(event)
 		GameEvent.REWARD_GRANTED:
 			if not LootWindow.list_shares(_story, event.data.items).is_empty():
@@ -145,8 +163,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.CHECK_REQUESTED:
 			if _window == _dialogue_box and _dialogue_box.is_waiting():
 				# A conversa continua depois do teste, que acabou de ser pedido e sempre abre.
-				_dialogue_box.suspend()
-				_is_dialogue_suspended = true
+				_suspend()
 				_open(event)
 			else:
 				_wait_turn(event)
@@ -163,11 +180,45 @@ func _wait_turn(request: GameEvent) -> void:
 
 
 func _open_next() -> void:
-	while not has_window() and not is_on_hold and not _waiting.is_empty():
+	while _can_open() and not _waiting.is_empty():
 		_open(_waiting.pop_front())
 
 
+## A janela aberta espera a próxima fechar.
+func _suspend() -> void:
+	_suspended.append(_window)
+	_window.suspend()
+	_window = null
+
+
+## O grupo vai descansar no lugar em que está.
+func _open_rest(kind: String) -> void:
+	var present: Array[int] = []
+	for slot in PlayerRoster.get_present_slots():
+		present.append(slot.index)
+	var session := _story.resting.open(kind, present)
+	if session == null:
+		return
+	_suspend()
+	_window = _rest_window
+	_rest_window.open(_story, session, PlayerRoster.get_occupied_slots())
+	_refresh_overlays()
+
+
 func _open(request: GameEvent) -> void:
+	var camp := _window
+	if camp != null:
+		_suspend()
+	_show(request)
+	if not has_window() and camp != null:
+		_resume_suspended()
+	elif has_window():
+		_refresh_overlays()
+		window_opened.emit()
+
+
+## Abre a janela do pedido, se ele ainda fizer sentido.
+func _show(request: GameEvent) -> void:
 	match request.type:
 		GameEvent.DIALOGUE_REQUESTED:
 			_window = _dialogue_box
@@ -220,8 +271,20 @@ func _open(request: GameEvent) -> void:
 				PlayerRoster.get_occupied_slots(),
 				_story.campaign.shows_difficulty(request.data.check), _story.heroes
 			)
-	_refresh_overlays()
-	window_opened.emit()
+		GameEvent.CAMP_STARTED:
+			_window = _camp_window
+			_camp_window.open(_story, _save)
+		GameEvent.INN_REQUESTED:
+			# Enquanto esperava a vez, o lugar pode ter fechado.
+			var problem := _story.resting.enter_inn(request.data.inn)
+			if not problem.is_empty():
+				_window = _reading_window
+				_reading_window.open(
+					_story.campaign.inns[request.data.inn].name, [problem], _get_slot(request.data.player)
+				)
+				return
+			_window = _camp_window
+			_camp_window.open(_story, _save)
 
 
 ## Com uma janela aberta, só fica o que ajuda a entendê-la.
@@ -230,11 +293,13 @@ func _refresh_overlays() -> void:
 	var fills_screen := (
 		_window == _journal_window or _window == _growth_window or _window is ShelfWindow
 	)
-	_tracker.visible = not fills_screen and not is_on_hold
-	_notices.visible = not fills_screen and _window != _loot_window
+	var is_camping := _window == _camp_window or _camp_window in _suspended
+	_tracker.visible = not fills_screen and not is_on_hold and not is_camping
+	_notices.visible = not fills_screen and _window != _loot_window and _window != _rest_window
 	# Os avisos escondidos esperam, para ninguém perder nenhum.
 	_notices.process_mode = PROCESS_MODE_INHERIT if _notices.visible else PROCESS_MODE_DISABLED
-	_banner.is_on_hold = has_window() or is_on_hold
+	_banner.free_area = CampWindow.BANNER_AREA if is_camping else Rect2()
+	_banner.is_on_hold = not _can_open()
 
 
 func _open_dialogue(request: Dictionary) -> void:
@@ -263,16 +328,32 @@ func offer_growth() -> void:
 
 
 func _on_window_closed() -> void:
-	if _window == _check_window:
+	var closed := _window
+	if closed == _check_window:
 		# Com a janela ainda contada como aberta, o que as consequências pedirem espera a vez.
 		_story.close_check()
-	if _is_dialogue_suspended:
-		_is_dialogue_suspended = false
-		_window = _dialogue_box
-		_dialogue_box.resume()
-		return
+	if closed == _camp_window:
+		_story.resting.leave()
 	_window = null
-	_open_next()
-	if not has_window():
-		_refresh_overlays()
-		window_closed.emit()
+	if closed == _rest_window:
+		_story.resting.close()
+		# Quem foi acordado por inimigos não volta a se sentar junto ao fogo.
+		if not _story.resting.find_place_problem(_story.resting.get_place()).is_empty():
+			_suspended.clear()
+			_story.resting.leave()
+	# A conversa continua antes de qualquer outra coisa. O acampamento espera todas.
+	if _dialogue_box not in _suspended:
+		_open_next()
+	if has_window():
+		return
+	if not _suspended.is_empty():
+		_resume_suspended()
+		return
+	_refresh_overlays()
+	window_closed.emit()
+
+
+func _resume_suspended() -> void:
+	_window = _suspended.pop_back()
+	_window.resume()
+	_refresh_overlays()

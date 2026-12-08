@@ -17,6 +17,9 @@ var _place: Dictionary = {}
 var _next_place: Dictionary = {}
 ## Encontro pedido pela história, à espera de as janelas fecharem.
 var _next_encounter := ""
+## Acampamento pedido, à espera de as janelas fecharem.
+var _next_camp := ""
+## Uma viagem, ou a ida ao acampamento e a volta dele.
 var _is_travelling := false
 ## Uma magia está a caminho de um objeto do mapa.
 var _is_casting := false
@@ -33,6 +36,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _group_exit: GroupExit = $GroupExit
 @onready var _magic: MapMagic = $MapMagic
 @onready var _encounters: EncounterKeeper = $EncounterKeeper
+@onready var _camp: CampKeeper = $CampKeeper
 @onready var _ui: AdventureUi = $AdventureUi
 @onready var _saves: SaveKeeper = $SaveKeeper
 @onready var _day: DayKeeper = $DayKeeper
@@ -79,8 +83,9 @@ func _connect_parts() -> void:
 	_group_exit.gathered.connect(_travel)
 	_group_exit.missing_changed.connect(_ui.show_missing)
 	_magic.setup(_story, _party, _get_objects)
-	_ui.setup(_story, _party, _magic.list_objects, _cast_on_object)
-	_ui.window_opened.connect(_update_freeze)
+	_camp.setup(_story)
+	_ui.setup(_story, _party, _list_objects, _cast_on_object, _saves.save)
+	_ui.window_opened.connect(_on_window_opened)
 	_ui.window_closed.connect(_on_window_closed)
 	_ui.pause_requested.connect(_pause_menu.open)
 	_encounters.setup(_story, _party, _camera, _creatures)
@@ -166,13 +171,11 @@ func _place_party(saved: Dictionary) -> void:
 func _travel(place: Dictionary) -> void:
 	if _is_travelling:
 		return
-	_is_travelling = true
 	_next_place = {}
 	_next_encounter = ""
+	_next_camp = ""
 	_story.cancel_encounter()
-	_group_exit.cancel()
-	_ui.is_on_hold = true
-	_update_freeze()
+	_leave_map()
 	await _fade.cover()
 	_close_map()
 	_open_map(place)
@@ -193,6 +196,49 @@ func _take_control() -> void:
 	_update_freeze()
 	_refresh_entities()
 	_start_next()
+
+
+## O grupo se reúne junto ao fogo, no cenário do acampamento. A janela abre com ele à vista.
+func _make_camp(camp_id: String) -> void:
+	_next_camp = ""
+	_leave_map()
+	await _fade.cover()
+	if _story.resting.enter_camp(camp_id).is_empty():
+		_show_map(false)
+		var site := _camp.open(camp_id)
+		_day.open(site)
+		_camera.follow(site, site.get_bounds(), CampWindow.FREE_AREA)
+	await _fade.reveal()
+	if _camp.is_open():
+		_is_travelling = false
+		_ui.is_on_hold = false
+	else:
+		_take_control()
+
+
+func _break_camp() -> void:
+	_leave_map()
+	await _fade.cover()
+	_camp.close()
+	_show_map(true)
+	_day.open(_map)
+	_on_darkness_changed()
+	_camera.follow(_party, _map.get_bounds())
+	await _fade.reveal()
+	_take_control()
+
+
+## Ninguém comanda nada até `_take_control`.
+func _leave_map() -> void:
+	_is_travelling = true
+	_group_exit.cancel()
+	_ui.is_on_hold = true
+	_update_freeze()
+
+
+func _show_map(is_shown: bool) -> void:
+	for node: CanvasItem in [_map, _npcs, _objects, _creatures, _party, _magic]:
+		node.visible = is_shown
 
 
 func _open_map(place: Dictionary) -> void:
@@ -243,6 +289,11 @@ func _get_objects() -> Array[MapObject]:
 	return objects
 
 
+## Objetos ao alcance de uma magia. Do acampamento, não se vê nenhum.
+func _list_objects(player: int, feet: int) -> Array[Dictionary]:
+	return [] if _camp.is_open() else _magic.list_objects(player, feet)
+
+
 ## O grupo espera a magia chegar ao objeto.
 func _cast_on_object(object_id: String, player: int, spell_id: String, slot: int) -> void:
 	# Fechar a janela pode ter começado outra coisa, como uma luta.
@@ -290,16 +341,29 @@ func _update_freeze() -> void:
 
 
 func _is_busy() -> bool:
-	return _is_travelling or _is_casting or _ui.has_window() or _encounters.is_fighting
+	return (
+		_is_travelling or _is_casting or _camp.is_open() or _ui.has_window() or _encounters.is_fighting
+	)
+
+
+func _on_window_opened() -> void:
+	_update_freeze()
+	if _story.resting.is_at_inn():
+		_camera.turn_to(_party, CampWindow.FREE_AREA)
 
 
 func _on_window_closed() -> void:
+	if _camp.is_open():
+		_break_camp()
+		return
+	if _camera.free_area.has_area() and not _encounters.is_fighting:
+		_camera.turn_to(_party)
 	_update_freeze()
 	_start_next()
 
 
-## Com o grupo livre, começa o que a história pediu: primeiro a luta, que é deste mapa, e depois a
-## viagem.
+## Com o grupo livre, começa o que a história pediu: primeiro a luta, que é deste mapa, depois a
+## viagem e por último o acampamento.
 func _start_next() -> void:
 	if _is_busy():
 		return
@@ -309,11 +373,16 @@ func _start_next() -> void:
 		_encounters.fight(encounter_id)
 	elif not _next_place.is_empty():
 		_travel(_next_place)
+	elif not _next_camp.is_empty():
+		_make_camp(_next_camp)
 	else:
 		_refresh_entities()
 
 
 func _on_darkness_changed() -> void:
+	# Na volta do acampamento, o mapa se ajusta à hora.
+	if _camp.is_open():
+		return
 	_magic.refresh(_map.is_dark())
 	_encounters.rebuild()
 
@@ -382,4 +451,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.ENCOUNTER_REQUESTED:
 			_next_encounter = event.data.encounter
 			# Adiado, para o que mais o mesmo acontecimento causar vir antes da luta.
+			_start_next.call_deferred()
+		GameEvent.CAMP_REQUESTED:
+			_next_camp = event.data.camp
 			_start_next.call_deferred()

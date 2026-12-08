@@ -27,6 +27,8 @@ const _ACTIONS: Dictionary[String, Array] = {
 const _WEAPON_ACTIONS: Dictionary[String, String] = {
 	"": "slash", "staff": "thrust", "crossbow": "thrust", "bow": "shoot"
 }
+## Poses da folha de quem está sentado: recostado e de pernas cruzadas, no chão, e em um banco.
+const _SEATED_COLUMNS := 3
 const _WEAPON_FRAME := 192
 const _WEAPONS_FOLDER := "res://assets/characters/weapons"
 
@@ -40,6 +42,9 @@ var _has_shield := false
 var _striking := ""
 var _walk_layers: CharacterLayers
 var _combat_layers: CharacterLayers
+var _seated_layers: CharacterLayers
+## Pose de quem está sentado. Negativa, se estiver de pé.
+var _pose := -1
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _shadow: Sprite2D = $Shadow
@@ -68,6 +73,19 @@ func display_with(sheet: CharacterSheet, weapon: String, has_shield: bool) -> vo
 	_walk_layers.display(sheet, weapon, has_shield)
 	if _combat_layers != null:
 		_combat_layers.display(sheet, weapon, has_shield)
+	if _seated_layers != null:
+		_seated_layers.display(sheet, weapon, has_shield)
+
+
+## Senta, com as armas de lado, e fica assim. `pose` é uma coluna da folha.
+func sit(pose: int) -> void:
+	_pose = pose
+	if _seated_layers == null:
+		# Sentados, os mais baixos têm o mesmo desenho dos outros.
+		_seated_layers = CharacterLayers.new("res://assets/characters/rest", _SEATED_COLUMNS, 0)
+		add_child(_seated_layers)
+		_seated_layers.display(_character, _weapon, _has_shield)
+	_show_frame()
 
 
 ## Monta a folha dos movimentos de combate. Chame antes do primeiro golpe.
@@ -113,6 +131,9 @@ func _start(action: String) -> float:
 func _show_frame() -> void:
 	if _sprite == null:
 		return
+	if _pose >= 0:
+		_show_sheet(_seated_layers, _SEATED_COLUMNS, _pose)
+		return
 	var action := "fall" if _is_down else _action
 	var is_fighting := not action.is_empty()
 	var column := _FIRST_BREATH + int(_time) % _BREATH_COUNT
@@ -120,12 +141,10 @@ func _show_frame() -> void:
 		column = _ACTIONS[action][0] + _get_action_frame(_ACTIONS[action][1])
 	elif pace > 0.0:
 		column = _FIRST_STEP + int(_time) % _STEP_COUNT
-	var layers := _combat_layers if is_fighting else _walk_layers
-	for sprite: Sprite2D in [_sprite, _shadow]:
-		sprite.frame = 0
-		sprite.texture = layers.get_texture()
-		sprite.hframes = _COMBAT_COLUMNS if is_fighting else _WALK_COLUMNS
-		sprite.frame_coords = Vector2i(column, _facing)
+	if is_fighting:
+		_show_sheet(_combat_layers, _COMBAT_COLUMNS, column)
+	else:
+		_show_sheet(_walk_layers, _WALK_COLUMNS, column)
 
 	var shows_weapon := is_fighting and not _is_down and not _striking.is_empty()
 	_weapon_back.visible = shows_weapon
@@ -134,3 +153,11 @@ func _show_frame() -> void:
 		var frame := _get_action_frame(_weapon_back.hframes)
 		_weapon_back.frame_coords = Vector2i(frame, _facing)
 		_weapon_front.frame_coords = Vector2i(frame, _facing + CharacterLayers.ROWS)
+
+
+func _show_sheet(layers: CharacterLayers, columns: int, column: int) -> void:
+	for sprite: Sprite2D in [_sprite, _shadow]:
+		sprite.frame = 0
+		sprite.texture = layers.get_texture()
+		sprite.hframes = columns
+		sprite.frame_coords = Vector2i(column, _facing)

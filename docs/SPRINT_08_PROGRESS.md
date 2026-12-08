@@ -13,11 +13,11 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [SAVE_DES
 | 08.3 Automático e manual | Pronta: `SaveKeeper` no mundo e Salvar na pausa, com testes em `test_resume` |
 | 08.4 Menu de campanhas | Pronta: menu inicial, salvamentos, campanhas, personagens e configurações |
 | 08.5 Reconexão | Pronta: tela de reunião, heróis ausentes que seguem o grupo e voltam a qualquer hora |
-| 08.6 Descanso curto | |
-| 08.7 Descanso longo | |
-| 08.8 Acampamentos | |
-| 08.9 Hospedagem | |
-| 08.10 Tempo | |
+| 08.6 Descanso curto | Pronta: `RestSession` e `RestWindow`, com testes em `test_rest` e `test_camp` |
+| 08.7 Descanso longo | Pronta: as mesmas peças, com os limites de `Resting` |
+| 08.8 Acampamentos | Pronta: `CampSite`, `CampKeeper` e `CampWindow`, com barracas e heróis sentados |
+| 08.9 Hospedagem | Pronta: pasta `inns`, efeito `open_inn` e a mesma janela |
+| 08.10 Tempo | Pronta: `Clock`, `DayKeeper` e a luz dos mapas, com testes em `test_time` |
 | 08.11 Mestre | |
 | 08.12 Campanha | |
 | 08.13 Validação | |

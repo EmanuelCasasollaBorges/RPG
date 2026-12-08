@@ -448,6 +448,8 @@ static var _CAMP := {
 	"optional": {
 		# Há comida no lugar. Sem isso, cada um come do que o grupo levar.
 		"meal": [Type.BOOL, false],
+		# Cenário, de `src/world/camps`.
+		"scene": [Type.ID, "clearing"],
 	}.merged(_REST_PLACE),
 }
 

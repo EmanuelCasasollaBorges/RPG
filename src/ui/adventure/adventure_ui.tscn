@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/magic/grimoire_window.tscn" id="16_grimoire"]
 [ext_resource type="PackedScene" path="res://src/ui/magic/growth_window.tscn" id="17_growth"]
 [ext_resource type="PackedScene" path="res://src/ui/saves/save_notice.tscn" id="18_save"]
+[ext_resource type="PackedScene" path="res://src/ui/rest/camp_window.tscn" id="19_camp"]
+[ext_resource type="PackedScene" path="res://src/ui/rest/rest_window.tscn" id="20_rest"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -79,4 +81,10 @@ visible = false
 visible = false
 
 [node name="GrowthWindow" parent="." instance=ExtResource("17_growth")]
+visible = false
+
+[node name="CampWindow" parent="." instance=ExtResource("19_camp")]
+visible = false
+
+[node name="RestWindow" parent="." instance=ExtResource("20_rest")]
 visible = false

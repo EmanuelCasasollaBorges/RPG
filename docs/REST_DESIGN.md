@@ -7,7 +7,7 @@ campanhas está em [CAMPANHAS.md](CAMPANHAS.md).
 
 | | Curto | Longo |
 | --- | --- | --- |
-| Duração | 1 hora | 8 horas. Se acabaria de noite, vai até o amanhecer (**nosso**) |
+| Duração | 1 hora | 8 horas de sono. Se não acabaria de manhã, vai até o amanhecer seguinte (**nosso**) |
 | Vida | Dados de vida: cada um cura o valor mais a Constituição | Toda |
 | Dados de vida | Gastos à escolha de cada jogador | Volta metade do total, ao menos um |
 | Espaços de magia | Só a Recuperação Arcana do mago, uma vez por dia | Todos |
@@ -22,6 +22,7 @@ campanhas está em [CAMPANHAS.md](CAMPANHAS.md).
 | Limite | De onde vem |
 | --- | --- |
 | Um descanso longo a cada 24 horas | SRD. Conta do fim de um ao fim do outro |
+| Doze horas acordado antes da noite seguinte | **Nosso.** Quem acorda às 6h só dorme de novo a partir das 18h |
 | É preciso ao menos 1 ponto de vida para começar o longo | SRD |
 | Dois descansos curtos entre dois longos. A campanha pode mudar com `short_rests` | **Nosso.** Sem isso, Recuperar o Fôlego curaria sem fim |
 | No acampamento, cada noite gasta uma refeição por pessoa | **Nosso.** Sem comida para todos, só o descanso curto. O ouro e a comida são finitos, e a recuperação também |

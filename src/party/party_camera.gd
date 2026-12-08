@@ -31,11 +31,11 @@ var _level := 0
 
 
 ## Passa a seguir o grupo, já enquadrado, dentro dos limites do mapa. Um mapa menor do que a tela
-## fica no centro dela.
-func follow(party: Party, map_bounds: Rect2) -> void:
-	_subject = party
+## fica no centro dela. Como em `turn_to`, o assunto pode ser outro e ficar em uma parte da tela.
+func follow(subject: Node, map_bounds: Rect2, area_left := Rect2()) -> void:
+	_subject = subject
 	_map_bounds = map_bounds
-	free_area = Rect2()
+	free_area = area_left
 	_level = 0
 	_approach(1.0)
 	reset_physics_interpolation()

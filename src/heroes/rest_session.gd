@@ -105,14 +105,15 @@ func find_roll_problem(player: int) -> String:
 	return _party[player].find_hit_die_problem()
 
 
-## Gasta um dado de vida do herói. Retorna os pontos que ele curou, ou -1 se não pôde.
-func roll(player: int) -> int:
+## Gasta um dado de vida do herói. Retorna `natural`, o número do dado, e `amount`, os pontos que ele
+## curou. Vazio, se não pôde.
+func roll(player: int) -> Dictionary:
 	if not find_roll_problem(player).is_empty():
-		return -1
-	var amount := _party[player].spend_hit_die(_roller, _id, player)
-	_healed[player] += amount
+		return {}
+	var result := _party[player].spend_hit_die(_roller, _id, player)
+	_healed[player] += result.amount
 	changed.emit()
-	return amount
+	return result
 
 
 ## Soma dos níveis que ainda cabem na Recuperação Arcana do herói.
@@ -200,7 +201,7 @@ func add_result(player: int, amount: int, food: String, has_power: bool) -> void
 
 func _take_suggestions(player: int) -> void:
 	while _party[player].is_hit_die_worth():
-		_healed[player] += _party[player].spend_hit_die(_roller, _id, player)
+		_healed[player] += _party[player].spend_hit_die(_roller, _id, player).amount
 	finish(player)
 
 

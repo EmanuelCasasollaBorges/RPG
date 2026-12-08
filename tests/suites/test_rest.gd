@@ -24,7 +24,7 @@ func test_short_rest_lets_each_one_choose() -> void:
 	var mage := _story.get_hero(1)
 	mage.magic.spend_slot(1)
 	var session := _story.resting.open(Hero.SHORT_REST, [0, 1])
-	check(session.roll(0) == -1, "ninguém rola antes de todos aceitarem")
+	check(session.roll(0).is_empty(), "ninguém rola antes de todos aceitarem")
 	session.toggle(0)
 	check(session.step == RestSession.Step.CONFIRM and session.has_accepted(0), "espera o outro")
 	session.toggle(0)
@@ -34,10 +34,10 @@ func test_short_rest_lets_each_one_choose() -> void:
 
 	var warrior := _story.get_hero(0)
 	var gain := 3 + warrior.sheet.get_modifier(Attributes.CONSTITUTION)
-	check(session.roll(0) == gain and warrior.vitality.hit_points == 1 + gain, "um dado de vida")
+	check(session.roll(0) == {"natural": 3, "amount": gain} and warrior.vitality.hit_points == 1 + gain, "um dado de vida")
 	check(warrior.get_hit_dice_left() == 0, "que foi gasto")
 	check(session.find_roll_problem(0) == "Os dados de vida acabaram.", session.find_roll_problem(0))
-	check(session.roll(0) == -1 and session.get_healed(0) == gain, "e não há outro")
+	check(session.roll(0).is_empty() and session.get_healed(0) == gain, "e não há outro")
 	check(warrior.talent_uses.find_problem("second_wind").is_empty(), "o fôlego volta")
 
 	check(session.get_picks(1) == [1], "a sugestão já vem marcada")
@@ -142,17 +142,26 @@ func test_one_long_rest_per_day() -> void:
 	_begin(["warrior"])
 	_camp()
 	_rest(Hero.LONG_REST)
-	check(_story.clock.now == 16 * _HOUR, "das 8h às 16h")
+	check(_story.clock.now == Clock.DAY + 6 * _HOUR, "até o amanhecer")
 	_spend(0)
 	var food := _story.goods.count_food()
 	check(not _story.resting.find_problem(Hero.LONG_REST).is_empty(), "não duas vezes")
 	check(_story.resting.open(Hero.LONG_REST, [0]) == null and _story.goods.count_food() == food, "nada")
-	# Dormindo das 16h de hoje, o segundo só acabaria às 6h de amanhã.
-	check(_story.resting.get_next_long() > _story.clock.now, "há uma hora para a próxima")
+	check(_story.resting.get_next_long() == Clock.DAY + 18 * _HOUR, "só depois de 12 horas")
 	_story.clock.now = _story.resting.get_next_long()
 	check(_story.resting.find_problem(Hero.LONG_REST).is_empty(), "que chega")
 	_rest(Hero.LONG_REST)
-	check(_story.clock.now >= 16 * _HOUR + Clock.DAY, "um dia entre o fim de um e o do outro")
+	check(_story.clock.now == 2 * Clock.DAY + 6 * _HOUR, "um dia entre o fim de um e o do outro")
+
+
+## Quem dorme de madrugada acorda mais tarde, e sempre de manhã.
+func test_long_rest_ends_in_the_morning() -> void:
+	_begin(["warrior"])
+	for start in range(0, Clock.DAY, 30):
+		_story.clock.now = start
+		var duration := _story.resting.get_duration(Hero.LONG_REST)
+		check(duration >= 8 * _HOUR and duration <= 32 * _HOUR, "%d: %d minutos" % [start, duration])
+		check(Clock.get_period_at(start + duration) == Clock.MORNING, "%d: acorda de manhã" % start)
 
 
 func test_long_rest_needs_food_and_life() -> void:
@@ -257,8 +266,6 @@ func test_quiet_night_events_happen_once() -> void:
 		{"id": "owl", "text": "Uma coruja.", "effects": [{"journal": "A coruja."}]},
 	]})
 	_camp()
-	_rest(Hero.LONG_REST)
-	check(_count(GameEvent.NIGHT_DISTURBED) == 0, "de dia não há noite")
 	_story.clock.now = 21 * _HOUR + Clock.DAY
 	var session := _accept(Hero.LONG_REST)
 	check(session.step == RestSession.Step.NIGHT and session.night.text == "Uma coruja.", "a coruja")
@@ -283,7 +290,7 @@ func test_interrupted_night_gives_and_costs_nothing() -> void:
 	check(session.is_interrupted() and session.results.is_empty(), "acordados")
 	check(_story.get_hero(0).vitality.hit_points == 1, "sem descanso")
 	check(_story.goods.count_food() == food, "sem gastar comida")
-	check(_story.clock.now == 25 * _HOUR and _count(GameEvent.HEROES_RESTED) == 0, "no meio da noite")
+	check(_story.clock.now == 26 * _HOUR and _count(GameEvent.HEROES_RESTED) == 0, "no meio da noite")
 	check(_story.get_current_encounter() == "wolves", "há uma luta")
 	_story.resting.leave()
 	_story.close_encounter("won")
@@ -394,7 +401,7 @@ func test_story_rest_counts() -> void:
 	_begin(["warrior"])
 	hurt(_story.get_hero(0).vitality, 1)
 	_story.apply([{"rest": "long", "id": "gift", "meal": true}])
-	check(_story.clock.now == 16 * _HOUR, "o tempo passou")
+	check(_story.clock.now == Clock.DAY + 6 * _HOUR, "o tempo passou")
 	_spend(0)
 	check(not _story.resting.find_limit(Hero.LONG_REST).is_empty(), "e já dormiram")
 

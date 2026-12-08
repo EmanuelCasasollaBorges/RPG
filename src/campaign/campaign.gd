@@ -6,6 +6,7 @@ extends RefCounted
 ## estado da partida e nunca é guardado aqui. Criada pelo `CampaignLoader`, já conferida.
 
 const _SCENES_DIRECTORY := "res://src/world/maps"
+const _CAMPS_DIRECTORY := "res://src/world/camps"
 const _LOOKS_DIRECTORY := "res://src/world/entities/looks"
 
 var id: String:
@@ -100,6 +101,10 @@ func _init(definition: Dictionary) -> void:
 ## Caminho do cenário com o nome, que pode não existir.
 static func get_scene_path(scene_name: String) -> String:
 	return _SCENES_DIRECTORY.path_join(scene_name + ".tscn")
+
+
+static func get_camp_scene_path(scene_name: String) -> String:
+	return _CAMPS_DIRECTORY.path_join(scene_name + ".tscn")
 
 
 ## Caminhos dos nós de um cenário, como `./Entries/start`, sem precisar abri-lo. Vazio se ele não

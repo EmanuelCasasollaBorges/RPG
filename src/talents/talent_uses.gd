@@ -59,9 +59,16 @@ func recover(is_long: bool) -> void:
 
 ## Verdadeiro se o descanso devolveria algo.
 func needs_rest(is_long: bool) -> bool:
-	return _spent.keys().any(func(talent_id: String) -> bool:
-		return is_long or find(talent_id).recovery == "short"
-	)
+	return not list_spent(is_long).is_empty()
+
+
+## Talentos gastos que o descanso devolveria.
+func list_spent(is_long: bool) -> Array[Talent]:
+	var talents: Array[Talent] = []
+	for talent_id in _spent:
+		if is_long or find(talent_id).recovery == "short":
+			talents.append(find(talent_id))
+	return talents
 
 
 func to_dict() -> Dictionary:

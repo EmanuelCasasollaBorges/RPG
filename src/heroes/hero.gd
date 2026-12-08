@@ -263,15 +263,16 @@ func get_hit_die() -> DiceExpression:
 	)
 
 
-## Gasta um dado de vida, já conferido. `roll_id` identifica o descanso. Retorna os pontos
-## recuperados.
-func spend_hit_die(roller: DiceRoller, roll_id: String, player: int) -> int:
+## Gasta um dado de vida, já conferido. `roll_id` identifica o descanso. Retorna `natural`, o número do
+## dado, e `amount`, os pontos recuperados.
+func spend_hit_die(roller: DiceRoller, roll_id: String, player: int) -> Dictionary:
 	var request := DiceRequest.new(
 		"%s/%d/%d" % [roll_id, player, spent_hit_dice], get_hit_die(), sheet.character_name, player
 	)
 	request.purpose = "Dado de vida"
 	spent_hit_dice += 1
-	return vitality.heal(maxi(roller.roll(request).total, 0))
+	var result := roller.roll(request)
+	return {"natural": result.dice[0], "amount": vitality.heal(maxi(result.total, 0))}
 
 
 ## Soma dos níveis dos espaços que a Recuperação Arcana devolve neste descanso, ou 0.
@@ -295,7 +296,7 @@ func take_short_rest(roller: DiceRoller, roll_id: String, player: int) -> int:
 	begin_short_rest()
 	recover_slots(magic.suggest_recovery(get_recovery_budget()))
 	while is_hit_die_worth():
-		healed += spend_hit_die(roller, roll_id, player)
+		healed += spend_hit_die(roller, roll_id, player).amount
 	return healed
 
 
@@ -313,9 +314,14 @@ func take_long_rest(has_eaten := true) -> int:
 		if has_eaten:
 			vitality.conditions.exhaustion = maxi(vitality.conditions.exhaustion - 1, 0)
 		healed = vitality.heal(vitality.max_hit_points)
-	@warning_ignore("integer_division")
-	spent_hit_dice = maxi(spent_hit_dice - maxi(sheet.level / 2, 1), 0)
+	spent_hit_dice -= count_dice_back()
 	return healed
+
+
+## Dados de vida que uma noite devolve: metade do total, ao menos um.
+func count_dice_back() -> int:
+	@warning_ignore("integer_division")
+	return mini(maxi(sheet.level / 2, 1), spent_hit_dice)
 
 
 ## Encerra as magias que não passam desse momento. Nenhuma concentração passa de uma luta ou de um

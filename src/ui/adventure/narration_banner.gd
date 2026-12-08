@@ -8,6 +8,8 @@ const _LINES_PER_PAGE := 3
 const _MARGIN := 92
 ## Altura em que aparece se o grupo estiver embaixo, atrás dela.
 const _HIGH_MARGIN := 250
+const _TEXT_WIDTH := 700.0
+const _FRAME_WIDTH := 72.0
 ## Espaço de um personagem com o nome, em volta dos pés.
 const _BODY := Rect2(-24.0, -80.0, 48.0, 90.0)
 const _FADE_DURATION := 0.35
@@ -29,6 +31,18 @@ var is_on_hold := false:
 			_finish()
 		else:
 			_tween.play()
+
+## Parte da tela que sobra ao lado de uma janela. Sem área, é a tela inteira.
+var free_area := Rect2():
+	set(value):
+		if free_area == value:
+			return
+		free_area = value
+		_text_label.custom_minimum_size.x = _TEXT_WIDTH
+		if value.has_area():
+			_text_label.custom_minimum_size.x = minf(_TEXT_WIDTH, value.size.x - _FRAME_WIDTH)
+		if visible:
+			_place()
 
 var _story: Story
 var _party: Party
@@ -84,6 +98,14 @@ func _show_next() -> void:
 
 func _show_page(page: String) -> void:
 	_text_label.text = page
+	_place()
+
+
+func _place() -> void:
+	if free_area.has_area():
+		reset_size()
+		position = Vector2(free_area.get_center().x - size.x / 2.0, free_area.end.y - size.y)
+		return
 	# Embaixo, a faixa cresce para cima: o pé fica sempre no mesmo lugar, acima dos avisos.
 	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, _HIGH_MARGIN)
 	var high_cover := _measure_cover()

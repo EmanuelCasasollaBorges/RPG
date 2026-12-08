@@ -121,12 +121,6 @@ func is_waiting() -> bool:
 	return visible and _runner.is_waiting
 
 
-## Sai da frente sem encerrar a conversa.
-func suspend() -> void:
-	_menu_input.set_active(false)
-	hide()
-
-
 func _show_progress() -> void:
 	if _runner.is_finished:
 		_close()

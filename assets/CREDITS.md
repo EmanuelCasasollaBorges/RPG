@@ -29,7 +29,8 @@ Camadas do
 usadas sob CC0 ou [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt), que exige citar os
 autores. Servem aos heróis e, em `creatures/`, ao bandido, ao goblin, ao orc e ao esqueleto. Alterações:
 peças reunidas por camada ou por criatura, cores trocadas pela paleta do jogo, contorno escuro, moicano
-recortado de `hair/afro/adult` e órbitas pintadas no crânio do esqueleto.
+recortado de `hair/afro/adult` e órbitas pintadas no crânio do esqueleto. As poses sentadas, em
+`characters/rest/`, são as folhas `sit` das mesmas peças, com os mesmos autores e licenças.
 
 - `arms/armour/plate/thin` (OGA-BY 3.0): Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
@@ -222,6 +223,18 @@ retirados.
   branco, para receber a cor da magia. <https://opengameart.org/content/explosion-animations>
 - A arma espiritual é o martelo de `battle/projectiles/`, com outra cor.
 - Os projéteis, as auras, as áreas no chão, os raios e as faíscas são desenhados pelo próprio jogo.
+
+## Barracas (`world/tent_1.png` a `world/tent_4.png`)
+
+"Tent Rework", de Jordan Irwin (AntumDeluge), usada sob
+[OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt): <https://opengameart.org/node/77510>. Alterações:
+redução para três quartos do tamanho, cores aproximadas das da Tiny Swords, contorno escuro e frente na cor
+de cada jogador. O autor credita as obras de que partiu:
+
+- "Tent", de xhunterko (CC0): <https://opengameart.org/node/55237>.
+- "Adobe Town Set", de bluecarrot16 (OGA-BY 3.0).
+- "[LPC] Adobe Building Set", de Lanea Zimmerman (Sharm), com William Thompson (William.Thompsonj), sob OGA-BY 3.0.
+  <http://opengameart.org/content/lpc-adobe-building-set>
 
 ## LPC Revised (`world/`)
 

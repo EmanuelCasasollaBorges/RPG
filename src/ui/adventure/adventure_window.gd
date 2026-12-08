@@ -48,6 +48,17 @@ func _show_for(slot: PlayerSlot) -> void:
 	_menu_input.set_active(true)
 
 
+## Sai da frente de outra janela sem fechar.
+func suspend() -> void:
+	_menu_input.set_active(false)
+	hide()
+
+
+## Volta a aparecer, quando a outra fechar.
+func resume() -> void:
+	_show_for(_slot)
+
+
 ## Escreve o título em uma fita, que fica com a largura dele.
 func _show_title(label: Label, title: String) -> void:
 	var font := label.get_theme_font("font")

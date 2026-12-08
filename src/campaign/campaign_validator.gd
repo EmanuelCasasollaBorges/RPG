@@ -183,6 +183,8 @@ func _check_rest_places() -> void:
 		elif _rests.has(camp.object):
 			_report(path, "a fogueira '%s' não pode ter também 'rest'" % camp.object)
 		fires[camp.object] = true
+		if not ResourceLoader.exists(Campaign.get_camp_scene_path(camp.scene)):
+			_report(path, "não existe o cenário de acampamento '%s'" % camp.scene)
 		_check_rest_place(camp, path)
 	for inn_id: String in _definition.inns:
 		var inn: Dictionary = _definition.inns[inn_id]
