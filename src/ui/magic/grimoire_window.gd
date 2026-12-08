@@ -12,6 +12,8 @@ var _tabs: Array[Tab] = []
 var _tab_names: Array[String] = []
 ## Recebe a vaga e o alcance em pés, e retorna os objetos por perto, com `id` e `name`.
 var _list_objects: Callable
+## Recebe o objeto, a vaga, a magia e o espaço. Quem a executa é o mapa.
+var _cast_on_object: Callable
 
 @onready var _hero_side := MagicSide.new()
 
@@ -21,8 +23,11 @@ func _ready() -> void:
 	_side.add_child(_hero_side)
 
 
-func open(story: Story, slot: PlayerSlot, list_objects: Callable) -> void:
+func open(
+	story: Story, slot: PlayerSlot, list_objects: Callable, cast_on_object: Callable
+) -> void:
 	_list_objects = list_objects
+	_cast_on_object = cast_on_object
 	story.magic.changed.connect(_on_magic_changed)
 	var magic := story.get_hero(slot.index).magic
 	_tabs = [Tab.TALENTS]
@@ -240,7 +245,7 @@ func _add_object_actions(
 				object_id, _slot.index, spell.id, slots[0]
 			)
 			if problem.is_empty():
-				_cast_on_object.call_deferred(object_id, spell.id, slots[0])
+				_leave_to_cast.call_deferred(object_id, spell.id, slots[0])
 			return problem,
 		func(_choice: int) -> String:
 			return _story.find_object_cast_problem(
@@ -250,11 +255,9 @@ func _add_object_actions(
 	actions.append(target)
 
 
-func _cast_on_object(object_id: String, spell_id: String, slot: int) -> void:
-	var player := _slot.index
-	var story := _story
+func _leave_to_cast(object_id: String, spell_id: String, slot: int) -> void:
 	_close()
-	story.cast_on_object(object_id, player, spell_id, slot)
+	_cast_on_object.call(object_id, _slot.index, spell_id, slot)
 
 
 func _create_slot_row(spell: Spell, slots: Array[int]) -> ShelfAction:

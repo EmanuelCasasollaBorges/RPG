@@ -29,6 +29,8 @@ var _waiting: Array[GameEvent] = []
 var _is_dialogue_suspended := false
 ## Recebe a vaga e o alcance em pés, e retorna os objetos que uma magia alcança.
 var _list_objects: Callable
+## Recebe o objeto, a vaga, a magia e o espaço, e a conjura no mapa.
+var _cast_on_object: Callable
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -60,9 +62,12 @@ func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
 
 
-func setup(story: Story, party: Party, list_objects: Callable) -> void:
+func setup(
+	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable
+) -> void:
 	_story = story
 	_list_objects = list_objects
+	_cast_on_object = cast_on_object
 	_prompts.setup(party)
 	_tracker.setup(story)
 	_notice.setup(story)
@@ -163,7 +168,9 @@ func _open(request: GameEvent) -> void:
 			_inventory_window.open(_story, _get_slot(request.data.player))
 		GameEvent.GRIMOIRE_REQUESTED:
 			_window = _grimoire_window
-			_grimoire_window.open(_story, _get_slot(request.data.player), _list_objects)
+			_grimoire_window.open(
+				_story, _get_slot(request.data.player), _list_objects, _cast_on_object
+			)
 		GameEvent.GROWTH_REQUESTED:
 			# O mesmo nível pode ter sido pedido por mais de uma recompensa.
 			if GrowthWindow.is_automatic:

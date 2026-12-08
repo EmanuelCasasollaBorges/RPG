@@ -13,7 +13,7 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [MAGIC_DE
 | 07.5 Experiência e níveis | Pronto: `src/heroes/level_plan.gd` e a janela de evolução, `GrowthWindow` |
 | 07.6 Interface | Pronto: menus e miras da luta, grimório (`GrimoireWindow`, no LB ou Q) e evolução |
 | 07.7 Efeitos visuais | Luta pronta: `src/world/effects/spell_{art,aura,zone}.gd` e `BattleMagicView` |
-| 07.8 Magias na exploração | Regras e interface prontas: `PartyMagic`, grimório e `SpellReach`. Faltam as luzes e as auras no mapa |
+| 07.8 Magias na exploração | Pronto: `PartyMagic`, grimório, `SpellReach` e `MapMagic`, com a luz, as auras e os efeitos no mapa |
 | 07.9 Descanso | Contratos prontos em `Hero`; falta documentar |
 | 07.10 Campanha | Falta mostrar as magias na campanha e refazer o equilíbrio das lutas |
 | 07.11 Validação | |

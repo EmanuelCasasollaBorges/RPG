@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/common/screen_fade.tscn" id="9_fade"]
 [ext_resource type="Script" path="res://src/game_master/scripted_game_master.gd" id="10_master"]
 [ext_resource type="PackedScene" path="res://src/world/battle/encounter_keeper.tscn" id="11_encounters"]
+[ext_resource type="Script" path="res://src/world/map_magic.gd" id="12_magic"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -42,6 +43,10 @@ script = ExtResource("4_camera")
 
 [node name="GroupExit" type="Node" parent="."]
 script = ExtResource("8_exit")
+
+[node name="MapMagic" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("12_magic")
 
 [node name="EncounterKeeper" parent="." instance=ExtResource("11_encounters")]
 

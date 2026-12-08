@@ -9,7 +9,6 @@ const _ENTITY_SCENES: Dictionary[String, PackedScene] = {
 	"region": preload("res://src/world/entities/map_region.tscn"),
 }
 const _OBJECT_SCENE := preload("res://src/world/entities/map_object.tscn")
-const _TORCH_SCENE := preload("res://src/world/light/torch.tscn")
 
 ## Pasta da campanha que será jogada.
 static var campaign_directory := "res://campaigns/missing_villager"
@@ -22,6 +21,8 @@ var _next_place: Dictionary = {}
 ## Encontro pedido pela história, à espera de as janelas fecharem.
 var _next_encounter := ""
 var _is_travelling := false
+## Uma magia está a caminho de um objeto do mapa.
+var _is_casting := false
 ## Entidades no mapa, pela posição na lista da campanha.
 var _entities: Dictionary[int, MapEntity] = {}
 
@@ -33,6 +34,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _party: Party = $Party
 @onready var _camera: PartyCamera = $PartyCamera
 @onready var _group_exit: GroupExit = $GroupExit
+@onready var _magic: MapMagic = $MapMagic
 @onready var _encounters: EncounterKeeper = $EncounterKeeper
 @onready var _ui: AdventureUi = $AdventureUi
 @onready var _fade: ScreenFade = $ScreenFade
@@ -58,7 +60,8 @@ func _ready() -> void:
 	_group_exit.setup(_party)
 	_group_exit.gathered.connect(_travel)
 	_group_exit.missing_changed.connect(_ui.show_missing)
-	_ui.setup(_story, _party, _list_objects_near)
+	_magic.setup(_story, _party, _get_objects)
+	_ui.setup(_story, _party, _magic.list_objects, _cast_on_object)
 	_ui.window_opened.connect(_update_freeze)
 	_ui.window_closed.connect(_on_window_closed)
 	_ui.pause_requested.connect(_pause_menu.open)
@@ -122,7 +125,7 @@ func _open_map(place: Dictionary) -> void:
 			_add_entity(index)
 	_encounters.open(_map)
 	_party.place(_map.get_entry_positions(place.entry))
-	_update_torches()
+	_magic.refresh(_map.is_dark())
 	_camera.follow(_party, _map.get_bounds())
 
 
@@ -149,16 +152,24 @@ func _add_entity(index: int) -> void:
 	_entities[index] = entity
 
 
-## Objetos que uma magia do jogador alcança, pela distância em pés.
-func _list_objects_near(player: int, feet: int) -> Array[Dictionary]:
+func _get_objects() -> Array[MapObject]:
 	var objects: Array[MapObject] = []
 	for entity: MapEntity in _entities.values():
 		if entity is MapObject:
 			objects.append(entity)
-	for character in _party.get_characters():
-		if character.slot.index == player:
-			return SpellReach.list_objects(character, objects, feet)
-	return []
+	return objects
+
+
+## O grupo espera a magia chegar ao objeto.
+func _cast_on_object(object_id: String, player: int, spell_id: String, slot: int) -> void:
+	# Fechar a janela pode ter começado outra coisa, como uma luta.
+	if _is_busy():
+		return
+	_is_casting = true
+	_update_freeze()
+	await _magic.cast_on_object(object_id, player, spell_id, slot)
+	_is_casting = false
+	_on_window_closed()
 
 
 func _get_entity_definitions() -> Array:
@@ -180,16 +191,7 @@ func _refresh_entities() -> void:
 			_entities[index].leave()
 			_entities.erase(index)
 	_encounters.refresh()
-
-
-## Nos lugares escuros, cada personagem carrega uma luz.
-func _update_torches() -> void:
-	for character in _party.get_characters():
-		var torch := character.get_node_or_null("Torch")
-		if torch == null and _map.is_dark():
-			character.add_child(_TORCH_SCENE.instantiate())
-		elif torch != null:
-			torch.visible = _map.is_dark()
+	_magic.refresh(_map.is_dark())
 
 
 ## Mostra no corpo o que o herói veste nesta partida.
@@ -200,11 +202,12 @@ func _dress(player: int) -> void:
 
 
 func _update_freeze() -> void:
-	_party.is_frozen = _is_travelling or _ui.has_window() or _encounters.is_fighting
+	_party.is_frozen = _is_busy()
+	_magic.is_on_hold = _ui.has_window()
 
 
 func _is_busy() -> bool:
-	return _is_travelling or _ui.has_window() or _encounters.is_fighting
+	return _is_travelling or _is_casting or _ui.has_window() or _encounters.is_fighting
 
 
 func _on_window_closed() -> void:

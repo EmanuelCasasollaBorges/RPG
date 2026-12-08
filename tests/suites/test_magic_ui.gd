@@ -238,7 +238,7 @@ func test_spell_reaches_objects_in_sight() -> void:
 	var character := get_characters(_world)[0]
 	character.global_position = chest.get_reach_point() + Vector2(0, 150)
 	await wait_physics(3)
-	var near := _world._list_objects_near(0, 30)
+	var near: Array = _world.get_node("MapMagic").list_objects(0, 30)
 	check(near.any(func(one: Dictionary) -> bool: return one.id == "box"), "o baú: %s" % [near])
 	await press(0, JOY_BUTTON_LEFT_SHOULDER)
 	await _select("mage_hand")
@@ -252,6 +252,11 @@ func test_spell_reaches_objects_in_sight() -> void:
 	await press(0, JOY_BUTTON_A)
 	await wait_frames(3)
 	check(not window.visible, "a janela fecha para todos verem")
+	check(_world.get_node("Party").is_frozen, "e o grupo espera a magia chegar")
+	for _frame in 120:
+		if not _world.get_node("Party").is_frozen:
+			break
+		await wait_frames(1)
 	check(_story.get_object_state("box") == "open", "e o baú abre")
 
 
@@ -267,6 +272,69 @@ func test_far_or_hidden_objects_are_out_of_reach() -> void:
 	await wait_physics(3)
 	check(not _reaches("box", 30), "uma parede esconde")
 	wall.free()
+
+
+func test_carried_light_shows_on_the_map() -> void:
+	World.campaign_directory = _DEMO_DIRECTORY
+	GrowthWindow.is_automatic = true
+	party_classes = ["mage", "warrior"]
+	_world = await open_adventure([0, 1])
+	party_classes = []
+	_story = _world.get_node("Story")
+	_story.apply([{"travel": {"map": "cave", "entry": "mouth"}}])
+	await finish_narrations(_world)
+	var torches := get_characters(_world).map(
+		func(character: PlayerCharacter) -> Lamp: return character.get_node("Torch")
+	)
+	await _wait_light()
+	check(is_equal_approx(torches[0].energy, torches[1].energy), "todos enxergam um pouco")
+	var dim: float = torches[0].energy
+	_story.magic.cast(0, "light", 0, 0, _story.dice)
+	await _wait_light()
+	check(torches[0].energy > dim and torches[0].texture_scale > 2.0, "a magia ilumina de verdade")
+	check(torches[1].energy < dim and torches[1].texture_scale < 2.0, "só quem a leva")
+	_story.apply([{"travel": {"map": "tavern", "entry": "door"}}])
+	await finish_narrations(_world)
+	check(not torches[1].visible, "na taverna, quem não leva nada não brilha")
+
+
+func test_magic_objects_glow_while_sensed() -> void:
+	await _open([0], ["mage"], true, func(files: Dictionary) -> void:
+		files["maps/village.json"].entities[1].aura = {"school": "illusion", "text": "Vibra."}
+	)
+	var chest := _find_object("box")
+	var magic: MapMagic = _world.get_node("MapMagic")
+	check(magic._auras.is_empty(), "sem a magia, nada")
+	_story.get_hero(0).magic.book.append("detect_magic")
+	_story.magic.cast(0, "detect_magic", PartyMagic.RITUAL, 0, _story.dice)
+	await wait_frames(3)
+	check(magic._auras.has(chest), "o baú brilha")
+	await press(0, JOY_BUTTON_LEFT_SHOULDER)
+	_story.magic.stop_concentration(0)
+	await press(0, JOY_BUTTON_B)
+	await wait_frames(3)
+	check(magic._auras.is_empty(), "e para de brilhar com a concentração")
+
+
+func test_effects_wait_for_the_window() -> void:
+	await _open([0, 1], ["cleric", "warrior"])
+	var magic: MapMagic = _world.get_node("MapMagic")
+	hurt(_story.get_hero(1).vitality, 2)
+	# O brilho do nível 1 ainda está no ar.
+	await wait_frames(120)
+	await press(0, JOY_BUTTON_LEFT_SHOULDER)
+	_story.magic.cast(0, "cure_wounds", 1, 1, _story.dice)
+	check(magic._waiting.size() == 1 and magic.get_child_count() == 0, "atrás da janela, espera")
+	await press(0, JOY_BUTTON_B)
+	check(magic._waiting.is_empty() and magic.get_child_count() == 1, "e brilha quando ela fecha")
+
+
+func test_rest_mentions_the_power_that_came_back() -> void:
+	var healed := {"name": "Bia", "player": 0, "amount": 3, "food": "", "has_power": true}
+	var rest := {"kind": Hero.LONG_REST, "healed": [healed]}
+	check(QuestTexts.get_rest(rest) == "Bia +3 de vida. Magias e talentos voltaram", "com vida")
+	healed.amount = 0
+	check(QuestTexts.get_rest(rest) == "Magias e talentos voltaram", "só o poder")
 
 
 func test_torch_is_lit_from_the_bag() -> void:
@@ -314,13 +382,13 @@ func test_grimoire_fits_with_everything() -> void:
 
 
 func _open(
-	devices: Array, classes: Array[String], is_automatic := true
+	devices: Array, classes: Array[String], is_automatic := true, change := Callable()
 ) -> void:
 	GrowthWindow.is_automatic = is_automatic
 	party_classes = classes
 	var typed: Array[int] = []
 	typed.assign(devices)
-	_world = await open_fixture(typed)
+	_world = await open_fixture(typed, change)
 	party_classes = []
 	_story = _world.get_node("Story")
 	if is_automatic:
@@ -431,9 +499,13 @@ func _find_object(object_id: String) -> MapObject:
 
 
 func _reaches(object_id: String, feet: int) -> bool:
-	return _world._list_objects_near(0, feet).any(
+	return _world.get_node("MapMagic").list_objects(0, feet).any(
 		func(one: Dictionary) -> bool: return one.id == object_id
 	)
+
+
+func _wait_light() -> void:
+	await wait_frames(40)
 
 
 ## Uma porta fechada no meio do caminho, como as da campanha.

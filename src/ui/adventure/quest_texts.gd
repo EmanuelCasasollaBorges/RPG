@@ -48,9 +48,15 @@ static func get_rest(rest: Dictionary) -> String:
 	if rest.healed.is_empty():
 		return "Ninguém precisa dele agora. Fica para depois."
 	var food := _count_food(rest)
+	var has_power: bool = rest.healed.any(
+		func(healed: Dictionary) -> bool: return healed.has_power
+	)
 	if parts.is_empty():
+		if has_power:
+			return "Magias e talentos voltaram%s" % food
 		return "Todos já estavam inteiros, e o cansaço passou%s" % food
-	return "%s de vida%s" % [", ".join(parts), food]
+	var power := ". Magias e talentos voltaram" if has_power else ""
+	return "%s de vida%s%s" % [", ".join(parts), power, food]
 
 
 ## O que o grupo comeu do que levava, como ". Comeram 2 refeições".
