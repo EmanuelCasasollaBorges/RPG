@@ -2,6 +2,7 @@
   "id": "shop",
   "name": "Loja do Lino",
   "scene": "shop",
+  "setting": "house",
   "mood": "cheerful",
   "entities": [
     {"kind": "npc", "spot": "shopkeeper", "npc": "lino"},

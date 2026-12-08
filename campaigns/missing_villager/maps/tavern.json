@@ -2,6 +2,7 @@
   "id": "tavern",
   "name": "Taverna do Carvalho",
   "scene": "tavern",
+  "setting": "tavern",
   "mood": "cheerful",
   "entities": [
     {"kind": "npc", "spot": "innkeeper", "npc": "rosa"},

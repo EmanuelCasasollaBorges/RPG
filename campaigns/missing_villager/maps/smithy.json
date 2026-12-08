@@ -2,6 +2,7 @@
   "id": "smithy",
   "name": "Ferraria do Bento",
   "scene": "smithy",
+  "setting": "house",
   "entities": [
     {"kind": "npc", "spot": "smith", "npc": "bento"},
     {

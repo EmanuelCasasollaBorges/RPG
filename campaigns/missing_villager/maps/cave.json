@@ -2,6 +2,7 @@
   "id": "cave",
   "name": "Caverna da Pedra do Lobo",
   "scene": "cave",
+  "setting": "cave",
   "mood": "tense",
   "entities": [
     {

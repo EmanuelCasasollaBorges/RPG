@@ -29,6 +29,27 @@
     ]
   },
   {
+    "id": "night_rats",
+    "name": "Ratos no acampamento",
+    "description": "Ratos gigantes assaltam a comida do grupo no meio da noite.",
+    "map": "forest",
+    "spot": "camp_log",
+    "visible": false,
+    "enemies": [
+      {
+        "creature": "giant_rat",
+        "count": [1, 2, 3, 4],
+        "story": [1, 1, 2, 3],
+        "challenge": [1, 3, 5, 6]
+      }
+    ],
+    "flee_at": 50,
+    "victory_text": "Os ratos fogem para a mata. Um volta, pega um pedaço de queijo e foge de novo, com calma.",
+    "retreat_text": "O grupo recua até a trilha. Da clareira vem um barulho de festa.",
+    "defeat_text": "Vencidos pelo próprio lanche. Esta noite merece outra versão.",
+    "on_victory": [{"journal": "Ratos gigantes invadiram o acampamento à noite e saíram de barriga vazia."}]
+  },
+  {
     "id": "camp_wolves",
     "name": "Os lobos do acampamento",
     "description": "Lobos guardam o que Téo deixou no acampamento.",

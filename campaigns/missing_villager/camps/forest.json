@@ -1,0 +1,66 @@
+{
+  "id": "teo_camp",
+  "name": "Acampamento de Téo",
+  "object": "camp_fire",
+  "if": [{"encounter": "camp_wolves", "is": "over"}],
+  "closed_text": "A oeste da fogueira, olhos amarelos acompanham cada movimento. Ninguém vai fechar os seus enquanto aqueles estiverem abertos.",
+  "text": "O fogo estala, e a mata recua um passo. Há lugar para todos em volta dele.",
+  "talks": [
+    {
+      "id": "tidy_wood",
+      "name": "A lenha arrumada",
+      "pages": [
+        "As achas estão cruzadas em estrela, a mais seca embaixo. {hero} já viu isso antes: é assim que Bento arma a forja.",
+        "Quem tem tempo de arrumar o fogo não está fugindo. Está se preparando para alguma coisa."
+      ]
+    },
+    {
+      "id": "counted_howls",
+      "name": "Os uivos na serra",
+      "if": [{"time": "night"}],
+      "pages": [
+        "Três uivos, uma pausa, e mais três. {hero} conta nos dedos, só para ter certeza.",
+        "Não parece ameaça. Parece chamada: alguém passa a lista toda noite, e toda noite falta um."
+      ],
+      "effects": [{"journal": "À noite, os lobos uivam de três em três, como quem chama alguém que não responde."}]
+    },
+    {
+      "id": "cave_wind",
+      "name": "O que espera na caverna",
+      "if": [{"quest": "charcoal_trail", "is": "completed"}, {"objective": "choose", "of": "wolf_stone", "is": false}],
+      "pages": [
+        "Do norte vem um vento frio, com cheiro de cinza. Ninguém quer ser o primeiro a falar da caverna.",
+        "\"Amanhã\", diz {hero}. É uma boa palavra. Todos se agarram a ela e mudam de assunto."
+      ]
+    },
+    {
+      "id": "after_choice",
+      "name": "O coração de prata",
+      "if": [{"objective": "choose", "of": "wolf_stone"}],
+      "pages": ["O grupo fala da escolha na caverna, baixinho, como se os lobos pudessem ouvir. {hero} acha que podem."]
+    }
+  ],
+  "nights": [
+    {
+      "id": "pantry_raid",
+      "title": "Alguém mastiga",
+      "if": [{"not": {"encounter": "basket_rats", "is": "over"}}],
+      "text": "No meio da noite, alguma coisa mastiga. Não é ninguém do grupo.\n\nDo outro lado das brasas, ratos do tamanho de cães escolhem o jantar dentro das mochilas. Um deles levanta o focinho, ofendido com a interrupção.",
+      "interrupts": true,
+      "effects": [{"start_encounter": "night_rats"}]
+    },
+    {
+      "id": "wolf_guard",
+      "title": "Um lugar junto ao fogo",
+      "if": [{"check": "calm_wolves", "is": "passed"}],
+      "text": "Na hora mais escura, alguém acorda sem saber por quê. Do outro lado das brasas, o maior dos lobos está sentado, como um convidado que chegou tarde.\n\nDe manhã, há pegadas em volta de todas as barracas. Uma volta completa, e depois outra. Ele ficou de guarda.",
+      "effects": [{"journal": "O maior dos lobos passou a noite de guarda no acampamento."}]
+    },
+    {
+      "id": "far_howls",
+      "title": "Os que correram",
+      "if": [{"not": {"check": "calm_wolves", "is": "passed"}}],
+      "text": "Os uivos dão a volta na clareira a noite inteira, cada vez de um lado. Ninguém aparece.\n\nDe manhã, há uma pata marcada na terra, ao lado dos papéis de Téo. Só uma, funda, como uma assinatura."
+    }
+  ]
+}

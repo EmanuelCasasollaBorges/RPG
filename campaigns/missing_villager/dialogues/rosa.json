@@ -7,12 +7,22 @@
     {"node": "greeting"}
   ],
   "nodes": [
-    {"id": "greeting", "text": "Entrem, entrem! Hoje a sopa é por conta da casa. Ninguém tem fome com o Téo sumido."},
+    {
+      "id": "greeting",
+      "text": "Entrem, entrem! Hoje a sopa é por conta da casa. Ninguém tem fome com o Téo sumido.",
+      "options": [
+        {"text": "Queremos camas para esta noite.", "if": [{"rested": "oak_tavern", "is": false}], "next": "room"},
+        {"text": "Outra noite aqui, se ainda houver cama.", "if": [{"rested": "oak_tavern"}], "next": "room_again"},
+        {"text": "Só a sopa, por enquanto."}
+      ]
+    },
     {
       "id": "rumor",
       "text": "Téo? Da última vez, pediu a mesa do canto e cantou baixinho a noite toda. Uma cantiga antiga, do avô dele.",
       "options": [
         {"text": "Que cantiga?", "next": "song"},
+        {"text": "Queremos camas para esta noite.", "if": [{"rested": "oak_tavern", "is": false}], "next": "room"},
+        {"text": "Outra noite aqui, se ainda houver cama.", "if": [{"rested": "oak_tavern"}], "next": "room_again"},
         {"text": "Voltamos outra hora."}
       ]
     },
@@ -21,14 +31,8 @@
       "text": "A Pedra do Lobo! Anselmo cantava sobre ela, quando bebia. E só quando bebia.",
       "options": [
         {"text": "Cante para nós.", "next": "song"},
-        {"text": "Queremos camas para esta noite.", "if": [{"rested": "rosa_room", "is": false}], "next": "room"},
-        {
-          "text": "Outra noite aqui, se ainda houver cama.",
-          "if": [
-            {"rested": "rosa_room"}, {"rested": "rosa_room_again", "is": false}, {"quest": "wolf_stone", "is": "active"}
-          ],
-          "next": "room_again"
-        },
+        {"text": "Queremos camas para esta noite.", "if": [{"rested": "oak_tavern", "is": false}], "next": "room"},
+        {"text": "Outra noite aqui, se ainda houver cama.", "if": [{"rested": "oak_tavern"}], "next": "room_again"},
         {"text": "Fica para a volta."}
       ]
     },
@@ -36,19 +40,61 @@
       "id": "song",
       "text": "\"Ergue a mão do poente, ergue a do nascente também. No meio o lobo descansa, e não se acorda ninguém.\" Bonita, não é? Nunca entendi uma palavra.",
       "effects": [
+        {"set_flag": "knows_song"},
         {"journal": "Cantiga de Anselmo: \"Ergue a mão do poente, ergue a do nascente também. No meio o lobo descansa.\""}
       ]
     },
     {
       "id": "room",
-      "text": "Quatro camas, cinco cobertores e nenhuma pulga que eu conheça. Por conta da vila. Durmam, que a mata não vai a lugar nenhum.",
-      "effects": [{"rest": "long", "id": "rosa_room", "meal": true}]
+      "text": "Quatro camas, cinco cobertores e nenhuma pulga que eu conheça. A primeira noite é por conta da vila. Durmam, que a mata não vai a lugar nenhum.",
+      "effects": [{"open_inn": "oak_tavern"}]
     },
     {
       "id": "room_again",
-      "text": "Deixei a lareira acesa. Só não me acordem com histórias de esqueleto antes do café.",
-      "effects": [{"rest": "long", "id": "rosa_room_again", "meal": true}]
+      "text": "Deixei a lareira acesa. São cinco moedas de prata por cabeça, com o jantar. Só não me acordem com histórias de esqueleto antes do café.",
+      "effects": [{"clear_flag": "washed_dishes"}],
+      "options": [
+        {"text": "Combinado.", "effects": [{"open_inn": "oak_tavern"}]},
+        {
+          "text": "E se a gente cantar para a freguesia? (Atuação)",
+          "if": [{"check": "haggle_rosa", "is": "untried"}],
+          "check": {"id": "haggle_rosa", "success": "sung", "failure": "unsung"}
+        },
+        {
+          "text": "Estamos sem moedas.",
+          "if": [{"not": {"gold": 2}}],
+          "next": "dishes"
+        },
+        {"text": "Hoje não."}
+      ]
     },
-    {"id": "after", "text": "Agora a cantiga tem um verso novo, com vocês dentro. Rima mal, mas a taverna inteira canta."}
+    {
+      "id": "sung",
+      "text": "Quem diria! Venderam três jarras só no refrão. Para vocês, a cama agora sai por três de prata. E cantem mais baixo no quarto.",
+      "effects": [{"open_inn": "oak_tavern"}]
+    },
+    {
+      "id": "unsung",
+      "text": "O gato saiu pela janela, e ele é surdo. São cinco de prata, como antes. Mas a coragem foi bonita.",
+      "effects": [{"open_inn": "oak_tavern"}]
+    },
+    {
+      "id": "dishes",
+      "text": "Moeda acaba, louça não. A pilha está ali atrás. Quem lava não paga, e quem quebra lava de novo.",
+      "effects": [{"set_flag": "washed_dishes"}, {"open_inn": "oak_tavern"}]
+    },
+    {
+      "id": "after",
+      "text": "Agora a cantiga tem um verso novo, com vocês dentro. Rima mal, mas a taverna inteira canta.",
+      "options": [
+        {"text": "Ainda há cama para quem está na cantiga?", "next": "room_heroes"},
+        {"text": "Cantem baixo, por favor."}
+      ]
+    },
+    {
+      "id": "room_heroes",
+      "text": "Para vocês, sempre. E nem falem em dinheiro, que Helena me escuta da praça.",
+      "effects": [{"open_inn": "oak_tavern"}]
+    }
   ]
 }

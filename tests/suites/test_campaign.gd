@@ -17,7 +17,7 @@ func test_demo_campaign_loads() -> void:
 	if campaign == null:
 		return
 	check(campaign.id == "missing_villager" and campaign.name == "O sumiço de Téo", "nome")
-	check(not campaign.description.is_empty() and campaign.version == "0.6.0", "descrição e versão")
+	check(not campaign.description.is_empty() and campaign.version == "0.7.0", "descrição e versão")
 	check(campaign.chapters[0].quests == ["missing_teo"], "missões do capítulo")
 	check(campaign.chapters.size() == 3 and campaign.get_quest_ids().size() == 6, "três capítulos")
 	check(campaign.maps.village.entities.size() == 11, "objetos do mapa")

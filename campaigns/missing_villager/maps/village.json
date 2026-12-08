@@ -2,6 +2,7 @@
   "id": "village",
   "name": "Vila do Carvalho",
   "scene": "village",
+  "setting": "village",
   "entities": [
     {"kind": "npc", "spot": "plaza_center", "npc": "helena"},
     {"kind": "npc", "spot": "forest_guard", "npc": "ivo"},

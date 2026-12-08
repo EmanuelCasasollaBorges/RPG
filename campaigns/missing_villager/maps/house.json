@@ -2,6 +2,7 @@
   "id": "house",
   "name": "Casa de Téo",
   "scene": "house",
+  "setting": "house",
   "mood": "sad",
   "entities": [
     {"kind": "npc", "spot": "resident", "npc": "marta"},

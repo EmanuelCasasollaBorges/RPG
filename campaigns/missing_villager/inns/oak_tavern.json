@@ -1,0 +1,24 @@
+{
+  "id": "oak_tavern",
+  "name": "Quartos da taverna",
+  "price": 50,
+  "text": "Rosa já pôs a sopa na mesa. Lá em cima, os lençóis cheiram a lavanda e a fumaça.",
+  "rests": ["long"],
+  "free_if": [
+    {"any": [{"rested": "oak_tavern", "is": false}, {"flag": "washed_dishes"}, {"objective": "choose", "of": "wolf_stone"}]}
+  ],
+  "free_text": "Por conta da casa",
+  "prices": [
+    {"text": "Cantiga bem cantada", "percent": -40, "if": [{"check": "haggle_rosa", "is": "passed"}]}
+  ],
+  "talks": [
+    {
+      "id": "corner_table",
+      "name": "A mesa do canto",
+      "pages": [
+        "A mesa preferida de Téo tem um lobo riscado a canivete, pequeno, embaixo do tampo.",
+        "{hero} só descobre porque deixou cair a colher."
+      ]
+    }
+  ]
+}

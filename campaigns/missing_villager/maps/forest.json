@@ -2,6 +2,7 @@
   "id": "forest",
   "name": "Floresta dos Lobos",
   "scene": "forest",
+  "setting": "forest",
   "mood": "mysterious",
   "entities": [
     {
@@ -135,9 +136,7 @@
       "id": "camp_fire",
       "name": "Fogueira do acampamento",
       "spot": "camp_fire",
-      "pages": ["O fogo pega depressa. A lenha já estava arrumada, como Bento ensina."],
-      "rest_text": "O calor é bom, mas Téo ainda espera.",
-      "rest": "short"
+      "pages": ["O fogo pega depressa. A lenha já estava arrumada, como Bento ensina."]
     },
     {"kind": "region", "spot": "wolf_watch", "id": "wolf_watch", "radius": 96},
     {

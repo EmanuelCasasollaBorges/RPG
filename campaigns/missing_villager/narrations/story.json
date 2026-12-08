@@ -10,7 +10,14 @@
   {
     "id": "first_howl",
     "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
+    "if": [{"time": "night", "is": false}],
     "text": "Para os lados do portão leste, um lobo uiva em pleno dia. Bento para o martelo no ar."
+  },
+  {
+    "id": "first_howl_at_night",
+    "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
+    "if": [{"time": "night"}],
+    "text": "Para os lados do portão leste, um lobo uiva, mais perto do que nas outras noites. Bento para o martelo no ar."
   },
   {
     "id": "gate_opens",
@@ -180,5 +187,41 @@
     "title": "Fim",
     "text": "Assim termina O sumiço de Téo, que a Vila do Carvalho vai contar por muitos invernos, com o nome de vocês no meio.\n\nA vila continua aberta: conversem com os moradores ou voltem ao menu quando quiserem.",
     "wait": true
+  },
+  {
+    "id": "first_dusk",
+    "when": {"event": "period_changed", "period": "dusk"},
+    "text": "O sol encosta na serra. Na vila é hora de acender os lampiões, e Marta acende dois: um para ela, outro na janela."
+  },
+  {
+    "id": "first_night",
+    "when": {"event": "period_changed", "period": "night"},
+    "if": [{"objective": "choose", "of": "wolf_stone", "is": false}],
+    "text": "Cai a noite. Da serra vem um uivo comprido, que termina como uma pergunta."
+  },
+  {
+    "id": "night_after_flame",
+    "when": {"event": "period_changed", "period": "night"},
+    "if": [
+      {"objective": "choose", "of": "wolf_stone"},
+      {"not": {"decision": "silver_heart", "is": "take"}}
+    ],
+    "text": "Cai a noite. No alto da serra há uma luz pequena, e desta vez nenhum lobo pergunta nada."
+  },
+  {
+    "id": "camp_at_night",
+    "when": {"event": "camp_started", "camp": "teo_camp"},
+    "if": [{"time": "night"}],
+    "text": "Longe do fogo, a floresta é uma parede. Perto dele, é quase uma casa."
+  },
+  {
+    "id": "camp_morning",
+    "when": {"event": "heroes_rested", "kind": "long", "source": "teo_camp"},
+    "text": "A primeira luz passa entre os pinheiros. O acampamento de uma pessoa só agora tem marcas de muitas."
+  },
+  {
+    "id": "inn_morning",
+    "when": {"event": "heroes_rested", "kind": "long", "source": "oak_tavern"},
+    "text": "O cheiro de pão sobe a escada antes do sol. Lá embaixo, Rosa canta o pedaço da cantiga que sabe."
   }
 ]

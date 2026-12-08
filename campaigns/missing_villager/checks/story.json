@@ -202,5 +202,16 @@
     "failure_text": "\"Se a conta não fecha\", decide Ruga, levantando o machado, \"é só cobrar mais.\"",
     "on_success": [{"avoid_encounter": "toll_gang"}],
     "on_failure": [{"start_encounter": "toll_gang"}]
+  },
+  {
+    "id": "haggle_rosa",
+    "name": "Cantar pela cama",
+    "text": "A taverna faz silêncio. Rosa cruza os braços, apoia o queixo em uma das mãos e espera o primeiro verso.",
+    "skill": "performance",
+    "difficulty": 12,
+    "who": "actor",
+    "advantage": [{"text": "A cantiga de Anselmo", "if": [{"flag": "knows_song"}]}],
+    "success_text": "No segundo refrão, até as canecas acompanham. Rosa bate o pé atrás do balcão, sem perceber.",
+    "failure_text": "A nota mais alta encontra um copo, e o copo não resiste."
   }
 ]
