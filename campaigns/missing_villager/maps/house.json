@@ -4,6 +4,7 @@
   "scene": "house",
   "setting": "house",
   "mood": "sad",
+  "sounds": [{"if": [{"quest": "wolf_stone", "is": "completed"}], "music": "village_day"}],
   "entities": [
     {"kind": "npc", "spot": "resident", "npc": "marta"},
     {"kind": "npc", "spot": "corner", "npc": "teo", "if": [{"quest": "wolf_stone", "is": "completed"}]},

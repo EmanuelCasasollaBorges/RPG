@@ -18,5 +18,6 @@
   {"id": "river", "file": "ambience/river.wav", "channel": "ambience", "volume": -9, "loop": true},
   {"id": "trickle", "file": "ambience/trickle.wav", "channel": "ambience", "volume": -10, "loop": true},
   {"id": "fire", "file": "ambience/fire.wav", "channel": "ambience", "volume": -8, "loop": true},
-  {"id": "forge", "file": "ambience/forge.wav", "channel": "ambience", "volume": -9, "loop": true}
+  {"id": "forge", "file": "ambience/forge.wav", "channel": "ambience", "volume": -9, "loop": true},
+  {"id": "bell", "file": "effects/motifs/bell_1.wav", "volume": -8, "voices": 1, "gap": 5000, "priority": "high", "channel": "ambience"}
 ]

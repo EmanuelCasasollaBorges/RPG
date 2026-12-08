@@ -265,3 +265,4 @@ cruzado com o começo para repetir sem emenda.
 ## Feito para o projeto
 
 `effects/motifs/`, menos `level_up`: frases de harpa compostas para o jogo e geradas por síntese de corda dedilhada.
+O sino (`bell`) também é síntese, com as parciais de um sino de igreja.

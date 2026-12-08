@@ -157,6 +157,31 @@ func test_requests_are_saved_and_old_saves_still_open() -> void:
 	check(reader.problems.is_empty() and read.soundscape == {}, "sem o campo: %s" % [reader.problems])
 
 
+func test_demo_campaign_has_a_sound_for_each_place() -> void:
+	_begin_at("res://campaigns/missing_villager")
+	var day := {
+		"village": ["village_day", "village_day"], "house": ["sorrow", "indoors"],
+		"shop": ["village_day", "indoors"], "smithy": ["village_day", "indoors"],
+		"tavern": ["tavern", "tavern"], "forest": ["forest", "forest_day"],
+		"cave": ["cave", "cave"],
+	}
+	check(_story.campaign.maps.size() == day.size(), "todos os mapas")
+	for map_id: String in day:
+		_enter(map_id)
+		check([AudioManager.music.playlist_id, AudioManager.ambience.ambience_id] == day[map_id], map_id)
+	_story.pass_time(14 * Clock.HOUR)
+	var night := {"village": "village_night", "forest": "mystery", "tavern": "tavern", "cave": "cave"}
+	for map_id: String in night:
+		_enter(map_id)
+		check(AudioManager.music.playlist_id == night[map_id], "%s à noite" % map_id)
+	for encounter_id: String in _story.campaign.encounters:
+		var music: String = _story.campaign.encounters[encounter_id].music
+		var expected: String = {
+			"hall_watch": "battle_important", "toll_gang": "battle_boss"
+		}.get(encounter_id, "")
+		check(music == expected, "%s toca '%s'" % [encounter_id, music])
+
+
 func _create_files(change := Callable()) -> Dictionary:
 	var files := CampaignFixture.create_files()
 	files["maps/village.json"].setting = "village"
@@ -173,9 +198,14 @@ func _create_files(change := Callable()) -> Dictionary:
 func _begin(change := Callable()) -> void:
 	_clear()
 	CampaignFixture.save(_create_files(change))
+	_begin_at(CampaignFixture.DIRECTORY)
+
+
+func _begin_at(directory: String) -> void:
+	_clear()
 	var loader := CampaignLoader.new()
 	_story = Story.new()
-	_story.campaign = loader.load_from(CampaignFixture.DIRECTORY)
+	_story.campaign = loader.load_from(directory)
 	check(_story.campaign != null, "campanha de teste: %s" % [loader.problems])
 	add_child(_story)
 	_desk = MasterDesk.new(_story)

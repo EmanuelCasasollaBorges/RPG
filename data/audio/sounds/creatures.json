@@ -21,7 +21,7 @@
   {"id": "wolf_alert", "file": "effects/creatures/wolf_alert_#.wav", "count": 2, "volume": -4, "pitch": 6, "voices": 1, "gap": 400, "priority": "normal"},
   {"id": "wolf_attack", "file": "effects/creatures/wolf_attack_#.wav", "count": 2, "volume": -6, "pitch": 6, "voices": 2, "gap": 150, "priority": "normal"},
   {"id": "wolf_death", "file": "effects/creatures/wolf_death_1.wav", "volume": -4, "pitch": 6, "voices": 2, "gap": 150, "priority": "high"},
-  {"id": "wolf_howl", "file": "effects/creatures/wolf_howl_#.wav", "count": 3, "volume": -8, "pitch": 6, "voices": 1, "gap": 4000, "priority": "normal"},
+  {"id": "wolf_howl", "file": "effects/creatures/wolf_howl_#.wav", "count": 3, "channel": "ambience", "volume": -12, "pitch": 4, "voices": 1, "gap": 2000, "priority": "high"},
   {"id": "wolf_hurt", "file": "effects/creatures/wolf_hurt_#.wav", "count": 2, "volume": -6, "pitch": 6, "voices": 2, "gap": 120, "priority": "normal"},
   {"id": "far_howl", "file": "effects/creatures/wolf_howl_#.wav", "count": 3, "channel": "ambience", "volume": -19, "pitch": 5, "voices": 1, "gap": 20000, "priority": "low"}
 ]

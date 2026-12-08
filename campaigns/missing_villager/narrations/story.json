@@ -5,19 +5,22 @@
     "title": "O sino fora de hora",
     "text": "O sino da praça toca fora de hora. Na Vila do Carvalho, isso só acontece quando falta alguém.\n\nVocês chegam com a poeira da estrada nas botas. Os moradores cochicham um nome, Téo, e olham para o portão leste, trancado. No meio da praça, a prefeita Helena espera por quem tenha coragem de perguntar.",
     "wait": true,
-    "record": true
+    "record": true,
+    "effects": [{"sound": "bell"}]
   },
   {
     "id": "first_howl",
     "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
     "if": [{"time": "night", "is": false}],
-    "text": "Para os lados do portão leste, um lobo uiva em pleno dia. Bento para o martelo no ar."
+    "text": "Para os lados do portão leste, um lobo uiva em pleno dia. Bento para o martelo no ar.",
+    "effects": [{"sound": "wolf_howl"}]
   },
   {
     "id": "first_howl_at_night",
     "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
     "if": [{"time": "night"}],
-    "text": "Para os lados do portão leste, um lobo uiva, mais perto do que nas outras noites. Bento para o martelo no ar."
+    "text": "Para os lados do portão leste, um lobo uiva, mais perto do que nas outras noites. Bento para o martelo no ar.",
+    "effects": [{"sound": "wolf_howl"}]
   },
   {
     "id": "gate_opens",
@@ -109,7 +112,8 @@
     "title": "A Pedra do Lobo",
     "text": "O santuário é menor do que as histórias. Um lobo de pedra olha para a entrada, com uma bacia de cinzas aos pés e um vazio no peito.\n\nAo lado, um rapaz ruivo, preto de carvão, segura alguma coisa que brilha.",
     "wait": true,
-    "record": true
+    "record": true,
+    "effects": [{"music": "mystery", "transition": "slow"}]
   },
   {
     "id": "decision_keep",
@@ -118,7 +122,7 @@
     "text": "Téo encaixa o coração no peito do lobo. Por um instante, nada. Então as cinzas se acendem sozinhas, em uma chama alta e calma, e lá fora os uivos se calam, um a um.\n\nO rapaz ri, com os olhos molhados, e sai correndo para contar à avó.",
     "wait": true,
     "record": true,
-    "effects": [{"set_object": "altar_flame", "to": "lit"}, {"mood": "calm"}]
+    "effects": [{"music": "sorrow", "transition": "slow"}, {"set_object": "altar_flame", "to": "lit"}, {"mood": "calm"}]
   },
   {
     "id": "decision_take",
@@ -128,6 +132,7 @@
     "wait": true,
     "record": true,
     "effects": [
+      {"sound": "wolf_howl"}, {"music": "silence", "transition": "slow"},
       {
         "reward": {"items": [{"id": "silver_heart"}]},
         "id": "silver_heart_taken"
@@ -141,14 +146,14 @@
     "text": "Téo encaixa o coração no peito do lobo e repete as palavras, meio sem jeito: uma luz que nunca acenda um só.\n\nAs cinzas se erguem em uma chama alta e calma. Lá fora, os lobos uivam juntos, uma única vez, e não parece ameaça. O rapaz já saiu correndo, para convencer a vila inteira.",
     "wait": true,
     "record": true,
-    "effects": [{"set_object": "altar_flame", "to": "lit"}, {"mood": "triumphant"}]
+    "effects": [{"music": "scene", "transition": "slow"}, {"set_object": "altar_flame", "to": "lit"}, {"mood": "triumphant"}]
   },
   {
     "id": "village_return",
     "when": {"event": "map_entered", "map": "village"},
     "if": [{"objective": "choose", "of": "wolf_stone"}],
     "text": "O sino da praça toca de novo, desta vez de alegria. Téo chegou primeiro, e todos querem tocar nele para ter certeza.",
-    "effects": [{"mood": "cheerful"}, {"restock": "potions"}]
+    "effects": [{"sound": "bell"}, {"mood": "cheerful"}, {"restock": "potions"}]
   },
   {
     "id": "tea_too_late",
@@ -204,7 +209,8 @@
     "id": "first_night",
     "when": {"event": "period_changed", "period": "night"},
     "if": [{"objective": "choose", "of": "wolf_stone", "is": false}],
-    "text": "Cai a noite. Da serra vem um uivo comprido, que termina como uma pergunta."
+    "text": "Cai a noite. Da serra vem um uivo comprido, que termina como uma pergunta.",
+    "effects": [{"sound": "wolf_howl"}]
   },
   {
     "id": "night_after_flame",
