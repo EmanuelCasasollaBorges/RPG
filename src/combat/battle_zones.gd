@@ -17,7 +17,8 @@ static func add(
 	battle: Battle, caster: Combatant, spell: Spell, slot: int, cells: Dictionary[Vector2i, bool]
 ) -> void:
 	var zone := {
-		"id": battle.create_id(), "spell": spell.id, "name": spell.name, "slot": slot, "source": caster.id, "cells": cells,
+		"id": battle.create_id(), "spell": spell.id, "name": spell.name, "slot": slot,
+		"source": caster.id, "cells": cells,
 		"zone": spell.get_effect("zone").zone, "save": spell.save,
 		"difficulty": caster.magic.get_difficulty(spell), "caster_level": caster.magic.get_level(),
 		"rounds": SpellLife.get_rounds(spell.duration),
@@ -125,6 +126,6 @@ static func _touch(battle: Battle, zone: Dictionary, target: Combatant) -> void:
 
 static func _tell(battle: Battle, zone: Dictionary) -> void:
 	battle.tell("zone_changed", {
-		"zone": zone.id, "spell": zone.spell, "source": zone.source, "name": zone.name, "cells": zone.cells.keys(),
-		"follows": zone.zone.follows,
+		"zone": zone.id, "spell": zone.spell, "source": zone.source, "name": zone.name,
+		"cells": zone.cells.keys(), "follows": zone.zone.follows,
 	})

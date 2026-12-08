@@ -92,7 +92,8 @@ static func get_distance(
 ## Casas alcançáveis e o menor custo de cada uma, em pés, até `budget`.
 ##
 ## `occupied` são as casas de outras criaturas: `true` se dá para passar por elas, mas não parar.
-## `slow` são as que custam o dobro além das difíceis do terreno. Cada casa traz `cost`, `from`, a anterior no caminho, e `can_stop`.
+## `slow` são as que custam o dobro além das difíceis do terreno. Cada casa traz `cost`, `from`, a
+## anterior no caminho, e `can_stop`.
 func find_reach(
 	start: Vector2i, budget: int, occupied: Dictionary[Vector2i, bool], size := 1,
 	is_crawling := false, slow: Dictionary[Vector2i, bool] = {}

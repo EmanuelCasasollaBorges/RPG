@@ -95,6 +95,17 @@ func test_every_look_is_known() -> void:
 			check(look.area.is_empty() == spell.area.is_empty(), "%s: área" % spell.id)
 
 
+## Um menu é refeito a cada toque: o que ele cria precisa sumir junto.
+func test_menus_leave_nothing_in_memory() -> void:
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	for option: Dictionary in [
+		{"icon": "attack", "problem": ""}, {"icon": "", "letter": "2", "problem": ""},
+	]:
+		CommandOption.new(option).free()
+	var after := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	check(after == before, "sobraram %d nós" % (after - before))
+
+
 func test_several_targets_are_picked_one_by_one() -> void:
 	var fixture := _create(["cleric", "warrior"], [".........", "12.......", ".....x..."])
 	fixture.find("hero_0").magic.prepared.assign(["bless"])

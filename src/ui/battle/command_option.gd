@@ -22,8 +22,6 @@ var is_faded := false:
 		is_faded = value
 		modulate.a = _FADED_ALPHA if value and not is_selected else 1.0
 
-var _icon := TextureRect.new()
-
 
 func _init(option: Dictionary) -> void:
 	custom_minimum_size = Vector2.ONE * _SIZE
@@ -31,13 +29,18 @@ func _init(option: Dictionary) -> void:
 	mouse_entered.connect(hovered.emit)
 	if option.has("letter"):
 		_add_letter(option)
-		return
-	_icon.texture = load(get_icon_path(option.icon))
-	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_icon.modulate = Color.WHITE if option.problem.is_empty() else _IMPOSSIBLE_COLOR
-	add_child(_icon)
+	else:
+		_add_icon(option)
+
+
+func _add_icon(option: Dictionary) -> void:
+	var icon := TextureRect.new()
+	icon.texture = load(get_icon_path(option.icon))
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.modulate = Color.WHITE if option.problem.is_empty() else _IMPOSSIBLE_COLOR
+	add_child(icon)
 
 
 ## Um número no lugar do desenho, como o nível de um espaço de magia.

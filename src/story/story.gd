@@ -3,8 +3,9 @@ extends Node
 ## Estado narrativo da partida: marcas, decisões, missões, testes, objetos dos mapas e diário do
 ## grupo.
 ##
-## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, por `cast_on_object`, pelo fim
-## de um teste ou por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
+## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, por `cast_on_object`, pelo
+## fim de um teste ou por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem
+## sempre da campanha.
 
 ## Objetos que uma mão mágica abre ou aciona de longe.
 const _HANDY: Array[String] = ["door", "chest", "lever"]

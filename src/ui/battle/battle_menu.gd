@@ -68,7 +68,8 @@ static func create_reaction(battle: Battle) -> Array[Dictionary]:
 			accept.text = "%s chegou ao alcance de %s." % [target, strike]
 		BattleTalents.PROTECTION:
 			accept.merge({
-				"name": "Proteger", "icon": "shield", "text": "%s ataca %s. O seu escudo dá desvantagem." % [
+				"name": "Proteger", "icon": "shield",
+				"text": "%s ataca %s. O seu escudo dá desvantagem." % [
 					target, battle.find(reaction.ally).name
 				],
 			}, true)

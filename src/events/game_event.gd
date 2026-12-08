@@ -138,7 +138,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	TALENT_USED: {"talent": TYPE_STRING, "player": TYPE_INT, "results": TYPE_ARRAY},
 	LEVEL_GAINED: {"player": TYPE_INT, "name": TYPE_STRING, "level": TYPE_INT},
 	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player`, `amount`, `food`,
-	# o que a pessoa comeu, e `has_power`, se recuperou magias ou talentos. Vazia, ninguém precisava descansar, e o descanso ficou para depois.
+	# o que a pessoa comeu, e `has_power`, se recuperou magias ou talentos. Vazia, ninguém precisava
+	# descansar, e o descanso ficou para depois.
 	HEROES_RESTED: {"kind": TYPE_STRING, "source": TYPE_STRING, "healed": TYPE_ARRAY},
 	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
 	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
