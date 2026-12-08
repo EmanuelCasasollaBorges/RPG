@@ -1,9 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="SpriteFrames" path="res://src/world/props/water_rock_2_frames.tres" id="1_hkxff"]
+[ext_resource type="Script" path="res://src/audio/sound_source.gd" id="sound_source"]
 
 [node name="WaterRock2" type="AnimatedSprite2D" unique_id=253721717]
 sprite_frames = ExtResource("1_hkxff")
 autoplay = "default"
 centered = false
 offset = Vector2(-64, -84)
+
+[node name="Sound" type="Node2D" parent="."]
+script = ExtResource("sound_source")
+sound = "trickle"
+reach = 260.0

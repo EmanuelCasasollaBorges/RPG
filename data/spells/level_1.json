@@ -9,7 +9,7 @@
     "targets": {"who": "enemy", "count": 3, "higher": 1},
     "save": {"attribute": "charisma"},
     "effects": [{"grant": {"attack_die": "1d4", "save_die": "1d4", "is_penalty": true}}],
-    "look": {"color": "9a6bd1", "impact": "curse", "aura": "shadow"}
+    "look": {"color": "9a6bd1", "impact": "curse", "aura": "shadow", "sound": "curse"}
   },
   {
     "id": "bless", "name": "Bênção", "srd": "Bless",
@@ -20,7 +20,7 @@
     "duration": "minute", "concentration": true,
     "targets": {"who": "ally", "count": 3, "higher": 1},
     "effects": [{"grant": {"attack_die": "1d4", "save_die": "1d4"}}],
-    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow", "sound": "blessing"}
   },
   {
     "id": "burning_hands", "name": "Mãos Flamejantes", "srd": "Burning Hands",
@@ -30,7 +30,7 @@
     "area": {"shape": "cone", "size": 15},
     "save": {"attribute": "dexterity", "half": true},
     "effects": [{"damage": "3d6", "type": "fire", "higher": "1d6"}],
-    "look": {"color": "ff7a1f", "area": "flames"}
+    "look": {"color": "ff7a1f", "area": "flames", "sound": "fire"}
   },
   {
     "id": "cure_wounds", "name": "Curar Ferimentos", "srd": "Cure Wounds",
@@ -40,7 +40,7 @@
     "targets": {"who": "ally", "state": "alive", "not_kinds": ["undead"]},
     "effects": [{"heal": "1d8", "higher": "1d8"}],
     "world": ["ally"],
-    "look": {"color": "8ff0a0", "impact": "healing"}
+    "look": {"color": "8ff0a0", "impact": "healing", "sound": "healing"}
   },
   {
     "id": "detect_magic", "name": "Detectar Magia", "srd": "Detect Magic",
@@ -49,7 +49,7 @@
     "duration": "ten_minutes", "concentration": true, "ritual": true,
     "effects": [{"sense": "magic"}],
     "world": ["self"],
-    "look": {"color": "b08cff", "impact": "arcane"}
+    "look": {"color": "b08cff", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "false_life", "name": "Vida Falsa", "srd": "False Life",
@@ -61,7 +61,7 @@
     "targets": {"who": "self"},
     "effects": [{"temporary": "1d4+4", "higher_amount": 5}],
     "world": ["self"],
-    "look": {"color": "b06bd1", "impact": "curse"}
+    "look": {"color": "b06bd1", "impact": "curse", "sound": "curse"}
   },
   {
     "id": "grease", "name": "Área Escorregadia", "srd": "Grease",
@@ -74,7 +74,7 @@
     "effects": [
       {"zone": {"slows": true, "when": ["appear", "enter", "end"], "effects": [{"condition": "prone"}]}}
     ],
-    "look": {"color": "b9a24a", "area": "grease"}
+    "look": {"color": "b9a24a", "area": "grease", "sound": "water"}
   },
   {
     "id": "guiding_bolt", "name": "Raio Guiador", "srd": "Guiding Bolt",
@@ -88,7 +88,7 @@
       {"damage": "4d6", "type": "radiant", "higher": "1d6"},
       {"grant": {"exposed": true, "once": true}, "until": "caster_end"}
     ],
-    "look": {"color": "ffe27a", "projectile": "light", "impact": "holy", "aura": "glow"}
+    "look": {"color": "ffe27a", "projectile": "light", "impact": "holy", "aura": "glow", "sound": "divine"}
   },
   {
     "id": "healing_word", "name": "Palavra Curativa", "srd": "Healing Word",
@@ -99,7 +99,7 @@
     "targets": {"who": "ally", "state": "alive", "not_kinds": ["undead"]},
     "effects": [{"heal": "1d4", "higher": "1d4"}],
     "world": ["ally"],
-    "look": {"color": "8ff0a0", "impact": "healing"}
+    "look": {"color": "8ff0a0", "impact": "healing", "sound": "healing"}
   },
   {
     "id": "inflict_wounds", "name": "Infligir Ferimentos", "srd": "Inflict Wounds",
@@ -109,7 +109,7 @@
     "targets": {"who": "enemy"},
     "attack": "melee",
     "effects": [{"damage": "3d10", "type": "necrotic", "higher": "1d10"}],
-    "look": {"color": "8a5bb0", "impact": "curse"}
+    "look": {"color": "8a5bb0", "impact": "curse", "sound": "curse"}
   },
   {
     "id": "mage_armor", "name": "Armadura Arcana", "srd": "Mage Armor",
@@ -120,7 +120,7 @@
     "targets": {"who": "ally", "unarmored": true},
     "effects": [{"grant": {"armor_class": 3, "unarmored": true}}],
     "world": ["ally"],
-    "look": {"color": "7fb4ff", "impact": "ward"}
+    "look": {"color": "7fb4ff", "impact": "ward", "sound": "protection"}
   },
   {
     "id": "magic_missile", "name": "Mísseis Mágicos", "srd": "Magic Missile",
@@ -129,7 +129,7 @@
     "school": "evocation", "level": 1, "classes": ["mage"], "components": "VS", "range": 120,
     "targets": {"who": "enemy", "count": 3, "higher": 1, "repeat": true},
     "effects": [{"damage": "1d4+1", "type": "force"}],
-    "look": {"color": "c9a8ff", "projectile": "arcane", "impact": "arcane"}
+    "look": {"color": "c9a8ff", "projectile": "arcane", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "shield", "name": "Escudo", "srd": "Shield",
@@ -140,7 +140,7 @@
     "effects": [
       {"grant": {"armor_class": 5, "blocks": ["magic_missile"]}, "until": "caster_start"}
     ],
-    "look": {"color": "7fb4ff", "impact": "ward", "aura": "bubble"}
+    "look": {"color": "7fb4ff", "impact": "ward", "aura": "bubble", "sound": "protection"}
   },
   {
     "id": "shield_of_faith", "name": "Escudo da Fé", "srd": "Shield of Faith",
@@ -151,7 +151,7 @@
     "targets": {"who": "ally"},
     "effects": [{"grant": {"armor_class": 2}}],
     "world": ["ally"],
-    "look": {"color": "ffe9a8", "impact": "ward", "aura": "bubble"}
+    "look": {"color": "ffe9a8", "impact": "ward", "aura": "bubble", "sound": "protection"}
   },
   {
     "id": "sleep", "name": "Sono", "srd": "Sleep",
@@ -162,7 +162,7 @@
     "duration": "minute",
     "area": {"shape": "sphere", "size": 20},
     "effects": [{"sleep": "5d8", "higher": "2d8"}],
-    "look": {"color": "a9a0ff", "area": "mist"}
+    "look": {"color": "a9a0ff", "area": "mist", "sound": "sleep"}
   },
   {
     "id": "thunderwave", "name": "Onda Trovejante", "srd": "Thunderwave",
@@ -172,6 +172,6 @@
     "area": {"shape": "cube", "size": 15},
     "save": {"attribute": "constitution", "half": true},
     "effects": [{"damage": "2d8", "type": "thunder", "higher": "1d8"}, {"push": 10}],
-    "look": {"color": "cfe4ff", "area": "shockwave"}
+    "look": {"color": "cfe4ff", "area": "shockwave", "sound": "thunder"}
   }
 ]

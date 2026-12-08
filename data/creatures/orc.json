@@ -21,6 +21,7 @@
   "attacks": [
     {
       "id": "greataxe",
+      "art": "axe",
       "name": "Machado grande",
       "bonus": 5,
       "damage": "1d12+3",
@@ -28,6 +29,7 @@
     },
     {
       "id": "javelin",
+      "art": "javelin",
       "name": "Azagaia",
       "bonus": 5,
       "damage": "1d6+3",
@@ -40,6 +42,7 @@
   "behavior": "aggressive",
   "challenge": "1/2",
   "experience": 100,
+  "sounds": "creature_orc",
   "art": {
     "sheet": "orc",
     "frame": [128, 128],

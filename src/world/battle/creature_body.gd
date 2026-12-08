@@ -27,6 +27,10 @@ func _ready() -> void:
 	visual.display(_creature)
 
 
+func get_creature() -> Creature:
+	return _creature
+
+
 ## Nos lugares escuros, uma luz fraca, para ninguém lutar contra o que não vê.
 func add_gleam() -> void:
 	add_child(_GLEAM_SCENE.instantiate())

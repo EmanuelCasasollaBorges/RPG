@@ -4,6 +4,9 @@ extends Node2D
 ##
 ## A origem fica entre os pés. Cada tipo de corpo diz em que quadros ficam os seus movimentos.
 
+## Um pé tocou o chão.
+signal stepped
+
 ## Linhas das folhas, na ordem em que aparecem nelas.
 enum Facing { UP, LEFT, DOWN, RIGHT }
 
@@ -36,8 +39,13 @@ func _process(delta: float) -> void:
 		if _action_time >= _action_count:
 			_action = ""
 			_time = 0.0
+	elif pace > 0.0:
+		var steps := floorf(_time / _get_stride())
+		_time += delta * _STEPS_PER_SECOND * pace
+		if floorf(_time / _get_stride()) != steps:
+			stepped.emit()
 	else:
-		_time += delta * (_STEPS_PER_SECOND * pace if pace > 0.0 else _BREATHS_PER_SECOND)
+		_time += delta * _BREATHS_PER_SECOND
 	_show_frame()
 
 
@@ -89,6 +97,11 @@ func get_up() -> void:
 	_is_down = false
 	_action = ""
 	_show_frame()
+
+
+## Quadros da caminhada entre um pé tocar o chão e o outro.
+func _get_stride() -> int:
+	return 4
 
 
 ## Começa um movimento. Retorna em quantos segundos ele chega ao quadro `hit`, o do golpe.

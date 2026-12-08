@@ -36,6 +36,8 @@ const _ATTACK := {
 		"range": [{"list_of": _FEET, "min": 2, "max": 2}, []],
 		"on_hit": [_HIT_EFFECT, null],
 		"projectile": [SchemaReader.ID, ""],
+		# Arma usada, com os nomes de `Weapons` ou `bite`, para quem mostra e toca o golpe.
+		"art": [SchemaReader.ID, ""],
 	},
 }
 
@@ -93,5 +95,7 @@ const CREATURE := {
 		"immunities": [{"list_of": {"choice": Damage.ALL}}, []],
 		"condition_immunities": [{"list_of": {"choice": Conditions.ALL}}, []],
 		"traits": [{"list_of": {"choice": TRAITS}}, []],
+		# Família de sons, de `data/audio/sets`.
+		"sounds": [SchemaReader.ID, ""],
 	},
 }

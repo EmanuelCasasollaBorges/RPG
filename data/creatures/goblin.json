@@ -19,9 +19,10 @@
   },
   "skills": {"stealth": 6},
   "attacks": [
-    {"id": "scimitar", "name": "Cimitarra", "bonus": 4, "damage": "1d6+2", "type": "slashing"},
+    {"id": "scimitar", "art": "scimitar", "name": "Cimitarra", "bonus": 4, "damage": "1d6+2", "type": "slashing"},
     {
       "id": "shortbow",
+      "art": "bow",
       "name": "Arco curto",
       "bonus": 4,
       "damage": "1d6+2",
@@ -34,6 +35,7 @@
   "behavior": "stealthy",
   "challenge": "1/4",
   "experience": 50,
+  "sounds": "creature_goblin",
   "art": {
     "sheet": "goblin",
     "frame": [128, 128],

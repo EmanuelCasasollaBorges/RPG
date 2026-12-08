@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://src/world/battle/encounter_keeper.tscn" id="11_encounters"]
 [ext_resource type="Script" path="res://src/world/map_magic.gd" id="12_magic"]
 [ext_resource type="Script" path="res://src/world/save_keeper.gd" id="13_saves"]
+[ext_resource type="Script" path="res://src/world/sound/world_sounds.gd" id="14_sounds"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -54,6 +55,9 @@ script = ExtResource("8_exit")
 [node name="MapMagic" type="Node2D" parent="."]
 z_index = 1
 script = ExtResource("12_magic")
+
+[node name="WorldSounds" type="Node" parent="."]
+script = ExtResource("14_sounds")
 
 [node name="EncounterKeeper" parent="." instance=ExtResource("11_encounters")]
 

@@ -1,0 +1,12 @@
+[
+  {"id": "item_potion", "sounds": {"use": "potion"}},
+  {"id": "item_food", "sounds": {"use": "eat"}},
+  {"id": "item_consumable", "sounds": {"use": "wear_cloth"}},
+  {"id": "item_tool", "sounds": {"use": "fire_light", "wear": "item"}},
+  {"id": "item_weapon", "sounds": {"wear": "draw"}},
+  {"id": "item_shield", "sounds": {"wear": "wear_wood"}},
+  {"id": "item_artifact", "sounds": {"use": "arcane", "wear": "wear_cloth"}},
+  {"id": "armor_light", "sounds": {"wear": "wear_cloth"}},
+  {"id": "armor_medium", "sounds": {"wear": "wear_metal"}},
+  {"id": "armor_heavy", "sounds": {"wear": "wear_metal"}}
+]

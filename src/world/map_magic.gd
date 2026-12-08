@@ -38,7 +38,7 @@ var _story: Story
 var _party: Party
 ## Retorna os objetos que estão no mapa.
 var _get_objects: Callable
-## Cada brilho que espera, com `player`, `kind` e `color`.
+## Cada brilho que espera, com `player`, `kind`, `color` e `sound`.
 var _waiting: Array[Dictionary] = []
 ## O brilho de cada objeto. Some junto com o objeto, quando o grupo muda de mapa.
 var _auras: Dictionary[String, SpellAura] = {}
@@ -70,8 +70,10 @@ func cast_on_object(object_id: String, player: int, spell_id: String, slot: int)
 	var target := object.get_reach_point()
 	caster.visual.face_toward(target - caster.global_position)
 	SpellArt.charge(self, color, caster.global_position)
+	SpellArt.sound(spell, "cast", caster.global_position)
 	await get_tree().create_timer(0.35, false).timeout
 	if not spell.look.projectile.is_empty():
+		SpellArt.sound(spell, "fly", caster.global_position)
 		await SpellArt.fly(self, spell.look.projectile, color, caster.global_position, target)
 	_story.cast_on_object(object_id, player, spell_id, slot)
 
@@ -141,20 +143,22 @@ func _on_event_published(event: GameEvent) -> void:
 					SpellArt.burst(
 						self, impact, SpellArt.get_color(spell), object.get_reach_point()
 					)
+					SpellArt.sound(spell, "impact", object.get_reach_point())
 				return
+			var sound := AudioLibrary.find_in_set("spell_%s" % spell.look.sound, "impact")
 			for result: Dictionary in event.data.results:
-				_show_on(result.player, impact, SpellArt.get_color(spell))
+				_show_on(result.player, impact, SpellArt.get_color(spell), sound)
 			if event.data.results.is_empty():
-				_show_on(event.data.player, impact, SpellArt.get_color(spell))
+				_show_on(event.data.player, impact, SpellArt.get_color(spell), sound)
 		GameEvent.TALENT_USED:
 			for result: Dictionary in event.data.results:
-				_show_on(result.player, "healing", _HEALING_COLOR)
+				_show_on(result.player, "healing", _HEALING_COLOR, "healing")
 		GameEvent.LEVEL_GAINED:
-			_show_on(event.data.player, "blessing", _LEVEL_COLOR)
+			_show_on(event.data.player, "blessing", _LEVEL_COLOR, "")
 
 
-func _show_on(player: int, kind: String, color: Color) -> void:
-	var glow := {"player": player, "kind": kind, "color": color}
+func _show_on(player: int, kind: String, color: Color, sound: String) -> void:
+	var glow := {"player": player, "kind": kind, "color": color, "sound": sound}
 	if glow not in _waiting:
 		_waiting.append(glow)
 	if not is_on_hold:
@@ -166,6 +170,7 @@ func _play_waiting() -> void:
 		var character := _find_character(glow.player)
 		if character != null:
 			SpellArt.burst(self, glow.kind, glow.color, character.global_position)
+			AudioManager.play_at(glow.sound, character.global_position)
 	_waiting.clear()
 
 

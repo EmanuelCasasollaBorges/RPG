@@ -17,11 +17,12 @@
     "wisdom": 10,
     "charisma": 4
   },
-  "attacks": [{"id": "bite", "name": "Mordida", "bonus": 4, "damage": "1d4+2", "type": "piercing"}],
+  "attacks": [{"id": "bite", "art": "bite", "name": "Mordida", "bonus": 4, "damage": "1d4+2", "type": "piercing"}],
   "traits": ["keen_senses", "pack_tactics"],
   "behavior": "aggressive",
   "challenge": "1/8",
   "experience": 25,
+  "sounds": "creature_rat",
   "art": {
     "sheet": "giant_rat",
     "frame": [80, 80],

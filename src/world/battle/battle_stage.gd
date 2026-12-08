@@ -36,6 +36,7 @@ var _cursor: Variant = null
 @onready var _hud: BattleHud = $BattleHud
 @onready var _scenery: SceneryFade = $SceneryFade
 @onready var _magic: BattleMagicView = $MagicView
+@onready var _sounds: BattleSounds = $Sounds
 
 
 func _ready() -> void:
@@ -107,6 +108,7 @@ func play(
 	})
 	if not is_instant:
 		_hud.announce(encounter.name, 1.3)
+		_sounds.show_alert(_fighters.values())
 		await _take_places()
 	_battle.start()
 	await _run()
@@ -256,6 +258,7 @@ func _show(fact: Dictionary) -> void:
 			await _wait(_AFTER_HIT_TIME)
 		"fell":
 			fighter.refresh()
+			_sounds.show_fall(fighter)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
 		"died":
@@ -285,8 +288,10 @@ func _show(fact: Dictionary) -> void:
 			await _wait(_NOTE_TIME)
 		"geared":
 			fighter.show_gear()
+			AudioManager.play_at("draw", fighter.body.global_position)
 			_hud.refresh(fighter.combatant)
 		"item_used":
+			WorldSounds.play_item(fact.item, "use")
 			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
@@ -316,6 +321,7 @@ func _show(fact: Dictionary) -> void:
 				await _wait(_NOTE_TIME)
 		"concentration_ended":
 			_hud.float_text(fact.combatant, "Fim da concentração", FighterTags.NOTE_COLOR, 22)
+			AudioManager.play_at("concentration_end", fighter.body.global_position)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
 		"zone_changed":
@@ -374,9 +380,12 @@ func _show_attack(attacker: Fighter, target: Fighter, fact: Dictionary) -> void:
 	if not fact.spell.is_empty():
 		await _magic.show_attack(fact)
 	else:
+		_sounds.show_strike(attacker, fact)
 		await attacker.strike(point, fact.art, fact.is_ranged)
 	if fact.is_ranged and fact.spell.is_empty():
+		_sounds.show_shot(attacker, fact)
 		await Projectile.fly(_bodies, fact.projectile, attacker.body.global_position, point)
+	_sounds.show_result(target, fact)
 	if fact.is_critical:
 		_magic.show_critical(fact)
 		_hud.float_text(target.combatant.id, "Crítico!", FighterTags.CRITICAL_COLOR, 36)
@@ -399,10 +408,14 @@ func _show_damage(fighter: Fighter, fact: Dictionary) -> void:
 			fact.combatant, str(fact.amount), FighterTags.DAMAGE_COLOR, 44 if fact.is_critical else 36
 		)
 		fighter.flash()
+		_sounds.show_hurt(fighter, fact)
 	await _wait(_AFTER_HIT_TIME)
 
 
 func _show_death(fighter: Fighter) -> void:
+	if not fighter.visual.is_down():
+		_sounds.show_fall(fighter)
+	_sounds.show_death(fighter)
 	fighter.refresh()
 	_hud.refresh(fighter.combatant)
 	await _wait(0.7)
@@ -458,6 +471,9 @@ func _bring_reinforcements(fact: Dictionary) -> void:
 	_hud.show_order(fact.order)
 	if not is_instant:
 		_hud.announce("Reforços!")
+		var arrived: Array[Fighter] = []
+		arrived.assign(fact.combatants.map(func(id: String) -> Fighter: return _fighters[id]))
+		_sounds.show_alert(arrived)
 	await _wait(1.2)
 
 

@@ -50,6 +50,10 @@ func strike(_weapon: String, is_ranged := false) -> float:
 	return _start_action(action, count, int(count * _HIT_POINT))
 
 
+func _get_stride() -> int:
+	return maxi(roundi(_art.walk[1] / 2.0), 1)
+
+
 func _show_frame() -> void:
 	if _art.is_empty():
 		return

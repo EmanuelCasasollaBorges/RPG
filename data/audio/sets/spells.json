@@ -12,7 +12,7 @@
   {"id": "spell_curse", "sounds": {"cast": "curse_cast", "fly": "arcane_fly", "impact": "curse", "area": "curse"}},
   {"id": "spell_sleep", "sounds": {"cast": "soft_cast", "impact": "sleep", "area": "sleep"}},
   {"id": "spell_teleport", "sounds": {"cast": "teleport_out", "impact": "teleport_in", "area": "teleport_in"}},
-  {"id": "spell_light", "sounds": {"cast": "light", "impact": "light", "area": "light"}},
+  {"id": "spell_light", "sounds": {"cast": "soft_cast", "impact": "light"}},
   {"id": "spell_water", "sounds": {"cast": "soft_cast", "fly": "throw", "impact": "spell_hit_splash", "area": "spell_hit_splash"}},
   {"id": "spell_poison", "sounds": {"cast": "curse_cast", "fly": "arcane_fly", "impact": "poison", "area": "poison"}},
   {"id": "spell_vigor", "sounds": {"cast": "soft_cast", "impact": "vigor", "area": "vigor"}}

@@ -35,6 +35,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _camera: PartyCamera = $PartyCamera
 @onready var _group_exit: GroupExit = $GroupExit
 @onready var _magic: MapMagic = $MapMagic
+@onready var _sounds: WorldSounds = $WorldSounds
 @onready var _encounters: EncounterKeeper = $EncounterKeeper
 @onready var _camp: CampKeeper = $CampKeeper
 @onready var _ui: AdventureUi = $AdventureUi
@@ -83,6 +84,7 @@ func _connect_parts() -> void:
 	_group_exit.gathered.connect(_travel)
 	_group_exit.missing_changed.connect(_ui.show_missing)
 	_magic.setup(_story, _party, _get_objects)
+	_sounds.setup(_story, _party, _camera, _creatures)
 	_camp.setup(_story)
 	_ui.setup(_story, _party, _list_objects, _cast_on_object, _saves.save)
 	_ui.window_opened.connect(_on_window_opened)
@@ -176,9 +178,11 @@ func _travel(place: Dictionary) -> void:
 	_next_camp = ""
 	_story.cancel_encounter()
 	_leave_map()
+	_sounds.depart()
 	await _fade.cover()
 	_close_map()
 	_open_map(place)
+	_sounds.arrive()
 	_arrive(place)
 
 
@@ -249,6 +253,7 @@ func _open_map(place: Dictionary) -> void:
 	_map.name = "Map"
 	add_child(_map)
 	_day.open(_map)
+	_sounds.open(_map)
 	for index: int in definition.entities.size():
 		if _story.is_met(definition.entities[index]["if"]):
 			_add_entity(index)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/world/interior/fireplace.png" id="1_art"]
 [ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_lamp"]
+[ext_resource type="Script" path="res://src/audio/sound_source.gd" id="sound_source"]
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("1_art")
@@ -53,3 +54,8 @@ position = Vector2(0, -26)
 color = Color(1, 0.62, 0.32, 1)
 energy = 1.0
 texture_scale = 1.7
+
+[node name="Sound" type="Node2D" parent="."]
+script = ExtResource("sound_source")
+sound = "fire"
+reach = 460.0

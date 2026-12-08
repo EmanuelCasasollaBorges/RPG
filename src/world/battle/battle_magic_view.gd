@@ -12,12 +12,13 @@ const _WEAPON_SPEED := 300.0
 const _WEAPON_ART := preload("res://assets/battle/projectiles/light_hammer.png")
 const _WEAPON_HEIGHT := -18.0
 const _CRITICAL_COLOR := Color("ffcf4a")
-## O que se vê de cada talento: um dos `SpellArt.IMPACTS` e a cor. Os outros só têm o nome escrito.
+## O que se vê e se ouve de cada talento: um dos `SpellArt.IMPACTS`, a cor e o som. Os outros só têm o
+## nome escrito.
 const _TALENT_LOOKS: Dictionary[String, Array] = {
-	"second_wind": ["healing", "8ff0a0"],
-	"action_surge": ["arcane", "ff9a5a"],
-	"turn_undead": ["holy", "ffe27a"],
-	"preserve_life": ["blessing", "8ff0a0"],
+	"second_wind": ["healing", "8ff0a0", "healing"],
+	"action_surge": ["arcane", "ff9a5a", "vigor"],
+	"turn_undead": ["holy", "ffe27a", "holy"],
+	"preserve_life": ["blessing", "8ff0a0", "blessing"],
 }
 
 var _battle: Battle
@@ -78,6 +79,7 @@ func show_cast(fact: Dictionary) -> void:
 	if aim.distance_to(from) > 1.0:
 		caster.face(aim)
 	SpellArt.charge(self, color, from)
+	SpellArt.sound(spell, "cast", from)
 	await _wait(_CHARGE_TIME)
 	await _wait(caster.visual.cast())
 	if not fact.cells.is_empty():
@@ -96,9 +98,10 @@ func show_attack(fact: Dictionary) -> void:
 		await _strike_with(weapon, target)
 	elif not spell.look.projectile.is_empty():
 		var from := _fighters[fact.combatant].body.global_position
+		SpellArt.sound(spell, "fly", from)
 		await SpellArt.fly(self, spell.look.projectile, color, from, target)
 	if fact.hits:
-		SpellArt.burst(self, spell.look.impact, color, target)
+		_burst(spell, color, target)
 
 
 func show_critical(fact: Dictionary) -> void:
@@ -109,15 +112,16 @@ func show_critical(fact: Dictionary) -> void:
 func show_talent(fact: Dictionary) -> void:
 	if not BattleStage.is_instant and _TALENT_LOOKS.has(fact.talent):
 		var look: Array = _TALENT_LOOKS[fact.talent]
-		SpellArt.burst(
-			self, look[0], Color(look[1] as String), _fighters[fact.combatant].body.global_position
-		)
+		var point := _fighters[fact.combatant].body.global_position
+		SpellArt.burst(self, look[0], Color(look[1] as String), point)
+		AudioManager.play_at(look[2], point)
 
 
 ## A luz que acaba com um morto-vivo.
 func show_destruction(fighter: Fighter) -> void:
 	if not BattleStage.is_instant:
 		SpellArt.burst(self, "holy", Color("ffe27a"), fighter.body.global_position)
+		AudioManager.play_at("holy", fighter.body.global_position)
 
 
 ## Reage ao que mudou no chão.
@@ -142,7 +146,8 @@ func move_weapon(fact: Dictionary) -> void:
 	var place := BattleGround.to_position(fact.cell) + Vector2(0.0, _WEAPON_HEIGHT)
 	var weapon: Sprite2D = _weapons.get(fact.weapon)
 	if weapon == null:
-		var color := SpellArt.get_color(SpellCatalog.find(fact.spell))
+		var spell := SpellCatalog.find(fact.spell)
+		var color := SpellArt.get_color(spell)
 		weapon = Sprite2D.new()
 		weapon.texture = _WEAPON_ART
 		weapon.material = SpellArt.create_tint(color)
@@ -153,7 +158,7 @@ func move_weapon(fact: Dictionary) -> void:
 		_weapons[fact.weapon] = weapon
 		add_child(weapon)
 		if not BattleStage.is_instant:
-			SpellArt.burst(self, "holy", color, BattleGround.to_position(fact.cell))
+			_burst(spell, color, BattleGround.to_position(fact.cell))
 			await _wait(_LANDING_TIME)
 	elif BattleStage.is_instant:
 		weapon.position = place
@@ -192,12 +197,13 @@ func show_teleport(fighter: Fighter, fact: Dictionary) -> void:
 	if BattleStage.is_instant:
 		fighter.jump_to(place)
 		return
-	var color := SpellArt.get_color(SpellCatalog.find("misty_step"))
+	var spell := SpellCatalog.find("misty_step")
+	var color := SpellArt.get_color(spell)
 	SpellArt.burst(self, "mist", color, fighter.body.global_position)
 	fighter.visual.hide()
 	await _wait(_LANDING_TIME)
 	fighter.jump_to(place)
-	SpellArt.burst(self, "mist", color, place)
+	_burst(spell, color, place)
 	await _wait(_LANDING_TIME)
 	fighter.visual.show()
 
@@ -236,7 +242,9 @@ func _cover(spell: Spell, color: Color, from: Vector2, aim: Vector2, cells: Arra
 	for cell: Vector2i in cells:
 		points.append(BattleGround.to_position(cell))
 	if not spell.look.projectile.is_empty():
+		SpellArt.sound(spell, "fly", from)
 		await SpellArt.fly(self, spell.look.projectile, color, from, aim)
+	SpellArt.sound(spell, "area", aim)
 	await SpellArt.cover(self, spell.look.area, color, points, aim if spell.distance > 0 else from)
 
 
@@ -255,13 +263,20 @@ func _land(spell: Spell, color: Color, from: Vector2, targets: Array) -> void:
 	for id: String in targets:
 		if id not in reached:
 			reached.append(id)
-			SpellArt.burst(self, spell.look.impact, color, _fighters[id].body.global_position)
+			_burst(spell, color, _fighters[id].body.global_position)
 	await _wait(_LANDING_TIME)
 
 
 func _fly_and_burst(spell: Spell, color: Color, from: Vector2, to: Vector2) -> void:
+	SpellArt.sound(spell, "fly", from)
 	await SpellArt.fly(self, spell.look.projectile, color, from, to)
-	SpellArt.burst(self, spell.look.impact, color, to)
+	_burst(spell, color, to)
+
+
+## A magia atinge alguém.
+func _burst(spell: Spell, color: Color, point: Vector2) -> void:
+	SpellArt.burst(self, spell.look.impact, color, point)
+	SpellArt.sound(spell, "impact", point)
 
 
 ## Arma mágica que faz este ataque, ou `null`.

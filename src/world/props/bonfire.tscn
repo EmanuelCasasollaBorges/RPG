@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="3_nwyyg"]
 [ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="4_5rfrm"]
 [ext_resource type="Script" path="res://src/world/light/lamp.gd" id="5_s07n3"]
+[ext_resource type="Script" path="res://src/audio/sound_source.gd" id="sound_source"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_5m0ot"]
 light_mode = 1
@@ -55,3 +56,8 @@ energy = 0.95
 texture = ExtResource("4_5rfrm")
 texture_scale = 2.109375
 script = ExtResource("5_s07n3")
+
+[node name="Sound" type="Node2D" parent="."]
+script = ExtResource("sound_source")
+sound = "fire"
+reach = 440.0

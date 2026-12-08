@@ -6,6 +6,8 @@ extends Node2D
 ## sombras ficam atrás de tudo, em `z_index` negativo; os objetos de `Props` e `Plants` são
 ## ordenados pela altura na tela junto com os personagens.
 
+const _SURFACE := &"surface"
+
 @onready var _ground: TileMapLayer = $Ground
 @onready var _entries: Node2D = $Entries
 @onready var _spots: Node2D = $Spots
@@ -36,6 +38,19 @@ func get_spot_position(spot: String) -> Vector2:
 func has_ground(point: Vector2) -> bool:
 	var cell := _ground.local_to_map(_ground.to_local(point))
 	return _ground.get_cell_source_id(cell) != -1
+
+
+## De que é feito o chão naquele ponto: `grass`, `earth`, `stone` ou `wood`. Cada camada pisável diz no
+## metadado `surface`, e vale a mais alta.
+func get_surface(point: Vector2) -> String:
+	var layers := _ground.get_children()
+	layers.reverse()
+	for layer: Node in layers + [_ground]:
+		var tiles := layer as TileMapLayer
+		if tiles != null and tiles.has_meta(_SURFACE) \
+				and tiles.get_cell_source_id(tiles.local_to_map(tiles.to_local(point))) != -1:
+			return tiles.get_meta(_SURFACE)
+	return ""
 
 
 ## Verdadeiro se é preciso carregar uma luz para enxergar.

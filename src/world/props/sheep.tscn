@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="SpriteFrames" path="res://src/world/props/sheep_frames.tres" id="1_pg66u"]
+[ext_resource type="Script" path="res://src/audio/sound_source.gd" id="sound_source"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iphd6"]
 size = Vector2(34, 16)
@@ -17,3 +18,9 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=185916047]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_iphd6")
+
+[node name="Sound" type="Node2D" parent="."]
+script = ExtResource("sound_source")
+sound = "sheep"
+reach = 520.0
+every = Vector2i(14, 40)

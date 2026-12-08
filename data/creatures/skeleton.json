@@ -20,6 +20,7 @@
   "attacks": [
     {
       "id": "shortsword",
+      "art": "sword",
       "name": "Espada curta",
       "bonus": 4,
       "damage": "1d6+2",
@@ -27,6 +28,7 @@
     },
     {
       "id": "shortbow",
+      "art": "bow",
       "name": "Arco curto",
       "bonus": 4,
       "damage": "1d6+2",
@@ -41,6 +43,7 @@
   "behavior": "defensive",
   "challenge": "1/4",
   "experience": 50,
+  "sounds": "creature_skeleton",
   "art": {
     "sheet": "skeleton",
     "frame": [128, 128],

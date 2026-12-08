@@ -185,6 +185,8 @@ const _LOOK := {
 		"impact": [SchemaReader.ID, ""],
 		"area": [SchemaReader.ID, ""],
 		"aura": [SchemaReader.ID, ""],
+		# Família de sons, de `data/audio/sets`, sem o `spell_` do começo.
+		"sound": [SchemaReader.ID, ""],
 	},
 }
 

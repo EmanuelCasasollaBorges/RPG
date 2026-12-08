@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/world/interior/anvil.png" id="1_art"]
+[ext_resource type="Script" path="res://src/audio/sound_source.gd" id="sound_source"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(40, 14)
@@ -16,3 +17,9 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
 position = Vector2(0, -7)
 shape = SubResource("body")
+
+[node name="Sound" type="Node2D" parent="."]
+script = ExtResource("sound_source")
+sound = "anvil"
+reach = 560.0
+every = Vector2i(16, 38)

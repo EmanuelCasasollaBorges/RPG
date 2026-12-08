@@ -61,6 +61,10 @@ var experience: int:
 var art: Dictionary:
 	get:
 		return _data.art
+## Família de sons, ou vazio.
+var sounds: String:
+	get:
+		return _data.sounds
 
 var _data: Dictionary
 

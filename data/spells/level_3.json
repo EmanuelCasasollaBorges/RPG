@@ -8,7 +8,7 @@
     "effects": [
       {"grant": {"save_advantages": ["wisdom"], "death_advantage": true, "max_healing": true}}
     ],
-    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow", "sound": "blessing"}
   },
   {
     "id": "dispel_magic", "name": "Dissipar Magia", "srd": "Dispel Magic",
@@ -18,7 +18,7 @@
     "targets": {"who": "any"},
     "effects": [{"dispel": 3}],
     "world": ["object"],
-    "look": {"color": "c8d8ff", "impact": "arcane"}
+    "look": {"color": "c8d8ff", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "fireball", "name": "Bola de Fogo", "srd": "Fireball",
@@ -29,7 +29,7 @@
     "area": {"shape": "sphere", "size": 20, "spreads": true},
     "save": {"attribute": "dexterity", "half": true},
     "effects": [{"damage": "8d6", "type": "fire", "higher": "1d6"}],
-    "look": {"color": "ff6a1f", "projectile": "fire", "area": "explosion"}
+    "look": {"color": "ff6a1f", "projectile": "fire", "area": "explosion", "sound": "fire"}
   },
   {
     "id": "lightning_bolt", "name": "Relâmpago", "srd": "Lightning Bolt",
@@ -40,7 +40,7 @@
     "area": {"shape": "line", "size": 100},
     "save": {"attribute": "dexterity", "half": true},
     "effects": [{"damage": "8d6", "type": "lightning", "higher": "1d6"}],
-    "look": {"color": "b9e0ff", "area": "lightning"}
+    "look": {"color": "b9e0ff", "area": "lightning", "sound": "lightning"}
   },
   {
     "id": "mass_healing_word", "name": "Palavra Curativa em Massa", "srd": "Mass Healing Word",
@@ -51,7 +51,7 @@
     "targets": {"who": "ally", "count": 6, "state": "alive", "not_kinds": ["undead"]},
     "effects": [{"heal": "1d4", "higher": "1d4"}],
     "world": ["party"],
-    "look": {"color": "8ff0a0", "impact": "healing"}
+    "look": {"color": "8ff0a0", "impact": "healing", "sound": "healing"}
   },
   {
     "id": "revivify", "name": "Reviver", "srd": "Revivify",
@@ -61,7 +61,7 @@
     "cost": {"item": "diamond"}, "range": 5,
     "targets": {"who": "ally", "state": "dead"},
     "effects": [{"revive": 1}],
-    "look": {"color": "fff3b0", "impact": "holy"}
+    "look": {"color": "fff3b0", "impact": "holy", "sound": "revive"}
   },
   {
     "id": "spirit_guardians", "name": "Guardiões Espirituais", "srd": "Spirit Guardians",
@@ -80,6 +80,6 @@
         }
       }
     ],
-    "look": {"color": "ffe9a8", "area": "spirits"}
+    "look": {"color": "ffe9a8", "area": "spirits", "sound": "divine"}
   }
 ]

@@ -21,6 +21,7 @@
   "attacks": [
     {
       "id": "bite",
+      "art": "bite",
       "name": "Mordida",
       "bonus": 4,
       "damage": "2d4+2",
@@ -32,6 +33,7 @@
   "behavior": "aggressive",
   "challenge": "1/4",
   "experience": 50,
+  "sounds": "creature_wolf",
   "art": {
     "sheet": "wolf",
     "frame": [64, 64],

@@ -9,7 +9,7 @@
     "targets": {"who": "ally", "count": 3, "state": "alive"},
     "effects": [{"grant": {"hit_points": 5}, "higher_amount": 5}],
     "world": ["party"],
-    "look": {"color": "ffc27a", "impact": "blessing"}
+    "look": {"color": "ffc27a", "impact": "blessing", "sound": "vigor"}
   },
   {
     "id": "blur", "name": "Nublar", "srd": "Blur",
@@ -18,7 +18,7 @@
     "duration": "minute", "concentration": true,
     "targets": {"who": "self"},
     "effects": [{"grant": {"blurred": true}}],
-    "look": {"color": "b7b0d8", "impact": "arcane", "aura": "blur"}
+    "look": {"color": "b7b0d8", "impact": "arcane", "aura": "blur", "sound": "arcane"}
   },
   {
     "id": "hold_person", "name": "Imobilizar Pessoa", "srd": "Hold Person",
@@ -30,7 +30,7 @@
     "targets": {"who": "enemy", "higher": 1, "spread": 30, "kinds": ["humanoid"]},
     "save": {"attribute": "wisdom", "repeat": true},
     "effects": [{"condition": "paralyzed"}],
-    "look": {"color": "9a8cff", "impact": "curse", "aura": "chains"}
+    "look": {"color": "9a8cff", "impact": "curse", "aura": "chains", "sound": "curse"}
   },
   {
     "id": "invisibility", "name": "Invisibilidade", "srd": "Invisibility",
@@ -41,7 +41,7 @@
     "duration": "hour", "concentration": true,
     "targets": {"who": "ally", "higher": 1},
     "effects": [{"condition": "invisible", "is_fragile": true}],
-    "look": {"color": "d6ecff", "impact": "arcane"}
+    "look": {"color": "d6ecff", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "knock", "name": "Arrombar", "srd": "Knock",
@@ -49,7 +49,7 @@
     "school": "transmutation", "level": 2, "classes": ["mage"], "components": "V", "range": 60,
     "effects": [{"open": true}],
     "world": ["object"],
-    "look": {"color": "ffd18a", "impact": "arcane"}
+    "look": {"color": "ffd18a", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "lesser_restoration", "name": "Restauração Menor", "srd": "Lesser Restoration",
@@ -57,7 +57,7 @@
     "school": "abjuration", "level": 2, "classes": ["cleric"], "components": "VS", "range": 5,
     "targets": {"who": "ally"},
     "effects": [{"cure": ["paralyzed", "blinded", "poisoned", "deafened"]}],
-    "look": {"color": "b8f5c0", "impact": "healing"}
+    "look": {"color": "b8f5c0", "impact": "healing", "sound": "healing"}
   },
   {
     "id": "misty_step", "name": "Passo Nebuloso", "srd": "Misty Step",
@@ -66,7 +66,7 @@
     "time": "bonus",
     "targets": {"who": "self"},
     "effects": [{"teleport": 30}],
-    "look": {"color": "d6e4ff", "impact": "mist"}
+    "look": {"color": "d6e4ff", "impact": "mist", "sound": "teleport"}
   },
   {
     "id": "prayer_of_healing", "name": "Oração Curativa", "srd": "Prayer of Healing",
@@ -76,7 +76,7 @@
     "time": "ten_minutes",
     "effects": [{"heal": "2d8", "higher": "1d8"}],
     "world": ["party"],
-    "look": {"color": "8ff0a0", "impact": "healing"}
+    "look": {"color": "8ff0a0", "impact": "healing", "sound": "healing"}
   },
   {
     "id": "scorching_ray", "name": "Raio Ardente", "srd": "Scorching Ray",
@@ -86,7 +86,7 @@
     "targets": {"who": "enemy", "count": 3, "higher": 1, "repeat": true},
     "attack": "ranged",
     "effects": [{"damage": "2d6", "type": "fire"}],
-    "look": {"color": "ff6a1f", "projectile": "fire", "impact": "flame"}
+    "look": {"color": "ff6a1f", "projectile": "fire", "impact": "flame", "sound": "fire"}
   },
   {
     "id": "shatter", "name": "Despedaçar", "srd": "Shatter",
@@ -97,7 +97,7 @@
     "area": {"shape": "sphere", "size": 10},
     "save": {"attribute": "constitution", "half": true},
     "effects": [{"damage": "3d8", "type": "thunder", "higher": "1d8"}],
-    "look": {"color": "cfe4ff", "area": "shockwave"}
+    "look": {"color": "cfe4ff", "area": "shockwave", "sound": "thunder"}
   },
   {
     "id": "spiritual_weapon", "name": "Arma Espiritual", "srd": "Spiritual Weapon",
@@ -107,6 +107,6 @@
     "time": "bonus", "duration": "minute",
     "targets": {"who": "enemy"},
     "effects": [{"weapon": "1d8", "type": "force", "higher": "1d8", "step": 2}],
-    "look": {"color": "ffe9a8", "impact": "holy"}
+    "look": {"color": "ffe9a8", "impact": "holy", "sound": "divine"}
   }
 ]

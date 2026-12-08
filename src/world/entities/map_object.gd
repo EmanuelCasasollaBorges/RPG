@@ -102,6 +102,7 @@ func _use(slot: PlayerSlot) -> void:
 		return
 	if _story.is_object_locked(_definition.id, _story.heroes[slot.index]):
 		_look.shake()
+		_play("refused")
 	_story.use_object(_definition.id, slot.index, _story.heroes[slot.index])
 
 
@@ -116,4 +117,11 @@ func _on_event_published(event: GameEvent) -> void:
 		return
 	if event.type == GameEvent.OBJECT_STATE_CHANGED and event.data.object == _definition.id:
 		_look.show_state(event.data.state, true)
+		if _definition.locked != null:
+			_play("unlocked")
+		_play(event.data.state)
 	_refresh()
+
+
+func _play(moment: String) -> void:
+	AudioManager.play_from(WorldSounds.get_object_set(_definition), moment, global_position)

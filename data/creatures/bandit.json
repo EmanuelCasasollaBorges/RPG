@@ -18,9 +18,10 @@
     "charisma": 10
   },
   "attacks": [
-    {"id": "scimitar", "name": "Cimitarra", "bonus": 3, "damage": "1d6+1", "type": "slashing"},
+    {"id": "scimitar", "art": "scimitar", "name": "Cimitarra", "bonus": 3, "damage": "1d6+1", "type": "slashing"},
     {
       "id": "light_crossbow",
+      "art": "crossbow",
       "name": "Besta leve",
       "bonus": 3,
       "damage": "1d8+1",
@@ -32,6 +33,7 @@
   "behavior": "ranged",
   "challenge": "1/8",
   "experience": 25,
+  "sounds": "creature_bandit",
   "art": {
     "sheet": "bandit",
     "frame": [128, 128],

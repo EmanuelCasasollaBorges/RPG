@@ -152,6 +152,7 @@ static func from_creature(attacker_name: String, data: Dictionary) -> Strike:
 		strike.normal_range = data.range[0]
 		strike.long_range = data.range[1]
 	strike.projectile = data.projectile
+	strike.art = data.art
 	strike.on_hit = {} if data.on_hit == null else data.on_hit
 	strike._create = func() -> Attack:
 		var attack := Attack.new(attacker_name, data.name, data.damage, data.type)

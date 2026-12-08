@@ -58,6 +58,11 @@ static func get_color(spell: Spell) -> Color:
 	return Color(spell.look.color)
 
 
+## Toca o som da magia em um momento: `cast`, `fly`, `impact` ou `area`.
+static func sound(spell: Spell, moment: String, point: Vector2) -> void:
+	AudioManager.play_from("spell_%s" % spell.look.sound, moment, point)
+
+
 ## Luz que se junta nas mãos de quem conjura. `point` é a posição dos pés.
 static func charge(parent: Node, color: Color, point: Vector2) -> void:
 	var root := _create_root(parent, point, 0.7)

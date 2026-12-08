@@ -6,7 +6,7 @@
     "targets": {"who": "enemy", "count": 2, "spread": 5},
     "save": {"attribute": "dexterity"},
     "effects": [{"damage": "1d6", "type": "acid"}],
-    "look": {"color": "9bd43a", "projectile": "acid", "impact": "splash"}
+    "look": {"color": "9bd43a", "projectile": "acid", "impact": "splash", "sound": "water"}
   },
   {
     "id": "fire_bolt", "name": "Raio de Fogo", "srd": "Fire Bolt",
@@ -16,7 +16,7 @@
     "attack": "ranged",
     "effects": [{"damage": "1d10", "type": "fire"}],
     "world": ["object"],
-    "look": {"color": "ff8a2b", "projectile": "fire", "impact": "flame"}
+    "look": {"color": "ff8a2b", "projectile": "fire", "impact": "flame", "sound": "fire"}
   },
   {
     "id": "guidance", "name": "Orientação", "srd": "Guidance",
@@ -26,7 +26,7 @@
     "targets": {"who": "ally"},
     "effects": [{"grant": {"check_die": "1d4", "once": true}}],
     "world": ["ally"],
-    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow"}
+    "look": {"color": "ffe08a", "impact": "blessing", "aura": "glow", "sound": "blessing"}
   },
   {
     "id": "light", "name": "Luz", "srd": "Light",
@@ -36,7 +36,7 @@
     "duration": "hour",
     "effects": [{"light": 20}],
     "world": ["self"],
-    "look": {"color": "fff3b0", "impact": "blessing"}
+    "look": {"color": "fff3b0", "impact": "blessing", "sound": "light"}
   },
   {
     "id": "mage_hand", "name": "Mãos Mágicas", "srd": "Mage Hand",
@@ -45,7 +45,7 @@
     "duration": "minute",
     "effects": [{"hand": 30}],
     "world": ["object"],
-    "look": {"color": "a9c8ff", "impact": "arcane"}
+    "look": {"color": "a9c8ff", "impact": "arcane", "sound": "arcane"}
   },
   {
     "id": "poison_spray", "name": "Rajada de Veneno", "srd": "Poison Spray",
@@ -54,7 +54,7 @@
     "targets": {"who": "enemy"},
     "save": {"attribute": "constitution"},
     "effects": [{"damage": "1d12", "type": "poison"}],
-    "look": {"color": "7fbf3f", "impact": "cloud"}
+    "look": {"color": "7fbf3f", "impact": "cloud", "sound": "poison"}
   },
   {
     "id": "ray_of_frost", "name": "Raio de Gelo", "srd": "Ray of Frost",
@@ -66,7 +66,7 @@
       {"damage": "1d8", "type": "cold"},
       {"grant": {"speed": -10}, "until": "caster_start"}
     ],
-    "look": {"color": "8fdcff", "projectile": "ice", "impact": "frost"}
+    "look": {"color": "8fdcff", "projectile": "ice", "impact": "frost", "sound": "ice"}
   },
   {
     "id": "resistance", "name": "Proteção Menor", "srd": "Resistance",
@@ -76,7 +76,7 @@
     "duration": "minute", "concentration": true,
     "targets": {"who": "ally"},
     "effects": [{"grant": {"save_die": "1d4", "once": true}}],
-    "look": {"color": "bcd7ff", "impact": "blessing", "aura": "glow"}
+    "look": {"color": "bcd7ff", "impact": "blessing", "aura": "glow", "sound": "protection"}
   },
   {
     "id": "sacred_flame", "name": "Chama Sagrada", "srd": "Sacred Flame",
@@ -85,7 +85,7 @@
     "targets": {"who": "enemy"},
     "save": {"attribute": "dexterity", "ignores_cover": true},
     "effects": [{"damage": "1d8", "type": "radiant"}],
-    "look": {"color": "ffe27a", "impact": "holy"}
+    "look": {"color": "ffe27a", "impact": "holy", "sound": "divine"}
   },
   {
     "id": "shocking_grasp", "name": "Toque Chocante", "srd": "Shocking Grasp",
@@ -97,7 +97,7 @@
       {"damage": "1d8", "type": "lightning"},
       {"grant": {"no_reactions": true}, "until": "target_start"}
     ],
-    "look": {"color": "b9e0ff", "impact": "spark"}
+    "look": {"color": "b9e0ff", "impact": "spark", "sound": "lightning"}
   },
   {
     "id": "spare_the_dying", "name": "Poupar os Moribundos", "srd": "Spare the Dying",
@@ -105,6 +105,6 @@
     "school": "necromancy", "level": 0, "classes": ["cleric"], "components": "VS", "range": 5,
     "targets": {"who": "ally", "state": "dying", "not_kinds": ["undead"]},
     "effects": [{"stabilize": true}],
-    "look": {"color": "d9c8ff", "impact": "healing"}
+    "look": {"color": "d9c8ff", "impact": "healing", "sound": "healing"}
   }
 ]
