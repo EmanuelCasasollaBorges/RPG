@@ -36,6 +36,7 @@
     "sheet": "bandit",
     "frame": [128, 128],
     "feet": 94,
+    "height": 51,
     "walk": [0, 8],
     "rest": [8, 2],
     "attack": [10, 6],

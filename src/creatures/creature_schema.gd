@@ -47,6 +47,7 @@ const _ART := {
 		"frame": {"list_of": {"int": [16, 512]}, "min": 2, "max": 2},
 		# Altura, no quadro, em que a criatura toca o chão.
 		"feet": {"int": [1, 512]},
+		"height": {"int": [1, 512]},
 		"walk": _FRAMES,
 		"rest": _FRAMES,
 		"attack": _FRAMES,

@@ -36,6 +36,7 @@
     "sheet": "wolf",
     "frame": [64, 64],
     "feet": 56,
+    "height": 44,
     "walk": [0, 5],
     "rest": [5, 1],
     "attack": [6, 5],

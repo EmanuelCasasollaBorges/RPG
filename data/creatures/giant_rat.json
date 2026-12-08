@@ -26,6 +26,7 @@
     "sheet": "giant_rat",
     "frame": [80, 80],
     "feet": 72,
+    "height": 38,
     "walk": [0, 4],
     "rest": [4, 1],
     "attack": [5, 4],
