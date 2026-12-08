@@ -279,6 +279,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.EQUIPMENT_CHANGED:
 			_dress(event.data.player)
 		GameEvent.CHECKPOINT_RESTORED:
+			_update_difficulty()
 			for player in _story.heroes:
 				_dress(player)
 		GameEvent.EXIT_REQUESTED:

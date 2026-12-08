@@ -244,6 +244,28 @@ func test_defeat_goes_back_to_before_the_battle() -> void:
 	check(PlayerRoster.get_slots()[0].sheet.hit_points > points, "a ficha original não muda")
 
 
+## Quem perde pode pausar ali mesmo, baixar a dificuldade e tentar de novo.
+func test_easier_retry_after_a_defeat() -> void:
+	await _open([0, 1], {"enemies": [
+		{"creature": "wolf", "count": [1, 2, 2, 3], "story": [1, 1, 1, 1]}
+	]})
+	await _start_battle([10])
+	check(_count_enemies() == 2, "dois lobos")
+	_lose()
+	await _wait_summary()
+	var summary := _keeper.get_summary()
+	check("dificuldade" in summary.get_node("%HintLabel").text, "a derrota lembra da dificuldade")
+	await press(0, JOY_BUTTON_START)
+	var toggle: DifficultyToggle = _world.get_node("PauseMenu").get_node("%DifficultyToggle")
+	while DifficultySetting.load_preference() != Difficulty.STORY:
+		toggle.pressed.emit()
+	await press(0, JOY_BUTTON_START)
+	BattleStage.is_automatic = false
+	await _confirm_summary(BattleSummary.RETRY)
+	await _wait_turn()
+	check(_story.difficulty == Difficulty.STORY and _count_enemies() == 1, "agora, só um")
+
+
 func test_victory_with_a_dead_hero_is_a_choice() -> void:
 	await _open([0, 1])
 	await _start_battle([10])
@@ -387,6 +409,12 @@ func _wait_turn() -> void:
 		await wait_frames(1)
 		if _hud.is_asking() or _keeper.get_summary().visible:
 			return
+
+
+func _count_enemies() -> int:
+	return _get_battle().get_all().filter(
+		func(one: Combatant) -> bool: return not one.is_hero()
+	).size()
 
 
 func _wait_summary() -> void:

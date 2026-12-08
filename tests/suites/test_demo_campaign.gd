@@ -30,6 +30,8 @@ var _orders: Array[String] = []
 var _sales: Array[String] = []
 ## Como acabou cada luta, na ordem, com o encontro e o resultado.
 var _fights: Array[Dictionary] = []
+## Quantas vezes o grupo confirmou algo na janela de evolução.
+var _growths := 0
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func _exit_tree() -> void:
 	World.campaign_directory = _DEMO_DIRECTORY
 	BattleStage.is_instant = false
 	BattleStage.is_automatic = false
+	GrowthWindow.is_automatic = true
 
 
 func _on_event_published(event: GameEvent) -> void:
@@ -500,6 +503,7 @@ func _play_with_real_dice(party: Array) -> void:
 	for encounter_id: String in _story.campaign.encounters:
 		check(_story.is_encounter(encounter_id, "over"), "%s superado" % encounter_id)
 	check(_get_experience() > 0, "com experiência")
+	check(_growths > 0, "níveis escolhidos pela janela")
 	for player: int in _story.heroes:
 		check(_story.heroes[player].level == 3, "nível %d no fim" % _story.heroes[player].level)
 
@@ -519,8 +523,11 @@ func _start(
 	_turn = 0
 	_value = value
 	_fights.clear()
+	_growths = 0
 	BattleStage.is_instant = true
 	BattleStage.is_automatic = true
+	# Com dados de verdade, cada um sobe de nível pela janela, com os próprios botões.
+	GrowthWindow.is_automatic = value != _REAL_DICE
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
 	await confirm(devices[0])
@@ -787,6 +794,11 @@ func _read(answers: Array[String] = []) -> void:
 			break
 		if window is CheckWindow:
 			await _roll(window)
+			continue
+		if window is GrowthWindow:
+			_growths += 1
+			for slot in PlayerRoster.get_occupied_slots():
+				await confirm(slot.device_id)
 			continue
 		var device := PlayerRoster.get_occupied_slots()[0].device_id
 		if window._slot != null:

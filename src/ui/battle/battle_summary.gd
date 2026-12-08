@@ -26,6 +26,8 @@ var _choices: Array[String] = []
 var _rows: Array[MenuRow] = []
 var _cursor := 0
 var _guard := 0.0
+## Depois de uma derrota, lembra que a dificuldade pode mudar.
+var _is_defeat := false
 
 @onready var _title_ribbon: PanelContainer = %TitleRibbon
 @onready var _title_label: Label = %TitleLabel
@@ -41,6 +43,7 @@ func _process(delta: float) -> void:
 
 ## `reward` é o que o grupo vai ganhar, ou vazio.
 func open(battle: Battle, encounter: Dictionary, reward: String) -> void:
+	_is_defeat = battle.outcome == Battle.DEFEAT
 	_title_ribbon.self_modulate = _COLORS[battle.outcome]
 	_show_title(_title_label, _TITLES[battle.outcome])
 	_text_label.text = get_text(battle, encounter)
@@ -171,4 +174,5 @@ func _on_row_clicked(index: int) -> void:
 
 
 func _get_hint(confirm: String) -> String:
-	return "%s: escolher" % confirm
+	var hint := "%s: escolher" % confirm
+	return "A dificuldade pode mudar na pausa.    %s" % hint if _is_defeat else hint

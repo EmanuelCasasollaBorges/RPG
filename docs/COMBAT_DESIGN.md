@@ -148,7 +148,7 @@ Sem salvamento nem descanso completos, estas regras evitam que alguém fique de 
 | --- | --- |
 | Fim de luta com heróis a 0, vivos | Os companheiros os socorrem, e eles acordam com 1 ponto de vida. É a regra de quem está estável (p. 98), com as horas resumidas |
 | Vitória com alguém morto | O grupo escolhe: voltar ao instante antes do encontro, ou seguir, com quem morreu a 1 ponto de vida e um nível de exaustão |
-| Derrota | Volta ao **ponto de retorno**: a partida como estava antes do encontro, com vida, missões e itens. O grupo escolhe tentar de novo ou recuar até a entrada do mapa |
+| Derrota | Volta ao **ponto de retorno**: a partida como estava antes do encontro, com vida, missões e itens. O grupo escolhe tentar de novo ou recuar até a entrada do mapa. Se mudar a dificuldade na pausa, ela já vale para a nova tentativa |
 
 O ponto de retorno vive só na memória e termina com a aventura. **Nada disso toca nos arquivos dos
 personagens**: a partida usa uma cópia da ficha, e os pontos de vida da ficha gravada não mudam.
