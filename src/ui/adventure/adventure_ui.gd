@@ -138,7 +138,7 @@ func find_save_problem() -> String:
 
 ## Avisa que a aventura foi gravada ou, com `problem`, por que não foi.
 func show_save_result(problem: String) -> void:
-	_save_notice.announce(problem)
+	_save_notice.announce(problem, CampWindow.FREE_AREA if _is_camping() else Rect2())
 
 
 ## Mostra quem falta chegar a uma saída. Ninguém, para esconder o aviso.
@@ -287,13 +287,18 @@ func _show(request: GameEvent) -> void:
 			_camp_window.open(_story, _save)
 
 
+## Verdadeiro se a janela do acampamento estiver aberta, mesmo debaixo de outra.
+func _is_camping() -> bool:
+	return _window == _camp_window or _camp_window in _suspended
+
+
 ## Com uma janela aberta, só fica o que ajuda a entendê-la.
 func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
 	var fills_screen := (
 		_window == _journal_window or _window == _growth_window or _window is ShelfWindow
 	)
-	var is_camping := _window == _camp_window or _camp_window in _suspended
+	var is_camping := _is_camping()
 	_tracker.visible = not fills_screen and not is_on_hold and not is_camping
 	_notices.visible = not fills_screen and _window != _loot_window and _window != _rest_window
 	# Os avisos escondidos esperam, para ninguém perder nenhum.

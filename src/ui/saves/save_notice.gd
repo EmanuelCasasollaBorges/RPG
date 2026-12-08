@@ -12,11 +12,17 @@ var _tween: Tween
 @onready var _label: Label = $Label
 
 
-func announce(problem: String) -> void:
+## Com `free_area`, aparece no alto dela, e não no canto da tela, que uma janela cobre.
+func announce(problem: String, free_area := Rect2()) -> void:
 	_label.text = "Aventura salva" if problem.is_empty() else problem
 	show()
 	modulate.a = 0.0
-	set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, _MARGIN)
+	if free_area.has_area():
+		set_anchors_preset(PRESET_TOP_LEFT)
+		reset_size()
+		position = free_area.position
+	else:
+		set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, _MARGIN)
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()

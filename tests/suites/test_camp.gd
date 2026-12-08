@@ -253,6 +253,11 @@ func test_saving_by_the_fire() -> void:
 	check(_world.find_save_problem().is_empty(), "o acampamento é um bom momento")
 	await _choose("save")
 	check(_ui.get_node("CampWindow").get_node("%TextLabel").text == "Aventura salva.", "e avisa")
+	var notice: Control = _ui.get_node("SaveNotice")
+	check(
+		notice.visible and CampWindow.FREE_AREA.encloses(notice.get_global_rect()),
+		"o aviso fica ao lado da janela: %s" % notice.get_global_rect()
+	)
 	_story.apply([{"set_flag": "later"}])
 	_world = await resume_adventure({0: 0, 1: 1})
 	_bind()
