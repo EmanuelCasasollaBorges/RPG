@@ -145,13 +145,44 @@ Prontos para a Sprint 05, que terá turnos, arena e interface. Nada disso aparec
 | --- | --- | --- |
 | Iniciativa | Teste de Destreza. Do maior para o menor | 90 |
 | Ataque | d20 + atributo + proficiência, se houver. Acerta se igualar ou superar a classe de armadura | 94 |
-| Dano | Dados da arma mais o atributo. Nunca menos que 0 | 96 |
+| Atributo do ataque | Força de perto e Destreza de longe. Com uma arma ágil, o maior dos dois | 94, 64 |
+| Dano | Dados da arma mais o mesmo atributo. Nunca menos que 0 | 96 |
+| Golpe desarmado | 1 + Força, contundente. Todos são proficientes | 95 |
 | Acerto crítico | Rola o dobro de dados. O modificador entra uma vez | 96 |
 | Resistência e vulnerabilidade | Metade, arredondada para baixo, e dobro, aplicados depois dos outros ajustes e nessa ordem. Repetidas não somam. Imunidade zera | 97 |
 | Pontos de vida temporários | Somem primeiro. Não se acumulam: fica o maior valor | 98 |
 | Cair a 0 | Fica inconsciente. Se o dano que sobrar alcançar o máximo de pontos de vida, morre na hora | 98 |
 | Resistência contra a morte | d20 puro contra 10. Três sucessos estabilizam; três falhas matam | 98 |
-| Condições | As 15 do SRD, com o efeito de cada uma em testes, resistências e ataques | 358, 359 |
+| Dano a 0 | Uma falha, ou duas se for crítico. Se alcançar o máximo de pontos de vida, morre | 98 |
+| Estabilizar | Teste de Sabedoria (Medicina) com dificuldade 10. Continua inconsciente, mas fora de perigo | 98 |
+| Inimigos comuns | Morrem ao chegar a 0 | 98 |
+| Tipos de dano | Os 13 do SRD | 97 |
+
+### Condições
+
+| Condição (p. 358 e 359) | Testes e ataques de quem a tem | Ataques contra ela | Outros efeitos |
+| --- | --- | --- | --- |
+| Cegueira | Desvantagem nos ataques | Vantagem | Falha no que depende da visão |
+| Surdez | | | Falha no que depende da audição |
+| Encanto | | | Não ataca quem a encantou |
+| Medo | Desvantagem em testes e ataques, com a causa à vista | | Não se aproxima da causa |
+| Envenenamento | Desvantagem em testes e ataques | | |
+| Queda | Desvantagem nos ataques | Vantagem de perto, desvantagem de longe | Rasteja ou se levanta |
+| Agarrão | | | Deslocamento 0 |
+| Imobilização | Desvantagem nos ataques e ao resistir com Destreza | Vantagem | Deslocamento 0 |
+| Invisibilidade | Vantagem nos ataques | Desvantagem | |
+| Incapacitação | | | Não age |
+| Atordoamento | Falha ao resistir com Força e Destreza | Vantagem | Não age nem anda |
+| Paralisia | Falha ao resistir com Força e Destreza | Vantagem; de perto, todo acerto é crítico | Não age nem anda |
+| Petrificação | Falha ao resistir com Força e Destreza | Vantagem | Não age nem anda. Resiste a todo dano e é imune a veneno |
+| Inconsciência | Falha ao resistir com Força e Destreza | Vantagem; de perto, todo acerto é crítico | Não age nem anda, e cai |
+| Exaustão | Nível 1: desvantagem em testes. Nível 3: em ataques e resistências | | Nível 2: metade do deslocamento. 4: metade do máximo de vida. 5: deslocamento 0. 6: morte |
+
+Duas fontes da mesma condição não pioram o efeito, mas ela só acaba quando as duas acabam.
+
+O motor calcula tudo, menos o que depende de lugar ou de turno: aproximar-se, atacar quem encantou,
+rastejar, alcance das armas, cobertura e atacar de longe com um inimigo ao lado. Isso fica para quem tiver o
+mapa do combate. As armas são só as que combinam com o desenho de cada classe, até existir o inventário.
 
 ## Adaptações ao formato digital
 
@@ -160,6 +191,7 @@ Prontos para a Sprint 05, que terá turnos, arena e interface. Nada disso aparec
 | Empate de iniciativa: maior Destreza, depois ordem de entrada | O SRD deixa a ordem a cargo da mesa. A escolha precisa ser automática e previsível |
 | A Sorte do halfling é automática | Pela regra, ele pode rolar de novo; na prática, ninguém recusa |
 | Dos pontos de vida temporários, fica sempre o maior valor | Pela regra, o jogador escolhe |
+| A 0, um golpe todo absorvido pelos pontos temporários não conta como falha | O SRD não diz |
 | Novas tentativas são definidas em cada teste: nunca, uma por personagem ou livres | O SRD deixa com o mestre |
 | O deslocamento da ficha não muda a velocidade no mapa | Todos andam juntos na mesma tela. Ele valerá no combate |
 | Falhar em um teste não pode impedir o fim da história | Uma campanha em que isso aconteça é recusada, a menos que o autor marque o teste como decisivo |

@@ -1,0 +1,189 @@
+class_name Vitality
+extends RefCounted
+## Vida de uma criatura: pontos, dano, cura, condições e a luta contra a morte.
+##
+## Existe enquanto durar o combate. Quem a criou decide quando levar os pontos de volta à ficha.
+
+const DEATH_DIFFICULTY := 10
+const DEATH_LIMIT := 3
+
+## Motivo da inconsciência de quem chegou a 0.
+const _DYING := "dying"
+
+var conditions: Conditions:
+	get:
+		return _conditions
+var defenses := Defenses.new()
+## Um inimigo comum morre ao chegar a 0, sem cair inconsciente.
+var dies_at_zero := false
+
+## A exaustão pode reduzir o máximo à metade.
+var max_hit_points: int:
+	get:
+		var is_halved := conditions.exhaustion >= Conditions.EXHAUSTED_HIT_POINTS
+		@warning_ignore("integer_division")
+		return maxi(_max_hit_points / 2, 1) if is_halved else _max_hit_points
+var hit_points: int:
+	get:
+		return 0 if is_dead else _hit_points
+## Pontos que somem antes dos outros. A cura não os recupera.
+var temporary_hit_points: int:
+	get:
+		return _temporary_hit_points
+var death_successes: int:
+	get:
+		return _death_successes
+var death_failures: int:
+	get:
+		return _death_failures
+## Inconsciente a 0, mas fora de perigo.
+var is_stable: bool:
+	get:
+		return _is_stable and not is_dead
+var is_dead: bool:
+	get:
+		return _is_dead or conditions.exhaustion >= Conditions.EXHAUSTED_DEATH
+## A cada turno, precisa resistir à morte.
+var is_dying: bool:
+	get:
+		return hit_points == 0 and not is_stable and not is_dead
+
+var _conditions := Conditions.new()
+var _max_hit_points: int
+var _hit_points: int
+var _temporary_hit_points := 0
+var _death_successes := 0
+var _death_failures := 0
+var _is_stable := false
+var _is_dead := false
+var _name: String
+var _rerolls_one := false
+
+
+func _init(creature_name: String, maximum: int, current := maximum) -> void:
+	assert(maximum > 0, "A criatura precisa de ao menos 1 ponto de vida.")
+	_name = creature_name
+	_max_hit_points = maximum
+	_hit_points = clampi(current, 0, maximum)
+	if _hit_points == 0:
+		conditions.add(Conditions.UNCONSCIOUS, _DYING)
+	conditions.exhaustion_changed.connect(_on_exhaustion_changed)
+
+
+static func for_sheet(sheet: CharacterSheet) -> Vitality:
+	var vitality := Vitality.new(
+		sheet.character_name, sheet.get_max_hit_points(), sheet.hit_points
+	)
+	vitality.defenses = Defenses.for_sheet(sheet)
+	vitality._rerolls_one = sheet.race.is_lucky
+	return vitality
+
+
+## Sofre um só golpe, que pode ter danos de vários tipos. Retorna quanto passou pelas defesas.
+func take(parts: Array[Damage]) -> int:
+	if is_dead:
+		return 0
+	var total := 0
+	var is_critical := false
+	for part in parts:
+		total += _get_final(part)
+		is_critical = is_critical or part.is_critical
+	var absorbed := mini(total, _temporary_hit_points)
+	_temporary_hit_points -= absorbed
+	var left := total - absorbed
+	if left > 0:
+		_lose(left, is_critical)
+	return total
+
+
+## Recupera pontos, até o máximo. Quem estava a 0 acorda. Retorna quantos recuperou; os mortos
+## não recuperam nenhum.
+func heal(amount: int) -> int:
+	if is_dead or amount <= 0:
+		return 0
+	var before := hit_points
+	_hit_points = mini(before + amount, max_hit_points)
+	if before == 0:
+		_reset_death_saves()
+		_is_stable = false
+		conditions.remove(Conditions.UNCONSCIOUS, _DYING)
+	return _hit_points - before
+
+
+## Pontos temporários não se somam: fica o maior valor. Não acordam nem estabilizam quem está a 0.
+func gain_temporary(amount: int) -> void:
+	if not is_dead:
+		_temporary_hit_points = maxi(_temporary_hit_points, amount)
+
+
+## Deixa de correr risco, ainda inconsciente. Retorna `false` se não estava morrendo.
+func stabilize() -> bool:
+	if not is_dying:
+		return false
+	_reset_death_saves()
+	_is_stable = true
+	return true
+
+
+## Resiste à morte, com um d20 sem modificadores. Três sucessos estabilizam, e três falhas matam. Um
+## 1 natural vale por duas falhas, e um 20 natural recupera 1 ponto. Retorna `null` se não estiver
+## morrendo. Repetir o mesmo `id` não muda mais nada.
+func roll_death_save(
+	roller: DiceRoller, id: String, player := DiceRequest.NO_PLAYER
+) -> D20Result:
+	var is_repeated := roller.has_rolled(id)
+	if not is_dying and not is_repeated:
+		return null
+	var test := D20Test.new(_name, "Resistência contra a morte")
+	test.rerolls_one = _rerolls_one
+	conditions.affect_save(test)
+	var result := test.roll(roller, id, player, DEATH_DIFFICULTY)
+	if is_repeated:
+		return result
+	if result.natural == 20:
+		heal(1)
+	elif result.is_success:
+		_death_successes += 1
+		if _death_successes >= DEATH_LIMIT:
+			stabilize()
+	else:
+		_fail_death_saves(2 if result.natural == 1 else 1)
+	return result
+
+
+func _get_final(damage: Damage) -> int:
+	var is_petrified := conditions.has(Conditions.PETRIFIED)
+	if is_petrified and damage.type == Damage.POISON:
+		return 0
+	return defenses.get_final(damage, is_petrified)
+
+
+## Perde pontos de verdade, depois das defesas e dos temporários.
+func _lose(amount: int, is_critical: bool) -> void:
+	var before := hit_points
+	if amount < before:
+		_hit_points = before - amount
+		return
+	_hit_points = 0
+	if dies_at_zero or amount - before >= max_hit_points:
+		_is_dead = true
+	elif before > 0:
+		conditions.add(Conditions.UNCONSCIOUS, _DYING)
+	else:
+		_is_stable = false
+		_fail_death_saves(2 if is_critical else 1)
+
+
+func _fail_death_saves(count: int) -> void:
+	_death_failures = mini(_death_failures + count, DEATH_LIMIT)
+	_is_dead = _death_failures >= DEATH_LIMIT
+
+
+func _reset_death_saves() -> void:
+	_death_successes = 0
+	_death_failures = 0
+
+
+## Os pontos acima do máximo novo se perdem. Descansar devolve o máximo, não os pontos.
+func _on_exhaustion_changed() -> void:
+	_hit_points = mini(_hit_points, max_hit_points)

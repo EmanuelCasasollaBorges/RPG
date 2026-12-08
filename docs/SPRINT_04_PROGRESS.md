@@ -15,7 +15,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | 04.4 Testes de habilidade | Pronta: 211 testes | `feat: add checks, saves and contests` |
 | 04.5 Interface dos dados | Pronta: 229 testes. O histórico veio com a 04.6 | `feat: show checks with animated dice` |
 | 04.6 Mestre e campanhas | Pronta: 254 testes, janela real em 720p e 1080p | `feat: let campaigns ask for checks` |
-| 04.7 Cálculos de combate | A fazer | |
+| 04.7 Cálculos de combate | Pronta: 276 testes. O jogo ainda não os usa | `feat: add combat calculations` |
 | 04.8 Campanha de demonstração | A fazer | |
 | 04.9 Validação e entrega | A fazer | tag `v0.3.0` |
 
@@ -61,6 +61,9 @@ direita trocam valores. Assim, não há como avançar com uma distribuição inv
 que não puder ser concluída. `decisive` libera a falha que for um final escrito.
 
 **Histórico no diário.** A aba "Testes" mostra a conta de cada teste, do mais novo para o mais antigo.
+
+**Combate só em contas.** `Attack`, `Vitality`, `Conditions`, `Defenses` e `Initiative` recebem números e
+fichas, e devolvem resultados. Não conhecem turnos, mapa nem tela.
 
 ## Como testar
 

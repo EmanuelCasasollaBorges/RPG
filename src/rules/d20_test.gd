@@ -10,7 +10,7 @@ const PASSIVE_BASE := 10
 ## Quanto a vantagem soma e a desvantagem tira de um valor passivo.
 const PASSIVE_STANCE := 5
 
-const _PROFICIENCY := "Proficiência"
+const PROFICIENCY := "Proficiência"
 
 ## Ameaças a que alguma raça resiste melhor.
 const THREATS: Array[String] = ["poison", "charm", "fear"]
@@ -22,6 +22,8 @@ var character := ""
 var title := ""
 ## Um 1 natural é rolado de novo, uma só vez.
 var rerolls_one := false
+## Um 1 natural falha e um 20 natural passa, não importa o total. Só vale para ataques.
+var is_decided_by_naturals := false
 
 var _modifiers: Array[Dictionary] = []
 var _advantages: Array[String] = []
@@ -51,7 +53,7 @@ static func for_ability(
 		(not skill.is_empty() and sheet.has_skill(skill))
 		or (not tool.is_empty() and sheet.has_tool(tool))
 	):
-		test.add_modifier(_PROFICIENCY, sheet.get_proficiency_bonus())
+		test.add_modifier(PROFICIENCY, sheet.get_proficiency_bonus())
 	if skill == Skills.STEALTH and Armor.is_noisy(sheet.character_class.armor):
 		test.add_disadvantage("Armadura")
 	return test
@@ -70,7 +72,7 @@ static func for_save(
 	var test := _from_sheet(sheet, "Resistência de %s" % Attributes.NAMES[attribute])
 	test.add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
 	if sheet.has_saving_throw(attribute):
-		test.add_modifier(_PROFICIENCY, sheet.get_proficiency_bonus())
+		test.add_modifier(PROFICIENCY, sheet.get_proficiency_bonus())
 	if against in sheet.race.saving_throw_advantages:
 		test.add_advantage(sheet.race.display_name)
 	return test
@@ -128,8 +130,8 @@ func get_passive_score() -> int:
 	return score
 
 
-## Rola e fixa o resultado. Repetir o mesmo `id` devolve o que já saiu. Um 1 ou um 20 natural não
-## decidem nada aqui: só o total importa.
+## Rola e fixa o resultado. Repetir o mesmo `id` devolve o que já saiu. Fora dos ataques, só o total
+## importa: um 1 ou um 20 natural não decidem nada.
 func roll(
 	roller: DiceRoller, id: String, player := DiceRequest.NO_PLAYER,
 	difficulty := D20Result.NO_DIFFICULTY
@@ -161,8 +163,16 @@ func roll(
 		"rerolled": rolled.rerolled,
 		"total": rolled.total,
 		"difficulty": difficulty,
-		"is_success": difficulty != D20Result.NO_DIFFICULTY and rolled.total >= difficulty,
+		"is_success": _is_success(rolled.dice[rolled.kept[0]], rolled.total, difficulty),
 	})
+
+
+func _is_success(natural: int, total: int, difficulty: int) -> bool:
+	if difficulty == D20Result.NO_DIFFICULTY:
+		return false
+	if is_decided_by_naturals and natural in [1, 20]:
+		return natural == 20
+	return total >= difficulty
 
 
 static func _from_sheet(sheet: CharacterSheet, test_title: String) -> D20Test:

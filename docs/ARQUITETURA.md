@@ -213,7 +213,8 @@ cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é reno
 
 ### `rules`: testes e cálculos
 
-`D20Test`, `D20Result`, `Checks` e `CheckSession`
+`D20Test`, `D20Result`, `Checks` e `CheckSession`; para o combate, `Attack`, `Weapons`, `Damage`, `Defenses`,
+`Conditions`, `Vitality` e `Initiative`
 
 - **Faz:** monta cada d20 a partir da ficha: atributo, perícia, ferramenta, proficiência, vantagens e
   desvantagens, cada parte com o seu motivo. Rola com o `DiceRoller` e compara com a dificuldade. Também dá
@@ -225,6 +226,21 @@ tela, o histórico e os testes leem dele, sem refazer a conta.
 
 `CheckSession` é um teste em andamento: quem assume, quem ajuda e quem já rolou. Cada jogador só age pelo
 próprio personagem, e a primeira rolagem vale.
+
+As classes de combate são só cálculos, sem turnos, mapa ou interface, e o jogo ainda não as usa. Servem a
+personagens e a inimigos sem ficha. Um ataque completo:
+
+```gdscript
+var attack := Attack.with_weapon(sheet, "longsword")
+attacker.conditions.affect_attack(attack.test)
+target.conditions.affect_attack_against(attack.test, is_near)
+var result := attack.roll(roller, id, armor_class, player)
+if result.is_success:
+	var is_critical := Attack.is_critical(result, target.conditions.is_helpless(is_near))
+	target.take([attack.roll_damage(roller, id + "/damage", is_critical, player)])
+```
+
+`attacker` e `target` são `Vitality`: a vida e as condições de alguém enquanto o combate durar.
 
 ### `players`: vagas e associação
 
@@ -663,7 +679,7 @@ a estrutura atual não precise ser refeita.
 | --- | --- |
 | Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
 | Descanso | Módulo que atende `rest_requested`, publicado pelas fogueiras acesas |
-| Combate por turnos | Módulo próprio, que atende `encounter_requested`, lê as fichas e assume o comando dos personagens enquanto durar |
+| Combate por turnos | Módulo próprio, que atende `encounter_requested`, assume o comando dos personagens enquanto durar e faz as contas com `rules`. Ao fim, leva os pontos de vida de volta às fichas |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
