@@ -38,7 +38,7 @@ func _on_event_published(event: GameEvent) -> void:
 			if _story.get_quest_state(event.data.quest) == QuestLog.ACTIVE:
 				_quest_id = event.data.quest
 			_refresh()
-		GameEvent.QUEST_COMPLETED, GameEvent.QUEST_FAILED:
+		GameEvent.QUEST_COMPLETED, GameEvent.QUEST_FAILED, GameEvent.CHECKPOINT_RESTORED:
 			_refresh()
 
 

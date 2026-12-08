@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/battle/encounter_keeper.gd" id="1_keeper"]
+[ext_resource type="PackedScene" path="res://src/world/battle/battle_stage.tscn" id="2_stage"]
+[ext_resource type="PackedScene" path="res://src/ui/battle/battle_summary.tscn" id="3_summary"]
+
+[node name="EncounterKeeper" type="Node"]
+script = ExtResource("1_keeper")
+
+[node name="BattleStage" parent="." instance=ExtResource("2_stage")]
+
+[node name="Windows" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="BattleSummary" parent="Windows" instance=ExtResource("3_summary")]

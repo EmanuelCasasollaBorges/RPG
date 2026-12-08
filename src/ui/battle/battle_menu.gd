@@ -1,0 +1,209 @@
+class_name BattleMenu
+## Monta as opções de quem está na vez. Não desenha nada e não executa nada.
+##
+## Cada opção é um dicionário com `name`, `icon`, `text` e `problem`, vazio se ela for possível. O
+## que acontece ao escolhê-la depende do campo que tiver:
+##
+## - `command`: um comando pronto para a `Battle`;
+## - `options`: outra lista, aberta no lugar desta;
+## - `targets`: quem pode ser escolhido. `command` então só espera o campo `target`;
+## - `moves`: escolher uma casa.
+
+const _STRIKE_ICONS: Dictionary[String, String] = {
+	"shortbow": "bow", "longbow": "bow", "light_crossbow": "bow", "heavy_crossbow": "bow"
+}
+
+
+## Opções principais de um turno.
+static func create(battle: Battle) -> Array[Dictionary]:
+	var actor := battle.get_current()
+	if actor.vitality.is_dying:
+		return [_create_option(
+			battle, "Resistir à morte", "death_save",
+			"Role 10 ou mais. Três sucessos salvam; três falhas matam.", {"do": "death_save"}
+		)]
+	var options: Array[Dictionary] = []
+	if actor.conditions.has(Conditions.PRONE):
+		options.append(_create_option(
+			battle, "Levantar-se", "stand_up", "Gasta metade do seu deslocamento.", {"do": "stand_up"}
+		))
+	options.append(_create_move(battle, actor))
+	options.append(_create_attacks(battle, actor))
+	options.append(_create_actions(battle, actor))
+	options.append(_create_option(
+		battle, "Encerrar turno", "end_turn", "Passa a vez.", {"do": "end_turn"}
+	))
+	return options
+
+
+## Opção em que o cursor começa: atacar, se houver alguém ao alcance; senão, andar; por fim, passar
+## a vez.
+static func find_default(options: Array[Dictionary]) -> int:
+	for icon: String in ["stand_up", "attack", "move", "end_turn"]:
+		for index in options.size():
+			var is_spent: bool = icon == "move" and not options[index].get("is_useful", true)
+			if options[index].icon == icon and options[index].problem.is_empty() and not is_spent:
+				return index
+	return 0
+
+
+## Opções de quem pode reagir agora.
+static func create_reaction(battle: Battle) -> Array[Dictionary]:
+	var reaction := battle.reaction
+	var target := battle.find(reaction.target).name
+	var text := "%s se afasta. Ataque com %s." % [target, BattleTexts.lower_first(reaction.strike)]
+	if reaction.kind == "ready":
+		text = "%s chegou ao alcance de %s." % [target, BattleTexts.lower_first(reaction.strike)]
+	return [
+		{"name": "Reagir", "icon": "react", "text": text, "problem": "", "accepts": true},
+		{
+			"name": "Deixar passar", "icon": "flee", "problem": "", "accepts": false,
+			"text": "Guarda a reação para outra hora nesta rodada.",
+		},
+	]
+
+
+## Inimigos que se podem ver, do mais perto ao mais longe.
+static func list_enemies(battle: Battle, actor: Combatant) -> Array[String]:
+	var enemies := battle.get_opponents(actor).filter(
+		func(enemy: Combatant) -> bool: return not enemy.is_hidden
+	)
+	enemies.sort_custom(func(a: Combatant, b: Combatant) -> bool:
+		return battle.get_distance(actor, a) < battle.get_distance(actor, b)
+	)
+	return _get_ids(enemies)
+
+
+static func _create_move(battle: Battle, actor: Combatant) -> Dictionary:
+	var left := actor.get_movement_left()
+	var problem := ""
+	if left < BattleGrid.FEET_PER_CELL:
+		problem = "Não resta movimento neste turno."
+	elif BattleMoves.find_reach(battle, actor).size() <= 1:
+		problem = "Não há para onde ir."
+	return {
+		"name": "Mover", "icon": "move", "problem": problem, "moves": true,
+		"is_useful": actor.has_action,
+		"text": "Restam %s m. Dá para andar antes e depois da ação." % Strike.to_meters(left),
+	}
+
+
+static func _create_attacks(battle: Battle, actor: Combatant) -> Dictionary:
+	var options: Array[Dictionary] = []
+	for strike in actor.get_strikes():
+		options.append(_create_strike(battle, actor, strike))
+	var is_possible := options.any(
+		func(option: Dictionary) -> bool: return option.problem.is_empty()
+	)
+	var problem := ""
+	if not actor.has_action and actor.attacks_left == 0:
+		problem = "Já usou a ação deste turno."
+	elif not is_possible:
+		problem = "Nenhum inimigo ao alcance."
+	return {
+		"name": "Atacar", "icon": "attack", "text": "Escolha a arma e o alvo.", "problem": problem,
+		"options": options,
+	}
+
+
+static func _create_strike(battle: Battle, actor: Combatant, strike: Strike) -> Dictionary:
+	var targets := list_enemies(battle, actor)
+	var problem := "Nenhum inimigo à vista."
+	for target in targets:
+		problem = battle.find_problem({"do": "attack", "strike": strike.id, "target": target})
+		if problem.is_empty():
+			break
+	return {
+		"name": strike.name, "icon": get_strike_icon(strike), "problem": problem,
+		"text": BattleTexts.describe_strike(strike), "targets": targets, "strike": strike,
+		"command": {"do": "attack", "strike": strike.id},
+	}
+
+
+static func get_strike_icon(strike: Strike) -> String:
+	if strike.weapon.is_empty():
+		return "claw"
+	return _STRIKE_ICONS.get(strike.weapon, "attack")
+
+
+static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
+	var options: Array[Dictionary] = []
+	for action: String in ["dodge", "dash", "disengage", "hide"]:
+		options.append(_create_option(
+			battle, BattleActions.ACTIONS[action], action, BattleTexts.ACTION_TEXTS[action], {"do": action}
+		))
+	options.append(_create_targeted(battle, "help", list_enemies(battle, actor)))
+	var fallen := _get_ids(BattleActions.list_fallen(battle, actor))
+	if not fallen.is_empty():
+		options.push_front(_create_targeted(battle, "stabilize", fallen))
+	options.append(_create_ready(battle, actor))
+	if battle.get_opponents(actor).any(func(enemy: Combatant) -> bool: return enemy.is_hidden):
+		options.append(_create_option(
+			battle, BattleActions.ACTIONS.search, "search", BattleTexts.ACTION_TEXTS.search,
+			{"do": "search"}
+		))
+	for feature in battle.features:
+		if feature.uses > 0:
+			options.append(_create_option(
+				battle, feature.name, "use_object", _describe_feature(feature),
+				{"do": "use_object", "object": feature.id}
+			))
+	options.append(_create_option(
+		battle, "Fugir", "flee", "Deixa a luta. A recompensa só vem se o grupo voltar e vencer.",
+		{"do": "flee"}
+	))
+	return {
+		"name": "Ações", "icon": "more", "problem": "", "options": options,
+		"text": "Esquivar, correr, ajudar, esconder-se e outras ações.",
+	}
+
+
+static func _create_ready(battle: Battle, actor: Combatant) -> Dictionary:
+	var options: Array[Dictionary] = []
+	for strike in actor.get_strikes():
+		options.append(_create_option(
+			battle, strike.name, get_strike_icon(strike), BattleTexts.describe_strike(strike),
+			{"do": "ready", "strike": strike.id}
+		))
+	return {
+		"name": BattleActions.ACTIONS.ready, "icon": "ready", "text": BattleTexts.ACTION_TEXTS.ready,
+		"problem": options[0].problem, "options": options,
+	}
+
+
+static func _create_targeted(
+	battle: Battle, action: String, targets: Array[String]
+) -> Dictionary:
+	var problem := "Nenhum inimigo à vista."
+	for target in targets:
+		problem = battle.find_problem({"do": action, "target": target})
+		if problem.is_empty():
+			break
+	return {
+		"name": BattleActions.ACTIONS[action], "icon": action, "problem": problem,
+		"text": BattleTexts.ACTION_TEXTS[action], "targets": targets, "command": {"do": action},
+	}
+
+
+static func _create_option(
+	battle: Battle, name: String, icon: String, text: String, command: Dictionary
+) -> Dictionary:
+	return {
+		"name": name, "icon": icon, "text": text, "problem": battle.find_problem(command),
+		"command": command,
+	}
+
+
+static func _describe_feature(feature: Dictionary) -> String:
+	var effect: Dictionary = feature.effect
+	return "%s %s em quem estiver a até %s m. %s, dificuldade %d, evita." % [
+		effect.damage, Damage.NAMES[effect.type], Strike.to_meters(effect.radius),
+		Attributes.NAMES[effect.save], effect.difficulty,
+	]
+
+
+static func _get_ids(combatants: Array[Combatant]) -> Array[String]:
+	var ids: Array[String] = []
+	for combatant in combatants:
+		ids.append(combatant.id)
+	return ids

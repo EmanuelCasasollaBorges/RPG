@@ -1,6 +1,7 @@
 class_name CharacterLayers
 extends SubViewport
-## Folha de quadros de um personagem, montada uma única vez, fora da tela, com as camadas de uma pasta.
+## Folha de quadros de um personagem, montada uma única vez, fora da tela, com as camadas de uma
+## pasta.
 
 const FRAME_SIZE := 64
 const ROWS := 4
@@ -45,8 +46,8 @@ var _block_size: Vector2
 var _sprites: Dictionary[String, Sprite2D] = {}
 
 
-## `columns` é a quantidade de quadros em cada linha das imagens da pasta. A partir de `flat_column`,
-## se houver, o personagem está deitado.
+## `columns` é a quantidade de quadros em cada linha das imagens da pasta. A partir de
+## `flat_column`, se houver, o personagem está deitado.
 func _init(folder: String, columns: int, flat_column := columns) -> void:
 	_block_size = Vector2(columns, ROWS) * FRAME_SIZE
 	size = _block_size

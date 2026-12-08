@@ -297,6 +297,38 @@ bg_color = Color(0.2, 0.12, 0.07, 0.15)
 [sub_resource type="StyleBoxFlat" id="scroll_grabber"]
 bg_color = Color(0.42, 0.3, 0.22, 1)
 
+[sub_resource type="StyleBoxFlat" id="icon"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2, 0.12, 0.07, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.12, 0.07, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="icon_selected"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.557, 0.773, 0.773, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.106, 0.102, 0.173, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
 [resource]
@@ -345,6 +377,8 @@ Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_hover")
 CompactPanel/base_type = &"PanelContainer"
 CompactPanel/styles/panel = SubResource("panel_compact")
+IconPanel/base_type = &"PanelContainer"
+IconPanel/styles/panel = SubResource("icon")
 InkLabel/base_type = &"Label"
 InkLabel/colors/font_color = Color(0.2, 0.12, 0.07, 1)
 InkLabel/constants/line_spacing = -3
@@ -392,6 +426,8 @@ RibbonPanel/base_type = &"PanelContainer"
 RibbonPanel/styles/panel = SubResource("ribbon")
 RowPanel/base_type = &"PanelContainer"
 RowPanel/styles/panel = SubResource("row")
+SelectedIconPanel/base_type = &"PanelContainer"
+SelectedIconPanel/styles/panel = SubResource("icon_selected")
 SelectedKeyButton/base_type = &"Button"
 SelectedKeyButton/colors/font_color = Color(0.2, 0.12, 0.07, 1)
 SelectedKeyButton/colors/font_focus_color = Color(0.2, 0.12, 0.07, 1)

@@ -1,12 +1,12 @@
 class_name BattleActions
 ## O que se pode fazer em um turno: confere e executa cada comando.
 ##
-## Um comando é um dicionário com `do` e o que ele precisar: `to`, a casa; `strike`, o ataque; `target`,
-## o identificador de alguém; `object`, o de algo do cenário. Com `bonus`, gasta a ação bônus, se algum
-## traço permitir.
+## Um comando é um dicionário com `do` e o que ele precisar: `to`, a casa; `strike`, o ataque;
+## `target`, o identificador de alguém; `object`, o de algo do cenário. Com `bonus`, gasta a ação
+## bônus, se algum traço permitir.
 ##
-## Uma coisa do cenário, em `Battle.features`, tem `id`, `name`, `cell`, `uses` e `effect`: dano em quem
-## estiver a até `radius` pés, com resistência.
+## Uma coisa do cenário, em `Battle.features`, tem `id`, `name`, `cell`, `uses` e `effect`: dano em
+## quem estiver a até `radius` pés, com resistência.
 
 const STABILIZE_DIFFICULTY := 10
 
@@ -229,7 +229,8 @@ static func _search(battle: Battle, actor: Combatant) -> void:
 	var hidden := battle.get_opponents(actor).filter(
 		func(enemy: Combatant) -> bool: return enemy.is_hidden
 	)
-	# Cada um é procurado contra a própria Furtividade, sem dado: é a disputa da p. 79 com valor passivo.
+	# Cada um é procurado contra a própria Furtividade, sem dado: é a disputa da p. 79 com valor
+	# passivo.
 	var difficulty := 100
 	for enemy: Combatant in hidden:
 		difficulty = mini(difficulty, enemy.create_check(Skills.STEALTH).get_passive_score())

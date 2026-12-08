@@ -6,6 +6,9 @@ var _definition: Dictionary
 var _map_id: String
 ## Quantos personagens estão dentro. Só a chegada do primeiro conta.
 var _count := 0
+## Alguém chegou no meio de uma luta, e ninguém foi avisado ainda.
+var _is_waiting := false
+var _last_player := 0
 
 @onready var _area: Area2D = $Area
 @onready var _shape: CollisionShape2D = $Area/CollisionShape2D
@@ -29,9 +32,23 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_count += 1
 	if _count == 1:
-		GameEvents.publish(GameEvent.REGION_ENTERED, {
-			"region": _definition.id, "map": _map_id, "player": character.slot.index
-		})
+		_last_player = character.slot.index
+		_is_waiting = character.is_in_battle
+		if not _is_waiting:
+			_announce()
+
+
+## Avisa da chegada que ficou para depois da luta, se alguém continuar aqui.
+func announce_late() -> void:
+	if _is_waiting and _count > 0:
+		_announce()
+	_is_waiting = false
+
+
+func _announce() -> void:
+	GameEvents.publish(GameEvent.REGION_ENTERED, {
+		"region": _definition.id, "map": _map_id, "player": _last_player
+	})
 
 
 func _on_body_exited(body: Node2D) -> void:

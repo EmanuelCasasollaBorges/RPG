@@ -106,8 +106,8 @@ static func remove_condition(
 		battle.tell("condition_removed", {"combatant": target.id, "condition": condition})
 
 
-## Impõe uma condição com prazo, em rodadas contadas no turno de `owner`. Retorna `false` se o alvo for
-## imune.
+## Impõe uma condição com prazo, em rodadas contadas no turno de `owner`. Retorna `false` se o alvo
+## for imune.
 static func add_timed_condition(
 	battle: Battle, target: Combatant, condition: String, source: Combatant, effect_name: String,
 	rounds: int, owner: Combatant, when := "end", save := {}

@@ -1,6 +1,7 @@
 class_name Combatant
 extends RefCounted
-## Alguém em uma luta: um herói ou uma criatura, com o lugar, a vida e o que ainda pode fazer no turno.
+## Alguém em uma luta: um herói ou uma criatura, com o lugar, a vida e o que ainda pode fazer no
+## turno.
 ##
 ## Só responde perguntas sobre si. Quem confere e executa os comandos é a `Battle`.
 
@@ -76,14 +77,15 @@ static func from_hero(
 	return combatant
 
 
-## `number` distingue as criaturas iguais, a partir de 1. Com 0, o nome fica sem número.
+## `number` distingue as criaturas iguais, a partir de 1. `own_name` é o nome de uma que não precisa
+## do número, como a única da espécie ou alguém com nome próprio.
 static func from_creature(
-	creature_id: String, number := 0, creature_behavior := ""
+	creature_id: String, number := 1, creature_behavior := "", own_name := ""
 ) -> Combatant:
 	var combatant := Combatant.new()
 	var definition := CreatureCatalog.find(creature_id)
 	combatant.id = "%s_%d" % [creature_id, number]
-	combatant.name = definition.name if number == 0 else "%s %d" % [definition.name, number]
+	combatant.name = "%s %d" % [definition.name, number] if own_name.is_empty() else own_name
 	combatant.team = Team.ENEMIES
 	combatant.creature = definition
 	combatant.behavior = (

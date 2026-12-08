@@ -422,7 +422,8 @@ func _check_encounter(encounter: Dictionary, path: String) -> void:
 	_check_enemy_count(encounter, path)
 
 
-## Em todo tamanho de grupo e dificuldade, alguém precisa estar lá desde o começo, sem passar do limite.
+## Em todo tamanho de grupo e dificuldade, alguém precisa estar lá desde o começo, sem passar do
+## limite.
 func _check_enemy_count(encounter: Dictionary, path: String) -> void:
 	for difficulty in Difficulty.ALL:
 		for heroes in range(1, CampaignSchema.PARTY_SIZES + 1):

@@ -34,7 +34,8 @@ static func find_problem_at(
 	return ""
 
 
-## Ataque pronto para rolar, com as vantagens e desvantagens da situação. `cell` é de onde ele é feito.
+## Ataque pronto para rolar, com as vantagens e desvantagens da situação. `cell` é de onde ele é
+## feito.
 static func prepare(
 	battle: Battle, attacker: Combatant, cell: Vector2i, strike: Strike, target: Combatant
 ) -> Attack:
@@ -103,7 +104,7 @@ static func resolve(
 	var is_near := battle.get_distance(attacker, target) <= NEAR
 	var is_critical := Attack.is_critical(result, target.conditions.is_helpless(is_near))
 	battle.tell("attacked", {
-		"combatant": attacker.id, "target": target.id, "strike": strike.name, "weapon": strike.weapon,
+		"combatant": attacker.id, "target": target.id, "strike": strike.name, "art": strike.art,
 		"is_ranged": strike.is_ranged, "projectile": strike.projectile, "roll": result.to_dict(),
 		"armor_class": armor_class, "cover": cover, "hits": result.is_success,
 		"is_critical": is_critical, "is_reaction": is_reaction,

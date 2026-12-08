@@ -64,6 +64,21 @@ static func walk(battle: Battle, mover: Combatant, to: Vector2i) -> void:
 	_tell_steps(battle, mover, from, walked)
 
 
+## Inimigos que atacariam quem fizesse esse caminho.
+static func list_threats(
+	battle: Battle, mover: Combatant, path: Array[Vector2i]
+) -> Array[Combatant]:
+	var threats: Array[Combatant] = []
+	var start := mover.cell
+	for next in path:
+		for enemy in _list_provoked(battle, mover, next):
+			if enemy not in threats:
+				threats.append(enemy)
+		mover.cell = next
+	mover.cell = start
+	return threats
+
+
 ## Quem se escondeu aparece se alguém passa a vê-lo direito, ou se ele sai para o aberto.
 static func update_sight(battle: Battle) -> void:
 	for combatant in battle.get_present():

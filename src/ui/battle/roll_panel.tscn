@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/battle/roll_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://src/ui/dice/die_view.gd" id="2_die"]
+
+[node name="RollPanel" type="PanelContainer"]
+mouse_filter = 2
+theme_type_variation = &"CompactPanel"
+script = ExtResource("1_panel")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FirstDie" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+script = ExtResource("2_die")
+
+[node name="SecondDie" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+script = ExtResource("2_die")
+
+[node name="Texts" type="VBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="TitleLabel" type="Label" parent="Layout/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 18
+
+[node name="SumLabel" type="Label" parent="Layout/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 24
+
+[node name="VerdictLabel" type="Label" parent="Layout/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 22

@@ -2,7 +2,8 @@ class_name BattleGrid
 extends RefCounted
 ## Casas da arena: onde se pisa, o que atrapalha o passo e o que tapa a vista. Não conhece ninguém.
 ##
-## As posições são casas inteiras. Uma criatura maior que uma casa é situada pela de cima, à esquerda.
+## As posições são casas inteiras. Uma criatura maior que uma casa é situada pela de cima, à
+## esquerda.
 
 ## Quanto um obstáculo protege quem está atrás dele.
 enum Cover { NONE, HALF, THREE_QUARTERS, TOTAL }

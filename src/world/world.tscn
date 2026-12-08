@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/world/group_exit.gd" id="8_exit"]
 [ext_resource type="PackedScene" path="res://src/ui/common/screen_fade.tscn" id="9_fade"]
 [ext_resource type="Script" path="res://src/game_master/scripted_game_master.gd" id="10_master"]
+[ext_resource type="PackedScene" path="res://src/world/battle/encounter_keeper.tscn" id="11_encounters"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -27,6 +28,9 @@ y_sort_enabled = true
 [node name="Objects" type="Node2D" parent="."]
 y_sort_enabled = true
 
+[node name="Creatures" type="Node2D" parent="."]
+y_sort_enabled = true
+
 [node name="Party" type="Node2D" parent="."]
 y_sort_enabled = true
 script = ExtResource("3_party")
@@ -38,6 +42,8 @@ script = ExtResource("4_camera")
 
 [node name="GroupExit" type="Node" parent="."]
 script = ExtResource("8_exit")
+
+[node name="EncounterKeeper" parent="." instance=ExtResource("11_encounters")]
 
 [node name="AdventureUi" parent="." instance=ExtResource("7_ui")]
 

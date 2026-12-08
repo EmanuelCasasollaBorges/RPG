@@ -2,8 +2,8 @@ class_name CharacterVisual
 extends BodyVisual
 ## Desenho de um personagem, montado a partir da ficha e do que ele tem nas mãos.
 ##
-## As camadas são reunidas uma única vez em uma folha, fora da tela, e o personagem é um só sprite que
-## percorre os quadros dela. A folha dos movimentos de combate só é montada quando necessária.
+## As camadas são reunidas uma única vez em uma folha, fora da tela, e o personagem é um só sprite
+## que percorre os quadros dela. A folha dos movimentos de combate só é montada quando necessária.
 
 ## Meio do desenho em relação à origem, para centralizar em uma janela. De frente, ele vai de
 ## 50 pixels acima da origem, com moicano, a 4 abaixo.

@@ -9,6 +9,9 @@ signal landed
 
 const ROLL_TIME := 1.3
 
+## Segundos até parar. Em uma luta, com muitas rolagens, é mais rápido.
+var roll_time := ROLL_TIME
+
 ## Lado da imagem, antes de ser ampliada.
 const _RESOLUTION := 120
 const _CAMERA_SIZE := 2.7
@@ -78,9 +81,9 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if not _is_rolling:
 		return
-	_time = minf(_time + delta, ROLL_TIME)
+	_time = minf(_time + delta, roll_time)
 	_pose()
-	if _time >= ROLL_TIME:
+	if _time >= roll_time:
 		_is_rolling = false
 		landed.emit()
 
@@ -101,7 +104,7 @@ func show_die(sides: int, color: Color) -> void:
 func show_value(value: int) -> void:
 	_value = value
 	_is_rolling = false
-	_time = ROLL_TIME
+	_time = roll_time
 	_pose()
 
 
@@ -119,7 +122,7 @@ func roll_to(value: int) -> void:
 ## Termina a animação agora.
 func skip() -> void:
 	if _is_rolling:
-		_time = ROLL_TIME
+		_time = roll_time
 
 
 func _build() -> void:
@@ -181,7 +184,7 @@ func _get_number_font() -> Font:
 
 ## Posição no instante atual: gira cada vez menos, em pulos cada vez menores.
 func _pose() -> void:
-	var progress := _time / ROLL_TIME
+	var progress := _time / roll_time
 	var left := pow(1.0 - progress, 2.2)
 	var shape := DieShape.get_for(_sides)
 	var face := shape.find_face(_value)

@@ -3,6 +3,7 @@ extends Control
 ## Sala de jogadores: cada pessoa ocupa uma vaga com o próprio dispositivo.
 
 @onready var _cards: Array[Node] = %Cards.get_children()
+@onready var _difficulty_toggle: DifficultyToggle = %DifficultyToggle
 @onready var _status_label: Label = %StatusLabel
 @onready var _continue_button: Button = %ContinueButton
 
@@ -37,6 +38,9 @@ func _on_command_issued(device_id: int, command: MenuInput.Command) -> void:
 				PlayerRoster.release(device_id)
 			else:
 				SceneRouter.go_to_main_menu()
+		MenuInput.Command.JOURNAL:
+			if has_slot:
+				_difficulty_toggle.change()
 
 
 func _continue() -> void:

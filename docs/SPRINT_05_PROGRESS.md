@@ -7,20 +7,20 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [COMBAT_D
 | Etapa | Situação |
 | --- | --- |
 | Preparação: documentos, testes (280 passam em `v0.3.0`) e pesquisa de arte | Pronta |
-| 05.1 Motor | Em andamento |
-| 05.2 Combate no cenário | |
-| 05.3 Ações | |
-| 05.4 Criaturas | |
-| 05.5 Inteligência dos inimigos | |
-| 05.6 Vida e morte | |
-| 05.7 Interface | |
-| 05.8 Cooperação | |
-| 05.9 Integração narrativa | |
+| 05.1 Motor | Pronto e testado |
+| 05.2 Combate no cenário | Pronto e testado |
+| 05.3 Ações | Prontas e testadas |
+| 05.4 Criaturas | Prontas e testadas |
+| 05.5 Inteligência dos inimigos | Pronta e testada |
+| 05.6 Vida e morte | Pronta e testada |
+| 05.7 Interface | Pronta, falta revisar em 1080p |
+| 05.8 Cooperação | Pronta e testada |
+| 05.9 Integração narrativa | Motor pronto. Falta escrever os encontros da campanha |
 | 05.10 Validação | |
 
 ## Último ponto seguro
 
-`v0.3.0` (`aeff07a`), com todos os testes passando.
+O commit "show battles on the map", com todos os testes passando.
 
 ## Decisões
 

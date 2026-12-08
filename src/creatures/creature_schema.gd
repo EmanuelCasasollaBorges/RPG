@@ -37,8 +37,8 @@ const _ATTACK := {
 	},
 }
 
-## Primeiro quadro e quantidade, na folha de 4 linhas: de costas, para a esquerda, de frente e para a
-## direita.
+## Primeiro quadro e quantidade, na folha de 4 linhas: de costas, para a esquerda, de frente e para
+## a direita.
 const _FRAMES := {"list_of": {"int": [0, 200]}, "min": 2, "max": 2}
 
 const _ART := {
@@ -53,7 +53,12 @@ const _ART := {
 		"attack": _FRAMES,
 		"fall": _FRAMES,
 	},
-	"optional": {"shoot": [_FRAMES, []], "portrait": [{"list_of": {"int": [0, 512]}}, []]},
+	"optional": {
+		"shoot": [_FRAMES, []],
+		# Meio da cabeça no quadro virado para a esquerda, para o retrato de um quadrúpede. Sem ele,
+		# o retrato é de frente.
+		"portrait": [{"list_of": {"int": [0, 512]}, "min": 2, "max": 2}, []],
+	},
 }
 
 const CREATURE := {

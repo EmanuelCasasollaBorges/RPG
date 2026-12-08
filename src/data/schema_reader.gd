@@ -2,8 +2,8 @@ class_name SchemaReader
 extends RefCounted
 ## Confere dados vindos de JSON com uma descrição de campos e completa os valores padrão.
 ##
-## Um objeto tem campos `required`, com seu tipo, e `optional`, com `[tipo, padrão]`. Os outros tipos
-## são as constantes abaixo ou um destes dicionários:
+## Um objeto tem campos `required`, com seu tipo, e `optional`, com `[tipo, padrão]`. Os outros
+## tipos são as constantes abaixo ou um destes dicionários:
 ##
 ## - `{"list_of": tipo}`, que pode ter `min` e `max` itens;
 ## - `{"map_of": tipo}`, que pode ter em `keys` as chaves aceitas;

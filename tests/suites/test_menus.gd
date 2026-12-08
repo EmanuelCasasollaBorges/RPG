@@ -89,7 +89,8 @@ func test_pause_works_with_a_players_controller() -> void:
 func test_pause_returns_to_main_menu() -> void:
 	await open_adventure([0])
 	await press_key(KEY_ESCAPE)
-	await press_key(KEY_DOWN, 2)
+	# Depois de continuar, tela cheia e dificuldade.
+	await press_key(KEY_DOWN, 3)
 	await press_key(KEY_ENTER)
 	await wait_frames(3)
 	check(current_screen() is MainMenu, "menu principal aberto")

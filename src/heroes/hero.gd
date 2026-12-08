@@ -2,7 +2,8 @@ class_name Hero
 extends RefCounted
 ## Um personagem durante a partida: a ficha e o que muda nela enquanto se joga.
 ##
-## Começa como a ficha gravada e termina com a aventura. Nada aqui volta para o arquivo do personagem.
+## Começa como a ficha gravada e termina com a aventura. Nada aqui volta para o arquivo do
+## personagem.
 
 ## Exaustão de quem voltou da morte porque o grupo preferiu seguir.
 const _DEATH_EXHAUSTION := 1
@@ -16,8 +17,8 @@ func _init(hero_sheet: CharacterSheet) -> void:
 	vitality = Vitality.for_sheet(sheet)
 
 
-## Fim de uma luta. Até existir o descanso, quem caiu acorda com 1 ponto, e quem morreu volta com mais
-## um nível de exaustão.
+## Fim de uma luta. Até existir o descanso, quem caiu acorda com 1 ponto, e quem morreu volta com
+## mais um nível de exaustão.
 func leave_battle() -> void:
 	if vitality.is_dead:
 		vitality.revive()

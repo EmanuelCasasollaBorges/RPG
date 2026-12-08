@@ -17,21 +17,36 @@ extends Camera2D
 ## Rapidez com que a câmera alcança o grupo.
 @export var follow_speed := 6.0
 
-var _party: Party
+## Parte da tela que sobra entre os painéis de uma luta, em pixels da interface. Sem área, é a tela
+## inteira.
+var free_area := Rect2()
+
+## Quem é enquadrado: o grupo ou uma luta. Precisa de `get_area`.
+var _subject: Node
 var _map_bounds: Rect2
 ## Centro do grupo, seguido com atraso. Perto da borda do mapa, a câmera mostra outro ponto.
 var _focus := Vector2.ZERO
-var _is_close := true
+## Posição do zoom atual entre os de `_list_zooms`.
+var _level := 0
 
 
 ## Passa a seguir o grupo, já enquadrado, dentro dos limites do mapa. Um mapa menor do que a tela
 ## fica no centro dela.
 func follow(party: Party, map_bounds: Rect2) -> void:
-	_party = party
+	_subject = party
 	_map_bounds = map_bounds
-	_is_close = true
-	_approach_party(1.0)
+	free_area = Rect2()
+	_level = 0
+	_approach(1.0)
 	reset_physics_interpolation()
+
+
+## Passa a enquadrar outro assunto do mesmo mapa, aos poucos. `area_left` é a parte da tela em que
+## ele deve ficar.
+func turn_to(subject: Node, area_left := Rect2()) -> void:
+	_subject = subject
+	free_area = area_left
+	_level = 0
 
 
 ## Maior área que o grupo pode ocupar e ainda caber na tela.
@@ -40,42 +55,62 @@ func get_max_spread() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
-	if _party != null:
-		_approach_party(1.0 - exp(-follow_speed * delta))
+	if is_instance_valid(_subject):
+		_approach(1.0 - exp(-follow_speed * delta))
 
 
-func _approach_party(weight: float) -> void:
-	var area := _party.get_area()
+func _approach(weight: float) -> void:
+	var area: Rect2 = _subject.get_area()
 	_focus = _focus.lerp(area.get_center(), weight)
 	zoom = zoom.lerp(Vector2.ONE * _choose_zoom(area.size), weight)
-	global_position = _keep_inside_map(_focus)
+	var shift := Vector2.ZERO
+	if free_area.has_area():
+		shift = (get_viewport_rect().get_center() - free_area.get_center()) / zoom
+	global_position = _keep_inside_map(_focus + shift)
 
 
+## Com painéis na tela, a borda do mapa pode ir até eles, para nada ficar escondido.
 func _keep_inside_map(center: Vector2) -> Vector2:
-	var half_view := get_viewport_rect().size / zoom / 2.0
-	var lowest := _map_bounds.position + half_view
-	var highest := _map_bounds.end - half_view
+	var view := get_viewport_rect()
+	var free := free_area if free_area.has_area() else view
+	var lowest := _map_bounds.position + (view.get_center() - free.position) / zoom
+	var highest := _map_bounds.end + (view.get_center() - free.end) / zoom
 	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
 		if lowest[axis] > highest[axis]:
-			center[axis] = _map_bounds.get_center()[axis]
+			center[axis] = (lowest[axis] + highest[axis]) / 2.0
 		else:
 			center[axis] = clampf(center[axis], lowest[axis], highest[axis])
 	return center
 
 
+## O mais próximo em que a área cabe. Para voltar a se aproximar, é preciso folga.
 func _choose_zoom(area_size: Vector2) -> float:
-	var close_zoom := _get_close_zoom()
-	var room := _get_room(close_zoom)
-	if not _is_close:
-		room -= Vector2.ONE * return_slack
-	# Onde o mapa inteiro cabe na tela, ninguém sai dela.
-	var view := get_viewport_rect().size / close_zoom
-	_is_close = true
+	var zooms := _list_zooms()
+	for index in zooms.size():
+		var room := _get_room(zooms[index])
+		if index < _level:
+			room -= Vector2.ONE * return_slack
+		if index == zooms.size() - 1 or _fits(area_size, room, zooms[index]):
+			_level = index
+			break
+	return zooms[_level]
+
+
+## Onde o mapa inteiro cabe na tela, ninguém sai dela.
+func _fits(area_size: Vector2, room: Vector2, at_zoom: float) -> bool:
+	var view := get_viewport_rect().size / at_zoom
 	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
-		_is_close = _is_close and (
-			area_size[axis] <= room[axis] or _map_bounds.size[axis] <= view[axis]
-		)
-	return close_zoom if _is_close else min_zoom
+		if area_size[axis] > room[axis] and _map_bounds.size[axis] > view[axis]:
+			return false
+	return true
+
+
+## Do mais próximo ao mais afastado. Uma luta, com menos espaço na tela, tem um a mais no meio.
+func _list_zooms() -> Array[float]:
+	var close_zoom := _get_close_zoom()
+	if free_area.has_area():
+		return [close_zoom, (close_zoom + min_zoom) / 2.0, min_zoom]
+	return [close_zoom, min_zoom]
 
 
 ## Zoom de perto: sempre um degrau inteiro acima do zoom mais afastado, ou mais, enquanto o mapa
@@ -93,4 +128,6 @@ func _get_close_zoom() -> float:
 
 ## Área da tela que sobra para o grupo com um certo zoom.
 func _get_room(at_zoom: float) -> Vector2:
+	if free_area.has_area():
+		return free_area.size / at_zoom
 	return get_viewport_rect().size / at_zoom - Vector2.ONE * margin * 2.0

@@ -290,8 +290,8 @@ func tell(narration_id: String) -> bool:
 	return true
 
 
-## Pede um encontro. Retorna `false` se ele já foi superado, se há outro em andamento ou se ainda não
-## é a hora. Quem fugiu pode reencontrá-lo.
+## Pede um encontro. Retorna `false` se ele já foi superado, se há outro em andamento ou se ainda
+## não é a hora. Quem fugiu pode reencontrá-lo.
 func request_encounter(encounter_id: String) -> bool:
 	var encounter: Dictionary = campaign.encounters[encounter_id]
 	if is_encounter(encounter_id, "over") or not _current_encounter.is_empty():
@@ -305,7 +305,8 @@ func request_encounter(encounter_id: String) -> bool:
 	return true
 
 
-## Encerra o encontro em andamento como `won` ou `fled` e aplica as consequências escritas na campanha.
+## Encerra o encontro em andamento como `won` ou `fled` e aplica as consequências escritas na
+## campanha.
 func close_encounter(outcome: String) -> void:
 	if not _current_encounter.is_empty():
 		var encounter: Dictionary = campaign.encounters[_current_encounter]
@@ -313,6 +314,16 @@ func close_encounter(outcome: String) -> void:
 		_resolve_encounter(
 			encounter, outcome, encounter.on_victory if outcome == "won" else encounter.on_retreat
 		)
+
+
+## O que o grupo ganha ao superar um encontro, com a dificuldade atual.
+func get_encounter_reward(encounter_id: String) -> Dictionary:
+	var encounter: Dictionary = campaign.encounters[encounter_id]
+	var reward := {"text": "", "gold": 0, "experience": 0, "items": []}
+	if encounter.reward != null:
+		reward.merge(encounter.reward, true)
+	reward.experience += EncounterPlan.get_experience(encounter, heroes.size(), difficulty)
+	return reward
 
 
 ## Desiste do encontro em andamento sem resolvê-lo, como ao voltar para antes dele.
@@ -514,16 +525,8 @@ func _resolve_encounter(encounter: Dictionary, outcome: String, effects: Array) 
 		"encounter": encounter.id, "outcome": outcome
 	})
 	if is_encounter(encounter.id, "over"):
-		_grant(encounter.id, _get_encounter_reward(encounter))
+		_grant(encounter.id, get_encounter_reward(encounter.id))
 	apply(effects)
-
-
-func _get_encounter_reward(encounter: Dictionary) -> Dictionary:
-	var reward := {"text": "", "gold": 0, "experience": 0, "items": []}
-	if encounter.reward != null:
-		reward.merge(encounter.reward, true)
-	reward.experience += EncounterPlan.get_experience(encounter, heroes.size(), difficulty)
-	return reward
 
 
 func _write_journal(text: String) -> void:

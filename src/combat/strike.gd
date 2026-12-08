@@ -17,6 +17,8 @@ var long_range := 0
 var projectile := ""
 ## Arma de `Weapons`, ou vazio se for de uma criatura.
 var weapon := ""
+## Desenho da arma na mão, ou vazio.
+var art := ""
 ## O que o acerto provoca além do dano, como no `CreatureSchema`, ou vazio.
 var on_hit: Dictionary = {}
 
@@ -32,6 +34,7 @@ static func from_weapon(
 	strike.id = weapon_id + ("_thrown" if is_thrown else "")
 	strike.name = row.name + (" (arremesso)" if is_thrown else "")
 	strike.weapon = weapon_id
+	strike.art = row.get("art", "")
 	strike.is_ranged = is_thrown or row.get("is_ranged", false)
 	strike.reach = row.get("reach", MELEE_REACH)
 	if strike.is_ranged:

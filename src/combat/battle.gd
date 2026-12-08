@@ -16,7 +16,8 @@ const VICTORY := "victory"
 const DEFEAT := "defeat"
 const RETREAT := "retreat"
 
-## Turnos que ninguém pode jogar, em sequência, antes de desistir. Uma luta normal nunca chega perto.
+## Turnos que ninguém pode jogar, em sequência, antes de desistir. Uma luta normal nunca chega
+## perto.
 const _MAX_SKIPPED_TURNS := 2000
 
 ## Identifica a luta nos pedidos de dados. Uma nova tentativa do mesmo encontro precisa de outro.

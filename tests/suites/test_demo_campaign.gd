@@ -2,7 +2,8 @@ extends TestSuite
 ## Joga a campanha de demonstração do menu à narração final, só com os botões: os personagens andam
 ## de verdade, então um portão fechado ou um caminho bloqueado reprova o teste.
 ##
-## Os dados são viciados: em cada partida, todos os testes passam ou todos falham.
+## Os dados dos testes da história são viciados: em cada partida, todos passam ou todos falham. Os
+## das lutas são de verdade, com uma semente, e quem perde tenta de novo, como um grupo faria.
 
 const _DEMO_DIRECTORY := "res://campaigns/missing_villager"
 ## Passo da busca por caminhos e folga em volta dos obstáculos, em pixels.
@@ -19,14 +20,30 @@ var _events: Array[GameEvent] = []
 var _last_talk: Array[String] = []
 ## Quem age da próxima vez. Os jogadores se revezam.
 var _turn := 0
+## Valor dos testes da história.
+var _value := 0
+## Como acabou cada luta, na ordem, com o encontro e o resultado.
+var _fights: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	GameEvents.published.connect(func(event: GameEvent) -> void: _events.append(event))
+	GameEvents.published.connect(_on_event_published)
 
 
 func _exit_tree() -> void:
 	World.campaign_directory = _DEMO_DIRECTORY
+	BattleStage.is_instant = false
+	BattleStage.is_automatic = false
+
+
+func _on_event_published(event: GameEvent) -> void:
+	_events.append(event)
+	match event.type:
+		GameEvent.BATTLE_STARTED:
+			_story.dice.source = DiceSource.from_seed(_fights.size() + 1)
+		GameEvent.BATTLE_ENDED:
+			_fights.append(event.data)
+			_story.dice.source = LoadedDice.new([_value])
 
 
 ## Um jogador, sem desvios, sem acertar nenhum teste, devolvendo o coração.
@@ -249,6 +266,10 @@ func _start(
 		choose_skills(sheet)
 		CharacterStore.save(sheet)
 	_turn = 0
+	_value = value
+	_fights.clear()
+	BattleStage.is_instant = true
+	BattleStage.is_automatic = true
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
 	await confirm(devices[0])
@@ -440,12 +461,16 @@ func _interact(id: String) -> void:
 ## curso.
 func _read(answers: Array[String] = []) -> void:
 	for _tick in 300:
-		if not _is_travelling():
+		if not _is_travelling() or _is_fighting():
 			break
 		await wait_physics(1)
 	for _press in 200:
+		await _fight()
 		var window := _get_window()
 		if window == null:
+			await wait_physics(2)
+			if _is_fighting() or _get_window() != null:
+				continue
 			break
 		if window is CheckWindow:
 			await _roll(window)
@@ -461,6 +486,19 @@ func _read(answers: Array[String] = []) -> void:
 		await wait_frames(26 if window is NarrationWindow else 1)
 	check(_get_window() == null, "todas as janelas fecham")
 	await wait_physics(2)
+
+
+## Espera a luta acabar e escolhe no resumo a primeira opção: seguir ou, na derrota, tentar de novo.
+func _fight() -> void:
+	var summary: BattleSummary = _world.get_node("EncounterKeeper").get_summary()
+	for _frame in 20000:
+		if not _is_fighting():
+			break
+		if summary.visible:
+			await wait_frames(40)
+			await confirm(PlayerRoster.get_occupied_slots()[0].device_id)
+		await wait_frames(1)
+	check(not _is_fighting(), "a luta acaba")
 
 
 ## Todos apertam, cada um na sua vez: alguém assume, rola e fecha, ou o grupo inteiro rola.
@@ -504,6 +542,10 @@ func _press_start(device: int) -> void:
 	await wait_frames(3)
 
 
+func _is_fighting() -> bool:
+	return _world.get_node("EncounterKeeper").is_fighting
+
+
 func _is_travelling() -> bool:
 	return _world.get_node("AdventureUi").is_on_hold
 
@@ -545,9 +587,9 @@ func _walk_to(target: Vector2, reach: float) -> void:
 			var direction := _get_direction(character.global_position, target, reach, steps)
 			_steer(character.slot.device_id, direction)
 			is_moving = is_moving or direction != Vector2.ZERO
-		if _is_travelling():
+		if _is_travelling() and not _is_fighting():
 			break
-		if _get_window() != null:
+		if _get_window() != null or _is_fighting():
 			for character in characters:
 				_steer(character.slot.device_id, Vector2.ZERO)
 			await _read()

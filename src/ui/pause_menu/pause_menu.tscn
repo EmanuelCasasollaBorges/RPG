@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/pause_menu/pause_menu.gd" id="1_pause"]
 [ext_resource type="Script" path="res://src/ui/common/fullscreen_toggle.gd" id="2_fullscreen"]
+[ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="3_difficulty"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -52,6 +53,22 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Tela cheia"
 script = ExtResource("2_fullscreen")
+
+[node name="DifficultyToggle" type="Button" parent="Center/Panel/Margin/Options" node_paths=PackedStringArray("description_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Dificuldade"
+script = ExtResource("3_difficulty")
+description_label = NodePath("../DifficultyLabel")
+
+[node name="DifficultyLabel" type="Label" parent="Center/Panel/Margin/Options"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="MainMenuButton" type="Button" parent="Center/Panel/Margin/Options"]
 unique_name_in_owner = true

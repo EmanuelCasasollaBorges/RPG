@@ -1,9 +1,9 @@
 class_name BattleGround
 ## Lê o cenário e o transforma nas casas de uma luta.
 ##
-## Tudo o que impede de andar na exploração impede na luta. Quanto um obstáculo protege vem do grupo da
-## cena dele: `cover_total`, `cover_half` ou, sem grupo, três quartos. O que está em `difficult_terrain`
-## atrapalha o passo sem bloqueá-lo.
+## Tudo o que impede de andar na exploração impede na luta. Quanto um obstáculo protege vem do grupo
+## da cena dele: `cover_total`, `cover_half` ou, sem grupo, três quartos. O que está em
+## `difficult_terrain` atrapalha o passo sem bloqueá-lo.
 
 ## Lado de uma casa, em pixels do mapa. São os 5 pés das regras.
 const CELL_SIZE := 32
@@ -96,3 +96,17 @@ static func _mark_difficult_terrain(map: GameMap, grid: BattleGrid) -> void:
 		var cell := to_cell(node.global_position - Vector2(0.0, 8.0))
 		if map.is_ancestor_of(node) and grid.area.has_point(cell) and not grid.is_blocked(cell):
 			grid.set_difficult(cell)
+
+
+## Casa livre mais próxima em que cabe alguém com esse lado. Marca o lugar como ocupado na grade,
+## que por isso deve ser só de quem arruma os participantes.
+static func find_place(grid: BattleGrid, near: Vector2i, size: int) -> Vector2i:
+	for distance in maxi(grid.area.size.x, grid.area.size.y):
+		for y in range(-distance, distance + 1):
+			for x in range(-distance, distance + 1):
+				var cell := near + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) == distance and grid.has_room(cell, size):
+					for part in BattleGrid.list_cells(cell, size):
+						grid.block(part)
+					return cell
+	return near

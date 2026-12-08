@@ -15,15 +15,23 @@ var is_frozen := false:
 		is_frozen = value
 		interactor.is_active = not value
 
-@onready var interactor: Interactor = $Interactor
+## Em uma luta: quem o move é o combate, e a barra de vida toma o lugar do nome.
+var is_in_battle := false:
+	set(value):
+		is_in_battle = value
+		set_physics_process(not value)
+		_name_label.visible = not value
+		visual.pace = 0.0
 
-@onready var _visual: CharacterVisual = $CharacterVisual
+@onready var interactor: Interactor = $Interactor
+@onready var visual: CharacterVisual = $CharacterVisual
+
 @onready var _ring: Sprite2D = $Ring
 @onready var _name_label: Label = $NameLabel
 
 
 func _ready() -> void:
-	_visual.display(slot.sheet)
+	visual.display(slot.sheet)
 	_ring.modulate = slot.get_color()
 	_name_label.text = slot.sheet.character_name
 	_name_label.modulate = slot.get_color()
@@ -33,8 +41,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var direction := Vector2.ZERO if is_frozen else slot.get_move_vector()
-	_visual.face_toward(direction)
-	_visual.pace = direction.length()
+	visual.face_toward(direction)
+	visual.pace = direction.length()
 	if direction != Vector2.ZERO:
 		interactor.direction = direction.normalized()
 
@@ -46,4 +54,4 @@ func _physics_process(delta: float) -> void:
 
 
 func _face_target() -> void:
-	_visual.face_toward(interactor.target.global_position - global_position)
+	visual.face_toward(interactor.target.global_position - global_position)

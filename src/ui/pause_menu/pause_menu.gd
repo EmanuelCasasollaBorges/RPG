@@ -2,11 +2,14 @@ class_name PauseMenu
 extends CanvasLayer
 ## Menu de pausa da aventura, aberto com Esc ou com o Start de um jogador.
 
+signal difficulty_changed(difficulty: String)
+
 @onready var _resume_button: Button = %ResumeButton
 
 
 func _ready() -> void:
 	_resume_button.pressed.connect(close)
+	%DifficultyToggle.changed.connect(difficulty_changed.emit)
 	%MainMenuButton.pressed.connect(_go_to_main_menu)
 	hide()
 

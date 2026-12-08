@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/lobby/lobby_slot_card.tscn" id="2_card"]
 [ext_resource type="PackedScene" path="res://src/ui/common/village_background.tscn" id="3_background"]
 [ext_resource type="Script" path="res://src/input/menu_input.gd" id="4_input"]
+[ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="5_difficulty"]
 
 [node name="Lobby" type="Control"]
 layout_mode = 3
@@ -63,6 +64,27 @@ layout_mode = 2
 theme_type_variation = &"BackdropLabel"
 horizontal_alignment = 1
 
+[node name="Difficulty" type="HBoxContainer" parent="Center/Content"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="DifficultyToggle" type="Button" parent="Center/Content/Difficulty" node_paths=PackedStringArray("description_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Dificuldade"
+script = ExtResource("5_difficulty")
+description_label = NodePath("../DifficultyLabel")
+
+[node name="DifficultyLabel" type="Label" parent="Center/Content/Difficulty"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BackdropLabel"
+autowrap_mode = 3
+
 [node name="Footer" type="HBoxContainer" parent="Center/Content"]
 layout_mode = 2
 theme_override_constants/separation = 20
@@ -78,8 +100,9 @@ text = "Voltar"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BackdropLabel"
-text = "Teclado: Enter entra e continua, Esc sai
-Controle: A ou X entra, Start ou Options continua, B ou O sai"
+text = "Teclado: Enter entra e continua, Esc sai, J muda a dificuldade
+Controle: A ou X entra, Start ou Options continua,
+B ou O sai, Y ou Triângulo muda a dificuldade"
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Center/Content/Footer"]

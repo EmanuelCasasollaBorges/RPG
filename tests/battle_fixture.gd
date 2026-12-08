@@ -2,8 +2,8 @@ class_name BattleFixture
 extends RefCounted
 ## Luta de teste em uma arena desenhada com letras, com dados combinados.
 ##
-## `.` é livre; `#`, parede; `T`, tronco; `o`, pedra baixa; `~`, água; `,`, terreno difícil. De `1` a `4`
-## ficam os heróis. As outras letras minúsculas são criaturas, conforme `CREATURES`.
+## `.` é livre; `#`, parede; `T`, tronco; `o`, pedra baixa; `~`, água; `,`, terreno difícil. De `1`
+## a `4` ficam os heróis. As outras letras minúsculas são criaturas, conforme `CREATURES`.
 
 const CREATURES: Dictionary[String, String] = {
 	"g": "goblin", "w": "wolf", "s": "skeleton", "r": "giant_rat", "b": "bandit", "x": "orc",

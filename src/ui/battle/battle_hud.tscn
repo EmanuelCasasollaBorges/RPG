@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/battle/battle_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
+[ext_resource type="Script" path="res://src/ui/battle/fighter_tags.gd" id="3_tags"]
+[ext_resource type="Script" path="res://src/ui/battle/turn_bar.gd" id="4_turns"]
+[ext_resource type="PackedScene" path="res://src/ui/battle/roll_panel.tscn" id="5_roll"]
+[ext_resource type="Script" path="res://src/ui/battle/hero_panel.gd" id="6_hero"]
+[ext_resource type="Script" path="res://src/ui/battle/battle_portrait.gd" id="7_portrait"]
+[ext_resource type="Script" path="res://src/ui/battle/health_bar.gd" id="8_bar"]
+[ext_resource type="Script" path="res://src/ui/battle/command_bar.gd" id="9_commands"]
+[ext_resource type="Script" path="res://src/ui/battle/battle_log.gd" id="10_log"]
+[ext_resource type="Texture2D" path="res://assets/icons/actions/attack.png" id="11_action"]
+[ext_resource type="Texture2D" path="res://assets/icons/actions/bonus.png" id="12_bonus"]
+[ext_resource type="Texture2D" path="res://assets/icons/actions/react.png" id="13_reaction"]
+
+[node name="BattleHud" type="CanvasLayer"]
+layer = 3
+script = ExtResource("1_hud")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("2_input")
+
+[node name="Tags" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_tags")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 48.0
+offset_top = 28.0
+offset_right = 220.0
+offset_bottom = 64.0
+theme_type_variation = &"BackdropLabel"
+theme_override_font_sizes/font_size = 24
+
+[node name="TurnBar" type="HBoxContainer" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 48.0
+offset_top = 20.0
+offset_right = -48.0
+offset_bottom = 120.0
+grow_horizontal = 2
+script = ExtResource("4_turns")
+
+[node name="RollPanel" parent="Screen" instance=ExtResource("5_roll")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -310.0
+offset_right = -40.0
+offset_bottom = -200.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Announcement" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+self_modulate = Color(0.62, 0.22, 0.2, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 244.0
+offset_right = 200.0
+offset_bottom = 320.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="AnnouncementLabel" type="Label" parent="Screen/Announcement"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
+[node name="Panels" type="HBoxContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -180.0
+offset_right = -48.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HeroPanel" type="PanelContainer" parent="Screen/Panels"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(276, 168)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CompactPanel"
+script = ExtResource("6_hero")
+
+[node name="Layout" type="VBoxContainer" parent="Screen/Panels/HeroPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Top" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="PanelContainer" parent="Screen/Panels/HeroPanel/Layout/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_portrait")
+
+[node name="Info" type="VBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Banner" type="PanelContainer" parent="Screen/Panels/HeroPanel/Layout/Top/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BannerPanel"
+
+[node name="BannerLabel" type="Label" parent="Screen/Panels/HeroPanel/Layout/Top/Info/Banner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Screen/Panels/HeroPanel/Layout/Top/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Life" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Top/Info"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HealthBar" type="Control" parent="Screen/Panels/HeroPanel/Layout/Top/Info/Life"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("8_bar")
+
+[node name="PointsLabel" type="Label" parent="Screen/Panels/HeroPanel/Layout/Top/Info/Life"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 18
+
+[node name="Resources" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Action" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Resources"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="Screen/Panels/HeroPanel/Layout/Resources/Action"]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_action")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Screen/Panels/HeroPanel/Layout/Resources/Action"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 18
+text = "Ação"
+
+[node name="Bonus" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Resources"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="Screen/Panels/HeroPanel/Layout/Resources/Bonus"]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_bonus")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Screen/Panels/HeroPanel/Layout/Resources/Bonus"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 18
+text = "Bônus"
+
+[node name="Reaction" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Resources"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="Screen/Panels/HeroPanel/Layout/Resources/Reaction"]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_reaction")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Screen/Panels/HeroPanel/Layout/Resources/Reaction"]
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 18
+text = "Reação"
+
+[node name="CommandBar" type="PanelContainer" parent="Screen/Panels"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CompactPanel"
+script = ExtResource("9_commands")
+
+[node name="Layout" type="VBoxContainer" parent="Screen/Panels/CommandBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Header" type="HBoxContainer" parent="Screen/Panels/CommandBar/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="Screen/Panels/CommandBar/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkTitleLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="HintLabel" type="Label" parent="Screen/Panels/CommandBar/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+
+[node name="Options" type="HBoxContainer" parent="Screen/Panels/CommandBar/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="TextLabel" type="Label" parent="Screen/Panels/CommandBar/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_constants/line_spacing = -3
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3
+
+[node name="BattleLog" type="PanelContainer" parent="Screen/Panels"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TrackerPanel"
+script = ExtResource("10_log")
+
+[node name="LogLabel" type="Label" parent="Screen/Panels/BattleLog"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(312, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3

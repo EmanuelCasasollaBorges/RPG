@@ -2,8 +2,8 @@ class_name BattleBrain
 extends RefCounted
 ## Escolhe o próximo comando de quem não tem jogador.
 ##
-## Só conhece o que qualquer um vê na arena, não rola dados e age pelos mesmos comandos dos jogadores.
-## Há um limite de comandos por turno, então nenhum turno dura para sempre.
+## Só conhece o que qualquer um vê na arena, não rola dados e age pelos mesmos comandos dos
+## jogadores. Há um limite de comandos por turno, então nenhum turno dura para sempre.
 
 const MAX_COMMANDS := 14
 
@@ -12,7 +12,8 @@ const _END := {"do": "end_turn"}
 const _FAR := 600
 ## Casas de tiro comparadas a fundo, depois de uma primeira escolha.
 const _MAX_FIRING_CELLS := 14
-## Quem guarda um lugar só sai dele por alguém a esta distância, em pés, ou depois de algumas rodadas.
+## Quem guarda um lugar só sai dele por alguém a esta distância, em pés, ou depois de algumas
+## rodadas.
 const _GUARD_DISTANCE := 40
 const _GUARD_ROUNDS := 3
 ## Distância, em pés, que um atirador gosta de manter.
@@ -220,7 +221,8 @@ func _approach() -> Dictionary:
 	return _wait()
 
 
-## Casa deste turno mais perto de alcançar alguém: `cell`, `target` e se ainda falta andar, em `is_far`.
+## Casa deste turno mais perto de alcançar alguém: `cell`, `target` e se ainda falta andar, em
+## `is_far`.
 func _find_approach() -> Dictionary:
 	var far := BattleMoves.find_reach(_battle, _actor, _FAR)
 	var best := {}

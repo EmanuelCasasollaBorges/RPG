@@ -27,6 +27,7 @@
     "frame": [80, 80],
     "feet": 72,
     "height": 38,
+    "portrait": [14, 57],
     "walk": [0, 4],
     "rest": [4, 1],
     "attack": [5, 4],
