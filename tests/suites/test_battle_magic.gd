@@ -3,7 +3,8 @@ extends TestSuite
 
 ## Com os bônus de um humano: 16 no atributo da classe e 14 em Constituição e Destreza.
 const _KEY: Dictionary[String, String] = {
-	"mage": Attributes.INTELLIGENCE, "cleric": Attributes.WISDOM, "warrior": Attributes.STRENGTH
+	"mage": Attributes.INTELLIGENCE, "cleric": Attributes.WISDOM, "warrior": Attributes.STRENGTH,
+	"rogue": Attributes.CHARISMA,
 }
 
 
@@ -552,6 +553,111 @@ func test_every_battle_spell_can_be_cast() -> void:
 			check(
 				fixture.facts.size() > fixture.list("cast").size(), "%s: não fez nada" % spell.id
 			)
+
+
+## Lutas inteiras, com cada um no piloto automático e alguns comandos ao acaso no meio.
+func test_random_battles_keep_the_rules() -> void:
+	var parties: Array[Array] = [
+		["mage"], ["cleric"], ["warrior", "mage"], ["cleric", "rogue"], ["mage", "mage"],
+		["warrior", "rogue", "mage", "cleric"],
+	]
+	var cast: Dictionary[String, bool] = {}
+	for run in 60:
+		var random := RandomNumberGenerator.new()
+		random.seed = run
+		var party := parties[run % parties.size()]
+		var fixture := _create_random(party, 1 + run % 5, run)
+		var battle := fixture.battle
+		var brain := BattleBrain.new()
+		var refusals := 0
+		for _step in 3000:
+			if battle.phase == Battle.Phase.ENDED:
+				break
+			var actor := battle.get_current()
+			var command := brain.choose(battle)
+			if random.randf() < 0.15:
+				command = _choose_random(battle, actor, random)
+			if not battle.execute(command).is_empty():
+				refusals += 1
+				battle.execute({"do": "death_save" if actor.vitality.is_dying else "end_turn"})
+			_check_state(battle, run)
+		check(battle.phase == Battle.Phase.ENDED, "a luta %d não acaba" % run)
+		check(refusals == 0, "a luta %d recusou %d comandos" % [run, refusals])
+		for fact in fixture.list("cast"):
+			cast[fact.spell] = true
+	check(cast.size() >= 12, "poucas magias foram usadas: %s" % [cast.keys()])
+
+
+## Magia, talento ou fim do turno, entre o que a luta aceita agora.
+func _choose_random(
+	battle: Battle, actor: Combatant, random: RandomNumberGenerator
+) -> Dictionary:
+	var options: Array[Dictionary] = [{"do": "end_turn"}]
+	for spell in BattleMagic.list_spells(actor):
+		for slot in actor.magic.list_slots_for(spell):
+			var command := {"do": "cast", "spell": spell.id, "slot": slot}
+			if BattleMagic.needs_cell(spell):
+				command.cell = battle.grid.area.position + Vector2i(
+					random.randi() % battle.grid.area.size.x, random.randi() % battle.grid.area.size.y
+				)
+			else:
+				var targets := BattleMagic.list_targets(battle, actor, spell)
+				command.targets = targets.map(
+					func(one: Combatant) -> String: return one.id
+				).slice(0, 1)
+			options.append(command)
+	for talent in BattleTalents.list_active(actor):
+		options.append({"do": "talent", "talent": talent.id})
+	options = options.filter(
+		func(command: Dictionary) -> bool: return battle.find_problem(command).is_empty()
+	)
+	if options.is_empty():
+		return {"do": "death_save"}
+	return options[random.randi() % options.size()]
+
+
+func _check_state(battle: Battle, run: int) -> void:
+	var cells: Dictionary[Vector2i, String] = {}
+	for one in battle.get_present():
+		var vitality := one.vitality
+		if vitality.hit_points < 0 or vitality.hit_points > vitality.max_hit_points:
+			check(false, "luta %d: vida %d" % [run, vitality.hit_points])
+		for cell in BattleGrid.list_cells(one.cell, one.size):
+			if cells.has(cell) and one.vitality.hit_points > 0:
+				check(false, "luta %d: %s na casa de %s" % [run, one.id, cells[cell]])
+			if battle.grid.is_blocked(cell):
+				check(false, "luta %d: %s na parede" % [run, one.id])
+			cells[cell] = one.id
+		if one.magic == null or one.magic.concentration.is_empty():
+			continue
+		if not one.is_able():
+			check(false, "luta %d: %s se concentra sem poder" % [run, one.id])
+	for effect in battle.effects:
+		if effect.get("is_concentration", false):
+			if battle.find(effect.source).magic.concentration.get("spell", "") != effect.spell:
+				check(false, "luta %d: %s dura sem concentração" % [run, effect.spell])
+
+
+func _create_random(party: Array, level: int, run: int) -> BattleFixture:
+	var sheets: Array[CharacterSheet] = []
+	for class_id: String in party:
+		sheets.append(_create_sheet(class_id))
+		sheets[-1].character_name = "Herói %d" % sheets.size()
+	var enemies := "gwsxb"
+	var drawing: Array[String] = [
+		"............", "..1...#..a..", "..2...#...b.", "......,.....", "..3..,,..c..", "..4..o...d..",
+		"............",
+	]
+	for index in 4:
+		var mark := "." if index >= party.size() + mini(level, 2) - 1 else enemies[(run + index) % 5]
+		for row in drawing.size():
+			drawing[row] = drawing[row].replace("abcd"[index], "ABCD"[index])
+		for row in drawing.size():
+			drawing[row] = drawing[row].replace("ABCD"[index], mark)
+	var fixture := BattleFixture.new(drawing, sheets, level)
+	fixture.battle.roller = DiceRoller.new(DiceSource.from_seed(run))
+	fixture.battle.start()
+	return fixture
 
 
 ## Deixa alguém precisando da magia.

@@ -31,6 +31,7 @@ var _actor: Combatant
 var _turn := ""
 var _command_count := 0
 var _has_attacked := false
+var _magic := MagicBrain.new()
 
 
 ## Próximo comando de quem está na vez. Se a luta o recusar, o certo é encerrar o turno.
@@ -48,31 +49,67 @@ func choose(battle: Battle) -> Dictionary:
 	if _actor.vitality.is_dying:
 		return {"do": "death_save"}
 	var command := _decide()
-	_has_attacked = _has_attacked or command.do == "attack"
+	_has_attacked = _has_attacked or command.do in ["attack", "cast"]
 	return command
 
 
 func _decide() -> Dictionary:
 	if _actor.conditions.has(Conditions.PRONE) and _can({"do": "stand_up"}):
 		return {"do": "stand_up"}
+	if not BattleTalents.list_turners(_battle, _actor).is_empty():
+		return _flee_from_turner()
 	if not _actor.is_hero() and _battle.is_routed():
 		return _run_away()
 	var off_hand := _find_off_hand_attack()
 	if not off_hand.is_empty():
 		return off_hand
+	if _actor.has_bonus_action:
+		var quick := _magic.find_best(_battle, true)
+		if not quick.is_empty():
+			return quick.command
 	if _actor.has_action or _actor.attacks_left > 0:
+		var plan := _find_best_plan()
+		var spell := _magic.find_best(_battle, false) if _actor.has_action else {}
+		if not spell.is_empty() and spell.score > plan.get("score", 0.0):
+			return spell.command
 		var care := _find_care()
 		if not care.is_empty():
 			return care
-		var plan := _find_best_plan()
 		if plan.is_empty():
 			return {"do": "extinguish"} if _can({"do": "extinguish"}) else _approach()
 		if plan.cell != _actor.cell:
 			return {"do": "move", "to": plan.cell}
 		return {"do": "attack", "strike": plan.strike.id, "target": plan.target.id}
 	if _has_attacked:
+		var surge := {"do": "talent", "talent": BattleTalents.ACTION_SURGE}
+		if _can(surge) and not _list_targets().is_empty():
+			return surge
 		return _withdraw()
 	return _approach()
+
+
+## Jeito de lutar. Quem vive de magia se mantém longe, como um arqueiro.
+func _get_behavior() -> String:
+	var is_frail := _actor.magic != null and _actor.magic.has_book()
+	return "ranged" if is_frail else _actor.behavior
+
+
+## O mais longe possível de quem o expulsou.
+func _flee_from_turner() -> Dictionary:
+	var turner := BattleTalents.list_turners(_battle, _actor)[0]
+	var reach := BattleMoves.find_reach(_battle, _actor)
+	var best := _actor.cell
+	var farthest := _battle.get_distance(_actor, turner)
+	for cell in reach:
+		var distance := BattleGrid.get_distance(cell, turner.cell, _actor.size, turner.size)
+		if reach[cell].can_stop and distance > farthest:
+			farthest = distance
+			best = cell
+	if best != _actor.cell and _can({"do": "move", "to": best}):
+		return {"do": "move", "to": best}
+	if not _actor.has_action:
+		return _END
+	return {"do": "dash"} if _actor.dash_count == 0 and _actor.get_speed() > 0 else {"do": "dodge"}
 
 
 ## O que vem antes de atacar: socorrer quem está morrendo ao lado, beber uma poção no aperto e
@@ -90,6 +127,9 @@ func _find_care() -> Dictionary:
 				return command
 	if patient != _actor:
 		return {"do": "stabilize", "target": patient.id}
+	var sleepers := BattleActions.list_sleepers(_battle, _actor)
+	if not sleepers.is_empty() and difficulty != Difficulty.STORY:
+		return {"do": "wake", "target": sleepers[0].id}
 	var is_dire := vitality.hit_points <= _DEADLY_FIRE
 	return {"do": "extinguish"} if is_dire and _can({"do": "extinguish"}) else {}
 
@@ -186,7 +226,7 @@ func _rate(cell: Vector2i, cost: int, strike: Strike, target: Combatant) -> floa
 	var chance := attack.test.get_chance(
 		BattleAttacks.get_armor_class(_battle, _actor, cell, target)
 	)
-	var average := attack.get_average_damage()
+	var average := attack.get_average_damage() + _get_sneak_average(strike, target, attack)
 	var score := chance * average
 	if average >= target.vitality.hit_points:
 		score += chance * 2.0
@@ -198,9 +238,9 @@ func _rate(cell: Vector2i, cost: int, strike: Strike, target: Combatant) -> floa
 		score += lost * 2.0 + _count_allies_near(target)
 	if cell != _actor.cell:
 		score -= 0.2 + cost * 0.01
-		if _actor.behavior != "aggressive":
+		if _get_behavior() != "aggressive":
 			score -= _count_escaped(cell) * 2.0
-	match _actor.behavior:
+	match _get_behavior():
 		"aggressive":
 			score += 0.0 if strike.is_ranged else 2.0
 		"defensive":
@@ -211,6 +251,13 @@ func _rate(cell: Vector2i, cost: int, strike: Strike, target: Combatant) -> floa
 		"ranged":
 			score += _rate_comfort(cell)
 	return score
+
+
+func _get_sneak_average(strike: Strike, target: Combatant, attack: Attack) -> float:
+	var dice := BattleTalents.get_sneak_dice(
+		_battle, _actor, strike, target, attack.test.get_stance()
+	)
+	return 0.0 if dice.is_empty() else DiceExpression.parse(dice).count * 3.5
 
 
 ## Quanto uma casa agrada a quem não quer luta de perto.
@@ -306,7 +353,7 @@ func _wait() -> Dictionary:
 
 ## Depois de atacar: some, se afasta ou fica onde está.
 func _withdraw() -> Dictionary:
-	match _actor.behavior:
+	match _get_behavior():
 		"stealthy":
 			return _vanish()
 		"ranged":

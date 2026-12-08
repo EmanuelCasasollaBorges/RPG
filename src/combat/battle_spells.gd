@@ -156,7 +156,7 @@ static func can_touch(
 	battle: Battle, actor: Combatant, spell: Spell, target: Combatant
 ) -> bool:
 	if spell.has_effect("sleep"):
-		return _can_sleep(target)
+		return can_sleep(target)
 	var zone: Dictionary = spell.get_effect("zone").get("zone", {})
 	return zone.get("who", SpellSchema.ANYONE) == SpellSchema.ANYONE or actor.is_against(target)
 
@@ -446,7 +446,7 @@ static func _put_to_sleep(
 	var dice := spell.get_dice(effect.sleep, effect.higher, slot, actor.magic.get_level())
 	var left := BattleEffects.roll_dice(battle, actor, dice, spell.name)
 	battle.tell("sleep_rolled", {"combatant": actor.id, "amount": left})
-	var candidates := inside.filter(_can_sleep)
+	var candidates := inside.filter(can_sleep)
 	candidates.sort_custom(func(a: Combatant, b: Combatant) -> bool:
 		return a.vitality.hit_points < b.vitality.hit_points
 	)
@@ -463,7 +463,7 @@ static func _put_to_sleep(
 			battle.effects.append(entry)
 
 
-static func _can_sleep(target: Combatant) -> bool:
+static func can_sleep(target: Combatant) -> bool:
 	return (
 		target.is_standing() and not target.conditions.has(Conditions.UNCONSCIOUS)
 		and target.get_kind() != "undead"
