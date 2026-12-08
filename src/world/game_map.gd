@@ -32,6 +32,12 @@ func get_spot_position(spot: String) -> Vector2:
 	return (_spots.get_node(spot) as Marker2D).global_position
 
 
+## Verdadeiro se há chão pintado naquele ponto, em coordenadas globais. A água não tem chão.
+func has_ground(point: Vector2) -> bool:
+	var cell := _ground.local_to_map(_ground.to_local(point))
+	return _ground.get_cell_source_id(cell) != -1
+
+
 ## Verdadeiro se é preciso carregar uma luz para enxergar.
 func is_dark() -> bool:
 	return _light.is_dark()

@@ -8,7 +8,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ghbim"]
 size = Vector2(96, 72)
 
-[node name="House" type="Sprite2D" unique_id=341746979 groups=["casts_shadow"]]
+[node name="House" type="Sprite2D" unique_id=341746979 groups=["casts_shadow", "cover_total"]]
 texture = ExtResource("1_ski6a")
 centered = false
 offset = Vector2(-64, -166)

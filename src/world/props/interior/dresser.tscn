@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(60, 14)
 
-[node name="Dresser" type="Sprite2D" groups=["casts_shadow"]]
+[node name="Dresser" type="Sprite2D" groups=["casts_shadow", "cover_total"]]
 texture = ExtResource("1_art")
 centered = false
 offset = Vector2(-32, -39)

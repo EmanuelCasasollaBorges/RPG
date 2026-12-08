@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/world/entities/object_look.gd" id="1_look"]
 
-[node name="DoorHouse" type="Node2D"]
+[node name="DoorHouse" type="Node2D" groups=["cover_total"]]
 script = ExtResource("1_look")
 reach = 20.0
 height = 40.0

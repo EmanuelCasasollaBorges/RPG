@@ -1625,7 +1625,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush" type="Sprite2D" parent="Plants" unique_id=1184515443]
+[node name="Bush" type="Sprite2D" parent="Plants" unique_id=1184515443 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1982, 978)
 texture = ExtResource("42_ha2rv")
@@ -1646,7 +1646,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush2" type="Sprite2D" parent="Plants" unique_id=454970353]
+[node name="Bush2" type="Sprite2D" parent="Plants" unique_id=454970353 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(367, 195)
 texture = ExtResource("42_ha2rv")
@@ -1730,7 +1730,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush3" type="Sprite2D" parent="Plants" unique_id=1377424900]
+[node name="Bush3" type="Sprite2D" parent="Plants" unique_id=1377424900 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(462, 1232)
 texture = ExtResource("42_ha2rv")
@@ -1771,7 +1771,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush4" type="Sprite2D" parent="Plants" unique_id=1182408124]
+[node name="Bush4" type="Sprite2D" parent="Plants" unique_id=1182408124 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(334, 1220)
 texture = ExtResource("42_ha2rv")
@@ -1785,7 +1785,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush5" type="Sprite2D" parent="Plants" unique_id=214247389]
+[node name="Bush5" type="Sprite2D" parent="Plants" unique_id=214247389 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1848, 1182)
 texture = ExtResource("42_ha2rv")
@@ -1840,7 +1840,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush6" type="Sprite2D" parent="Plants" unique_id=1207866501]
+[node name="Bush6" type="Sprite2D" parent="Plants" unique_id=1207866501 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1856, 1127)
 texture = ExtResource("42_ha2rv")
@@ -1854,7 +1854,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush7" type="Sprite2D" parent="Plants" unique_id=1280158309]
+[node name="Bush7" type="Sprite2D" parent="Plants" unique_id=1280158309 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(287, 54)
 texture = ExtResource("42_ha2rv")
@@ -1910,7 +1910,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush8" type="Sprite2D" parent="Plants" unique_id=1024905850]
+[node name="Bush8" type="Sprite2D" parent="Plants" unique_id=1024905850 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(114, 514)
 texture = ExtResource("42_ha2rv")
@@ -1944,7 +1944,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush9" type="Sprite2D" parent="Plants" unique_id=1110510303]
+[node name="Bush9" type="Sprite2D" parent="Plants" unique_id=1110510303 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(357, 812)
 texture = ExtResource("42_ha2rv")
@@ -1978,7 +1978,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush10" type="Sprite2D" parent="Plants" unique_id=1977008247]
+[node name="Bush10" type="Sprite2D" parent="Plants" unique_id=1977008247 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1252, 389)
 texture = ExtResource("42_ha2rv")
@@ -1999,7 +1999,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush11" type="Sprite2D" parent="Plants" unique_id=693955596]
+[node name="Bush11" type="Sprite2D" parent="Plants" unique_id=693955596 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1826, 95)
 texture = ExtResource("42_ha2rv")
@@ -2127,7 +2127,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush12" type="Sprite2D" parent="Plants" unique_id=327133346]
+[node name="Bush12" type="Sprite2D" parent="Plants" unique_id=327133346 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(614, 989)
 texture = ExtResource("42_ha2rv")
@@ -2141,14 +2141,14 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush13" type="Sprite2D" parent="Plants" unique_id=1874966668]
+[node name="Bush13" type="Sprite2D" parent="Plants" unique_id=1874966668 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1167, 1064)
 texture = ExtResource("42_ha2rv")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush14" type="Sprite2D" parent="Plants" unique_id=695652004]
+[node name="Bush14" type="Sprite2D" parent="Plants" unique_id=695652004 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1983, 337)
 texture = ExtResource("42_ha2rv")
@@ -2229,7 +2229,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush15" type="Sprite2D" parent="Plants" unique_id=690103822]
+[node name="Bush15" type="Sprite2D" parent="Plants" unique_id=690103822 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1276, 43)
 texture = ExtResource("42_ha2rv")
@@ -2256,7 +2256,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush16" type="Sprite2D" parent="Plants" unique_id=49587709]
+[node name="Bush16" type="Sprite2D" parent="Plants" unique_id=49587709 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(146, 890)
 texture = ExtResource("42_ha2rv")
@@ -2283,14 +2283,14 @@ texture = ExtResource("38_hwwjr")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush17" type="Sprite2D" parent="Plants" unique_id=282619136]
+[node name="Bush17" type="Sprite2D" parent="Plants" unique_id=282619136 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(597, 1223)
 texture = ExtResource("42_ha2rv")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush18" type="Sprite2D" parent="Plants" unique_id=1240600335]
+[node name="Bush18" type="Sprite2D" parent="Plants" unique_id=1240600335 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(159, 424)
 texture = ExtResource("42_ha2rv")
@@ -2338,7 +2338,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush19" type="Sprite2D" parent="Plants" unique_id=1377096785]
+[node name="Bush19" type="Sprite2D" parent="Plants" unique_id=1377096785 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(606, 430)
 texture = ExtResource("42_ha2rv")
@@ -2386,7 +2386,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush20" type="Sprite2D" parent="Plants" unique_id=2146502527]
+[node name="Bush20" type="Sprite2D" parent="Plants" unique_id=2146502527 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(688, 1053)
 texture = ExtResource("42_ha2rv")
@@ -2473,7 +2473,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush22" type="Sprite2D" parent="Plants" unique_id=682071973]
+[node name="Bush22" type="Sprite2D" parent="Plants" unique_id=682071973 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(475, 92)
 texture = ExtResource("42_ha2rv")
@@ -2494,7 +2494,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush23" type="Sprite2D" parent="Plants" unique_id=2050837067]
+[node name="Bush23" type="Sprite2D" parent="Plants" unique_id=2050837067 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(762, 1194)
 texture = ExtResource("42_ha2rv")
@@ -2520,7 +2520,7 @@ texture = ExtResource("38_hwwjr")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush24" type="Sprite2D" parent="Plants" unique_id=477735919]
+[node name="Bush24" type="Sprite2D" parent="Plants" unique_id=477735919 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(947, 1177)
 texture = ExtResource("42_ha2rv")
@@ -2561,7 +2561,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush25" type="Sprite2D" parent="Plants" unique_id=1402460363]
+[node name="Bush25" type="Sprite2D" parent="Plants" unique_id=1402460363 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(699, 1201)
 texture = ExtResource("42_ha2rv")
@@ -2602,7 +2602,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush26" type="Sprite2D" parent="Plants" unique_id=1935181937]
+[node name="Bush26" type="Sprite2D" parent="Plants" unique_id=1935181937 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(723, 249)
 texture = ExtResource("42_ha2rv")
@@ -2623,7 +2623,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush27" type="Sprite2D" parent="Plants" unique_id=1909758424]
+[node name="Bush27" type="Sprite2D" parent="Plants" unique_id=1909758424 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(167, 782)
 texture = ExtResource("42_ha2rv")
@@ -2637,7 +2637,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush28" type="Sprite2D" parent="Plants" unique_id=1703466548]
+[node name="Bush28" type="Sprite2D" parent="Plants" unique_id=1703466548 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1710, 212)
 texture = ExtResource("42_ha2rv")
@@ -2685,7 +2685,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush29" type="Sprite2D" parent="Plants" unique_id=1091635423]
+[node name="Bush29" type="Sprite2D" parent="Plants" unique_id=1091635423 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(432, 1166)
 texture = ExtResource("42_ha2rv")
@@ -2762,7 +2762,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush30" type="Sprite2D" parent="Plants" unique_id=569988341]
+[node name="Bush30" type="Sprite2D" parent="Plants" unique_id=569988341 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1724, 575)
 texture = ExtResource("42_ha2rv")
@@ -2871,7 +2871,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush31" type="Sprite2D" parent="Plants" unique_id=1247452221]
+[node name="Bush31" type="Sprite2D" parent="Plants" unique_id=1247452221 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1432, 221)
 texture = ExtResource("42_ha2rv")
@@ -2890,7 +2890,7 @@ texture = ExtResource("44_5uyja")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush32" type="Sprite2D" parent="Plants" unique_id=1209489555]
+[node name="Bush32" type="Sprite2D" parent="Plants" unique_id=1209489555 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1339, 809)
 texture = ExtResource("42_ha2rv")
@@ -2979,7 +2979,7 @@ texture = ExtResource("44_5uyja")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush33" type="Sprite2D" parent="Plants" unique_id=799172734]
+[node name="Bush33" type="Sprite2D" parent="Plants" unique_id=799172734 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1369, 344)
 texture = ExtResource("42_ha2rv")
@@ -3026,7 +3026,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush34" type="Sprite2D" parent="Plants" unique_id=1849364014]
+[node name="Bush34" type="Sprite2D" parent="Plants" unique_id=1849364014 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1679, 576)
 texture = ExtResource("42_ha2rv")
@@ -3096,7 +3096,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush35" type="Sprite2D" parent="Plants" unique_id=1456416722]
+[node name="Bush35" type="Sprite2D" parent="Plants" unique_id=1456416722 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(646, 390)
 texture = ExtResource("42_ha2rv")
@@ -3110,7 +3110,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush36" type="Sprite2D" parent="Plants" unique_id=343612356]
+[node name="Bush36" type="Sprite2D" parent="Plants" unique_id=343612356 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(118, 834)
 texture = ExtResource("42_ha2rv")
@@ -3200,7 +3200,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush37" type="Sprite2D" parent="Plants" unique_id=513205606]
+[node name="Bush37" type="Sprite2D" parent="Plants" unique_id=513205606 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1628, 535)
 texture = ExtResource("42_ha2rv")
@@ -3342,7 +3342,7 @@ texture = ExtResource("44_5uyja")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush38" type="Sprite2D" parent="Plants" unique_id=1462849691]
+[node name="Bush38" type="Sprite2D" parent="Plants" unique_id=1462849691 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(507, 960)
 texture = ExtResource("42_ha2rv")
@@ -3411,7 +3411,7 @@ texture = ExtResource("38_hwwjr")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush39" type="Sprite2D" parent="Plants" unique_id=1385581462]
+[node name="Bush39" type="Sprite2D" parent="Plants" unique_id=1385581462 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(451, 135)
 texture = ExtResource("42_ha2rv")
@@ -3473,7 +3473,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush40" type="Sprite2D" parent="Plants" unique_id=546049009]
+[node name="Bush40" type="Sprite2D" parent="Plants" unique_id=546049009 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(153, 161)
 texture = ExtResource("42_ha2rv")
@@ -3487,7 +3487,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush41" type="Sprite2D" parent="Plants" unique_id=706467609]
+[node name="Bush41" type="Sprite2D" parent="Plants" unique_id=706467609 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1211, 1084)
 texture = ExtResource("42_ha2rv")
@@ -3542,7 +3542,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush42" type="Sprite2D" parent="Plants" unique_id=1455978577]
+[node name="Bush42" type="Sprite2D" parent="Plants" unique_id=1455978577 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(719, 1235)
 texture = ExtResource("42_ha2rv")
@@ -3563,7 +3563,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush43" type="Sprite2D" parent="Plants" unique_id=1530943697]
+[node name="Bush43" type="Sprite2D" parent="Plants" unique_id=1530943697 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1172, 1199)
 texture = ExtResource("42_ha2rv")
@@ -3591,14 +3591,14 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush44" type="Sprite2D" parent="Plants" unique_id=1653105426]
+[node name="Bush44" type="Sprite2D" parent="Plants" unique_id=1653105426 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(84, 815)
 texture = ExtResource("42_ha2rv")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush45" type="Sprite2D" parent="Plants" unique_id=1653787158]
+[node name="Bush45" type="Sprite2D" parent="Plants" unique_id=1653787158 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1837, 1222)
 texture = ExtResource("42_ha2rv")
@@ -3654,7 +3654,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush46" type="Sprite2D" parent="Plants" unique_id=318488216]
+[node name="Bush46" type="Sprite2D" parent="Plants" unique_id=318488216 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1752, 100)
 texture = ExtResource("42_ha2rv")
@@ -3675,7 +3675,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush47" type="Sprite2D" parent="Plants" unique_id=432184889]
+[node name="Bush47" type="Sprite2D" parent="Plants" unique_id=432184889 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(851, 1142)
 texture = ExtResource("42_ha2rv")
@@ -3784,7 +3784,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush48" type="Sprite2D" parent="Plants" unique_id=1896148856]
+[node name="Bush48" type="Sprite2D" parent="Plants" unique_id=1896148856 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1805, 140)
 texture = ExtResource("42_ha2rv")
@@ -3881,7 +3881,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush49" type="Sprite2D" parent="Plants" unique_id=847599385]
+[node name="Bush49" type="Sprite2D" parent="Plants" unique_id=847599385 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1369, 380)
 texture = ExtResource("42_ha2rv")
@@ -3909,7 +3909,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush50" type="Sprite2D" parent="Plants" unique_id=1533082035]
+[node name="Bush50" type="Sprite2D" parent="Plants" unique_id=1533082035 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(906, 1225)
 texture = ExtResource("42_ha2rv")
@@ -3977,7 +3977,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush51" type="Sprite2D" parent="Plants" unique_id=831758721]
+[node name="Bush51" type="Sprite2D" parent="Plants" unique_id=831758721 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1324, 865)
 texture = ExtResource("42_ha2rv")
@@ -4046,7 +4046,7 @@ texture = ExtResource("38_hwwjr")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush52" type="Sprite2D" parent="Plants" unique_id=708114672]
+[node name="Bush52" type="Sprite2D" parent="Plants" unique_id=708114672 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(67, 213)
 texture = ExtResource("42_ha2rv")
@@ -4191,7 +4191,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush53" type="Sprite2D" parent="Plants" unique_id=671267831]
+[node name="Bush53" type="Sprite2D" parent="Plants" unique_id=671267831 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1886, 544)
 texture = ExtResource("42_ha2rv")
@@ -4281,7 +4281,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush55" type="Sprite2D" parent="Plants" unique_id=61637477]
+[node name="Bush55" type="Sprite2D" parent="Plants" unique_id=61637477 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(252, 48)
 texture = ExtResource("42_ha2rv")
@@ -4295,7 +4295,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush56" type="Sprite2D" parent="Plants" unique_id=1047414549]
+[node name="Bush56" type="Sprite2D" parent="Plants" unique_id=1047414549 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1846, 337)
 texture = ExtResource("42_ha2rv")
@@ -4362,7 +4362,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush57" type="Sprite2D" parent="Plants" unique_id=753080199]
+[node name="Bush57" type="Sprite2D" parent="Plants" unique_id=753080199 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(408, 1292)
 texture = ExtResource("42_ha2rv")
@@ -4376,7 +4376,7 @@ texture = ExtResource("40_c5i2x")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush58" type="Sprite2D" parent="Plants" unique_id=751739592]
+[node name="Bush58" type="Sprite2D" parent="Plants" unique_id=751739592 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(598, 1167)
 texture = ExtResource("42_ha2rv")
@@ -4397,7 +4397,7 @@ texture = ExtResource("39_11et8")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush59" type="Sprite2D" parent="Plants" unique_id=2051900889]
+[node name="Bush59" type="Sprite2D" parent="Plants" unique_id=2051900889 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(1119, 952)
 texture = ExtResource("42_ha2rv")
@@ -4418,7 +4418,7 @@ texture = ExtResource("41_4ir7y")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush60" type="Sprite2D" parent="Plants" unique_id=186272700]
+[node name="Bush60" type="Sprite2D" parent="Plants" unique_id=186272700 groups=["difficult_terrain"]]
 material = ExtResource("36_xnrb1")
 position = Vector2(184, 1083)
 texture = ExtResource("42_ha2rv")

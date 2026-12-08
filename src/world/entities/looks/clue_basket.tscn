@@ -23,7 +23,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="ClueBasket" type="Node2D"]
+[node name="ClueBasket" type="Node2D" groups=["cover_half"]]
 script = ExtResource("1_look")
 reach = 20.0
 height = 23.0

@@ -28,7 +28,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(14, 8)
 
-[node name="Candelabra" type="AnimatedSprite2D"]
+[node name="Candelabra" type="AnimatedSprite2D" groups=["cover_half"]]
 sprite_frames = SubResource("frames")
 autoplay = "default"
 centered = false

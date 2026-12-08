@@ -88,9 +88,9 @@ func _use(slot: PlayerSlot) -> void:
 	# Durante o movimento, um segundo jogador desfaria o que o primeiro acabou de fazer.
 	if _look.is_moving():
 		return
-	if _story.is_object_locked(_definition.id, slot.sheet):
+	if _story.is_object_locked(_definition.id, _story.heroes[slot.index]):
 		_look.shake()
-	_story.use_object(_definition.id, slot.index, slot.sheet)
+	_story.use_object(_definition.id, slot.index, _story.heroes[slot.index])
 
 
 func _on_targeted_changed(is_targeted: bool) -> void:

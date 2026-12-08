@@ -45,7 +45,7 @@ func _ready() -> void:
 
 	_story.campaign = campaign
 	for slot in PlayerRoster.get_occupied_slots():
-		_story.heroes[slot.index] = slot.sheet
+		_story.heroes[slot.index] = slot.sheet.create_copy()
 	_party.max_spread = _camera.get_max_spread()
 	_party.spawn(PlayerRoster.get_occupied_slots())
 	_group_exit.setup(_party)

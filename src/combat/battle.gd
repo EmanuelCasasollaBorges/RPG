@@ -36,6 +36,8 @@ var rounds_to_survive := 0
 var can_retreat := true
 ## Os inimigos fogem quando restar esta parte deles, de 0 a 1.
 var flee_at := 0.0
+## Os inimigos esperam escondidos: quem não os notar perde o primeiro turno.
+var is_ambush := false
 
 ## Reação à espera de um jogador: `combatant`, `kind`, `target` e `strike`. Vazio, se não houver.
 var reaction: Dictionary = {}
@@ -75,6 +77,8 @@ func add_reinforcement(arrival_round: int, combatant: Combatant) -> void:
 ## Rola a iniciativa de todos e passa a vez ao primeiro.
 func start() -> void:
 	assert(phase == Phase.PREPARING, "A luta já começou.")
+	if is_ambush:
+		_roll_ambush()
 	var initiative := Initiative.new()
 	for combatant in get_all():
 		# Antes do primeiro turno já se pode reagir, a menos que haja surpresa.
@@ -247,6 +251,24 @@ func _run(actor: Combatant, command: Dictionary) -> void:
 	if command.do == "end_turn" or not actor.is_able():
 		_finish_turn(actor)
 		_pass_turn()
+
+
+## Um herói só é surpreendido se não notar nenhum dos inimigos.
+func _roll_ambush() -> void:
+	var lowest := 100
+	for enemy in get_all():
+		if enemy.is_hero():
+			continue
+		var result := enemy.create_check(Skills.STEALTH).roll(roller, create_roll_id())
+		lowest = mini(lowest, result.total)
+		enemy.is_hidden = BattleMoves.can_stay_hidden(self, enemy)
+		tell("ambush_rolled", {"combatant": enemy.id, "roll": result.to_dict()})
+	var surprised: Array[String] = []
+	for hero in get_all():
+		if hero.is_hero() and hero.get_passive_perception() < lowest:
+			hero.is_surprised = true
+			surprised.append(hero.id)
+	tell("ambushed", {"surprised": surprised})
 
 
 func _roll_initiative(combatant: Combatant, initiative: Initiative) -> void:

@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iphd6"]
 size = Vector2(34, 16)
 
-[node name="Sheep" type="AnimatedSprite2D" unique_id=94666193 groups=["casts_shadow"]]
+[node name="Sheep" type="AnimatedSprite2D" unique_id=94666193 groups=["casts_shadow", "cover_half"]]
 sprite_frames = ExtResource("1_pg66u")
 autoplay = "default"
 centered = false

@@ -35,7 +35,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(78, 18)
 
-[node name="Fireplace" type="AnimatedSprite2D"]
+[node name="Fireplace" type="AnimatedSprite2D" groups=["cover_total"]]
 sprite_frames = SubResource("frames")
 autoplay = "default"
 centered = false

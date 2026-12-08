@@ -12,7 +12,7 @@ light_mode = 1
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmqsh"]
 size = Vector2(76, 26)
 
-[node name="Bonfire" type="Node2D" unique_id=2013550904]
+[node name="Bonfire" type="Node2D" unique_id=2013550904 groups=["cover_half"]]
 y_sort_enabled = true
 
 [node name="Log" type="Sprite2D" parent="." unique_id=314024304]

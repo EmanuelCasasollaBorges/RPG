@@ -37,7 +37,7 @@ size = Vector2(14, 72)
 [sub_resource type="RectangleShape2D" id="post"]
 size = Vector2(14, 14)
 
-[node name="DoorFence" type="Node2D"]
+[node name="DoorFence" type="Node2D" groups=["cover_total"]]
 y_sort_enabled = true
 script = ExtResource("1_look")
 reach = 34.0

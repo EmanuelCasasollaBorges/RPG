@@ -55,7 +55,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body_0"]
 size = Vector2(28, 14)
 
-[node name="Campfire" type="Node2D"]
+[node name="Campfire" type="Node2D" groups=["cover_half"]]
 script = ExtResource("1_look")
 reach = 18.0
 reach_center = Vector2(0, -6)

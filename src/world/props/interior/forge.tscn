@@ -28,7 +28,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(120, 62)
 
-[node name="Forge" type="AnimatedSprite2D"]
+[node name="Forge" type="AnimatedSprite2D" groups=["cover_total"]]
 sprite_frames = SubResource("frames")
 autoplay = "default"
 centered = false

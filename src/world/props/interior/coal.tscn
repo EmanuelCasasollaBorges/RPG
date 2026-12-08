@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(50, 22)
 
-[node name="Coal" type="Sprite2D"]
+[node name="Coal" type="Sprite2D" groups=["cover_half"]]
 texture = ExtResource("1_art")
 centered = false
 offset = Vector2(-31, -46)

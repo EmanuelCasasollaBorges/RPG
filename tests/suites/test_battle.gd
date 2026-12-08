@@ -338,6 +338,20 @@ func test_surprised_creature_does_not_react() -> void:
 		check(fixture.has("attacked") != is_surprised, "antes do primeiro turno, só sem surpresa")
 
 
+func test_ambush_surprises_who_does_not_notice() -> void:
+	# O lobo tem +4 de Furtividade, e o guerreiro, 9 de Percepção passiva.
+	for pair: Array in [[4, false], [5, false], [6, true]]:
+		var fixture := _create(["1...w...w"])
+		fixture.battle.is_ambush = true
+		fixture.dice.load_values([pair[0], 20, 10, 10, 10])
+		fixture.battle.start()
+		check(fixture.has("ambushed") and fixture.list("ambush_rolled").size() == 2, "cada um rola")
+		check(
+			fixture.last("ambushed").surprised == (["hero_0"] if pair[1] else []),
+			"basta notar um: %d no dado" % pair[0]
+		)
+
+
 func test_fallen_hero_rolls_against_death() -> void:
 	var fixture := _create(["12w......"], 2)
 	fixture.start(["hero_0", "hero_1", "wolf_1"])

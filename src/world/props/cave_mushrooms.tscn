@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/world/cave_mushrooms.png" id="1_art"]
 [ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_lamp"]
 
-[node name="CaveMushrooms" type="Sprite2D"]
+[node name="CaveMushrooms" type="Sprite2D" groups=["difficult_terrain"]]
 texture = ExtResource("1_art")
 centered = false
 offset = Vector2(-10, -24)

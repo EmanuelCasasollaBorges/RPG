@@ -1244,7 +1244,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush" type="Sprite2D" parent="Plants"]
+[node name="Bush" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1365, 469)
 texture = ExtResource("t_bush")
@@ -1271,14 +1271,14 @@ texture = ExtResource("t_stone_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush2" type="Sprite2D" parent="Plants"]
+[node name="Bush2" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(477, 515)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush3" type="Sprite2D" parent="Plants"]
+[node name="Bush3" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(478, 240)
 texture = ExtResource("t_bush")
@@ -1292,7 +1292,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush4" type="Sprite2D" parent="Plants"]
+[node name="Bush4" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(252, 1069)
 texture = ExtResource("t_bush")
@@ -1306,14 +1306,14 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush5" type="Sprite2D" parent="Plants"]
+[node name="Bush5" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(313, 916)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush6" type="Sprite2D" parent="Plants"]
+[node name="Bush6" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(411, 1228)
 texture = ExtResource("t_bush")
@@ -1347,14 +1347,14 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush7" type="Sprite2D" parent="Plants"]
+[node name="Bush7" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1612, 467)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush8" type="Sprite2D" parent="Plants"]
+[node name="Bush8" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(96, 71)
 texture = ExtResource("t_bush")
@@ -1409,7 +1409,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush9" type="Sprite2D" parent="Plants"]
+[node name="Bush9" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1842, 830)
 texture = ExtResource("t_bush")
@@ -1429,7 +1429,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush10" type="Sprite2D" parent="Plants"]
+[node name="Bush10" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(235, 387)
 texture = ExtResource("t_bush")
@@ -1492,7 +1492,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush11" type="Sprite2D" parent="Plants"]
+[node name="Bush11" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(189, 71)
 texture = ExtResource("t_bush")
@@ -1513,7 +1513,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush12" type="Sprite2D" parent="Plants"]
+[node name="Bush12" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(133, 879)
 texture = ExtResource("t_bush")
@@ -1616,14 +1616,14 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush13" type="Sprite2D" parent="Plants"]
+[node name="Bush13" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1661, 1037)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush14" type="Sprite2D" parent="Plants"]
+[node name="Bush14" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1701, 768)
 texture = ExtResource("t_bush")
@@ -1637,7 +1637,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush15" type="Sprite2D" parent="Plants"]
+[node name="Bush15" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(533, 367)
 texture = ExtResource("t_bush")
@@ -1732,7 +1732,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush16" type="Sprite2D" parent="Plants"]
+[node name="Bush16" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1151, 440)
 texture = ExtResource("t_bush")
@@ -1767,7 +1767,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush17" type="Sprite2D" parent="Plants"]
+[node name="Bush17" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1748, 1220)
 texture = ExtResource("t_bush")
@@ -1813,14 +1813,14 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush18" type="Sprite2D" parent="Plants"]
+[node name="Bush18" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(953, 1187)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush19" type="Sprite2D" parent="Plants"]
+[node name="Bush19" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1839, 1142)
 texture = ExtResource("t_bush")
@@ -1908,7 +1908,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush20" type="Sprite2D" parent="Plants"]
+[node name="Bush20" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(659, 504)
 texture = ExtResource("t_bush")
@@ -1983,7 +1983,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush21" type="Sprite2D" parent="Plants"]
+[node name="Bush21" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1528, 1108)
 texture = ExtResource("t_bush")
@@ -2017,7 +2017,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush22" type="Sprite2D" parent="Plants"]
+[node name="Bush22" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1642, 111)
 texture = ExtResource("t_bush")
@@ -2038,7 +2038,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush23" type="Sprite2D" parent="Plants"]
+[node name="Bush23" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1037, 132)
 texture = ExtResource("t_bush")
@@ -2052,14 +2052,14 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush24" type="Sprite2D" parent="Plants"]
+[node name="Bush24" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(451, 973)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush25" type="Sprite2D" parent="Plants"]
+[node name="Bush25" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(78, 519)
 texture = ExtResource("t_bush")
@@ -2073,7 +2073,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush26" type="Sprite2D" parent="Plants"]
+[node name="Bush26" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(304, 457)
 texture = ExtResource("t_bush")
@@ -2086,7 +2086,7 @@ texture = ExtResource("t_stone_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush27" type="Sprite2D" parent="Plants"]
+[node name="Bush27" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(456, 271)
 texture = ExtResource("t_bush")
@@ -2295,7 +2295,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush28" type="Sprite2D" parent="Plants"]
+[node name="Bush28" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(377, 532)
 texture = ExtResource("t_bush")
@@ -2349,14 +2349,14 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush29" type="Sprite2D" parent="Plants"]
+[node name="Bush29" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1729, 781)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush30" type="Sprite2D" parent="Plants"]
+[node name="Bush30" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1529, 68)
 texture = ExtResource("t_bush")
@@ -2389,7 +2389,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush31" type="Sprite2D" parent="Plants"]
+[node name="Bush31" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1792, 581)
 texture = ExtResource("t_bush")
@@ -2403,7 +2403,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush32" type="Sprite2D" parent="Plants"]
+[node name="Bush32" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(490, 544)
 texture = ExtResource("t_bush")
@@ -2416,7 +2416,7 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush33" type="Sprite2D" parent="Plants"]
+[node name="Bush33" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1317, 1249)
 texture = ExtResource("t_bush")
@@ -2444,7 +2444,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush34" type="Sprite2D" parent="Plants"]
+[node name="Bush34" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1281, 373)
 texture = ExtResource("t_bush")
@@ -2477,7 +2477,7 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush35" type="Sprite2D" parent="Plants"]
+[node name="Bush35" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(196, 170)
 texture = ExtResource("t_bush")
@@ -2491,14 +2491,14 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush36" type="Sprite2D" parent="Plants"]
+[node name="Bush36" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(227, 1218)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush37" type="Sprite2D" parent="Plants"]
+[node name="Bush37" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(160, 595)
 texture = ExtResource("t_bush")
@@ -2512,7 +2512,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush38" type="Sprite2D" parent="Plants"]
+[node name="Bush38" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(904, 960)
 texture = ExtResource("t_bush")
@@ -2539,14 +2539,14 @@ texture = ExtResource("t_stone")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush39" type="Sprite2D" parent="Plants"]
+[node name="Bush39" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1277, 49)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush40" type="Sprite2D" parent="Plants"]
+[node name="Bush40" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1577, 20)
 texture = ExtResource("t_bush")
@@ -2560,7 +2560,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush41" type="Sprite2D" parent="Plants"]
+[node name="Bush41" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1740, 152)
 texture = ExtResource("t_bush")
@@ -2586,7 +2586,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush42" type="Sprite2D" parent="Plants"]
+[node name="Bush42" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(361, 899)
 texture = ExtResource("t_bush")
@@ -2642,7 +2642,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush43" type="Sprite2D" parent="Plants"]
+[node name="Bush43" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1322, 509)
 texture = ExtResource("t_bush")
@@ -2670,7 +2670,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush44" type="Sprite2D" parent="Plants"]
+[node name="Bush44" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(78, 940)
 texture = ExtResource("t_bush")
@@ -2738,7 +2738,7 @@ texture = ExtResource("t_stone_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush45" type="Sprite2D" parent="Plants"]
+[node name="Bush45" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(221, 1053)
 texture = ExtResource("t_bush")
@@ -2840,7 +2840,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush46" type="Sprite2D" parent="Plants"]
+[node name="Bush46" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(934, 1220)
 texture = ExtResource("t_bush")
@@ -2921,7 +2921,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush47" type="Sprite2D" parent="Plants"]
+[node name="Bush47" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(267, 829)
 texture = ExtResource("t_bush")
@@ -2947,7 +2947,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush48" type="Sprite2D" parent="Plants"]
+[node name="Bush48" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(74, 280)
 texture = ExtResource("t_bush")
@@ -3028,7 +3028,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush49" type="Sprite2D" parent="Plants"]
+[node name="Bush49" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1288, 796)
 texture = ExtResource("t_bush")
@@ -3041,7 +3041,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush50" type="Sprite2D" parent="Plants"]
+[node name="Bush50" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(651, 801)
 texture = ExtResource("t_bush")
@@ -3110,7 +3110,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush51" type="Sprite2D" parent="Plants"]
+[node name="Bush51" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(486, 903)
 texture = ExtResource("t_bush")
@@ -3259,7 +3259,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush52" type="Sprite2D" parent="Plants"]
+[node name="Bush52" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1604, 1093)
 texture = ExtResource("t_bush")
@@ -3318,7 +3318,7 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush53" type="Sprite2D" parent="Plants"]
+[node name="Bush53" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1475, 1208)
 texture = ExtResource("t_bush")
@@ -3353,7 +3353,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush54" type="Sprite2D" parent="Plants"]
+[node name="Bush54" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(192, 868)
 texture = ExtResource("t_bush")
@@ -3400,7 +3400,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush55" type="Sprite2D" parent="Plants"]
+[node name="Bush55" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(545, 586)
 texture = ExtResource("t_bush")
@@ -3597,14 +3597,14 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush56" type="Sprite2D" parent="Plants"]
+[node name="Bush56" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1054, 435)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush57" type="Sprite2D" parent="Plants"]
+[node name="Bush57" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(233, 77)
 texture = ExtResource("t_bush")
@@ -3660,7 +3660,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush58" type="Sprite2D" parent="Plants"]
+[node name="Bush58" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1526, 408)
 texture = ExtResource("t_bush")
@@ -3863,7 +3863,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush59" type="Sprite2D" parent="Plants"]
+[node name="Bush59" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(150, 514)
 texture = ExtResource("t_bush")
@@ -3902,7 +3902,7 @@ texture = ExtResource("t_stone")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush60" type="Sprite2D" parent="Plants"]
+[node name="Bush60" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1300, 763)
 texture = ExtResource("t_bush")
@@ -3942,7 +3942,7 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush61" type="Sprite2D" parent="Plants"]
+[node name="Bush61" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(538, 554)
 texture = ExtResource("t_bush")
@@ -4016,7 +4016,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush62" type="Sprite2D" parent="Plants"]
+[node name="Bush62" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1667, 393)
 texture = ExtResource("t_bush")
@@ -4036,7 +4036,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush63" type="Sprite2D" parent="Plants"]
+[node name="Bush63" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(396, 62)
 texture = ExtResource("t_bush")
@@ -4105,7 +4105,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush64" type="Sprite2D" parent="Plants"]
+[node name="Bush64" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(339, 428)
 texture = ExtResource("t_bush")
@@ -4125,7 +4125,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush65" type="Sprite2D" parent="Plants"]
+[node name="Bush65" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(945, 979)
 texture = ExtResource("t_bush")
@@ -4159,7 +4159,7 @@ texture = ExtResource("t_mushroom_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush66" type="Sprite2D" parent="Plants"]
+[node name="Bush66" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1438, 1135)
 texture = ExtResource("t_bush")
@@ -4228,7 +4228,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush67" type="Sprite2D" parent="Plants"]
+[node name="Bush67" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1817, 688)
 texture = ExtResource("t_bush")
@@ -4310,7 +4310,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush68" type="Sprite2D" parent="Plants"]
+[node name="Bush68" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1227, 588)
 texture = ExtResource("t_bush")
@@ -4331,7 +4331,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush69" type="Sprite2D" parent="Plants"]
+[node name="Bush69" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1508, 520)
 texture = ExtResource("t_bush")
@@ -4352,7 +4352,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush70" type="Sprite2D" parent="Plants"]
+[node name="Bush70" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(433, 56)
 texture = ExtResource("t_bush")
@@ -4399,7 +4399,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush71" type="Sprite2D" parent="Plants"]
+[node name="Bush71" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(221, 822)
 texture = ExtResource("t_bush")
@@ -4427,14 +4427,14 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush72" type="Sprite2D" parent="Plants"]
+[node name="Bush72" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(556, 471)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush73" type="Sprite2D" parent="Plants"]
+[node name="Bush73" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(639, 901)
 texture = ExtResource("t_bush")
@@ -4502,7 +4502,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush74" type="Sprite2D" parent="Plants"]
+[node name="Bush74" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(294, 794)
 texture = ExtResource("t_bush")
@@ -4516,7 +4516,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush75" type="Sprite2D" parent="Plants"]
+[node name="Bush75" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1170, 538)
 texture = ExtResource("t_bush")
@@ -4591,7 +4591,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush76" type="Sprite2D" parent="Plants"]
+[node name="Bush76" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(208, 723)
 texture = ExtResource("t_bush")
@@ -4619,14 +4619,14 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush77" type="Sprite2D" parent="Plants"]
+[node name="Bush77" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1793, 969)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush78" type="Sprite2D" parent="Plants"]
+[node name="Bush78" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(662, 845)
 texture = ExtResource("t_bush")
@@ -4660,7 +4660,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush79" type="Sprite2D" parent="Plants"]
+[node name="Bush79" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1460, 150)
 texture = ExtResource("t_bush")
@@ -4694,7 +4694,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush80" type="Sprite2D" parent="Plants"]
+[node name="Bush80" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(111, 239)
 texture = ExtResource("t_bush")
@@ -4714,7 +4714,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush81" type="Sprite2D" parent="Plants"]
+[node name="Bush81" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(421, 1026)
 texture = ExtResource("t_bush")
@@ -4735,7 +4735,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush82" type="Sprite2D" parent="Plants"]
+[node name="Bush82" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1520, 597)
 texture = ExtResource("t_bush")
@@ -4780,21 +4780,21 @@ texture = ExtResource("t_stone_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush83" type="Sprite2D" parent="Plants"]
+[node name="Bush83" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1643, 1197)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush84" type="Sprite2D" parent="Plants"]
+[node name="Bush84" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(466, 1252)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush85" type="Sprite2D" parent="Plants"]
+[node name="Bush85" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1532, 1160)
 texture = ExtResource("t_bush")
@@ -4822,7 +4822,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush86" type="Sprite2D" parent="Plants"]
+[node name="Bush86" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(294, 498)
 texture = ExtResource("t_bush")
@@ -4843,7 +4843,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush87" type="Sprite2D" parent="Plants"]
+[node name="Bush87" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1252, 1101)
 texture = ExtResource("t_bush")
@@ -4876,7 +4876,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush88" type="Sprite2D" parent="Plants"]
+[node name="Bush88" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(856, 1061)
 texture = ExtResource("t_bush")
@@ -4916,7 +4916,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush89" type="Sprite2D" parent="Plants"]
+[node name="Bush89" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1315, 393)
 texture = ExtResource("t_bush")
@@ -4929,7 +4929,7 @@ texture = ExtResource("t_stone")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush90" type="Sprite2D" parent="Plants"]
+[node name="Bush90" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(204, 108)
 texture = ExtResource("t_bush")
@@ -5044,7 +5044,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush91" type="Sprite2D" parent="Plants"]
+[node name="Bush91" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1623, 569)
 texture = ExtResource("t_bush")
@@ -5079,7 +5079,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush92" type="Sprite2D" parent="Plants"]
+[node name="Bush92" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(379, 979)
 texture = ExtResource("t_bush")
@@ -5093,14 +5093,14 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush93" type="Sprite2D" parent="Plants"]
+[node name="Bush93" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1363, 129)
 texture = ExtResource("t_bush")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush94" type="Sprite2D" parent="Plants"]
+[node name="Bush94" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1562, 747)
 texture = ExtResource("t_bush")
@@ -5148,7 +5148,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush95" type="Sprite2D" parent="Plants"]
+[node name="Bush95" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1488, 76)
 texture = ExtResource("t_bush")
@@ -5162,7 +5162,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush96" type="Sprite2D" parent="Plants"]
+[node name="Bush96" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(119, 705)
 texture = ExtResource("t_bush")
@@ -5190,7 +5190,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush97" type="Sprite2D" parent="Plants"]
+[node name="Bush97" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1622, 818)
 texture = ExtResource("t_bush")
@@ -5246,7 +5246,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush98" type="Sprite2D" parent="Plants"]
+[node name="Bush98" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1862, 800)
 texture = ExtResource("t_bush")
@@ -5333,7 +5333,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush99" type="Sprite2D" parent="Plants"]
+[node name="Bush99" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(314, 1242)
 texture = ExtResource("t_bush")
@@ -5360,7 +5360,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush100" type="Sprite2D" parent="Plants"]
+[node name="Bush100" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(588, 174)
 texture = ExtResource("t_bush")
@@ -5388,7 +5388,7 @@ texture = ExtResource("t_bush_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush101" type="Sprite2D" parent="Plants"]
+[node name="Bush101" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1268, 825)
 texture = ExtResource("t_bush")
@@ -5409,7 +5409,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush102" type="Sprite2D" parent="Plants"]
+[node name="Bush102" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1657, 968)
 texture = ExtResource("t_bush")
@@ -5496,7 +5496,7 @@ texture = ExtResource("t_grass_small")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush103" type="Sprite2D" parent="Plants"]
+[node name="Bush103" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1433, 820)
 texture = ExtResource("t_bush")
@@ -5531,7 +5531,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush104" type="Sprite2D" parent="Plants"]
+[node name="Bush104" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(95, 885)
 texture = ExtResource("t_bush")
@@ -5566,7 +5566,7 @@ texture = ExtResource("t_grass_large")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush105" type="Sprite2D" parent="Plants"]
+[node name="Bush105" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(1498, 346)
 texture = ExtResource("t_bush")
@@ -5696,7 +5696,7 @@ texture = ExtResource("t_mushroom")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="Bush106" type="Sprite2D" parent="Plants"]
+[node name="Bush106" type="Sprite2D" parent="Plants" groups=["difficult_terrain"]]
 material = ExtResource("6_sway")
 position = Vector2(625, 522)
 texture = ExtResource("t_bush")

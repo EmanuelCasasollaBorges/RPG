@@ -69,7 +69,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body_0"]
 size = Vector2(64, 14)
 
-[node name="Door" type="Node2D"]
+[node name="Door" type="Node2D" groups=["cover_total"]]
 script = ExtResource("1_look")
 reach = 26.0
 height = 64.0

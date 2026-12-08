@@ -22,7 +22,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="BookTable" type="Node2D"]
+[node name="BookTable" type="Node2D" groups=["cover_half"]]
 script = ExtResource("1_look")
 reach = 30.0
 height = 14.0

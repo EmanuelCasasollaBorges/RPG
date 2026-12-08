@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(150, 40)
 
-[node name="CaveMouth" type="Sprite2D"]
+[node name="CaveMouth" type="Sprite2D" groups=["cover_total"]]
 texture = ExtResource("1_art")
 centered = false
 offset = Vector2(-96, -104)

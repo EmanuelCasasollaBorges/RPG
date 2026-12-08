@@ -25,7 +25,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="body_0"]
 size = Vector2(18, 12)
 
-[node name="Book" type="Node2D"]
+[node name="Book" type="Node2D" groups=["cover_half"]]
 script = ExtResource("1_look")
 height = 31.0
 
