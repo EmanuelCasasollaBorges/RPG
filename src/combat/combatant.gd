@@ -1,0 +1,232 @@
+class_name Combatant
+extends RefCounted
+## Alguém em uma luta: um herói ou uma criatura, com o lugar, a vida e o que ainda pode fazer no turno.
+##
+## Só responde perguntas sobre si. Quem confere e executa os comandos é a `Battle`.
+
+enum Team { HEROES, ENEMIES }
+
+const NO_PLAYER := -1
+
+## Único na luta, como `hero_0` ou `wolf_2`.
+var id: String
+var name: String
+var team: Team
+## Vaga de quem o comanda, ou `NO_PLAYER`.
+var player := NO_PLAYER
+## Ficha de um herói, ou `null`.
+var sheet: CharacterSheet
+## Criatura do catálogo, ou `null`.
+var creature: Creature
+var vitality: Vitality
+## Grupo de inimigos a que pertence no encontro.
+var group := ""
+## Um dos comportamentos de `CreatureSchema`.
+var behavior := ""
+
+var cell := Vector2i.ZERO
+## Total da iniciativa.
+var initiative := 0
+
+var has_action := false
+var has_bonus_action := false
+var has_reaction := false
+## Ataques que restam da ação de atacar.
+var attacks_left := 0
+## Movimento gasto no turno, em pés.
+var movement_used := 0
+## Quantas vezes o deslocamento foi somado de novo.
+var dash_count := 0
+
+## Perde o primeiro turno.
+var is_surprised := false
+var is_dodging := false
+var is_disengaged := false
+## Os inimigos não sabem onde ele está.
+var is_hidden := false
+## Última casa em que os inimigos o viram.
+var last_seen := Vector2i.ZERO
+## Ataque preparado, à espera de um alvo, ou `null`.
+var readied: Strike
+## Saiu da luta por vontade própria.
+var has_left := false
+
+var conditions: Conditions:
+	get:
+		return vitality.conditions
+## Lado do espaço que ocupa, em casas.
+var size: int:
+	get:
+		return BodySize.get_cells(get_size_name())
+
+var _strikes: Array[Strike] = []
+
+
+static func from_hero(
+	slot: int, hero_sheet: CharacterSheet, hero_vitality: Vitality, strikes: Array[Strike]
+) -> Combatant:
+	var combatant := Combatant.new()
+	combatant.id = "hero_%d" % slot
+	combatant.name = hero_sheet.character_name
+	combatant.team = Team.HEROES
+	combatant.player = slot
+	combatant.sheet = hero_sheet
+	combatant.vitality = hero_vitality
+	combatant._strikes = strikes
+	return combatant
+
+
+## `number` distingue as criaturas iguais, a partir de 1. Com 0, o nome fica sem número.
+static func from_creature(
+	creature_id: String, number := 0, creature_behavior := ""
+) -> Combatant:
+	var combatant := Combatant.new()
+	var definition := CreatureCatalog.find(creature_id)
+	combatant.id = "%s_%d" % [creature_id, number]
+	combatant.name = definition.name if number == 0 else "%s %d" % [definition.name, number]
+	combatant.team = Team.ENEMIES
+	combatant.creature = definition
+	combatant.behavior = (
+		definition.behavior if creature_behavior.is_empty() else creature_behavior
+	)
+	combatant.vitality = Vitality.new(combatant.name, definition.hit_points)
+	combatant.vitality.dies_at_zero = true
+	combatant.vitality.defenses = definition.create_defenses()
+	combatant.conditions.immunities.assign(definition.condition_immunities)
+	for attack: Dictionary in definition.attacks:
+		combatant._strikes.append(Strike.from_creature(combatant.name, attack))
+	return combatant
+
+
+func is_hero() -> bool:
+	return team == Team.HEROES
+
+
+func is_against(other: Combatant) -> bool:
+	return team != other.team
+
+
+## Na arena e vivo, mesmo que caído.
+func is_present() -> bool:
+	return not has_left and not vitality.is_dead
+
+
+## Na arena e com pontos de vida.
+func is_standing() -> bool:
+	return is_present() and vitality.hit_points > 0
+
+
+## Capaz de agir e de reagir.
+func is_able() -> bool:
+	return is_present() and conditions.can_act()
+
+
+func can_react() -> bool:
+	return is_able() and has_reaction and not is_surprised
+
+
+func get_size_name() -> String:
+	return sheet.race.size if sheet != null else creature.size
+
+
+func get_armor_class() -> int:
+	return sheet.get_armor_class() if sheet != null else creature.armor_class
+
+
+## Deslocamento agora, em pés, já com as condições.
+func get_speed() -> int:
+	return conditions.get_speed(sheet.get_speed() if sheet != null else creature.speed)
+
+
+## Movimento que resta no turno, em pés.
+func get_movement_left() -> int:
+	return maxi(get_speed() * (1 + dash_count) - movement_used, 0)
+
+
+func get_attribute(attribute: String) -> int:
+	return sheet.get_attribute(attribute) if sheet != null else creature.get_attribute(attribute)
+
+
+func has_trait(trait_id: String) -> bool:
+	return creature != null and creature.has_trait(trait_id)
+
+
+func get_strikes() -> Array[Strike]:
+	return _strikes
+
+
+func find_strike(strike_id: String) -> Strike:
+	for strike in _strikes:
+		if strike.id == strike_id:
+			return strike
+	return null
+
+
+## Ataque de perto que usa para reagir, ou `null` se não tiver nenhum.
+func get_melee_strike() -> Strike:
+	for strike in _strikes:
+		if not strike.is_ranged:
+			return strike
+	return null
+
+
+## Ataques feitos com uma só ação.
+func get_attack_count() -> int:
+	return maxi(creature.multiattack.size(), 1) if creature != null else 1
+
+
+## Teste de resistência, já com as condições. Antes, veja se elas o fazem falhar sem rolar.
+func create_save(attribute: String, against := "") -> D20Test:
+	var test: D20Test
+	if sheet != null:
+		test = D20Test.for_save(sheet, attribute, against)
+	else:
+		test = D20Test.new(name, "Resistência de %s" % Attributes.NAMES[attribute])
+		test.add_modifier(Attributes.NAMES[attribute], creature.get_save_bonus(attribute))
+	conditions.affect_save(test, attribute)
+	if is_dodging and attribute == Attributes.DEXTERITY:
+		test.add_advantage("Esquiva")
+	return test
+
+
+func create_check(skill: String) -> D20Test:
+	var test: D20Test
+	if sheet != null:
+		test = D20Test.for_skill(sheet, skill)
+	else:
+		test = D20Test.new(name, Skills.NAMES[skill])
+		test.add_modifier(Skills.NAMES[skill], creature.get_skill_bonus(skill))
+	if skill == Skills.PERCEPTION and has_trait("keen_senses"):
+		test.add_advantage("Sentidos aguçados")
+	conditions.affect_check(test)
+	return test
+
+
+func create_initiative() -> D20Test:
+	var test: D20Test
+	if sheet != null:
+		test = Initiative.create_test(sheet)
+	else:
+		test = D20Test.new(name, "Iniciativa")
+		test.add_modifier(
+			Attributes.NAMES[Attributes.DEXTERITY], creature.get_modifier(Attributes.DEXTERITY)
+		)
+	conditions.affect_check(test)
+	return test
+
+
+func get_passive_perception() -> int:
+	return create_check(Skills.PERCEPTION).get_passive_score()
+
+
+## Devolve tudo o que se usa em um turno.
+func refresh_turn() -> void:
+	has_action = true
+	has_bonus_action = true
+	has_reaction = true
+	attacks_left = 0
+	movement_used = 0
+	dash_count = 0
+	is_dodging = false
+	is_disengaged = false
+	readied = null
