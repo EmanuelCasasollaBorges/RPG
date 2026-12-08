@@ -1,6 +1,6 @@
 # Créditos da arte
 
-As fontes têm as próprias licenças, em `fonts/`.
+As fontes têm as próprias licenças, em `fonts/`. Músicas e sons estão em [audio/CREDITS.md](audio/CREDITS.md).
 
 ## Tiny Swords (`world/`, `ui/` e `battle/`)
 
