@@ -7,9 +7,11 @@ extends Node
 ## por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
 
 var campaign: Campaign
-## Ficha de cada personagem do grupo, pela vaga.
+## Ficha de cada personagem do grupo, pela vaga. É a desta partida: a gravada não muda.
 var heroes: Dictionary[int, CharacterSheet] = {}
 var dice := DiceRoller.new()
+## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
+var difficulty := Difficulty.ADVENTURE
 
 ## Mapa em que o grupo está. Vazio antes da primeira chegada.
 var current_map := ""
@@ -28,10 +30,15 @@ var _objects := ObjectLog.new()
 ## Tudo o que o grupo já recebeu, à espera do inventário e dos níveis.
 var _rewards: Array[Dictionary] = []
 var _journal: Array[String] = []
-## Narrações já contadas, encontros já pedidos e regiões já alcançadas.
+## Narrações já contadas e regiões já alcançadas.
 var _told: Dictionary[String, bool] = {}
-var _encounters: Dictionary[String, bool] = {}
 var _regions: Dictionary[String, bool] = {}
+## Como acabou cada encontro que já aconteceu, entre os `CampaignSchema.ENCOUNTER_OUTCOMES`.
+var _encounters: Dictionary[String, String] = {}
+## Encontro pedido e ainda não resolvido, ou vazio. Só há um de cada vez.
+var _current_encounter := ""
+## Estado de cada personagem do grupo, criado quando alguém precisa dele.
+var _heroes: Dictionary[int, Hero] = {}
 var _checks := CheckLog.new(self)
 ## Testes pedidos que ainda não foram abertos.
 var _requested_checks: Dictionary[String, bool] = {}
@@ -42,6 +49,13 @@ var _session_request: Dictionary = {}
 
 func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
+
+
+## Estado do personagem da vaga nesta partida.
+func get_hero(player: int) -> Hero:
+	if not _heroes.has(player) or _heroes[player].sheet != heroes[player]:
+		_heroes[player] = Hero.new(heroes[player])
+	return _heroes[player]
 
 
 func has_flag(flag: String) -> bool:
@@ -147,6 +161,17 @@ func can_attempt(check_id: String, player := CheckSession.NOBODY) -> bool:
 	return not _checks.list_candidates(check_id, player).is_empty()
 
 
+## Verdadeiro se o encontro está assim. `state` é um dos `CampaignSchema.ENCOUNTER_STATES`.
+func is_encounter(encounter_id: String, state: String) -> bool:
+	var outcome: String = _encounters.get(encounter_id, "pending")
+	return outcome in ["won", "avoided"] if state == "over" else outcome == state
+
+
+## Encontro em andamento, ou vazio.
+func get_current_encounter() -> String:
+	return _current_encounter
+
+
 ## Retrato da partida, só com dados simples.
 func get_snapshot() -> Dictionary:
 	var quests := {}
@@ -176,10 +201,60 @@ func get_snapshot() -> Dictionary:
 		"checks": checks,
 		"regions": _regions.keys(),
 		"narrations": _told.keys(),
-		"encounters": _encounters.keys(),
+		"encounters": _encounters.duplicate(),
+		"difficulty": difficulty,
 		"rewards": get_rewards(),
 		"journal": get_journal(),
 	}
+
+
+## Tudo o que a partida já mudou, só com dados simples, para `restore` voltar a este momento.
+func save() -> Dictionary:
+	var saved_heroes := {}
+	for player in heroes:
+		saved_heroes[str(player)] = get_hero(player).to_dict()
+	return {
+		"campaign": campaign.id,
+		"map": current_map,
+		"mood": mood,
+		"difficulty": difficulty,
+		"flags": _flags.duplicate(),
+		"decisions": _decisions.duplicate(),
+		"quests": _quests.to_dict(),
+		"announced_quests": _announced_quests.duplicate(),
+		"objects": _objects.to_dict(),
+		"rewards": _rewards.duplicate(true),
+		"journal": _journal.duplicate(),
+		"told": _told.duplicate(),
+		"regions": _regions.duplicate(),
+		"encounters": _encounters.duplicate(),
+		"checks": _checks.to_dict(),
+		"heroes": saved_heroes,
+	}
+
+
+## Volta ao momento de um `save` da mesma partida. Quem mostra a história deve lê-la de novo.
+func restore(saved: Dictionary) -> void:
+	assert(saved.campaign == campaign.id, "O retrato é de outra campanha.")
+	current_map = saved.map
+	mood = saved.mood
+	difficulty = saved.difficulty
+	_flags.assign(saved.flags)
+	_decisions.assign(saved.decisions)
+	_quests.load_dict(saved.quests)
+	_announced_quests.assign(saved.announced_quests)
+	_objects.load_dict(saved.objects)
+	_rewards.assign(saved.rewards.duplicate(true))
+	_journal.assign(saved.journal)
+	_told.assign(saved.told)
+	_regions.assign(saved.regions)
+	_encounters.assign(saved.encounters)
+	_checks.load_dict(saved.checks)
+	for player: String in saved.heroes:
+		get_hero(int(player)).load_dict(saved.heroes[player])
+	_conversation_goals = []
+	_requested_checks.clear()
+	_current_encounter = ""
 
 
 ## Verdadeiro se todas as condições forem verdade. `sheet` é o personagem de quem age; sem
@@ -215,16 +290,34 @@ func tell(narration_id: String) -> bool:
 	return true
 
 
-## Pede um encontro, uma só vez. Retorna `false` se já foi pedido ou se ainda não é a hora.
+## Pede um encontro. Retorna `false` se ele já foi superado, se há outro em andamento ou se ainda não
+## é a hora. Quem fugiu pode reencontrá-lo.
 func request_encounter(encounter_id: String) -> bool:
 	var encounter: Dictionary = campaign.encounters[encounter_id]
-	if _encounters.has(encounter_id) or not is_met(encounter["if"]):
+	if is_encounter(encounter_id, "over") or not _current_encounter.is_empty():
 		return false
-	_encounters[encounter_id] = true
+	if encounter.map != current_map or not is_met(encounter["if"]):
+		return false
+	_current_encounter = encounter_id
 	GameEvents.publish(GameEvent.ENCOUNTER_REQUESTED, {
 		"encounter": encounter_id, "map": encounter.map, "spot": encounter.spot
 	})
 	return true
+
+
+## Encerra o encontro em andamento como `won` ou `fled` e aplica as consequências escritas na campanha.
+func close_encounter(outcome: String) -> void:
+	if not _current_encounter.is_empty():
+		var encounter: Dictionary = campaign.encounters[_current_encounter]
+		_current_encounter = ""
+		_resolve_encounter(
+			encounter, outcome, encounter.on_victory if outcome == "won" else encounter.on_retreat
+		)
+
+
+## Desiste do encontro em andamento sem resolvê-lo, como ao voltar para antes dele.
+func cancel_encounter() -> void:
+	_current_encounter = ""
 
 
 ## Pede um teste da campanha. `player` é a vaga de quem o provocou, e `object_id`, o objeto em jogo.
@@ -335,6 +428,8 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return get_object_state(condition.object) == condition["is"]
 	if condition.has("check"):
 		return get_check_state(condition.check) == condition["is"]
+	if condition.has("encounter"):
+		return is_encounter(condition.encounter, condition["is"])
 	if condition.has("passive"):
 		return _has_passive_score(condition.passive, condition.min, sheet)
 	if condition.has("any"):
@@ -401,6 +496,34 @@ func _apply_effect(effect: Dictionary) -> void:
 		GameEvents.publish(GameEvent.TRAVEL_REQUESTED, effect.travel)
 	elif effect.has("check"):
 		request_check(effect.check)
+	elif effect.has("start_encounter"):
+		request_encounter(effect.start_encounter)
+	elif effect.has("avoid_encounter"):
+		_avoid_encounter(campaign.encounters[effect.avoid_encounter])
+
+
+func _avoid_encounter(encounter: Dictionary) -> void:
+	if encounter.id != _current_encounter and not is_encounter(encounter.id, "over"):
+		_resolve_encounter(encounter, "avoided", encounter.on_avoid)
+
+
+## Superar um encontro sem lutar vale a mesma recompensa.
+func _resolve_encounter(encounter: Dictionary, outcome: String, effects: Array) -> void:
+	_encounters[encounter.id] = outcome
+	GameEvents.publish(GameEvent.ENCOUNTER_RESOLVED, {
+		"encounter": encounter.id, "outcome": outcome
+	})
+	if is_encounter(encounter.id, "over"):
+		_grant(encounter.id, _get_encounter_reward(encounter))
+	apply(effects)
+
+
+func _get_encounter_reward(encounter: Dictionary) -> Dictionary:
+	var reward := {"text": "", "gold": 0, "experience": 0, "items": []}
+	if encounter.reward != null:
+		reward.merge(encounter.reward, true)
+	reward.experience += EncounterPlan.get_experience(encounter, heroes.size(), difficulty)
+	return reward
 
 
 func _write_journal(text: String) -> void:

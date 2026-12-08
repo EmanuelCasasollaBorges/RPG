@@ -5,6 +5,6 @@
   "map": "forest",
   "spot": "crossroads",
   "when": {"event": "region_entered", "region": "camp"},
-  "enemies": [{"name": "Lobo", "count": 2}],
+  "enemies": [{"creature": "wolf", "count": [1, 2, 3, 4]}],
   "on_victory": [{"journal": "O grupo espantou os lobos da ponte."}]
 }

@@ -9,7 +9,7 @@ extends RefCounted
 ## Efeitos que o mestre pode pedir por conta própria, além dos escritos nas narrações.
 const ALLOWED_EFFECTS: Array[String] = [
 	"narrate", "journal", "set_flag", "clear_flag", "start_quest", "reveal_objective",
-	"set_object", "mood", "travel", "check",
+	"set_object", "mood", "travel", "check", "start_encounter",
 ]
 
 ## Definição da campanha, somente leitura.
@@ -45,8 +45,8 @@ func tell(narration_id: String) -> bool:
 	return campaign.narrations.has(narration_id) and _story.tell(narration_id)
 
 
-## Pede um encontro da campanha. Retorna `false` se ele não existir, já tiver sido pedido ou ainda
-## não for a hora.
+## Pede um encontro da campanha. Retorna `false` se ele não existir, já tiver sido superado ou ainda
+## não for a hora. Quem luta são os jogadores: o mestre não decide o resultado.
 func request_encounter(encounter_id: String) -> bool:
 	return campaign.encounters.has(encounter_id) and _story.request_encounter(encounter_id)
 
@@ -73,6 +73,9 @@ func act(effects: Array) -> Array[String]:
 		var check_id := _find_check_with(effect)
 		if not check_id.is_empty():
 			problems.append("mestre: isso depende do teste '%s'." % check_id)
+		var encounter_id := _find_encounter_with(effect)
+		if not encounter_id.is_empty():
+			problems.append("mestre: isso depende do encontro '%s'." % encounter_id)
 	if problems.is_empty():
 		_story.apply(ready_effects)
 	return problems
@@ -85,4 +88,13 @@ func _find_check_with(effect: Dictionary) -> String:
 		var check: Dictionary = campaign.checks[check_id]
 		if effect in check.on_success or effect in check.on_failure:
 			return check_id
+	return ""
+
+
+## Encontro que tem o efeito entre as consequências, ou vazio, pelo mesmo motivo.
+func _find_encounter_with(effect: Dictionary) -> String:
+	for encounter_id: String in campaign.encounters:
+		var encounter: Dictionary = campaign.encounters[encounter_id]
+		if effect in encounter.on_victory + encounter.on_retreat + encounter.on_avoid:
+			return encounter_id
 	return ""

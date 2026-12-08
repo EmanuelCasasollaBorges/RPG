@@ -10,6 +10,7 @@ var _version_pattern := RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+\\z")
 
 
 func read(value: Variant, type: Variant, path: String) -> Variant:
+	# Os tipos que não são só de campanhas, como números com limites, são os de todo leitor.
 	if type is not int:
 		return super(value, type, path)
 	match type:

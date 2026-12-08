@@ -6,9 +6,10 @@ extends RefCounted
 ## referência. Assim uma condição sobre algo que nunca acontece também é um problema.
 
 const _EFFECT_FIELDS: Array[String] = [
-	"effects", "effects_off", "on_complete", "on_fail", "on_victory", "on_success", "on_failure"
+	"effects", "effects_off", "on_complete", "on_fail", "on_success", "on_failure", "on_victory",
+	"on_retreat", "on_avoid",
 ]
-const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only"]
+const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only", "surprised_if"]
 ## Condições sobre a ficha de quem age.
 const _CHARACTER_CONDITIONS: Array[String] = ["race", "class", "attribute", "proficient"]
 const _REWARD_FIELDS: Array[String] = ["loot", "reward"]
@@ -33,6 +34,8 @@ var _items: Dictionary[String, bool] = {}
 var _acted_checks: Dictionary[String, bool] = {}
 ## Testes que algum efeito pede, em nome de ninguém.
 var _effect_checks: Dictionary[String, bool] = {}
+## Encontros que algum efeito começa ou evita.
+var _started_encounters: Dictionary[String, bool] = {}
 ## Caminhos dos nós de cada cenário já consultado.
 var _scene_nodes: Dictionary[String, Dictionary] = {}
 
@@ -55,8 +58,7 @@ func find_problems(definition: Dictionary) -> Array[String]:
 	for quest_id: String in definition.quests:
 		_check_quest(definition.quests[quest_id], "quests > %s" % quest_id)
 	for encounter_id: String in definition.encounters:
-		var encounter: Dictionary = definition.encounters[encounter_id]
-		_check_spot(encounter.map, encounter.spot, "encounters > %s" % encounter_id)
+		_check_encounter(definition.encounters[encounter_id], "encounters > %s" % encounter_id)
 	for narration_id: String in definition.narrations:
 		_check_narration(definition.narrations[narration_id], "narrations > %s" % narration_id)
 	for check_id: String in definition.checks:
@@ -115,6 +117,8 @@ func _collect_effect(effect: Dictionary) -> void:
 		_collect_items(effect.reward)
 	elif effect.has("check"):
 		_effect_checks[effect.check] = true
+	elif effect.has("start_encounter"):
+		_started_encounters[effect.start_encounter] = true
 
 
 func _collect_items(reward: Dictionary) -> void:
@@ -299,6 +303,8 @@ func _check_goal(goal: Dictionary, path: String) -> void:
 				_report(path, "nenhuma recompensa entrega o item '%s'" % target)
 		"decide":
 			_check_decision(target, path)
+		"overcome":
+			_check_reference("encounters", target, path)
 		"reach":
 			_check_region(target, path)
 		_:
@@ -390,6 +396,44 @@ func _check_check(check: Dictionary, path: String) -> void:
 		_report(path, "nada pede este teste")
 
 
+func _check_encounter(encounter: Dictionary, path: String) -> void:
+	_check_spot(encounter.map, encounter.spot, path)
+	if encounter.when.is_empty() and not _started_encounters.has(encounter.id):
+		_report(path, "nada começa este encontro; use 'when' ou o efeito 'start_encounter'")
+	if (encounter["if"] + encounter.surprised_if).any(_is_about_character):
+		_report(path, "as condições não podem citar um personagem: o grupo luta junto")
+	if encounter.ambush and encounter.visible:
+		_report(path, "uma emboscada precisa de 'visible': false")
+	var groups: Array[String] = []
+	for enemy: Dictionary in encounter.enemies:
+		groups.append(enemy.group)
+		if CreatureCatalog.find(enemy.creature) == null:
+			_report(path, "não existe a criatura '%s'" % enemy.creature)
+		if not enemy.spot.is_empty():
+			_check_spot(encounter.map, enemy.spot, path)
+	if encounter.goal != null and encounter.goal.has("defeat") and encounter.goal.defeat not in groups:
+		_report(path, "nenhum inimigo é do grupo '%s'" % encounter.goal.defeat)
+	for object: Dictionary in encounter.objects:
+		if not _check_object_exists(object.object, path):
+			continue
+		var entities: Array = _definition.maps.get(encounter.map, {}).get("entities", [])
+		if not entities.any(func(entity: Dictionary) -> bool: return entity.get("id") == object.object):
+			_report(path, "o objeto '%s' não está no mapa da luta" % object.object)
+	_check_enemy_count(encounter, path)
+
+
+## Em todo tamanho de grupo e dificuldade, alguém precisa estar lá desde o começo, sem passar do limite.
+func _check_enemy_count(encounter: Dictionary, path: String) -> void:
+	for difficulty in Difficulty.ALL:
+		for heroes in range(1, CampaignSchema.PARTY_SIZES + 1):
+			var enemies := EncounterPlan.list_enemies(encounter, heroes, difficulty)
+			var context := "com %d no grupo, em %s" % [heroes, Difficulty.NAMES[difficulty]]
+			if not enemies.any(func(enemy: Dictionary) -> bool: return enemy.round == 1):
+				_report(path, "ninguém para enfrentar %s" % context)
+			if enemies.size() > CampaignSchema.MAX_ENEMIES:
+				_report(path, "mais de %d inimigos %s" % [CampaignSchema.MAX_ENEMIES, context])
+
+
 ## Confere condições, efeitos e padrões de evento, onde quer que estejam.
 func _check_rules(value: Variant, path: String) -> void:
 	if value is Array:
@@ -434,6 +478,8 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 		_check_skill(condition.passive, path)
 	elif condition.has("check"):
 		_check_reference("checks", condition.check, path)
+	elif condition.has("encounter"):
+		_check_reference("encounters", condition.encounter, path)
 	elif condition.has("any"):
 		for inner: Dictionary in condition.any:
 			_check_condition(inner, path)
@@ -458,6 +504,10 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_place(effect.travel, path)
 	elif effect.has("check"):
 		_check_reference("checks", effect.check, path)
+	elif effect.has("start_encounter"):
+		_check_reference("encounters", effect.start_encounter, path)
+	elif effect.has("avoid_encounter"):
+		_check_reference("encounters", effect.avoid_encounter, path)
 
 
 func _check_pattern(pattern: Dictionary, path: String) -> void:
@@ -494,6 +544,11 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_reference("narrations", pattern.narration, path)
 			"check":
 				_check_reference("checks", pattern.check, path)
+			"encounter":
+				_check_reference("encounters", pattern.encounter, path)
+			"outcome":
+				if pattern.outcome not in CampaignSchema.ENCOUNTER_OUTCOMES:
+					_report(path, "'outcome' deve ser %s" % ", ".join(CampaignSchema.ENCOUNTER_OUTCOMES))
 			"mood":
 				if pattern.mood not in CampaignSchema.MOODS:
 					_report(path, "não existe o clima '%s'" % pattern.mood)

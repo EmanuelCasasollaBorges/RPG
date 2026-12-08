@@ -85,6 +85,9 @@ func _advance() -> void:
 	for check_id: String in _definition.checks:
 		if _can_happen(_definition.checks[check_id].when):
 			_attempt(check_id)
+	for encounter_id: String in _definition.encounters:
+		if _can_happen(_definition.encounters[encounter_id].when):
+			_fight(encounter_id)
 	for quest_id: String in _definition.quests:
 		if _facts.has("started/%s" % quest_id):
 			_advance_quest(_definition.quests[quest_id])
@@ -174,6 +177,25 @@ func _attempt(check_id: String) -> void:
 		_apply(check.on_success)
 
 
+## Uma derrota volta para antes da luta, então vencê-la é só questão de insistir.
+func _fight(encounter_id: String) -> void:
+	var encounter: Dictionary = _definition.encounters[encounter_id]
+	if not _can_meet(encounter["if"]) or not _facts.has("map/%s" % encounter.map):
+		return
+	_finish_encounter(encounter, "won", encounter.on_victory)
+	if encounter.retreat:
+		_add("encounter", "%s/fled" % encounter_id)
+		_apply(encounter.on_retreat)
+
+
+func _finish_encounter(encounter: Dictionary, outcome: String, effects: Array) -> void:
+	_add("encounter", "%s/%s" % [encounter.id, outcome])
+	_add("encounter", "%s/over" % encounter.id)
+	if encounter.reward != null:
+		_receive(encounter.reward)
+	_apply(effects)
+
+
 ## Com tentativas livres e uma dificuldade alcançável, é só questão de insistir.
 func _is_sure(check: Dictionary) -> bool:
 	return (
@@ -223,6 +245,8 @@ func _can_reach(goal: Dictionary) -> bool:
 			return _facts.has("item/%s" % target)
 		"decide":
 			return _facts.has("decision/%s" % target)
+		"overcome":
+			return _facts.has("encounter/%s/over" % target)
 	return _facts.has("used/%s" % target)
 
 
@@ -252,6 +276,11 @@ func _apply(effects: Array) -> void:
 			_add("map", effect.travel.map)
 		elif effect.has("check"):
 			_attempt(effect.check)
+		elif effect.has("start_encounter"):
+			_fight(effect.start_encounter)
+		elif effect.has("avoid_encounter"):
+			var encounter: Dictionary = _definition.encounters[effect.avoid_encounter]
+			_finish_encounter(encounter, "avoided", encounter.on_avoid)
 
 
 func _receive(reward: Dictionary) -> void:
@@ -298,6 +327,12 @@ func _can_happen(pattern: Dictionary) -> bool:
 			return not pattern.has("narration") or _facts.has("narration/%s" % pattern.narration)
 		GameEvent.CHECK_RESOLVED:
 			return not pattern.has("check") or _can_resolve(pattern)
+		GameEvent.ENCOUNTER_RESOLVED:
+			if not pattern.has("encounter"):
+				return true
+			if not pattern.has("outcome"):
+				return _has_met(pattern.encounter)
+			return _facts.has("encounter/%s/%s" % [pattern.encounter, pattern.outcome])
 	return true
 
 
@@ -307,6 +342,12 @@ func _can_resolve(pattern: Dictionary) -> bool:
 	if not pattern.has("passed"):
 		return has_passed or has_missed
 	return has_passed if pattern.passed else has_missed
+
+
+func _has_met(encounter_id: String) -> bool:
+	return CampaignSchema.ENCOUNTER_OUTCOMES.any(func(outcome: String) -> bool:
+		return _facts.has("encounter/%s/%s" % [encounter_id, outcome])
+	)
 
 
 func _can_meet(conditions: Array) -> bool:
@@ -338,6 +379,8 @@ func _can_be_true(condition: Dictionary) -> bool:
 			"failed":
 				return _facts.has("missed/%s" % condition.check)
 		return true
+	if condition.has("encounter") and condition["is"] != "pending":
+		return _facts.has("encounter/%s/%s" % [condition.encounter, condition["is"]])
 	if condition.has("any"):
 		return condition.any.any(_can_be_true)
 	if condition.has("not"):
@@ -359,6 +402,8 @@ func _can_be_false(condition: Dictionary) -> bool:
 		)
 	if condition.has("check") and condition["is"] == "untried":
 		return _can_resolve({"check": condition.check})
+	if condition.has("encounter") and condition["is"] == "pending":
+		return _has_met(condition.encounter)
 	if condition.has("any"):
 		return condition.any.all(_can_be_false)
 	if condition.has("not"):

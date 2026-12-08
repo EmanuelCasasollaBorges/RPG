@@ -22,6 +22,8 @@ static func is_reached(objective: Dictionary, story: Story) -> bool:
 			return story.has_received(target)
 		"decide":
 			return not story.get_decision(target).is_empty()
+		"overcome":
+			return story.is_encounter(target, "over")
 		"investigate", "open", "activate":
 			var object := story.campaign.find_object(target)
 			return story.get_object_state(target) == CampaignSchema.OBJECT_STATES[object.kind][1]

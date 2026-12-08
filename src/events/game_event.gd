@@ -30,6 +30,15 @@ const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
+const ENCOUNTER_RESOLVED := "encounter_resolved"
+const CHECKPOINT_RESTORED := "checkpoint_restored"
+const BATTLE_STARTED := "battle_started"
+const BATTLE_TURN_STARTED := "battle_turn_started"
+const BATTLE_ATTACKED := "battle_attacked"
+const BATTLE_DAMAGED := "battle_damaged"
+const BATTLE_HEALED := "battle_healed"
+const BATTLE_FALLEN := "battle_fallen"
+const BATTLE_ENDED := "battle_ended"
 
 # Pedidos. O nome sempre termina em `_requested`.
 const EXIT_REQUESTED := "exit_requested"
@@ -88,6 +97,23 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	CHECK_RESOLVED: {
 		"check": TYPE_STRING, "passed": TYPE_BOOL, "player": TYPE_INT, "results": TYPE_ARRAY
 	},
+	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
+	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
+	# A história voltou para antes de um encontro: o que se sabia dela precisa ser lido de novo.
+	CHECKPOINT_RESTORED: {"encounter": TYPE_STRING},
+	# Uma luta, no momento em que cada coisa aparece na tela, para quem for tocar sons ou narrar. Os
+	# participantes são chamados pelo nome, e `player` é -1 nos inimigos.
+	BATTLE_STARTED: {"encounter": TYPE_STRING, "enemies": TYPE_ARRAY},
+	BATTLE_TURN_STARTED: {"name": TYPE_STRING, "player": TYPE_INT, "round": TYPE_INT},
+	BATTLE_ATTACKED: {
+		"name": TYPE_STRING, "target": TYPE_STRING, "attack": TYPE_STRING, "is_ranged": TYPE_BOOL,
+		"hits": TYPE_BOOL, "is_critical": TYPE_BOOL,
+	},
+	BATTLE_DAMAGED: {"name": TYPE_STRING, "amount": TYPE_INT, "types": TYPE_ARRAY},
+	BATTLE_HEALED: {"name": TYPE_STRING, "amount": TYPE_INT},
+	BATTLE_FALLEN: {"name": TYPE_STRING, "player": TYPE_INT, "is_dead": TYPE_BOOL},
+	# `outcome` é um dos de `Battle`: `victory`, `defeat` ou `retreat`.
+	BATTLE_ENDED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING, "rounds": TYPE_INT},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},

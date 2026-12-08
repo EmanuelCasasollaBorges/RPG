@@ -247,6 +247,23 @@ func get_skills_problem() -> String:
 	return ""
 
 
+## Cópia independente: mudar uma não muda a outra.
+func create_copy() -> CharacterSheet:
+	var copy := CharacterSheet.new()
+	copy.id = id
+	copy.character_name = character_name
+	copy.race = race
+	copy.character_class = character_class
+	for option in CharacterAppearance.ALL:
+		copy.appearance.set_choice(option, appearance.get_choice(option))
+	copy.level = level
+	copy.experience = experience
+	copy._base_attributes = _base_attributes.duplicate()
+	copy._skills = _skills.duplicate()
+	copy._lost_hit_points = _lost_hit_points
+	return copy
+
+
 func to_dict() -> Dictionary:
 	var choices := {}
 	for option in CharacterAppearance.ALL:

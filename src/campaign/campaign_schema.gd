@@ -69,6 +69,14 @@ const CHECK_WHO: Array[String] = ["actor", "anyone", "group"]
 const CHECK_RETRIES: Array[String] = ["never", "each", "always"]
 const CHECK_STATES: Array[String] = ["untried", "passed", "failed"]
 
+## `over` reúne `won` e `avoided`: o caminho está livre. Quem fugiu ainda pode encontrá-los de novo.
+const ENCOUNTER_STATES: Array[String] = ["pending", "won", "avoided", "fled", "over"]
+const ENCOUNTER_OUTCOMES: Array[String] = ["won", "avoided", "fled"]
+## Tamanhos de grupo previstos em cada quantidade de inimigos, de 1 a 4 heróis.
+const PARTY_SIZES := 4
+## Inimigos ao mesmo tempo. Com este limite, a ordem dos turnos cabe na tela.
+const MAX_ENEMIES := 8
+
 const _IDS := {"list_of": Type.ID}
 const _TEXTS := {"list_of": Type.TEXT}
 const _CONDITIONS := {"list_of": Type.CONDITION}
@@ -196,7 +204,41 @@ const _QUEST := {
 	},
 }
 
-const _ENEMY := {"required": {"name": Type.NAME, "count": Type.COUNT}, "optional": {}}
+## Quantos inimigos há para 1, 2, 3 e 4 heróis.
+const _AMOUNTS := {
+	"list_of": {"int": [0, MAX_ENEMIES]}, "min": PARTY_SIZES, "max": PARTY_SIZES
+}
+
+## Inimigos de uma espécie. `story` e `challenge` trocam as quantidades nessas dificuldades.
+const _ENEMY := {
+	"required": {"creature": Type.ID, "count": _AMOUNTS},
+	"optional": {
+		"name": [Type.NAME, ""],
+		"spot": [Type.ID, ""],
+		"story": [_AMOUNTS, null],
+		"challenge": [_AMOUNTS, null],
+		"behavior": [{"choice": CreatureSchema.BEHAVIORS}, ""],
+		"group": [Type.ID, ""],
+		"round": [{"int": [1, 20]}, 1],
+	},
+}
+
+## Objeto do mapa que serve de arma na luta: fere quem estiver perto e não resistir.
+const _BATTLE_OBJECT := {
+	"required": {
+		"object": Type.ID,
+		"action": Type.NAME,
+		"damage": SchemaReader.DICE,
+		"type": {"choice": Damage.ALL},
+		"save": {"choice": Attributes.ALL},
+		"difficulty": Type.DIFFICULTY,
+	},
+	"optional": {
+		"radius": [{"int": [5, 30]}, 5],
+		"uses": [{"int": [1, 9]}, 1],
+		"condition": [{"choice": Conditions.ALL}, ""],
+	},
+}
 
 const _ENCOUNTER := {
 	"required": {
@@ -205,10 +247,36 @@ const _ENCOUNTER := {
 		"description": Type.TEXT,
 		"map": Type.ID,
 		"spot": Type.ID,
-		"when": Type.EVENT_PATTERN,
-		"enemies": {"list_of": _ENEMY},
+		"enemies": {"list_of": _ENEMY, "max": MAX_ENEMIES},
 	},
-	"optional": {"if": [_CONDITIONS, []], "on_victory": [_EFFECTS, []]},
+	"optional": {
+		"when": [Type.EVENT_PATTERN, {}],
+		"if": [_CONDITIONS, []],
+		# Os inimigos já aparecem no mapa antes da luta.
+		"visible": [Type.BOOL, true],
+		# Os inimigos estão escondidos e podem pegar o grupo de surpresa.
+		"ambush": [Type.BOOL, false],
+		# O grupo é que pega os inimigos de surpresa.
+		"surprised_if": [_CONDITIONS, []],
+		"goal": [{"variant": BATTLE_GOALS, "what": "um objetivo de luta"}, null],
+		"retreat": [Type.BOOL, true],
+		# Porcentagem de inimigos que, ao restar, foge.
+		"flee_at": [{"int": [0, 99]}, 0],
+		"objects": [{"list_of": _BATTLE_OBJECT, "max": 4}, []],
+		"reward": [_REWARD, null],
+		"victory_text": [Type.TEXT, ""],
+		"retreat_text": [Type.TEXT, ""],
+		"defeat_text": [Type.TEXT, ""],
+		"on_victory": [_EFFECTS, []],
+		"on_retreat": [_EFFECTS, []],
+		"on_avoid": [_EFFECTS, []],
+	},
+}
+
+## Objetivos de uma luta que não precisam de vencer todos.
+const BATTLE_GOALS: Dictionary[String, Dictionary] = {
+	"defeat": {"required": {"defeat": Type.ID}, "optional": {}},
+	"survive": {"required": {"survive": {"int": [1, 20]}}, "optional": {}},
 }
 
 const _REASON := {"required": {"text": Type.REASON_TEXT}, "optional": {"if": [_CONDITIONS, []]}}
@@ -323,6 +391,9 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	"proficient": {"required": {"proficient": Type.ID}, "optional": {}},
 	"passive": {"required": {"passive": Type.ID, "min": Type.COUNT}, "optional": {}},
 	"check": {"required": {"check": Type.ID, "is": Type.CHECK_STATE}, "optional": {}},
+	"encounter": {
+		"required": {"encounter": Type.ID, "is": {"choice": ENCOUNTER_STATES}}, "optional": {}
+	},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
 	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
 }
@@ -350,6 +421,8 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"mood": {"required": {"mood": Type.MOOD}, "optional": {}},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
 	"check": {"required": {"check": Type.ID}, "optional": {}},
+	"start_encounter": {"required": {"start_encounter": Type.ID}, "optional": {}},
+	"avoid_encounter": {"required": {"avoid_encounter": Type.ID}, "optional": {}},
 }
 
 ## Metas dos objetivos, pelo campo que identifica cada uma.
@@ -363,6 +436,7 @@ const GOALS: Dictionary[String, Dictionary] = {
 	"visit": {"required": {"visit": Type.ID}, "optional": {}},
 	"reach": {"required": {"reach": Type.ID}, "optional": {}},
 	"decide": {"required": {"decide": Type.ID}, "optional": {}},
+	"overcome": {"required": {"overcome": Type.ID}, "optional": {}},
 }
 
 ## Tipos de objeto que servem a cada meta sobre objetos.

@@ -97,5 +97,19 @@ func complete_objective(quest: Quest, objective_id: String) -> bool:
 	return is_open
 
 
+func to_dict() -> Dictionary:
+	return {
+		"states": _states.duplicate(),
+		"done": _done_objectives.duplicate(),
+		"revealed": _revealed_objectives.duplicate(),
+	}
+
+
+func load_dict(data: Dictionary) -> void:
+	_states.assign(data.states)
+	_done_objectives.assign(data.done)
+	_revealed_objectives.assign(data.revealed)
+
+
 func _get_key(quest_id: String, objective_id: String) -> String:
 	return "%s/%s" % [quest_id, objective_id]

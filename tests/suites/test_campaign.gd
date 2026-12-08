@@ -24,7 +24,7 @@ func test_demo_campaign_loads() -> void:
 	check(campaign.npcs.ivo.name == "Guarda Ivo", "NPC")
 	check(campaign.find_dialogue("helena").find_node("waiting").options.size() == 3, "diálogo")
 	check(campaign.find_quest("missing_teo").find_objective("read_notice").optional, "missão")
-	check(campaign.encounters.bridge_wolves.enemies == [{"name": "Lobo", "count": 2}], "encontro")
+	check(campaign.encounters.bridge_wolves.enemies[0].creature == "wolf", "encontro")
 	check(campaign.narrations.opening.wait, "narração")
 
 
@@ -140,9 +140,9 @@ func test_malformed_content_is_reported() -> void:
 		],
 		["quests/rescue.json", ["objectives", 0, "done_when", "npc"], "ana", "não tem o dado 'npc'"],
 		["quests/rescue.json", ["objectives", 0, "done_when", "map"], 3, "deveria ser String"],
-		["encounters/wolves.json", ["enemies", 0, "count"], 0, "count: deve ser um número"],
-		["encounters/wolves.json", ["enemies", 0, "count"], 1.5, "count: deve ser um número"],
-		["encounters/wolves.json", ["enemies", 0, "count"], 1e300, "count: deve ser um número"],
+		["encounters/wolves.json", ["enemies", 0, "count", 0], -1, "count[0]: deve ser um número"],
+		["encounters/wolves.json", ["enemies", 0, "count", 0], 1.5, "count[0]: deve ser um número"],
+		["encounters/wolves.json", ["enemies", 0, "count", 0], 1e300, "count[0]: deve ser um número"],
 	]
 	_check_changes(cases)
 

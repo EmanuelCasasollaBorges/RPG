@@ -2,7 +2,7 @@ class_name Vitality
 extends RefCounted
 ## Vida de uma criatura: pontos, dano, cura, condições e a luta contra a morte.
 ##
-## Existe enquanto durar o combate. Quem a criou decide quando levar os pontos de volta à ficha.
+## A dos heróis dura a partida inteira. A ficha gravada não muda.
 
 const DEATH_DIFFICULTY := 10
 const DEATH_LIMIT := 3
@@ -116,6 +116,24 @@ func gain_temporary(amount: int) -> void:
 		_temporary_hit_points = maxi(_temporary_hit_points, amount)
 
 
+## Fim do perigo: as condições passageiras acabam, e quem está vivo a 0 acorda com 1 ponto.
+func settle() -> void:
+	if is_dead:
+		return
+	_reset_death_saves()
+	_is_stable = false
+	_temporary_hit_points = 0
+	conditions.clear()
+	_hit_points = maxi(_hit_points, 1)
+
+
+## Traz de volta quem morreu, com 1 ponto.
+func revive() -> void:
+	_is_dead = false
+	_hit_points = 0
+	settle()
+
+
 ## Deixa de correr risco, ainda inconsciente. Retorna `false` se não estava morrendo.
 func stabilize() -> bool:
 	if not is_dying:
@@ -149,6 +167,26 @@ func roll_death_save(
 	else:
 		_fail_death_saves(2 if result.natural == 1 else 1)
 	return result
+
+
+## O que continua valendo fora do perigo, só com dados simples.
+func to_dict() -> Dictionary:
+	return {
+		"hit_points": hit_points,
+		"temporary": _temporary_hit_points,
+		"exhaustion": conditions.exhaustion,
+		"is_dead": is_dead,
+	}
+
+
+func load_dict(data: Dictionary) -> void:
+	conditions.clear()
+	conditions.exhaustion = data.exhaustion
+	_reset_death_saves()
+	_is_stable = false
+	_is_dead = data.is_dead
+	_hit_points = data.hit_points
+	_temporary_hit_points = data.temporary
 
 
 func _get_final(damage: Damage) -> int:

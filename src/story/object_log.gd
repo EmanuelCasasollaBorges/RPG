@@ -43,6 +43,15 @@ func get_next_state(object: Dictionary) -> String:
 	return states[1]
 
 
+func to_dict() -> Dictionary:
+	return {"states": _states.duplicate(), "used": _used.duplicate()}
+
+
+func load_dict(data: Dictionary) -> void:
+	_states.assign(data.states)
+	_used.assign(data.used)
+
+
 func _get_first_state(object: Dictionary) -> String:
 	if object.state.is_empty():
 		return CampaignSchema.OBJECT_STATES[object.kind][0]

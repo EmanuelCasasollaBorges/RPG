@@ -54,6 +54,11 @@ func create_session(check_id: String, player: int) -> CheckSession:
 	var tests: Dictionary[int, D20Test] = {}
 	for hero in _list_able(check):
 		tests[hero] = _create_test(check, _story.heroes[hero])
+		var conditions := _story.get_hero(hero).vitality.conditions
+		if check.kind == "save":
+			conditions.affect_save(tests[hero], check.attribute)
+		else:
+			conditions.affect_check(tests[hero])
 	var number := _history.size() + 1
 	var session := CheckSession.new(
 		"%s/%d" % [check_id, number], _story.dice, tests, candidates, check.difficulty
@@ -80,6 +85,20 @@ func record(check_id: String, session: CheckSession) -> Dictionary:
 	})
 	_history.append(entry)
 	return entry
+
+
+func to_dict() -> Dictionary:
+	return {
+		"states": _states.duplicate(),
+		"attempts": _attempts.duplicate(true),
+		"history": _history.duplicate(true),
+	}
+
+
+func load_dict(data: Dictionary) -> void:
+	_states.assign(data.states)
+	_attempts.assign(data.attempts.duplicate(true))
+	_history.assign(data.history)
 
 
 ## Vagas de quem conseguiria tentar, mesmo que já tenha gastado a chance.

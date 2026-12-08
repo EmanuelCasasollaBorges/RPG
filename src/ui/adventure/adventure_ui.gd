@@ -163,7 +163,8 @@ func _open_dialogue(request: Dictionary) -> void:
 	var campaign := _story.campaign
 	var slot := _get_slot(request.player)
 	var runner := DialogueRunner.new(
-		_story, campaign.find_dialogue(request.dialogue), request.npc, slot.index, slot.sheet
+		_story, campaign.find_dialogue(request.dialogue), request.npc, slot.index,
+		_story.heroes[slot.index]
 	)
 	runner.start()
 	_dialogue_box.open(runner, campaign.create_npc_sheet(request.npc), slot)

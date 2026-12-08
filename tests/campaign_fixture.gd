@@ -76,7 +76,7 @@ static func create_files() -> Dictionary:
 			"map": "village",
 			"spot": "forest_gate",
 			"when": {"event": "object_used", "object": "gate"},
-			"enemies": [{"name": "Lobo", "count": 2}],
+			"enemies": [{"creature": "wolf", "count": [1, 2, 2, 3]}],
 		},
 		"narrations/all.json": [
 			{

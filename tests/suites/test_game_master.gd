@@ -84,6 +84,7 @@ func test_encounter_is_requested_once() -> void:
 	_begin([], func(files: Dictionary) -> void:
 		files["encounters/wolves.json"].merge({"when": when, "if": [{"flag": "b"}]}, true)
 	)
+	GameEvents.publish(GameEvent.MAP_ENTERED, {"map": "village", "entry": "start"})
 	_story.apply([{"set_flag": "a"}])
 	check(_count(GameEvent.ENCOUNTER_REQUESTED) == 0, "condição falsa")
 	_story.apply([{"set_flag": "b"}])

@@ -96,6 +96,7 @@ func test_goals() -> void:
 		"visit:woods": _enter.bind("woods"),
 		"reach:glade": _reach.bind("glade"),
 		"decide:fate": func() -> void: _story.apply([{"decide": "fate", "as": "mercy"}]),
+		"overcome:wolves": func() -> void: _story.apply([{"avoid_encounter": "wolves"}]),
 	}
 	check(cases.size() == CampaignSchema.GOALS.size(), "todas as metas")
 	for case in cases:
@@ -363,7 +364,7 @@ func _check_fits(window: Control, page: String) -> void:
 ## para a campanha ser aceita.
 func _create_files(quests: Dictionary, extra: Array) -> Dictionary:
 	var files := CampaignFixture.create_files()
-	files["encounters/wolves.json"] = null
+	files["encounters/wolves.json"].when = {"event": "region_entered", "region": "glade"}
 	files["narrations/all.json"] = null
 	files["quests/rescue.json"] = null
 	files["campaign.json"].chapters[0].quests = quests.keys()

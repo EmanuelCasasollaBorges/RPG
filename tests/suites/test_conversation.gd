@@ -349,10 +349,9 @@ func test_pages_end_with_a_sentence() -> void:
 func test_demo_conversations_follow_the_story() -> void:
 	World.campaign_directory = _DEMO_DIRECTORY
 	var world := await open_adventure([InputDevice.KEYBOARD, 1])
-	var mage := PlayerRoster.get_slots()[1].sheet
-	mage.character_class = CharacterCatalog.find_class("mage")
 	var box := _get_box(world)
 	var story: Story = world.get_node("Story")
+	story.heroes[1].character_class = CharacterCatalog.find_class("mage")
 	check(_get_npcs(world).size() == 2, "Helena e Ivo")
 
 	# Antes da missão, Ivo não ajuda.

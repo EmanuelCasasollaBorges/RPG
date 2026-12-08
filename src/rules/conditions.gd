@@ -99,6 +99,11 @@ func remove(condition: String, source := "") -> bool:
 	return true
 
 
+## Encerra todas as condições, menos a exaustão, que só o descanso cura.
+func clear() -> void:
+	_sources.clear()
+
+
 ## Verdadeiro se a condição está valendo, mesmo que venha junto com outra. Na pedra, o veneno fica
 ## suspenso.
 func has(condition: String) -> bool:
