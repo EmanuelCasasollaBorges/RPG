@@ -97,11 +97,13 @@ menos 1 ponto.
 Sem armadura, 10 + Destreza. A armadura leve soma toda a Destreza; a média, até +2; a pesada, nada, nem
 quando ela é negativa. O escudo soma 2 (p. 62 a 64).
 
-Como ainda não há inventário, cada classe usa sempre o equipamento inicial do SRD que combina com o desenho
-dela: cota de malha e escudo para o guerreiro, brunea e escudo para o clérigo, couro para o ladino e
-nenhuma armadura para o mago. Disso vêm duas consequências da tabela de armaduras: o guerreiro e o clérigo
-têm desvantagem em Furtividade, e o guerreiro com Força abaixo de 13 perde 3 m de deslocamento, se não for
-anão.
+Cada classe começa com o equipamento inicial do SRD que combina com o desenho dela: cota de malha e escudo
+para o guerreiro, brunea e escudo para o clérigo, couro para o ladino e nenhuma armadura para o mago. Disso
+vêm duas consequências da tabela de armaduras: o guerreiro e o clérigo começam com desvantagem em
+Furtividade, e o guerreiro com Força abaixo de 13 perde 3 m de deslocamento, se não for anão.
+
+Quem veste uma armadura ou um escudo que não domina tem desvantagem em testes, resistências e ataques de
+Força e Destreza (p. 62). O resto está em [INVENTORY_DESIGN.md](INVENTORY_DESIGN.md).
 
 ## Perícias
 

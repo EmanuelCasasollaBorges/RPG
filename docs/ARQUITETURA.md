@@ -96,7 +96,21 @@ O projeto está em [COMBAT_DESIGN.md](COMBAT_DESIGN.md), e o registro, em
 | Dificuldade | `rules/difficulty`, `settings` |
 | Créditos e licenças | `ui/credits`, `data/credits.json` |
 
-Fora do escopo atual: inventário, compra e venda, escolha entre campanhas, mestre por
+### Sprint 06: inventário, equipamento e comércio
+
+O projeto está em [INVENTORY_DESIGN.md](INVENTORY_DESIGN.md), e o registro, em
+[SPRINT_06_PROGRESS.md](SPRINT_06_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Catálogo, mochila e equipamento | `items`, `data/items` |
+| Trocas, uso e divisão do que se acha | `heroes` (`PartyGoods`) |
+| Compra e venda | `story` (`Market`) |
+| Armas, frascos e poções na luta | `combat` (`Arsenal`, `BattleItems`) |
+| Mochila, loja e tesouro | `ui/inventory` |
+| Itens, lojas e preços de cada história | `campaign` (formato) |
+
+Fora do escopo atual: escolha entre campanhas, mestre por
 inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
 e rede.
 
@@ -124,12 +138,12 @@ assets/               Origem e licenças em CREDITS.md
   characters/         Camadas dos personagens e paleta
   creatures/          Criaturas
   fonts/              Fontes livres (licença OFL)
-  icons/              Ícones das ações
+  icons/              Ícones das ações e dos itens
   placeholder/        Imagens provisórias
   ui/                 Molduras, fitas e fundo dos menus
   world/              Terreno, construções, plantas e animais
 campaigns/            Campanhas: só dados, sem código (ver CAMPANHAS.md)
-data/                 Catálogos do jogo em JSON: criaturas e créditos
+data/                 Catálogos do jogo em JSON: criaturas, itens e créditos
 demos/                Demonstrações visuais, que o jogo não usa (ver ART_DIRECTION.md)
 docs/                 Documentação
 src/
@@ -141,6 +155,7 @@ src/
   character_sheet/    Ficha: raças, classes, atributos, perícias, aparência e gravação
   rules/              Testes, ataques, dano e condições
   data/               Leitura e conferência de JSON, para campanhas e catálogos
+  items/              Catálogo de itens, mochila, equipamento, moedas e estoque
   creatures/          Catálogo e desenho das criaturas
   heroes/             O que muda em um herói durante a partida
   combat/             Motor das lutas, sem tela
@@ -275,6 +290,14 @@ if result.is_success:
   padrão. Campanhas e catálogos usam o mesmo leitor.
 - **Não faz:** saber o que os dados significam.
 
+### `items`: catálogo e recipientes
+
+`Item`, `ItemCatalog`, `ItemSchema`, `Inventory`, `Equipment`, `Purse` e `ShopStock`
+
+- **Faz:** lê `data/items` e os itens da campanha aberta. Guarda pilhas, lugares do corpo, moedas e
+  estoques, sem deixar nenhum ficar negativo.
+- **Não faz:** saber de quem é a mochila, o que um efeito causa ou quanto uma loja cobra.
+
 ### `creatures`: catálogo de criaturas
 
 `Creature`, `CreatureCatalog`, `CreatureSchema` e `CreatureVisual`
@@ -285,16 +308,18 @@ if result.is_success:
 
 ### `heroes`: o herói durante a partida
 
-`Hero`
+`Hero` e `PartyGoods`
 
-- **Faz:** guarda o que a aventura muda em um personagem: vida, condições e dados de vida gastos. Aplica os
-  descansos. Trabalha com uma cópia da ficha.
-- **Não faz:** gravar no arquivo do personagem.
+- **`Hero` faz:** guarda o que a aventura muda em um personagem: vida, condições, dados de vida gastos,
+  mochila e equipamento. Aplica os descansos. Trabalha com uma cópia da ficha.
+- **`PartyGoods` faz:** toda operação com itens fora da luta: receber, dar, usar, equipar, dividir e jogar
+  fora. Confere antes e muda tudo de uma vez.
+- **Não fazem:** gravar no arquivo do personagem.
 
 ### `combat`: motor das lutas
 
 `Battle`, `Combatant`, `Strike`, `BattleGrid`, `BattleMoves`, `BattleAttacks`, `BattleActions`,
-`BattleEffects` e `BattleBrain`
+`BattleEffects`, `Arsenal`, `BattleItems` e `BattleBrain`
 
 - **Faz:** conduz turnos e reações, confere e resolve cada comando e emite o que aconteceu em dados simples.
   `BattleBrain` escolhe os comandos dos inimigos, pela mesma porta dos jogadores.
@@ -393,7 +418,7 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
 ### `story`: estado da aventura
 
-`Story` (nó), `QuestLog`, `QuestGoal`, `ObjectLog` e `CheckLog`
+`Story` (nó), `QuestLog`, `QuestGoal`, `ObjectLog`, `CheckLog` e `Market`
 
 - **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), decisões, missões, objetos usados,
   recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
@@ -403,6 +428,7 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
   publicar nada.
 - **`CheckLog` faz:** diz quem pode tentar cada teste, monta as `CheckSession` com as fichas e as regras da
   campanha e guarda os resultados.
+- **`Market` faz:** calcula preços, compra, vende e repõe o estoque das lojas.
 - **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
 - **Não fazem:** desenhar ou ler a campanha do disco.
 
@@ -515,6 +541,7 @@ Story ─ encounter_started ─▶ EncounterKeeper ─▶ BattleStage ◀─ fat
 | `character_creation` | Criação e seleção de personagens |
 | `pause_menu` | Pausa durante a aventura |
 | `credits` | Atribuição das regras, autores e licenças |
+| `inventory` | Mochila, loja e divisão do tesouro |
 | `battle` | Ordem, comandos, prévias, rolagens, registro e resumo de uma luta |
 | `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
 | `dice` | Dados animados |
@@ -590,22 +617,26 @@ world ───────────▶ todos
 ui ──────────────▶ todos, menos world e game_master
 game_master ─────▶ story, campaign
 dialogue ────────▶ story, campaign
-story ───────────▶ campaign, rules, dice, character_sheet, heroes
-campaign ────────▶ rules, character_sheet, data, creatures, heroes
-combat ──────────▶ rules, dice, creatures, character_sheet
-heroes ──────────▶ rules, dice, character_sheet
+story ───────────▶ campaign, rules, dice, character_sheet, heroes, items
+campaign ────────▶ rules, character_sheet, data, creatures, heroes, items
+combat ──────────▶ rules, dice, creatures, character_sheet, items
+heroes ──────────▶ rules, dice, character_sheet, items
 creatures ───────▶ data, rules, characters
 settings ────────▶ rules
 data ────────────▶ dice
-rules ───────────▶ dice, character_sheet
+rules ───────────▶ dice, character_sheet, items
+character_sheet ─▶ items
+items ───────────▶ data
 party ───────────▶ characters, players
 characters ──────▶ interaction, players, character_sheet
 interaction ─────▶ players
 players ─────────▶ input, character_sheet
-events, core, input, character_sheet, dice ▶ (nenhum módulo)
+events, core, input, dice ▶ (nenhum módulo)
 ```
 
 - Dependências seguem apenas o sentido das setas. Todos podem usar `events`.
+- `items` usa de `rules` e `character_sheet` só listas constantes: tipos de dano, condições, atributos e
+  classes.
 - `campaign` não usa o código de `world`, mas consulta as cenas de `world/maps` para saber
   se as entradas e os pontos citados existem.
 - Quem está embaixo avisa quem está em cima por **sinais** ou **eventos**, nunca por
@@ -762,10 +793,9 @@ a estrutura atual não precise ser refeita.
 
 | Futuro | Encaixe |
 | --- | --- |
-| Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
 | Acampamento | `Hero` já aplica os descansos curto e longo. Falta decidir onde, quando e a que custo o grupo acampa |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
-| Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
+| Salvar a aventura | `Story.save()` já reúne tudo em dados simples, inclusive mochilas e lojas; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
 | Subir de nível | Tela que aplica a tabela de `Progression` à `CharacterSheet`, com as habilidades de cada classe |
 | Magias | Catálogo em `data/spells` e comandos no motor de combate, com `Attack`, `D20Test` e `BattleEffects` |

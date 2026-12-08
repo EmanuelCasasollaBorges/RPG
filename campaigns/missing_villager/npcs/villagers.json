@@ -56,7 +56,7 @@
     "name": "Quitéria dos Frascos",
     "race": "elf",
     "class": "mage",
-    "appearance": {"skin": 4, "hair_style": 2, "hair_color": 5, "outfit_color": 3},
+    "appearance": {"skin": 4, "hair_style": 1, "hair_color": 5, "outfit_color": 4},
     "dialogue": "quiteria"
   },
   {

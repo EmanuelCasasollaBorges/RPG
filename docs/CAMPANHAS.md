@@ -4,8 +4,8 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** tudo o que está abaixo funciona, menos duas coisas, que só ficam registradas: ouro,
-experiência e itens esperam o inventário e os níveis; e o clima das cenas espera a trilha sonora.
+**Situação atual:** tudo o que está abaixo funciona, menos duas coisas, que só ficam registradas: a
+experiência espera os níveis, e o clima das cenas espera a trilha sonora.
 
 ## Pasta
 
@@ -19,6 +19,8 @@ minha_campanha/
   encounters/       Encontros com inimigos
   narrations/       Eventos narrativos
   checks/           Testes resolvidos nos dados
+  items/            Itens que só existem nesta história
+  shops/            Lojas
 ```
 
 Cada arquivo das subpastas traz um elemento `{ }` ou uma lista deles `[ ]`. O nome do
@@ -112,6 +114,10 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Encontro com uma saída sem luta | `basket_rats`, em `encounters/story.json`, e `distract_rats`, em `checks/story.json` |
 | Inimigos que mudam com o tamanho do grupo e a dificuldade, NPC que luta, reforços e objeto usado como arma | `toll_gang`, em `encounters/story.json`, e `dialogues/vado.json` |
 | Descanso em uma fogueira e em uma conversa | `camp_fire`, em `maps/forest.json`, e `dialogues/rosa.json` |
+| Chave e itens da história | `items/story.json` |
+| Lojas, com um item que só aparece depois, descontos e reposição | `shops/village.json`, e `village_return`, em `narrations/story.json` |
+| Pagar para evitar uma luta | A resposta `"Trinta moedas"`, em `dialogues/vado.json` |
+| Ferramenta que ajuda em um teste | O pé de cabra, em `force_alcove`, em `checks/story.json` |
 | Missão cumprida antes de ser pedida | `toll_news`, em `dialogues/ivo.json` |
 | Enigma de alavancas | `maps/cave.json`, com as regras `grate_opens` e `grate_stuck`, em `narrations/story.json` |
 | NPC que muda de lugar | Téo, em `maps/cave.json`, `maps/village.json` e `maps/house.json` |
@@ -133,6 +139,8 @@ Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao me
 | **`start`** | Onde a aventura começa: **`map`** e **`entry`** |
 | **`chapters`** | Capítulos, na ordem da história: **`id`**, **`name`**, **`description`**, **`quests`** |
 | `show_difficulty` | `false` para o grupo não ver a dificuldade dos testes. Cada teste pode mudar isso |
+| `gold` | Ouro com que cada personagem começa. Sem ele, nenhum |
+| `carry_limit` | `false` para o peso não contar |
 
 Toda missão pertence a exatamente um capítulo.
 
@@ -190,7 +198,7 @@ Campos, estados e aparências de cada tipo:
 | `book` | **`pages`** | `unread`, `read` | `table` |
 | `lever` | `pages`, `toggles`, `effects_off` | `off`, `on` | |
 | `clue` | **`pages`** | `hidden`, `found` | `papers`, `bones`, `charcoal`, `tools`, `basket`, `lumber`. Sem `look`, só o brilho |
-| `campfire` | `pages` (lido ao acender), `rest_text` (lido ao usar o fogo aceso), [`rest`](#descansos) | `unlit`, `lit` | |
+| `campfire` | `pages` (lido ao acender), `rest_text` (lido ao usar o fogo aceso), [`rest`](#descansos), `meal` | `unlit`, `lit` | |
 | `exit` | **`to`** (`map` e `entry`), `pages` (lido na primeira vez) | `unused`, `used` | Sem desenho |
 
 - O estado de um objeto vale até o fim da aventura, mesmo que o grupo saia do mapa e volte.
@@ -286,9 +294,46 @@ Toda missão precisa de um efeito `start_quest` em algum lugar.
 ### Recompensas
 
 `loot`, `reward` e o efeito `reward` têm os mesmos campos: `text`, a parte narrativa, como
-`"A gratidão da vila"`; `gold`; `experience`; e `items`, uma lista de **`id`**, **`name`** e `count`. O
-grupo é avisado do que recebeu. Ouro, experiência e itens ficam registrados, à espera do inventário e
-dos níveis.
+`"A gratidão da vila"`; `gold`; `experience`; e `items`, uma lista de **`id`** e `count`, com itens do jogo
+(`data/items`) ou [da campanha](#items). O ouro, as chaves e os itens de missão são do grupo. O resto quem
+joga divide em uma janela, e fica na bolsa do grupo se ninguém o levar. A experiência fica registrada, à
+espera dos níveis.
+
+### `items`
+
+Itens próprios da história. Têm o mesmo formato dos de `data/items`, descrito em `src/items/item_schema.gd`,
+e não podem repetir o `id` de um deles.
+
+```json
+{
+  "id": "mill_key",
+  "name": "Chave do moinho",
+  "description": "Pesada, com um dente quebrado.",
+  "category": "key",
+  "icon": "iron_key"
+}
+```
+
+- `category` é `weapon`, `armor`, `shield`, `potion`, `consumable`, `food`, `tool`, `material`, `treasure`,
+  `key`, `quest` ou `artifact`. Os `key` e `quest` são do grupo: ninguém os vende nem os joga fora.
+- `icon` é um desenho de `assets/icons/items`. `weight` vai em gramas, e `value`, em peças de cobre: 100
+  valem uma de ouro.
+- `stack` é quantos cabem em um espaço da mochila.
+- O nome tem até 28 letras, e a descrição, até 200.
+
+### `shops`
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`name`** | Identificador e nome da loja |
+| **`npc`** | Quem atende |
+| **`stock`** | O que vende: **`item`**, `count` (sem ele, nunca acaba), `price` em cobre (sem ele, o do item) e `if` |
+| `buys` | Categorias que também compra. Sem ele, só vende |
+| `prices` | Até 3 descontos ou aumentos: **`text`**, o motivo exibido, **`percent`**, de -50 a 100, e **`if`** |
+
+A loja abre com o efeito `open_shop`, em uma conversa. Quem conversou compra para si, com o ouro do grupo, e
+pode vender o que é seu ou da bolsa do grupo. Ela paga metade do valor, e o valor inteiro por tesouros e
+materiais. O que foi vendido passa a fazer parte do estoque. `restock` devolve ao estoque o que acabou.
 
 ### `encounters`
 
@@ -361,6 +406,8 @@ Nada se recupera sozinho entre as lutas: quem autoriza um descanso é a campanha
 
 - Uma `campfire` com `"rest": "short"` ou `"long"` dá esse descanso a quem usa o fogo já aceso.
 - O efeito `{"rest": "long", "id": "inn_night"}` dá um descanso em uma conversa, narração ou teste.
+- Com `"meal": true`, a comida está incluída. Sem ele, cada um come uma refeição do que leva no descanso
+  longo, e quem não tiver não melhora da exaustão.
 - A condição `{"rested": "inn_night"}` diz se ele já foi usado. O de uma fogueira tem o `id` dela.
 
 No descanso curto, cada um gasta os dados de vida que valerem a pena. No longo, recupera a vida toda,
@@ -407,7 +454,7 @@ Testes resolvidos nos dados, pelas regras de [RPG_RULES.md](RPG_RULES.md).
 | `kind` | `ability`, de habilidade, ou `save`, de resistência. Sem ele, `ability` |
 | `attribute` | Atributo usado. Sem ele, o comum da perícia. Obrigatório em resistências e com `tool` |
 | `skill` | Perícia que ajuda: `acrobatics`, `animal_handling`, `arcana`, `athletics`, `deception`, `history`, `insight`, `intimidation`, `investigation`, `medicine`, `nature`, `perception`, `performance`, `persuasion`, `religion`, `sleight_of_hand`, `stealth` ou `survival` |
-| `tool` | Ferramenta que ajuda, no lugar da perícia: `thieves_tools` |
+| `tool` | Ferramenta que ajuda, no lugar da perícia: `thieves_tools`. Só conta para quem a leva |
 | `against` | Em uma resistência, a ameaça: `poison`, `charm` ou `fear`. Algumas raças têm vantagem contra elas |
 | `when`, `if` | Evento que leva o mestre a pedi-lo, e condições para ele fazer sentido |
 | `who` | Quem rola: `anyone`, quem o grupo escolher; `actor`, só quem usou o objeto ou respondeu; `group`, todos, e passa se ao menos metade passar. Sem ele, `anyone` |
@@ -463,6 +510,8 @@ escrito, marque o teste com `decisive`.
 | `{"check": "gate_tracks", "is": "passed"}` | O último resultado do teste foi `passed` ou `failed`, ou ele ainda está `untried` |
 | `{"encounter": "wolves", "is": "over"}` | O encontro está `pending`, `won`, `avoided`, `fled` ou `over`, que é vencido ou evitado |
 | `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos). Com `"is": false`, quando não usou |
+| `{"item": "mill_key"}` | Quem age leva o item, ou ele está na bolsa do grupo. Sem ninguém agindo, basta alguém ter. Aceita `count` e `"is": false` |
+| `{"gold": 30}` | O grupo tem ao menos esse ouro |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
 | `{"not": { … }}` | A condição não é verdade |
 
@@ -483,7 +532,11 @@ escrito, marque o teste com `decisive`.
 | `{"check": "gate_tracks"}` | Pede um teste, se alguém puder fazê-lo agora |
 | `{"start_encounter": "wolves"}` | Começa um encontro, se ele ainda não foi superado e o grupo estiver no mapa |
 | `{"avoid_encounter": "wolves"}` | Resolve um encontro sem luta, com a recompensa |
-| `{"rest": "long", "id": "inn_night"}` | Descansa o grupo, `short` ou `long`, uma só vez para cada `id` |
+| `{"rest": "long", "id": "inn_night"}` | Descansa o grupo, `short` ou `long`, uma só vez para cada `id`. Aceita `meal` |
+| `{"open_shop": "smithy"}` | Abre uma [loja](#shops) quando a conversa terminar |
+| `{"restock": "smithy"}` | Repõe o estoque |
+| `{"take_item": "mill_key"}` | O grupo entrega o item, se o tiver. Aceita `count` |
+| `{"pay": 30}` | O grupo paga. Só em uma resposta de conversa que exija esse ouro com a condição `gold` |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
@@ -513,6 +566,11 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `check_resolved` | `check`, `passed` (`true` ou `false`), `player` (-1 em um teste em grupo), `results` |
 | `encounter_resolved` | `encounter`, `outcome` (`won`, `avoided` ou `fled`) |
 | `heroes_rested` | `kind`, `source`, `healed` |
+| `item_given` | `item`, `count`, `player`, `to`. -1 é a bolsa do grupo |
+| `item_used` | `item`, `player`, `to`, `results` |
+| `item_discarded` | `item`, `count`, `player` |
+| `equipment_changed` | `item`, `player` |
+| `item_bought`, `item_sold` | `shop`, `item`, `count`, `price` em cobre, `player` |
 | `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com

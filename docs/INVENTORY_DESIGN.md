@@ -2,6 +2,14 @@
 
 Projeto da Sprint 06. As regras vêm do SRD 5.1 (2014), p. 62 a 74, 79, 206 e 358.
 
+| Mochila | Ações de um item |
+| --- | --- |
+| ![](screenshots/bag.png) | ![](screenshots/bag_actions.png) |
+
+| Loja | Divisão do tesouro |
+| --- | --- |
+| ![](screenshots/shop.png) | ![](screenshots/treasure.png) |
+
 ## Módulos
 
 | Módulo | Responsabilidade |
@@ -10,8 +18,8 @@ Projeto da Sprint 06. As regras vêm do SRD 5.1 (2014), p. 62 a 74, 79, 206 e 35
 | `src/items` | Catálogo, mochila, equipamento, bolsa de moedas e estoque das lojas |
 | `src/heroes` | A mochila de cada herói, quem pode usar o quê e `PartyGoods`, que faz toda troca fora da luta |
 | `src/combat` | O que se faz com itens durante a luta |
-| `src/story` | Entrega recompensas e guarda o estado das lojas |
-| `src/ui/inventory` | Telas de mochila, divisão de tesouro e loja |
+| `src/story` | Entrega recompensas. `Market` faz compras e vendas e guarda o estado das lojas |
+| `src/ui/inventory` | Janelas de mochila, divisão de tesouro e loja |
 
 Armas e armaduras saíram do código e vêm do catálogo. `Weapons` e `Armor` continuam com as contas.
 
@@ -30,6 +38,22 @@ Armas e armaduras saíram do código e vêm do catálogo. `Weapons` e `Armor` co
 - **Moedas:** o jogo usa peças de ouro e de cobre, 1 para 100, com o valor guardado em cobre. Vender rende
   metade do preço (p. 62).
 - **Peso:** 1 libra vale 500 gramas.
+
+## Janelas
+
+- **Mochila:** quem a abre manda, e só mexe no que é seu ou do grupo. O lugar do corpo, a comparação e o
+  peso ficam à vista. Um item com motivo para não servir mostra o motivo.
+- **Loja:** quem conversou compra e vende. A janela mostra o desconto e o porquê dele.
+- **Tesouro:** todos mandam ao mesmo tempo, uma linha por unidade. O que for pesado demais para alguém volta
+  a ser oferecido. Com uma pessoa só, vai direto para a mochila.
+
+Cada comando leva a posição e o item esperado. Se outra pessoa já tiver mexido ali, a operação é recusada em
+vez de agir sobre o item errado.
+
+## Preços
+
+Cada loja tem regras de preço, com motivo, porcentagem e condições da campanha. Elas se somam, entre −50% e
++100%. Persuasão ou reputação serão condições a mais, sem mudar o comércio.
 
 ## Na luta
 
