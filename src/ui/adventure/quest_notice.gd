@@ -51,12 +51,16 @@ func _on_event_published(event: GameEvent) -> void:
 			var reward := QuestTexts.get_reward(event.data)
 			if not reward.is_empty():
 				_announce("Recompensa", reward, _GOOD_COLOR)
-		GameEvent.HEROES_RESTED:
+		# Em um acampamento ou em uma hospedagem, a janela do descanso já contou tudo.
+		GameEvent.HEROES_RESTED when _story.resting.get_place().is_empty():
 			var is_needed: bool = not event.data.healed.is_empty()
 			_announce(
 				QuestTexts.get_rest_name(event.data.kind), QuestTexts.get_rest(event.data),
 				_GOOD_COLOR if is_needed else _COMMON_COLOR
 			)
+		GameEvent.REST_ADVISED:
+			var what := "dormir" if event.data.kind == Hero.LONG_REST else "parar para respirar"
+			_announce("O grupo está cansado", "Dá para %s em: %s" % [what, event.data.name], _COMMON_COLOR)
 
 
 func _get_quest_name(event: GameEvent) -> String:

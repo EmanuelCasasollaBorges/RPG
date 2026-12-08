@@ -3,10 +3,16 @@ extends GameMaster
 ## Mestre que segue as regras escritas na campanha, sem depender de nada fora do jogo.
 ##
 ## A cada evento, conta as narrações e pede os testes e os encontros que esperavam por ele. Uma
-## narração que chega antes das que devem precedê-la espera a vez.
+## narração que chega antes das que devem precedê-la espera a vez. Também lembra o grupo cansado de
+## descansar, uma vez por dia em cada mapa.
+
+## Momentos em que vale a pena lembrar o descanso.
+const _TIRING: Array[String] = [GameEvent.ENCOUNTER_RESOLVED, GameEvent.PERIOD_CHANGED]
 
 ## Narrações já provocadas, à espera das anteriores.
 var _waiting: Array[String] = []
+## Dia e mapa em que o grupo foi lembrado de descansar, como `2/forest`.
+var _advised := ""
 
 
 func observe(event: GameEvent) -> void:
@@ -20,14 +26,24 @@ func observe(event: GameEvent) -> void:
 	for encounter_id: String in desk.campaign.encounters:
 		if event.matches(desk.campaign.encounters[encounter_id].when):
 			desk.request_encounter(encounter_id)
+	if event.type in _TIRING:
+		_advise_rest()
+
+
+func _advise_rest() -> void:
+	var snapshot := desk.get_snapshot()
+	var moment := "%d/%s" % [snapshot.time.day, snapshot.map]
+	if moment != _advised and desk.advise_rest():
+		_advised = moment
 
 
 func save_state() -> Dictionary:
-	return {"waiting": _waiting.duplicate()}
+	return {"waiting": _waiting.duplicate(), "advised": _advised}
 
 
 func load_state(state: Dictionary) -> void:
 	_waiting.clear()
+	_advised = str(state.get("advised", ""))
 	if state.get("waiting") is Array:
 		for narration_id: Variant in state.waiting:
 			if desk.campaign.narrations.has(narration_id):

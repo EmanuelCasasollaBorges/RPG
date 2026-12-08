@@ -219,6 +219,16 @@ func remove(item_id: String, amount: int) -> int:
 	return amount - left
 
 
+## Quantas refeições o grupo leva, em todas as mochilas.
+func count_food() -> int:
+	var total := 0
+	for owner: int in [GROUP] + _get_party.call().keys():
+		for stack in get_bag(owner).get_stacks():
+			if ItemCatalog.find(stack.item).category == ItemSchema.FOOD:
+				total += stack.count
+	return total
+
+
 ## Uma refeição: um alimento da própria mochila, da bolsa comum ou de um companheiro. Retorna o
 ## identificador, ou vazio se não houver comida.
 func eat(player: int) -> String:

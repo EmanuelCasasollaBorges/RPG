@@ -73,15 +73,24 @@ func recover_all() -> void:
 	_spent.clear()
 
 
-## Devolve os maiores espaços gastos que couberem em uma soma de níveis. Retorna os níveis deles.
-func recover_within(budget: int) -> Array[int]:
-	var recovered: Array[int] = []
+## Níveis dos maiores espaços gastos que cabem em uma soma de níveis.
+func suggest_recovery(budget: int) -> Array[int]:
+	var levels: Array[int] = []
 	for level in range(mini(budget, _spent.size()), 0, -1):
-		while _spent[level - 1] > 0 and budget >= level:
-			_spent[level - 1] -= 1
-			budget -= level
-			recovered.append(level)
-	return recovered
+		for _slot in _spent[level - 1]:
+			if budget >= level:
+				budget -= level
+				levels.append(level)
+	return levels
+
+
+func get_spent_slots(level: int) -> int:
+	return get_max_slots(level) - get_slots_left(level)
+
+
+func recover_slot(level: int) -> void:
+	assert(get_spent_slots(level) > 0, "Nenhum espaço de nível %d foi gasto." % level)
+	_spent[level - 1] -= 1
 
 
 ## Magias que o caminho da classe sempre deixa prontas.

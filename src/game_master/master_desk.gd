@@ -58,6 +58,29 @@ func request_check(check_id: String) -> bool:
 	return campaign.checks.has(check_id) and _story.request_check(check_id)
 
 
+## Explica por que o grupo não pode fazer esse descanso agora, ou retorna vazio. `kind` é um dos
+## `Hero.RESTS`. O lugar ainda pode recusar.
+func find_rest_problem(kind: String) -> String:
+	return _story.resting.find_limit(kind) if kind in Hero.RESTS else "Esse descanso não existe."
+
+
+## Lembra o grupo cansado de que dá para descansar neste mapa. Retorna `false` se ninguém precisar ou se
+## não houver onde.
+func advise_rest() -> bool:
+	return _story.resting.advise()
+
+
+## Libera um descanso além dos limites, no máximo um por dia. Retorna `false` se já liberou hoje.
+func allow_rest(kind: String) -> bool:
+	return _story.resting.allow(kind)
+
+
+## Escolhe o que acontece na noite que está começando, entre o que a campanha escreveu para o lugar. Só
+## vale em resposta a `rest_started`. Retorna `false` se isso não puder acontecer.
+func request_night(night_id: String) -> bool:
+	return _story.resting.ask_night(night_id)
+
+
 ## Pede para guardar este momento. A gravação acontece assim que o grupo estiver livre.
 func request_save() -> void:
 	GameEvents.publish(GameEvent.SAVE_REQUESTED)

@@ -126,6 +126,9 @@ func _visit(entity: Dictionary) -> void:
 		_receive(entity.loot)
 	if not entity.get("rest", "").is_empty():
 		_add("rest", entity.id)
+	for camp: Dictionary in _definition.camps.values():
+		if camp.object == entity.id:
+			_rest_at(camp)
 	if not entity.check.is_empty():
 		_attempt(entity.check)
 	if entity.get("to") != null:
@@ -308,6 +311,23 @@ func _apply(effects: Array) -> void:
 			_add("rest", effect.id)
 		elif effect.has("open_shop"):
 			_visit_shop(_definition.shops[effect.open_shop])
+		elif effect.has("open_inn"):
+			_rest_at(_definition.inns[effect.open_inn])
+
+
+## Supõe que o grupo sempre tem o que o descanso custa. Uma noite que o mestre precisa pedir pode
+## nunca acontecer.
+func _rest_at(place: Dictionary) -> void:
+	if not _can_meet(place["if"]):
+		return
+	_add("rest", place.id)
+	for talk: Dictionary in place.talks:
+		if _can_meet(talk["if"]):
+			_apply(talk.effects)
+	for night: Dictionary in place.nights:
+		if not night.asked and _can_meet(night["if"]):
+			_add("night", "%s/%s" % [place.id, night.id])
+			_apply(night.effects)
 
 
 ## Supõe que o grupo sempre junta o ouro.
@@ -357,6 +377,14 @@ func _can_happen(pattern: Dictionary) -> bool:
 			if not pattern.has("objective"):
 				return true
 			return _facts.has("done/%s/%s" % [pattern.quest, pattern.objective])
+		GameEvent.HEROES_RESTED, GameEvent.REST_STARTED:
+			return not pattern.has("source") or _facts.has("rest/%s" % pattern.source)
+		GameEvent.NIGHT_DISTURBED:
+			return not pattern.has("night") or _facts.has(
+				"night/%s/%s" % [pattern.source, pattern.night]
+			)
+		GameEvent.CAMP_STARTED, GameEvent.CAMP_ENDED:
+			return not pattern.has("camp") or _facts.has("rest/%s" % pattern.camp)
 		GameEvent.NARRATION_STARTED, GameEvent.NARRATION_ENDED:
 			return not pattern.has("narration") or _facts.has("narration/%s" % pattern.narration)
 		GameEvent.CHECK_RESOLVED:

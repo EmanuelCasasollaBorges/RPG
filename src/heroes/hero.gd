@@ -213,7 +213,7 @@ func needs_rest(kind: String) -> bool:
 	if is_drained(kind):
 		return true
 	if kind == SHORT_REST:
-		return _is_hit_die_worth()
+		return is_hit_die_worth()
 	return (
 		vitality.hit_points < vitality.max_hit_points or spent_hit_dice > 0
 		or vitality.conditions.exhaustion > 0
@@ -236,27 +236,66 @@ func wait_rest(kind: String) -> void:
 		end_spells(SpellLife.Moment.SHORT_REST)
 
 
-## Uma hora de pausa: gasta dados de vida enquanto eles não forem desperdiçados, recupera os talentos
-## que voltam com ela e, para o mago, alguns espaços. `roll_id` identifica o descanso. Retorna os
-## pontos recuperados.
-func take_short_rest(roller: DiceRoller, roll_id: String, player: int) -> int:
-	var healed := 0
+## Começa uma hora de pausa: acabam as magias curtas e voltam os talentos que ela devolve. Os dados de
+## vida e a Recuperação Arcana são escolhas, feitas depois.
+func begin_short_rest() -> void:
 	end_spells(SpellLife.Moment.SHORT_REST)
 	vitality.wards.clear()
 	# O dia não acabou: a Recuperação Arcana só volta com o descanso longo.
 	talent_uses.recover(false)
-	if _can_recover_slots():
-		talent_uses.spend(_ARCANE_RECOVERY)
-		magic.recover_within(_get_recovery_budget())
-	var bonus := sheet.get_modifier(Attributes.CONSTITUTION)
-	while _is_hit_die_worth():
-		var dice := DiceExpression.new(1, sheet.character_class.hit_die, bonus)
-		var request := DiceRequest.new(
-			"%s/%d/%d" % [roll_id, player, spent_hit_dice], dice, sheet.character_name, player
-		)
-		request.purpose = "Dado de vida"
-		healed += vitality.heal(maxi(roller.roll(request).total, 0))
-		spent_hit_dice += 1
+
+
+## Explica por que não dá para gastar um dado de vida, ou retorna vazio.
+func find_hit_die_problem() -> String:
+	if vitality.is_dead:
+		return "Não há o que curar."
+	if get_hit_dice_left() == 0:
+		return "Os dados de vida acabaram."
+	if vitality.hit_points >= vitality.max_hit_points:
+		return "A vida já está cheia."
+	return ""
+
+
+## O que um dado de vida cura: o da classe mais a Constituição.
+func get_hit_die() -> DiceExpression:
+	return DiceExpression.new(
+		1, sheet.character_class.hit_die, sheet.get_modifier(Attributes.CONSTITUTION)
+	)
+
+
+## Gasta um dado de vida, já conferido. `roll_id` identifica o descanso. Retorna os pontos
+## recuperados.
+func spend_hit_die(roller: DiceRoller, roll_id: String, player: int) -> int:
+	var request := DiceRequest.new(
+		"%s/%d/%d" % [roll_id, player, spent_hit_dice], get_hit_die(), sheet.character_name, player
+	)
+	request.purpose = "Dado de vida"
+	spent_hit_dice += 1
+	return vitality.heal(maxi(roller.roll(request).total, 0))
+
+
+## Soma dos níveis dos espaços que a Recuperação Arcana devolve neste descanso, ou 0.
+func get_recovery_budget() -> int:
+	return ceili(sheet.level / 2.0) if _can_recover_slots() else 0
+
+
+## Devolve os espaços desses níveis, já conferidos, e gasta a Recuperação Arcana do dia.
+func recover_slots(levels: Array[int]) -> void:
+	if levels.is_empty():
+		return
+	talent_uses.spend(_ARCANE_RECOVERY)
+	for level in levels:
+		magic.recover_slot(level)
+
+
+## Uma hora de pausa com as sugestões: gasta dados de vida enquanto eles não forem desperdiçados e
+## recupera os maiores espaços. Retorna os pontos recuperados.
+func take_short_rest(roller: DiceRoller, roll_id: String, player: int) -> int:
+	var healed := 0
+	begin_short_rest()
+	recover_slots(magic.suggest_recovery(get_recovery_budget()))
+	while is_hit_die_worth():
+		healed += spend_hit_die(roller, roll_id, player)
 	return healed
 
 
@@ -303,19 +342,14 @@ func _can_recover_slots() -> bool:
 	)
 
 
-## Soma dos níveis dos espaços que a Recuperação Arcana devolve.
-func _get_recovery_budget() -> int:
-	return ceili(sheet.level / 2.0)
-
-
-## Perto do máximo, o dado rende mais na próxima vez.
-func _is_hit_die_worth() -> bool:
-	if vitality.is_dead or get_hit_dice_left() == 0:
+## Sugestão de gastar mais um dado. Perto do máximo, ele rende mais na próxima vez.
+func is_hit_die_worth() -> bool:
+	if not find_hit_die_problem().is_empty():
 		return false
 	var bonus := sheet.get_modifier(Attributes.CONSTITUTION)
 	var average := maxi(sheet.character_class.get_hit_points_per_level() + bonus, 1)
 	var missing := vitality.max_hit_points - vitality.hit_points
-	return missing > 0 and (missing >= average or vitality.hit_points <= missing * 2)
+	return missing >= average or vitality.hit_points <= missing * 2
 
 
 ## O herói inteiro, só com dados simples. A ficha vai junto: a aventura não depende do arquivo do

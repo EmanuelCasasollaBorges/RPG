@@ -52,6 +52,16 @@ var items: Dictionary:
 var shops: Dictionary:
 	get:
 		return _definition.shops
+var camps: Dictionary:
+	get:
+		return _definition.camps
+var inns: Dictionary:
+	get:
+		return _definition.inns
+## Descansos curtos entre dois longos.
+var short_rests: int:
+	get:
+		return _definition.short_rests
 ## Com `start`, a hora do começo, e `pace`, ou `null` se a campanha não conta o tempo.
 var clock: Variant:
 	get:

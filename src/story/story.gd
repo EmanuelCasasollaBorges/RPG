@@ -31,6 +31,7 @@ var goods := PartyGoods.new(get_party)
 var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
 var clock := Clock.new()
+var resting := Resting.new(self)
 ## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
 var difficulty := Difficulty.ADVENTURE
 
@@ -257,6 +258,11 @@ func get_snapshot() -> Dictionary:
 		"items": goods.count_all(),
 		"heroes": heroes.keys().map(_describe_hero),
 		"has_light": magic.has_light(),
+		# O que impede cada descanso, sem contar o lugar, ou vazio.
+		"rests": {
+			Hero.SHORT_REST: resting.find_limit(Hero.SHORT_REST),
+			Hero.LONG_REST: resting.find_limit(Hero.LONG_REST),
+		},
 	}
 
 
@@ -292,6 +298,7 @@ func save() -> Dictionary:
 		"regions": _regions.duplicate(),
 		"encounters": _encounters.duplicate(),
 		"rests": _rests.duplicate(),
+		"resting": resting.to_dict(),
 		"checks": _checks.to_dict(),
 		"goods": goods.to_dict(),
 		"magic": magic.to_dict(),
@@ -334,6 +341,7 @@ func restore(saved: Dictionary) -> void:
 	_regions.assign(saved.regions)
 	_encounters.assign(saved.encounters)
 	_rests.assign(saved.rests)
+	resting.load_dict(saved.resting)
 	_checks.load_dict(saved.checks)
 	goods.load_dict(saved.goods)
 	magic.load_dict(saved.magic)
@@ -542,13 +550,25 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 	GameEvents.publish(GameEvent.OBJECT_USED, use)
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
-		if not object.rest.is_empty():
-			_rest(object.rest, object_id, object.meal)
+		_use_campfire(object, player)
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
 	if not object.check.is_empty():
 		request_check(object.check, player, object_id)
 	if _leads_away(object):
 		GameEvents.publish(GameEvent.EXIT_REQUESTED, {"object": object_id, "player": player})
+
+
+## Um fogo aceso serve de acampamento ou dá um descanso só, conforme a campanha.
+func _use_campfire(object: Dictionary, player: int) -> void:
+	var camp_id := resting.find_camp(object.id)
+	if not camp_id.is_empty():
+		var problem := resting.find_place_problem(campaign.camps[camp_id])
+		if problem.is_empty():
+			GameEvents.publish(GameEvent.CAMP_REQUESTED, {"camp": camp_id, "player": player})
+		else:
+			_request_reading(object, [problem], player)
+	elif not object.rest.is_empty():
+		_rest(object.rest, object.id, object.meal)
 
 
 ## Explica por que a magia não serviria no objeto, ou retorna vazio. A distância é de quem mostra o
@@ -758,6 +778,8 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		})
 	elif effect.has("restock"):
 		market.restock(effect.restock)
+	elif effect.has("open_inn"):
+		GameEvents.publish(GameEvent.INN_REQUESTED, {"inn": effect.open_inn, "player": player})
 	elif effect.has("take_item"):
 		goods.remove(effect.take_item, effect.count)
 	elif effect.has("pay"):
@@ -794,7 +816,16 @@ func _rest(kind: String, source: String, has_meal: bool) -> void:
 			rest.amount = hero.take_short_rest(dice, "rest/%s" % source, player)
 		healed.append(rest)
 	magic.settle()
+	if _rests.has(source):
+		pass_time(resting.get_duration(kind))
+		if kind == Hero.LONG_REST:
+			resting.note_long_rest()
 	GameEvents.publish(GameEvent.HEROES_RESTED, {"kind": kind, "source": source, "healed": healed})
+
+
+## O grupo já descansou nesse lugar ou momento. Vale para a condição `rested`.
+func mark_rest(source: String) -> void:
+	_rests[source] = true
 
 
 func _avoid_encounter(encounter: Dictionary) -> void:
@@ -854,7 +885,9 @@ func _get_pages(object: Dictionary, is_new: bool, has_changed: bool) -> Array:
 		"chest":
 			return object.pages if is_new and has_changed else [object.empty_text]
 		"campfire":
-			return object.pages if has_changed else [object.rest_text]
+			if has_changed:
+				return object.pages
+			return [object.rest_text] if resting.find_camp(object.id).is_empty() else []
 		"door", "exit", "lever":
 			return object.pages if has_changed else []
 	return object.pages

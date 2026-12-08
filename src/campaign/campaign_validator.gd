@@ -9,13 +9,16 @@ const _EFFECT_FIELDS: Array[String] = [
 	"effects", "effects_off", "on_complete", "on_fail", "on_success", "on_failure", "on_victory",
 	"on_retreat", "on_avoid",
 ]
-const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only", "surprised_if"]
+const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only", "surprised_if", "free_if"]
 ## Condições sobre a ficha de quem age.
 const _CHARACTER_CONDITIONS: Array[String] = [
 	"race", "class", "attribute", "proficient", "can_cast",
 ]
 const _REWARD_FIELDS: Array[String] = ["loot", "reward"]
 const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
+const _REST_EVENTS: Array[String] = [
+	GameEvent.REST_STARTED, GameEvent.NIGHT_DISTURBED, GameEvent.HEROES_RESTED,
+]
 
 var problems: Array[String] = []
 
@@ -50,6 +53,7 @@ func find_problems(definition: Dictionary) -> Array[String]:
 	_collect_outcomes(definition)
 	for map_id: String in definition.maps:
 		_collect_objects(map_id)
+	_collect_rest_places()
 
 	_check_place(definition.start, "start")
 	_check_chapters()
@@ -69,6 +73,7 @@ func find_problems(definition: Dictionary) -> Array[String]:
 		_check_shop(definition.shops[shop_id], "shops > %s" % shop_id)
 	for check_id: String in definition.checks:
 		_check_check(definition.checks[check_id], "checks > %s" % check_id)
+	_check_rest_places()
 	_check_items()
 	for collection in CampaignSchema.COLLECTIONS:
 		for id: String in definition[collection]:
@@ -86,6 +91,7 @@ func find_effect_problems(definition: Dictionary, effects: Array) -> Array[Strin
 	_collect_outcomes(definition)
 	for map_id: String in definition.maps:
 		_collect_objects(map_id)
+	_collect_rest_places()
 	for effect: Dictionary in effects:
 		_check_effect(effect, "efeito")
 		if effect.has("set_flag"):
@@ -155,6 +161,50 @@ func _check_shop(shop: Dictionary, path: String) -> void:
 	for rule: Dictionary in shop.prices:
 		if rule["if"].any(_is_about_character):
 			_report(path, "'prices' não pode citar um personagem: o preço é do grupo")
+
+
+func _collect_rest_places() -> void:
+	for collection: String in ["camps", "inns"]:
+		for id: String in _definition[collection]:
+			if _rests.has(id):
+				_report("%s > %s" % [collection, id], "já há um descanso com esse identificador")
+			_rests[id] = true
+
+
+func _check_rest_places() -> void:
+	var fires: Dictionary[String, bool] = {}
+	for camp_id: String in _definition.camps:
+		var camp: Dictionary = _definition.camps[camp_id]
+		var path := "camps > %s" % camp_id
+		if _object_kinds.get(camp.object) != "campfire":
+			_report(path, "'%s' não é uma fogueira" % camp.object)
+		elif fires.has(camp.object):
+			_report(path, "a fogueira '%s' já tem um acampamento" % camp.object)
+		elif _rests.has(camp.object):
+			_report(path, "a fogueira '%s' não pode ter também 'rest'" % camp.object)
+		fires[camp.object] = true
+		_check_rest_place(camp, path)
+	for inn_id: String in _definition.inns:
+		var inn: Dictionary = _definition.inns[inn_id]
+		var path := "inns > %s" % inn_id
+		_check_rest_place(inn, path)
+		if inn.free_if.any(_is_about_character):
+			_report(path, "'free_if' não pode citar um personagem: a noite é do grupo")
+		for rule: Dictionary in inn.prices:
+			if rule["if"].any(_is_about_character):
+				_report(path, "'prices' não pode citar um personagem: o preço é do grupo")
+
+
+func _check_rest_place(place: Dictionary, path: String) -> void:
+	_check_unique_ids(place.talks, path)
+	_check_unique_ids(place.nights, path)
+	if place["if"].any(_is_about_character):
+		_report(path, "'if' não pode citar um personagem: o grupo descansa junto")
+	if Hero.LONG_REST not in place.rests and not place.nights.is_empty():
+		_report(path, "'nights' só acontecem em um descanso longo")
+	for night: Dictionary in place.nights:
+		if night["if"].any(_is_about_character):
+			_report("%s > %s" % [path, night.id], "'if' não pode citar um personagem: é do grupo")
 
 
 ## Pagar ou conjurar exige que a própria resposta confira se dá. Os efeitos de outros lugares não têm
@@ -555,6 +605,9 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 	elif condition.has("rested"):
 		if not _rests.has(condition.rested):
 			_report(path, "nada permite o descanso '%s'" % condition.rested)
+	elif condition.has("time") or condition.has("day"):
+		if _definition.clock == null and _definition.camps.is_empty() and _definition.inns.is_empty():
+			_report(path, "o tempo nunca passa: a campanha não tem 'clock', 'camps' nem 'inns'")
 	elif condition.has("encounter"):
 		_check_reference("encounters", condition.encounter, path)
 	elif condition.has("item"):
@@ -595,6 +648,8 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_reference("shops", effect.open_shop, path)
 	elif effect.has("restock"):
 		_check_reference("shops", effect.restock, path)
+	elif effect.has("open_inn"):
+		_check_reference("inns", effect.open_inn, path)
 	elif effect.has("take_item"):
 		_check_item(effect.take_item, path)
 	elif effect.has("pay"):
@@ -643,6 +698,9 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 					_check_choice(pattern.decision, pattern.choice, path)
 				else:
 					_report(path, "'choice' precisa vir com 'decision'")
+			"kind" when pattern.event in [GameEvent.REST_STARTED, GameEvent.HEROES_RESTED]:
+				if pattern.kind not in Hero.RESTS:
+					_report(path, "'kind' deve ser %s" % " ou ".join(Hero.RESTS))
 			"kind":
 				if not CampaignSchema.ENTITIES.has(pattern.kind):
 					_report(path, "não existe o tipo de objeto '%s'" % pattern.kind)
@@ -660,6 +718,15 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_item(pattern.item, path)
 			"shop":
 				_check_reference("shops", pattern.shop, path)
+			"camp":
+				_check_reference("camps", pattern.camp, path)
+			"inn":
+				_check_reference("inns", pattern.inn, path)
+			"source":
+				if pattern.event in _REST_EVENTS and not _rests.has(pattern.source):
+					_report(path, "nada permite o descanso '%s'" % pattern.source)
+			"night":
+				_check_night(pattern, path)
 			"spell":
 				_check_spell(pattern.spell, path)
 			"outcome":
@@ -686,6 +753,16 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 			_check_marker(pattern.map, "Entries", pattern.entry, "a entrada", path)
 		else:
 			_report(path, "'entry' precisa vir com 'map'")
+
+
+func _check_night(pattern: Dictionary, path: String) -> void:
+	var place: Variant = _definition.camps.get(pattern.get("source", ""))
+	if place == null:
+		place = _definition.inns.get(pattern.get("source", ""))
+	if place == null:
+		_report(path, "'night' precisa vir com 'source', um acampamento ou uma hospedagem")
+	elif not place.nights.any(func(night: Dictionary) -> bool: return night.id == pattern.night):
+		_report(path, "'%s' não tem a noite '%s'" % [pattern.source, pattern.night])
 
 
 func _check_flag(flag: String, path: String) -> void:

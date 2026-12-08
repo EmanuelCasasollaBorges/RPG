@@ -168,6 +168,8 @@ const CAMPAIGN := {
 		# Conta o peso do que cada um carrega.
 		"carry_limit": [Type.BOOL, true],
 		"clock": [_CLOCK, null],
+		# Descansos curtos entre dois longos.
+		"short_rests": [{"int": [0, 9]}, 2],
 	},
 }
 
@@ -408,8 +410,61 @@ const _SHOP := {
 	},
 }
 
+## Conversa do grupo junto ao fogo. `{hero}` é o nome de quem cumpre as condições, ou de qualquer um.
+const _TALK := {
+	"required": {"id": Type.ID, "name": Type.OBJECTIVE_TEXT, "pages": _TEXTS},
+	# Os efeitos só acontecem na primeira vez.
+	"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []]},
+}
+
+## Algo que pode acontecer, uma só vez, em um descanso longo que passe pela noite.
+const _NIGHT := {
+	"required": {"id": Type.ID, "text": Type.NARRATION_TEXT},
+	"optional": {
+		"title": [Type.NAME, ""],
+		"if": [_CONDITIONS, []],
+		# Acorda o grupo no meio da noite, e o descanso não vale.
+		"interrupts": [Type.BOOL, false],
+		# Só acontece se o mestre pedir.
+		"asked": [Type.BOOL, false],
+		"effects": [_EFFECTS, []],
+	},
+}
+
+## Campos comuns aos lugares em que o grupo descansa.
+const _REST_PLACE := {
+	# Sem as condições, o lugar recusa o grupo com `closed_text`.
+	"if": [_CONDITIONS, []],
+	"closed_text": [Type.TEXT, "Agora não dá para descansar aqui."],
+	"text": [Type.TEXT, ""],
+	"rests": [{"list_of": {"choice": Hero.RESTS}}, Hero.RESTS],
+	"talks": [{"list_of": _TALK, "max": 8}, []],
+	"nights": [{"list_of": _NIGHT, "max": 12}, []],
+}
+
+## Acampamento em volta de uma fogueira do mapa.
+static var _CAMP := {
+	"required": {"id": Type.ID, "name": Type.NAME, "object": Type.ID},
+	"optional": {
+		# Há comida no lugar. Sem isso, cada um come do que o grupo levar.
+		"meal": [Type.BOOL, false],
+	}.merged(_REST_PLACE),
+}
+
+## Hospedagem. O preço é por pessoa, em peças de cobre.
+static var _INN := {
+	"required": {"id": Type.ID, "name": Type.NAME, "price": {"int": [0, 100_000]}},
+	"optional": {
+		"meal": [Type.BOOL, true],
+		"prices": [{"list_of": _PRICE_RULE, "max": MAX_REASONS}, []],
+		# Com estas condições, a noite é de graça, por `free_text`.
+		"free_if": [_CONDITIONS, []],
+		"free_text": [Type.REASON_TEXT, "Por conta da casa"],
+	}.merged(_REST_PLACE),
+}
+
 ## Elementos da campanha. O nome é também o da pasta em que ficam os arquivos.
-const COLLECTIONS: Dictionary[String, Dictionary] = {
+static var COLLECTIONS: Dictionary[String, Dictionary] = {
 	"maps": _MAP,
 	"npcs": _NPC,
 	"dialogues": _DIALOGUE,
@@ -420,6 +475,8 @@ const COLLECTIONS: Dictionary[String, Dictionary] = {
 	# Só os da própria campanha. Os do jogo já existem em todas.
 	"items": ItemSchema.ITEM,
 	"shops": _SHOP,
+	"camps": _CAMP,
+	"inns": _INN,
 }
 
 ## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.
@@ -538,6 +595,7 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	},
 	"open_shop": {"required": {"open_shop": Type.ID}, "optional": {}},
 	"restock": {"required": {"restock": Type.ID}, "optional": {}},
+	"open_inn": {"required": {"open_inn": Type.ID}, "optional": {}},
 	# O grupo entrega itens, se os tiver.
 	"take_item": {
 		"required": {"take_item": Type.ID}, "optional": {"count": [{"int": [1, 999]}, 1]}

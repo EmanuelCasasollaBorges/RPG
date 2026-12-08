@@ -33,7 +33,12 @@ const SETTING_CHANGED := "setting_changed"
 const PERIOD_CHANGED := "period_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
+const CAMP_STARTED := "camp_started"
+const CAMP_ENDED := "camp_ended"
+const REST_STARTED := "rest_started"
+const NIGHT_DISTURBED := "night_disturbed"
 const HEROES_RESTED := "heroes_rested"
+const REST_ADVISED := "rest_advised"
 const ITEM_GIVEN := "item_given"
 const ITEM_USED := "item_used"
 const ITEM_DISCARDED := "item_discarded"
@@ -64,6 +69,8 @@ const NARRATION_REQUESTED := "narration_requested"
 const JOURNAL_REQUESTED := "journal_requested"
 const ENCOUNTER_REQUESTED := "encounter_requested"
 const REST_REQUESTED := "rest_requested"
+const CAMP_REQUESTED := "camp_requested"
+const INN_REQUESTED := "inn_requested"
 const CHECK_REQUESTED := "check_requested"
 const INVENTORY_REQUESTED := "inventory_requested"
 const SHOP_REQUESTED := "shop_requested"
@@ -149,6 +156,15 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	},
 	TALENT_USED: {"talent": TYPE_STRING, "player": TYPE_INT, "results": TYPE_ARRAY},
 	LEVEL_GAINED: {"player": TYPE_INT, "name": TYPE_STRING, "level": TYPE_INT},
+	# O grupo montou ou levantou um acampamento.
+	CAMP_STARTED: {"camp": TYPE_STRING},
+	CAMP_ENDED: {"camp": TYPE_STRING},
+	# Todos aceitaram o descanso. `source` é o acampamento ou a hospedagem.
+	REST_STARTED: {"kind": TYPE_STRING, "source": TYPE_STRING},
+	# Algo aconteceu durante a noite. Se `interrupts`, o descanso não valeu.
+	NIGHT_DISTURBED: {"source": TYPE_STRING, "night": TYPE_STRING, "interrupts": TYPE_BOOL},
+	# O mestre lembra que o grupo pode descansar por perto. `name` é o lugar, e `kind`, o descanso.
+	REST_ADVISED: {"name": TYPE_STRING, "kind": TYPE_STRING},
 	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player`, `amount`, `food`,
 	# o que a pessoa comeu, e `has_power`, se recuperou magias ou talentos. Vazia, ninguém precisava
 	# descansar, e o descanso ficou para depois.
@@ -184,6 +200,9 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	JOURNAL_REQUESTED: {},
 	ENCOUNTER_REQUESTED: {"encounter": TYPE_STRING, "map": TYPE_STRING, "spot": TYPE_STRING},
 	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
+	# O grupo quer acampar em volta de uma fogueira que o permite.
+	CAMP_REQUESTED: {"camp": TYPE_STRING, "player": TYPE_INT},
+	INN_REQUESTED: {"inn": TYPE_STRING, "player": TYPE_INT},
 	# `player` é quem provocou o teste, ou -1 se foi o mestre. `object` é o objeto usado, ou vazio.
 	CHECK_REQUESTED: {"check": TYPE_STRING, "object": TYPE_STRING, "player": TYPE_INT},
 	INVENTORY_REQUESTED: {"player": TYPE_INT},

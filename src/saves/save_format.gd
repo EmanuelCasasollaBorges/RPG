@@ -153,6 +153,13 @@ const _STORY := {
 		"regions": _MARKS,
 		"encounters": {"map_of": {"choice": CampaignSchema.ENCOUNTER_OUTCOMES}},
 		"rests": _MARKS,
+		"resting": {
+			"required": {
+				"last_long": {"int": [-1, 1_000_000_000]}, "short_count": _COUNT, "allowance": _STRING,
+				"allowance_day": _COUNT, "nights": _MARKS, "talks": _MARKS,
+			},
+			"optional": {},
+		},
 		"checks": _CHECKS,
 		"goods": {
 			"required": {
