@@ -51,6 +51,10 @@ var charges: int:
 var classes: Array:
 	get:
 		return _data.classes
+## Raio, em pés, da luz que dá a quem o acende, ou 0.
+var light: int:
+	get:
+		return _data.light
 var tool: String:
 	get:
 		return _data.tool

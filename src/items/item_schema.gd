@@ -155,6 +155,8 @@ const ITEM := {
 		"wear": [_WEAR, null],
 		"use": [_USE, null],
 		"splash": [_SPLASH, null],
+		# Raio, em pés, da luz que dá a quem o acende fora da luta. Dura até o próximo descanso.
+		"light": [_FEET, 0],
 		# Ferramenta que o item é, entre as de `D20Test`.
 		"tool": [{"choice": TOOLS}, ""],
 	},

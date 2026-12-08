@@ -96,7 +96,7 @@ static func from_hero(
 	hero_magic: Spellcasting = null, hero_talents: TalentUses = null
 ) -> Combatant:
 	var combatant := Combatant.new()
-	combatant.id = "hero_%d" % slot
+	combatant.id = Spellcasting.CASTER_ID % slot
 	combatant.name = hero_sheet.character_name
 	combatant.team = Team.HEROES
 	combatant.player = slot

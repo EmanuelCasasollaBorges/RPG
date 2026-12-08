@@ -27,7 +27,9 @@ static func create(
 	_add_enemies(battle, encounter, story, map, bodies)
 	for player in heroes:
 		var hero := story.get_hero(player)
-		var combatant := Combatant.from_hero(player, hero.sheet, hero.vitality, hero.pack)
+		var combatant := Combatant.from_hero(
+			player, hero.sheet, hero.vitality, hero.pack, hero.magic, hero.talent_uses
+		)
 		combatant.cell = battle.find_free_cell(BattleGround.to_cell(heroes[player]), combatant)
 		battle.add(combatant)
 	return battle

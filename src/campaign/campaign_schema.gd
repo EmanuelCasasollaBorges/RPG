@@ -92,6 +92,24 @@ const _LOCK := {
 	"optional": {"if": [_CONDITIONS, []], "check": [Type.ID, ""]},
 }
 
+## Como um objeto reage a uma magia lançada nele, uma só vez. Vale a primeira cujo `if` for verdade.
+const _REACTION := {
+	"required": {"spell": Type.ID},
+	"optional": {
+		"if": [_CONDITIONS, []],
+		"pages": [_TEXTS, []],
+		"effects": [_EFFECTS, []],
+		# Quem conjura também usa o objeto, mesmo trancado.
+		"use": [Type.BOOL, false],
+	},
+}
+
+## Magia que há em um objeto. Só aparece a quem conjurou algo que a sente.
+const _AURA := {
+	"required": {"school": {"choice": SpellSchema.SCHOOLS}, "text": Type.TEXT},
+	"optional": {"effects": [_EFFECTS, []]},
+}
+
 ## Um item do jogo ou da campanha.
 const _ITEM := {"required": {"id": Type.ID}, "optional": {"count": [{"int": [1, 999]}, 1]}}
 
@@ -447,6 +465,10 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 		"required": {"item": Type.ID},
 		"optional": {"count": [{"int": [1, 999]}, 1], "is": [Type.BOOL, true]},
 	},
+	# Alguém do grupo leva uma luz forte, como uma tocha acesa.
+	"light": {"required": {"light": Type.BOOL}, "optional": {}},
+	# Quem age consegue conjurar a magia agora.
+	"can_cast": {"required": {"can_cast": Type.ID}, "optional": {}},
 	# O grupo tem ao menos tantas peças de ouro.
 	"gold": {"required": {"gold": {"int": [1, 10_000]}}, "optional": {}},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
@@ -491,6 +513,8 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	},
 	# Só em uma resposta que exija `gold`, para ninguém pagar o que não tem.
 	"pay": {"required": {"pay": {"int": [1, 10_000]}}, "optional": {}},
+	# Quem responde conjura a magia e gasta o espaço. Só em uma resposta que exija `can_cast`.
+	"cast": {"required": {"cast": Type.ID}, "optional": {}},
 }
 
 ## Metas dos objetivos, pelo campo que identifica cada uma.
@@ -529,5 +553,7 @@ static func _create_object(required := {}, optional := {}) -> Dictionary:
 			"locked": [_LOCK, null],
 			"check": [Type.ID, ""],
 			"effects": [_EFFECTS, []],
+			"spells": [{"list_of": _REACTION, "max": 4}, []],
+			"aura": [_AURA, null],
 		}.merged(optional),
 	}

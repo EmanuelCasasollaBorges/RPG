@@ -127,6 +127,7 @@ func fight(encounter_id: String) -> void:
 			for player in positions:
 				_story.get_hero(player).leave_battle()
 				characters[player].visual.display(_story.heroes[player])
+			_story.magic.settle()
 			_is_fighting = false
 			_story.close_encounter(_OUTCOMES[outcome])
 			finished.emit()

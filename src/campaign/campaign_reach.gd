@@ -1,6 +1,7 @@
 class_name CampaignReach
 extends RefCounted
-## Percorre uma campanha para saber até onde o grupo chega se alguns testes derem sempre errado.
+## Percorre uma campanha para saber até onde o grupo chega se alguns testes derem sempre errado e se
+## ninguém souber magia.
 ##
 ## Cada passo acrescenta o que passa a ser possível, até nada mais mudar. Na dúvida, supõe que dá:
 ## uma marca só precisa poder ser criada, e qualquer personagem pode estar no grupo. Por isso, o que
@@ -12,30 +13,36 @@ const _MAX_SURE_DIFFICULTY := 19
 var _definition: Dictionary
 ## Testes que nunca dão certo nesta análise. Os outros nunca dão errado.
 var _failing: Dictionary[String, bool] = {}
+## Alguém do grupo conjura e leva uma luz forte.
+var _has_magic: bool
 
 ## Tudo o que é possível, como `flag/nome`.
 var _facts: Dictionary[String, bool] = {}
 var _has_changed := false
 
 
-## Retorna um problema para cada missão principal que uma falha nos dados impediria de concluir. Um
-## teste com `decisive` pode fazer isso: o autor escreveu esse final.
+## Retorna um problema para cada missão principal que uma falha nos dados, ou a falta de magia,
+## impediria de concluir. Um teste com `decisive` pode fazer isso: o autor escreveu esse final.
 static func find_dead_ends(definition: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
 	var risky: Array[String] = []
 	for check_id: String in definition.checks:
 		if not definition.checks[check_id].decisive:
 			risky.append(check_id)
-	if risky.is_empty():
-		return problems
 	var lucky := CampaignReach.new(definition, [])
-	var unlucky := CampaignReach.new(definition, risky)
+	var mundane := CampaignReach.new(definition, [], false)
+	var unlucky := CampaignReach.new(definition, risky, false)
 	for quest_id: String in definition.quests:
 		if definition.quests[quest_id].kind != "main" or not lucky._has_completed(quest_id):
 			continue
-		if unlucky._is_lost(quest_id, lucky):
+		if mundane._is_lost(quest_id, lucky):
+			problems.append((
+				"quests > %s: só se conclui com magia. Ofereça um caminho a quem não conjura nem"
+				+ " leva uma luz."
+			) % quest_id)
+		elif unlucky._is_lost(quest_id, lucky):
 			var culprits := risky.filter(func(check_id: String) -> bool:
-				return CampaignReach.new(definition, [check_id])._is_lost(quest_id, lucky)
+				return CampaignReach.new(definition, [check_id], false)._is_lost(quest_id, lucky)
 			)
 			problems.append((
 				"checks > %s: uma falha impede concluir a missão principal '%s'. Ofereça outro"
@@ -45,8 +52,9 @@ static func find_dead_ends(definition: Dictionary) -> Array[String]:
 	return problems
 
 
-func _init(definition: Dictionary, failing: Array) -> void:
+func _init(definition: Dictionary, failing: Array, has_magic := true) -> void:
 	_definition = definition
+	_has_magic = has_magic
 	for check_id: String in failing:
 		_failing[check_id] = true
 	_add("map", definition.start.map)
@@ -103,7 +111,10 @@ func _visit(entity: Dictionary) -> void:
 			_add("region", entity.id)
 			return
 	_add("object", "%s/%s" % [entity.id, _get_first_state(entity)])
-	if entity.locked != null and not _can_unlock(entity.locked):
+	if _has_magic and entity.aura != null:
+		_apply(entity.aura.effects)
+	var is_open := _has_magic and _enchant(entity)
+	if entity.locked != null and not is_open and not _can_unlock(entity.locked):
 		_add("refused", entity.id)
 		return
 	_add("used", entity.id)
@@ -119,6 +130,16 @@ func _visit(entity: Dictionary) -> void:
 		_attempt(entity.check)
 	if entity.get("to") != null:
 		_add("map", entity.to.map)
+
+
+## Verdadeiro se alguma magia usa o objeto, mesmo trancado.
+func _enchant(entity: Dictionary) -> bool:
+	var is_open: bool = entity.locked != null and not entity.locked.check.is_empty()
+	for reaction: Dictionary in entity.spells:
+		if _can_meet(reaction["if"]):
+			_apply(reaction.effects)
+			is_open = is_open or reaction.use
+	return is_open
 
 
 func _can_unlock(lock: Dictionary) -> bool:
@@ -402,6 +423,10 @@ func _can_be_true(condition: Dictionary) -> bool:
 		)
 	if condition.has("encounter") and condition["is"] != "pending":
 		return _facts.has("encounter/%s/%s" % [condition.encounter, condition["is"]])
+	if condition.has("can_cast"):
+		return _has_magic
+	if condition.has("light"):
+		return _has_magic or not condition.light
 	if condition.has("any"):
 		return condition.any.any(_can_be_true)
 	if condition.has("not"):

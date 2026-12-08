@@ -58,12 +58,10 @@ static func grant(
 	effect: Dictionary
 ) -> void:
 	end_on(battle, target, spell.id)
-	var fields: Dictionary = effect.grant.duplicate()
-	fields.hit_points += effect.higher_amount * (slot - spell.level)
-	target.vitality.boons.add(spell.id, spell.name, fields, {
-		"caster": actor.id, "spell": spell.id, "level": slot, "duration": spell.duration,
-		"concentration": spell.needs_concentration,
-	})
+	target.vitality.boons.add(
+		spell.id, spell.name, Spellcasting.get_grant(spell, effect, slot),
+		Spellcasting.create_origin(actor.id, spell, slot)
+	)
 	var entry := _create_entry(actor, spell, slot, target)
 	entry.boon = spell.id
 	match effect.until:
@@ -302,9 +300,7 @@ static func _apply_effect(
 	if effect.has("heal"):
 		_heal(battle, actor, spell, slot, target, effect)
 	elif effect.has("temporary"):
-		var dice := SpellTexts.add_modifier(
-			effect.temporary, effect.higher_amount * (slot - spell.level)
-		)
+		var dice := Spellcasting.get_temporary_dice(spell, effect, slot)
 		var amount := BattleEffects.roll_dice(battle, actor, dice, spell.name)
 		target.vitality.gain_temporary(amount)
 		battle.tell("protected", {
@@ -333,13 +329,9 @@ static func _heal(
 	battle: Battle, actor: Combatant, spell: Spell, slot: int, target: Combatant,
 	effect: Dictionary
 ) -> void:
-	var dice := spell.get_dice(effect.heal, effect.higher, slot, actor.magic.get_level())
-	var bonus := actor.magic.get_modifier(spell) if effect.modifier else 0
-	if actor.has_talent("disciple_of_life") and not spell.is_cantrip():
-		bonus += 2 + slot
 	var amount := Healing.roll(
-		battle.roller, battle.create_roll_id(), SpellTexts.add_modifier(dice, bonus), actor.name,
-		actor.player, "Cura: %s" % spell.name, target.vitality
+		battle.roller, battle.create_roll_id(), actor.magic.get_healing_dice(spell, effect, slot),
+		actor.name, actor.player, "Cura: %s" % spell.name, target.vitality
 	)
 	BattleEffects.heal(battle, target, amount, actor)
 

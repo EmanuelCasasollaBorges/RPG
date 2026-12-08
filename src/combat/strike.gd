@@ -119,7 +119,7 @@ static func from_spell(caster: Combatant, cast_spell: Spell, slot: int) -> Strik
 	var dice: String
 	if effect.is_empty():
 		effect = cast_spell.get_effect("weapon")
-		dice = SpellTexts.add_modifier(
+		dice = Spellcasting.add_modifier(
 			cast_spell.get_dice(
 				effect.weapon, effect.higher, slot, magic.get_level(), effect.step
 			),

@@ -169,11 +169,14 @@ func find_use_problem(player: int, index: int, item_id: String, target: int) -> 
 	if not _get_party.call().has(target):
 		return "Essa pessoa não está no grupo."
 	var item := ItemCatalog.find(item_id)
-	if not item.use.is_empty() and item.use.target == "self" and target != player:
+	var is_own: bool = item.light > 0 or item.use.get("target", "") == "self"
+	if is_own and target != player:
 		return "Só serve para quem usa."
 	var problem := _get_hero(player).find_class_problem(item)
 	if not problem.is_empty():
 		return problem
+	if item.light > 0:
+		return "" if _get_hero(target).light.is_empty() else "Já leva uma luz."
 	return ItemUse.find_problem(item, _get_hero(target).vitality)
 
 
@@ -188,10 +191,16 @@ func use(
 	var hero := _get_hero(player)
 	_use_count += 1
 	hero.pack.spend(index)
-	var results := ItemUse.apply(
-		ItemCatalog.find(item_id), _get_hero(target).vitality, roller, "item/%d" % _use_count,
-		hero.sheet.character_name, player
-	)
+	var item := ItemCatalog.find(item_id)
+	var results: Array[Dictionary] = []
+	if item.light > 0:
+		hero.carry_light(item_id, item.light, SpellSchema.HOUR)
+		results.append({"effect": "light"})
+	else:
+		results = ItemUse.apply(
+			item, _get_hero(target).vitality, roller, "item/%d" % _use_count,
+			hero.sheet.character_name, player
+		)
 	changed.emit({
 		"what": "used", "item": item_id, "player": player, "to": target, "results": results
 	})

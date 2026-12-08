@@ -37,6 +37,9 @@ const ITEM_DISCARDED := "item_discarded"
 const ITEM_BOUGHT := "item_bought"
 const ITEM_SOLD := "item_sold"
 const EQUIPMENT_CHANGED := "equipment_changed"
+const SPELL_CAST := "spell_cast"
+const TALENT_USED := "talent_used"
+const LEVEL_GAINED := "level_gained"
 const ENCOUNTER_RESOLVED := "encounter_resolved"
 const CHECKPOINT_RESTORED := "checkpoint_restored"
 const BATTLE_STARTED := "battle_started"
@@ -44,6 +47,8 @@ const BATTLE_TURN_STARTED := "battle_turn_started"
 const BATTLE_ATTACKED := "battle_attacked"
 const BATTLE_DAMAGED := "battle_damaged"
 const BATTLE_HEALED := "battle_healed"
+const BATTLE_CAST := "battle_cast"
+const BATTLE_TALENT_USED := "battle_talent_used"
 const BATTLE_FALLEN := "battle_fallen"
 const BATTLE_ENDED := "battle_ended"
 
@@ -59,6 +64,8 @@ const REST_REQUESTED := "rest_requested"
 const CHECK_REQUESTED := "check_requested"
 const INVENTORY_REQUESTED := "inventory_requested"
 const SHOP_REQUESTED := "shop_requested"
+const GRIMOIRE_REQUESTED := "grimoire_requested"
+const GROWTH_REQUESTED := "growth_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
@@ -122,8 +129,16 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 		"player": TYPE_INT,
 	},
 	EQUIPMENT_CHANGED: {"item": TYPE_STRING, "player": TYPE_INT},
-	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player`, `amount` e `food`,
-	# o que a pessoa comeu. Vazia, ninguém precisava descansar, e o descanso ficou para depois.
+	# Magias e talentos usados fora das lutas. `slot` é 0 em um truque ou ritual, e `object`, vazio se
+	# ela não foi em um objeto. `results` tem `player` e `amount` de cada um que ela ajudou.
+	SPELL_CAST: {
+		"spell": TYPE_STRING, "player": TYPE_INT, "slot": TYPE_INT, "object": TYPE_STRING,
+		"results": TYPE_ARRAY,
+	},
+	TALENT_USED: {"talent": TYPE_STRING, "player": TYPE_INT, "results": TYPE_ARRAY},
+	LEVEL_GAINED: {"player": TYPE_INT, "name": TYPE_STRING, "level": TYPE_INT},
+	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player`, `amount`, `food`,
+	# o que a pessoa comeu, e `has_power`, se recuperou magias ou talentos. Vazia, ninguém precisava descansar, e o descanso ficou para depois.
 	HEROES_RESTED: {"kind": TYPE_STRING, "source": TYPE_STRING, "healed": TYPE_ARRAY},
 	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
 	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
@@ -139,6 +154,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	},
 	BATTLE_DAMAGED: {"name": TYPE_STRING, "amount": TYPE_INT, "types": TYPE_ARRAY},
 	BATTLE_HEALED: {"name": TYPE_STRING, "amount": TYPE_INT},
+	BATTLE_CAST: {"name": TYPE_STRING, "player": TYPE_INT, "spell": TYPE_STRING},
+	BATTLE_TALENT_USED: {"name": TYPE_STRING, "player": TYPE_INT, "talent": TYPE_STRING},
 	BATTLE_FALLEN: {"name": TYPE_STRING, "player": TYPE_INT, "is_dead": TYPE_BOOL},
 	# `outcome` é um dos de `Battle`: `victory`, `defeat` ou `retreat`.
 	BATTLE_ENDED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING, "rounds": TYPE_INT},
@@ -158,6 +175,9 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	CHECK_REQUESTED: {"check": TYPE_STRING, "object": TYPE_STRING, "player": TYPE_INT},
 	INVENTORY_REQUESTED: {"player": TYPE_INT},
 	SHOP_REQUESTED: {"shop": TYPE_STRING, "player": TYPE_INT},
+	GRIMOIRE_REQUESTED: {"player": TYPE_INT},
+	# Alguém do grupo tem um nível esperando.
+	GROWTH_REQUESTED: {},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.

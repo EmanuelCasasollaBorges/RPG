@@ -11,7 +11,9 @@ const _EFFECT_FIELDS: Array[String] = [
 ]
 const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only", "surprised_if"]
 ## Condições sobre a ficha de quem age.
-const _CHARACTER_CONDITIONS: Array[String] = ["race", "class", "attribute", "proficient"]
+const _CHARACTER_CONDITIONS: Array[String] = [
+	"race", "class", "attribute", "proficient", "can_cast",
+]
 const _REWARD_FIELDS: Array[String] = ["loot", "reward"]
 const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
 
@@ -155,10 +157,14 @@ func _check_shop(shop: Dictionary, path: String) -> void:
 			_report(path, "'prices' não pode citar um personagem: o preço é do grupo")
 
 
-## Pagar exige que a própria resposta confira o ouro. Os efeitos de outros lugares não têm como
-## recusar.
+## Pagar ou conjurar exige que a própria resposta confira se dá. Os efeitos de outros lugares não têm
+## como recusar.
 func _check_payment(option: Dictionary, path: String) -> void:
 	for effect: Dictionary in option.effects:
+		if effect.has("cast") and not option["if"].any(
+			func(condition: Dictionary) -> bool: return condition.get("can_cast") == effect["cast"]
+		):
+			_report(path, "uma resposta que usa 'cast' precisa exigir 'can_cast' em 'if'")
 		if effect.has("pay") and not option["if"].any(
 			func(condition: Dictionary) -> bool: return condition.get("gold", 0) >= effect.pay
 		):
@@ -229,6 +235,10 @@ func _check_object(object: Dictionary, path: String) -> void:
 			_report(path, "uma passagem não pede 'check'; use o 'check' de 'locked'")
 	if object.locked != null and not object.locked.check.is_empty():
 		_check_reference("checks", object.locked.check, path)
+	for reaction: Dictionary in object.spells:
+		var spell := SpellCatalog.find(reaction.spell)
+		if _check_spell(reaction.spell, path) and SpellSchema.OBJECT not in spell.world:
+			_report(path, "'%s' não se conjura em um objeto" % reaction.spell)
 	if not ResourceLoader.exists(Campaign.get_look_path(object)):
 		_report(path, "não existe a aparência '%s' para '%s'" % [object.look, object.kind])
 
@@ -551,6 +561,8 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 		if _check_item(condition.item, path) and _definition.items.has(condition.item):
 			if not _items.has(condition.item) and not _is_sold(condition.item):
 				_report(path, "nada entrega o item '%s'" % condition.item)
+	elif condition.has("can_cast"):
+		_check_spell(condition.can_cast, path)
 	elif condition.has("any"):
 		for inner: Dictionary in condition.any:
 			_check_condition(inner, path)
@@ -589,6 +601,10 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		# O caminho de uma resposta é `dialogues > nome > nodes[0] > options[0] > effects`.
 		if "> options[" not in path:
 			_report(path, "'pay' só vale em uma resposta de diálogo")
+	elif effect.has("cast"):
+		_check_spell(effect["cast"], path)
+		if "> options[" not in path:
+			_report(path, "'cast' só vale em uma resposta de diálogo")
 	elif effect.has("reward"):
 		_check_reward(effect.reward, path)
 
@@ -644,6 +660,8 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_item(pattern.item, path)
 			"shop":
 				_check_reference("shops", pattern.shop, path)
+			"spell":
+				_check_spell(pattern.spell, path)
 			"outcome":
 				if pattern.outcome not in CampaignSchema.ENCOUNTER_OUTCOMES:
 					_report(path, "'outcome' deve ser %s" % ", ".join(CampaignSchema.ENCOUNTER_OUTCOMES))
@@ -745,6 +763,13 @@ func _find_item(item_id: String) -> Item:
 	if _definition.items.has(item_id):
 		return Item.new(_definition.items[item_id])
 	return ItemCatalog.find_common(item_id)
+
+
+func _check_spell(spell_id: String, path: String) -> bool:
+	var exists := SpellCatalog.find(spell_id) != null
+	if not exists:
+		_report(path, "não existe a magia '%s'" % spell_id)
+	return exists
 
 
 func _check_class(class_id: String, path: String) -> void:

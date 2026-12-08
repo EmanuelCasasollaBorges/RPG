@@ -71,19 +71,14 @@ static func _describe(
 			spell.get_dice(effect.damage, effect.higher, slot, level), Damage.NAMES[effect.type]
 		]
 	if effect.has("heal"):
-		return "Cura %s" % add_modifier(
-			spell.get_dice(effect.heal, effect.higher, slot, level),
-			magic.get_modifier(spell) if effect.modifier else 0
-		)
+		return "Cura %s" % magic.get_healing_dice(spell, effect, slot)
 	if effect.has("temporary"):
-		return "%s pontos temporários" % add_modifier(
-			effect.temporary, effect.higher_amount * (slot - spell.level)
-		)
+		return "%s pontos temporários" % Spellcasting.get_temporary_dice(spell, effect, slot)
 	if effect.has("sleep"):
 		return "%s de vida" % spell.get_dice(effect.sleep, effect.higher, slot, level)
 	if effect.has("weapon"):
 		return "%s %s por turno" % [
-			add_modifier(
+			Spellcasting.add_modifier(
 				spell.get_dice(effect.weapon, effect.higher, slot, level, effect.step),
 				magic.get_modifier(spell)
 			),
@@ -97,17 +92,8 @@ static func _describe(
 					Damage.NAMES[zone_effect.type],
 				]
 	if effect.has("grant") and effect.grant.hit_points > 0:
-		return "+%d de vida" % (
-			effect.grant.hit_points + effect.higher_amount * (slot - spell.level)
-		)
+		return "+%d de vida" % Spellcasting.get_grant(spell, effect, slot).hit_points
 	return ""
-
-
-## Dados com mais um ajuste, como "1d8+3".
-static func add_modifier(dice: String, modifier: int) -> String:
-	var expression := DiceExpression.parse(dice)
-	expression.modifier += modifier
-	return str(expression)
 
 
 static func _describe_area(area: Dictionary) -> String:

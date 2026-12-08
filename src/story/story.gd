@@ -3,8 +3,13 @@ extends Node
 ## Estado narrativo da partida: marcas, decisões, missões, testes, objetos dos mapas e diário do
 ## grupo.
 ##
-## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, pelo fim de um teste ou
-## por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
+## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, por `cast_on_object`, pelo fim
+## de um teste ou por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
+
+## Objetos que uma mão mágica abre ou aciona de longe.
+const _HANDY: Array[String] = ["door", "chest", "lever"]
+## Guarda que a aura de um objeto já foi sentida, no lugar de uma magia.
+const _AURA := "aura"
 
 var campaign: Campaign:
 	set(value):
@@ -16,6 +21,8 @@ var heroes: Dictionary[int, CharacterSheet] = {}
 var dice := DiceRoller.new()
 ## O que o grupo carrega e a única porta para mexer nisso fora das lutas.
 var goods := PartyGoods.new(get_party)
+## Magias e talentos que o grupo usa fora das lutas.
+var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
 ## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
 var difficulty := Difficulty.ADVENTURE
@@ -59,6 +66,7 @@ var _session_request: Dictionary = {}
 func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
 	goods.changed.connect(_on_goods_changed)
+	magic.changed.connect(_on_magic_changed)
 
 
 ## Todos os heróis do grupo, pela vaga.
@@ -138,7 +146,7 @@ func is_object_locked(object_id: String, sheet: CharacterSheet = null) -> bool:
 	var object := campaign.find_object(object_id)
 	if object.locked == null or not is_met(object.locked["if"], sheet):
 		return false
-	if _has_passed(object.locked.check):
+	if _has_passed(object.locked.check) or _objects.is_unlocked(object_id):
 		return false
 	var is_open: bool = get_object_state(object_id) == CampaignSchema.OBJECT_STATES[object.kind][1]
 	return not is_open or _leads_away(object)
@@ -225,6 +233,18 @@ func get_snapshot() -> Dictionary:
 		"journal": get_journal(),
 		"gold": goods.purse.copper / float(Purse.COPPER_PER_GOLD),
 		"items": goods.count_all(),
+		"heroes": heroes.keys().map(_describe_hero),
+		"has_light": magic.has_light(),
+	}
+
+
+func _describe_hero(player: int) -> Dictionary:
+	var hero := get_hero(player)
+	return {
+		"player": player, "name": hero.sheet.character_name, "race": hero.sheet.race.id,
+		"class": hero.sheet.character_class.id, "level": hero.sheet.level,
+		"hit_points": hero.vitality.hit_points, "max_hit_points": hero.vitality.max_hit_points,
+		"slots": range(1, hero.magic.get_max_level() + 1).map(hero.magic.get_slots_left),
 	}
 
 
@@ -251,6 +271,7 @@ func save() -> Dictionary:
 		"rests": _rests.duplicate(),
 		"checks": _checks.to_dict(),
 		"goods": goods.to_dict(),
+		"magic": magic.to_dict(),
 		"market": market.to_dict(),
 		"heroes": saved_heroes,
 	}
@@ -275,6 +296,7 @@ func restore(saved: Dictionary) -> void:
 	_rests.assign(saved.rests)
 	_checks.load_dict(saved.checks)
 	goods.load_dict(saved.goods)
+	magic.load_dict(saved.magic)
 	market.load_dict(saved.market)
 	for player: String in saved.heroes:
 		get_hero(int(player)).load_dict(saved.heroes[player])
@@ -342,14 +364,34 @@ func close_encounter(outcome: String) -> void:
 		)
 
 
-## O que o grupo ganha ao superar um encontro, com a dificuldade atual.
+## O que o grupo ganha ao superar um encontro, com a dificuldade atual. A experiência dos inimigos é
+## dividida por todos, e a da recompensa é inteira de cada um.
 func get_encounter_reward(encounter_id: String) -> Dictionary:
 	var encounter: Dictionary = campaign.encounters[encounter_id]
 	var reward := {"text": "", "gold": 0, "experience": 0, "items": []}
 	if encounter.reward != null:
 		reward.merge(encounter.reward, true)
-	reward.experience += EncounterPlan.get_experience(encounter, heroes.size(), difficulty)
+	@warning_ignore("integer_division")
+	reward.experience += (
+		EncounterPlan.get_experience(encounter, heroes.size(), difficulty) / maxi(heroes.size(), 1)
+	)
 	return reward
+
+
+## Verdadeiro se alguém tem um nível esperando pelas escolhas.
+func has_growth() -> bool:
+	return get_party().values().any(func(hero: Hero) -> bool: return hero.get_next_level() > 0)
+
+
+## O herói recebe o nível com as escolhas do plano. Retorna o que falta, ou vazio se ele cresceu.
+func grow(player: int, plan: LevelPlan) -> String:
+	var hero := get_hero(player)
+	var problem := hero.grow(plan)
+	if problem.is_empty():
+		GameEvents.publish(GameEvent.LEVEL_GAINED, {
+			"player": player, "name": hero.sheet.character_name, "level": plan.level
+		})
+	return problem
 
 
 ## Desiste do encontro em andamento sem resolvê-lo, como ao voltar para antes dele.
@@ -414,6 +456,7 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 		"map": campaign.get_object_map(object_id),
 		"player": player,
 	}
+	_sense_aura(object, player)
 	if is_object_locked(object_id, sheet):
 		var lock_check: String = object.locked.check
 		if not lock_check.is_empty() and request_check(lock_check, player, object_id):
@@ -438,6 +481,83 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 		request_check(object.check, player, object_id)
 	if _leads_away(object):
 		GameEvents.publish(GameEvent.EXIT_REQUESTED, {"object": object_id, "player": player})
+
+
+## Explica por que a magia não serviria no objeto, ou retorna vazio. A distância é de quem mostra o
+## mapa.
+func find_object_cast_problem(
+	object_id: String, player: int, spell_id: String, slot: int
+) -> String:
+	var spell := SpellCatalog.find(spell_id)
+	if spell == null or SpellSchema.OBJECT not in spell.world:
+		return "Não se conjura em um objeto."
+	var problem := magic.find_cast_problem(player, spell, slot)
+	if problem.is_empty() and _find_reaction(campaign.find_object(object_id), spell, player).is_empty():
+		return "Não faria efeito nisso."
+	return problem
+
+
+## Conjura uma magia em um objeto do mapa. O que acontece está escrito na campanha, e nenhuma magia
+## passa por cima das condições dela. Retorna o motivo da recusa, ou vazio se aconteceu.
+func cast_on_object(object_id: String, player: int, spell_id: String, slot: int) -> String:
+	var problem := find_object_cast_problem(object_id, player, spell_id, slot)
+	if not problem.is_empty():
+		return problem
+	var object := campaign.find_object(object_id)
+	var spell := SpellCatalog.find(spell_id)
+	var reaction := _find_reaction(object, spell, player)
+	magic.pay(player, spell, slot)
+	GameEvents.publish(GameEvent.SPELL_CAST, {
+		"spell": spell_id, "player": player, "slot": slot, "object": object_id, "results": []
+	})
+	if reaction.has("spell"):
+		_objects.mark_enchanted(object_id, spell_id)
+	_request_reading(object, reaction.pages, player)
+	if reaction.use:
+		if is_object_locked(object_id, heroes[player]):
+			_objects.unlock(object_id)
+		use_object(object_id, player, heroes[player])
+	apply(reaction.effects, player)
+	return ""
+
+
+## Como o objeto reage à magia agora, ou vazio se ela não fizer nada. A campanha pode escrever a
+## reação; sem ela, vale o que a magia faz com qualquer objeto.
+func _find_reaction(object: Dictionary, spell: Spell, player: int) -> Dictionary:
+	if not _objects.is_enchanted(object.id, spell.id):
+		for reaction: Dictionary in object.spells:
+			if reaction.spell == spell.id and is_met(reaction["if"], heroes[player]):
+				return reaction
+	var is_locked := is_object_locked(object.id, heroes[player])
+	var is_useful := false
+	if spell.has_effect("hand"):
+		is_useful = (
+			object.kind in _HANDY and not is_locked and not _leads_away(object)
+			and can_use_object(object.id)
+		)
+	elif spell.has_effect("open"):
+		# Só o que um teste também abriria. Uma tranca da história continua fechada.
+		is_useful = is_locked and not object.locked.check.is_empty()
+	elif spell.get_effect("damage").get("type") == Damage.FIRE:
+		is_useful = (
+			object.kind == "campfire" and not is_locked and get_object_state(object.id) == "unlit"
+		)
+	return {"pages": [], "effects": [], "use": true} if is_useful else {}
+
+
+## Quem sente magia percebe a do objeto antes de usá-lo.
+func _sense_aura(object: Dictionary, player: int) -> void:
+	if object.aura == null or not magic.is_sensing():
+		return
+	if _objects.mark_enchanted(object.id, _AURA):
+		_request_reading(object, [object.aura.text], player)
+		apply(object.aura.effects, player)
+
+
+## Escola da magia do objeto, se alguém do grupo a estiver sentindo. Vazio, se não.
+func get_aura(object_id: String) -> String:
+	var object := campaign.find_object(object_id)
+	return "" if object.aura == null or not magic.is_sensing() else object.aura.school
 
 
 func _has_passed(check_id: String) -> bool:
@@ -473,6 +593,8 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return is_encounter(condition.encounter, condition["is"])
 	if condition.has("item"):
 		return (_count_item(condition.item, sheet) >= condition.count) == condition["is"]
+	if condition.has("light"):
+		return magic.has_light() == condition.light
 	if condition.has("gold"):
 		return goods.purse.copper >= condition.gold * Purse.COPPER_PER_GOLD
 	if condition.has("passive"):
@@ -487,6 +609,9 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return sheet.race.id == condition.race
 	if condition.has("class"):
 		return sheet.character_class.id == condition["class"]
+	if condition.has("can_cast"):
+		var caster: Variant = heroes.find_key(sheet)
+		return caster != null and magic.can_cast(caster, condition.can_cast)
 	if condition.has("proficient"):
 		return sheet.has_skill(condition.proficient) or sheet.has_tool(condition.proficient)
 	return sheet.get_attribute(condition.attribute) >= condition.min
@@ -565,6 +690,8 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		goods.remove(effect.take_item, effect.count)
 	elif effect.has("pay"):
 		goods.purse.pay(effect.pay * Purse.COPPER_PER_GOLD)
+	elif effect.has("cast"):
+		magic.spend(player, effect["cast"])
 
 
 ## O grupo descansa, se ainda não tiver descansado aqui. Nada se recupera sem a campanha autorizar, e
@@ -574,13 +701,18 @@ func _rest(kind: String, source: String, has_meal: bool) -> void:
 	if _rests.has(source):
 		return
 	var healed: Array = []
-	for player in heroes:
+	var is_needed := get_party().values().any(
+		func(hero: Hero) -> bool: return hero.needs_rest(kind)
+	)
+	for player in heroes if is_needed else {}:
 		var hero := get_hero(player)
 		if not hero.needs_rest(kind):
+			hero.wait_rest(kind)
 			continue
 		_rests[source] = true
 		var rest := {
-			"name": hero.sheet.character_name, "player": player, "amount": 0, "food": ""
+			"name": hero.sheet.character_name, "player": player, "amount": 0, "food": "",
+			"has_power": hero.is_drained(kind),
 		}
 		if kind == Hero.LONG_REST:
 			if not has_meal:
@@ -589,6 +721,7 @@ func _rest(kind: String, source: String, has_meal: bool) -> void:
 		else:
 			rest.amount = hero.take_short_rest(dice, "rest/%s" % source, player)
 		healed.append(rest)
+	magic.settle()
 	GameEvents.publish(GameEvent.HEROES_RESTED, {"kind": kind, "source": source, "healed": healed})
 
 
@@ -676,7 +809,27 @@ func _grant(source: String, reward: Dictionary) -> void:
 	var granted := reward.merged({"source": source})
 	_rewards.append(granted)
 	goods.receive(granted)
+	for player in heroes:
+		heroes[player].experience += reward.experience
 	GameEvents.publish(GameEvent.REWARD_GRANTED, granted)
+	_request_growth()
+
+
+func _request_growth() -> void:
+	if has_growth():
+		GameEvents.publish(GameEvent.GROWTH_REQUESTED)
+
+
+func _on_magic_changed(fact: Dictionary) -> void:
+	if fact.what == "talent":
+		GameEvents.publish(GameEvent.TALENT_USED, {
+			"talent": fact.talent, "player": fact.player, "results": fact.results
+		})
+	else:
+		GameEvents.publish(GameEvent.SPELL_CAST, {
+			"spell": fact.spell, "player": fact.player, "slot": fact.slot, "object": "",
+			"results": fact.results,
+		})
 
 
 ## O que muda de mãos também é um fato da história.
@@ -698,6 +851,12 @@ func _on_goods_changed(fact: Dictionary) -> void:
 			GameEvents.publish(GameEvent.EQUIPMENT_CHANGED, {
 				"item": fact.item, "player": fact.player
 			})
+
+
+func _end_spells(moment: SpellLife.Moment) -> void:
+	for hero: Hero in get_party().values():
+		hero.end_spells(moment)
+	magic.settle()
 
 
 ## Uma missão bloqueada não começa.
@@ -745,7 +904,12 @@ func _on_event_published(event: GameEvent) -> void:
 	match event.type:
 		GameEvent.ADVENTURE_STARTED:
 			goods.purse.add(campaign.gold * heroes.size() * Purse.COPPER_PER_GOLD)
+			_request_growth()
+		GameEvent.CHECK_RESOLVED:
+			# Um bônus que valia para um só teste pode ter acabado.
+			magic.settle()
 		GameEvent.MAP_ENTERED:
+			_end_spells(SpellLife.Moment.MAP_CHANGE)
 			current_map = event.data.map
 			_change_mood(campaign.maps[current_map].mood)
 		GameEvent.REGION_ENTERED:

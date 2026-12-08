@@ -54,11 +54,13 @@ func create_session(check_id: String, player: int) -> CheckSession:
 	var tests: Dictionary[int, D20Test] = {}
 	for hero in _list_able(check):
 		tests[hero] = _create_test(check, _story.get_hero(hero))
-		var conditions := _story.get_hero(hero).vitality.conditions
+		var vitality := _story.get_hero(hero).vitality
 		if check.kind == "save":
-			conditions.affect_save(tests[hero], check.attribute)
+			vitality.conditions.affect_save(tests[hero], check.attribute)
+			vitality.boons.affect_save(tests[hero], check.attribute)
 		else:
-			conditions.affect_check(tests[hero])
+			vitality.conditions.affect_check(tests[hero])
+			vitality.boons.affect_check(tests[hero])
 	var number := _history.size() + 1
 	var session := CheckSession.new(
 		"%s/%d" % [check_id, number], _story.dice, tests, candidates, check.difficulty

@@ -25,7 +25,8 @@ var pack := Inventory.new()
 var spent_hit_dice := 0
 var magic: Spellcasting
 var talent_uses: TalentUses
-## Raio da luz que carrega, em pés, e até quando. Vazio, se não houver: `radius` e `duration`.
+## Luz forte que carrega, ou vazio: `source` é a magia ou o item, `radius`, o raio em pés, e
+## `duration`, até quando dura.
 var light: Dictionary = {}
 
 ## Último nível cujos ganhos já recebeu. Com 0, ainda não escolheu nem os do primeiro.
@@ -196,6 +197,11 @@ func leave_battle() -> void:
 		vitality.settle()
 
 
+## Acende uma luz no lugar da que houver.
+func carry_light(source: String, radius: int, duration: String) -> void:
+	light = {"source": source, "radius": radius, "duration": duration}
+
+
 func get_hit_dice_left() -> int:
 	return maxi(sheet.level - spent_hit_dice, 0)
 
@@ -204,14 +210,30 @@ func get_hit_dice_left() -> int:
 func needs_rest(kind: String) -> bool:
 	if vitality.is_dead:
 		return false
-	if talent_uses.needs_rest(kind == LONG_REST):
+	if is_drained(kind):
 		return true
 	if kind == SHORT_REST:
-		return _is_hit_die_worth() or _can_recover_slots()
+		return _is_hit_die_worth()
 	return (
 		vitality.hit_points < vitality.max_hit_points or spent_hit_dice > 0
-		or vitality.conditions.exhaustion > 0 or magic.has_spent_slots()
+		or vitality.conditions.exhaustion > 0
 	)
+
+
+## Verdadeiro se o descanso devolveria espaços de magia ou usos de talentos.
+func is_drained(kind: String) -> bool:
+	if talent_uses.needs_rest(kind == LONG_REST):
+		return true
+	return magic.has_spent_slots() if kind == LONG_REST else _can_recover_slots()
+
+
+## O tempo passa para quem não precisava descansar, mas esperou os outros.
+func wait_rest(kind: String) -> void:
+	if kind == LONG_REST:
+		end_spells(SpellLife.Moment.LONG_REST)
+		magic.can_change = true
+	else:
+		end_spells(SpellLife.Moment.SHORT_REST)
 
 
 ## Uma hora de pausa: gasta dados de vida enquanto eles não forem desperdiçados, recupera os talentos

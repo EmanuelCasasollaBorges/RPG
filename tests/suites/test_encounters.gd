@@ -109,7 +109,7 @@ func test_victory_pays_once() -> void:
 	check(_story.get_journal() == ["Vencemos."], "consequência escrita na campanha")
 	var rewards := _story.get_rewards()
 	check(rewards.size() == 1 and rewards[0].gold == 5, "uma recompensa")
-	check(rewards[0].experience == 110, "dois lobos e o bônus do encontro")
+	check(rewards[0].experience == 60, "metade dos dois lobos e o bônus do encontro")
 	check(not _story.request_encounter("wolves"), "não se repete")
 
 
@@ -119,7 +119,7 @@ func test_peaceful_solution_is_worth_the_same() -> void:
 		_story.apply([{"avoid_encounter": "wolves"}])
 	check(_story.is_encounter("wolves", "avoided") and _story.is_encounter("wolves", "over"), "evitado")
 	check(_story.get_rewards().size() == 1, "uma recompensa")
-	check(_story.get_rewards()[0].experience == 100, "com a experiência de quem lutaria")
+	check(_story.get_rewards()[0].experience == 50, "com a experiência de quem lutaria")
 	check(_story.get_journal() == ["Em paz."], "só a consequência da paz")
 	check(not _story.request_encounter("wolves"), "e a luta não acontece mais")
 

@@ -47,7 +47,7 @@ func test_battle_takes_over_the_map_and_gives_it_back() -> void:
 	check(_list_events(GameEvent.BATTLE_STARTED).size() == 1, "começou uma vez")
 	check(_list_events(GameEvent.BATTLE_ENDED)[0].data.outcome == Battle.VICTORY, "e acabou")
 	check(not _list_events(GameEvent.BATTLE_ATTACKED).is_empty(), "com golpes para os sons")
-	check(_story.get_rewards()[-1].experience == 100, "a experiência dos dois lobos")
+	check(_story.get_rewards()[-1].experience == 50, "a parte de cada um nos dois lobos")
 	await wait_frames(80)
 	check(_world.get_node("Creatures").get_children().all(
 		func(node: Node) -> bool: return node is not EncounterBodies

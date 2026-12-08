@@ -5,6 +5,11 @@ extends RefCounted
 ## Só responde e desconta. Quem executa a magia é o combate ou, fora dele, `PartyMagic`.
 
 const BASE_DIFFICULTY := 8
+const ARMOR_PROBLEM := "Não conjura com uma armadura que não sabe usar."
+## Identifica, pela vaga, o herói que lançou uma magia que ainda dura.
+const CASTER_ID := "hero_%d"
+## O domínio da Vida cura isto a mais, além do nível do espaço.
+const _LIFE_BONUS := 2
 
 ## Truques da classe.
 var cantrips: Array[String] = []
@@ -180,7 +185,7 @@ func find_problem(spell: Spell, slot: int) -> String:
 	if spell == null or not is_ready(spell.id):
 		return "Essa magia não está preparada."
 	if not _sheet.is_trained_in_armor():
-		return "Não conjura com uma armadura que não sabe usar."
+		return ARMOR_PROBLEM
 	if spell.is_cantrip():
 		return "" if slot == 0 else "Um truque não gasta espaço."
 	if slot < spell.level or get_max_slots(slot) == 0:
@@ -212,6 +217,41 @@ func get_attack_bonus(spell: Spell) -> int:
 ## Dificuldade para resistir às magias.
 func get_difficulty(spell: Spell) -> int:
 	return BASE_DIFFICULTY + get_attack_bonus(spell)
+
+
+## Dados de uma cura com certo espaço, já com o atributo e o domínio.
+func get_healing_dice(spell: Spell, effect: Dictionary, slot: int) -> String:
+	var dice := spell.get_dice(effect.heal, effect.higher, slot, _sheet.level)
+	var bonus := get_modifier(spell) if effect.modifier else 0
+	if _sheet.growth.has("disciple_of_life") and not spell.is_cantrip():
+		bonus += _LIFE_BONUS + slot
+	return add_modifier(dice, bonus)
+
+
+static func get_temporary_dice(spell: Spell, effect: Dictionary, slot: int) -> String:
+	return add_modifier(effect.temporary, effect.higher_amount * (slot - spell.level))
+
+
+## Campos de `Boons` do bônus de uma magia.
+static func get_grant(spell: Spell, effect: Dictionary, slot: int) -> Dictionary:
+	var fields: Dictionary = effect.grant.duplicate()
+	fields.hit_points += effect.higher_amount * (slot - spell.level)
+	return fields
+
+
+## De onde vem o bônus de uma magia, para saber quando ele acaba.
+static func create_origin(caster_id: String, spell: Spell, slot: int) -> Dictionary:
+	return {
+		"caster": caster_id, "spell": spell.id, "level": slot, "duration": spell.duration,
+		"concentration": spell.needs_concentration,
+	}
+
+
+## Dados com mais um ajuste, como "1d8+3".
+static func add_modifier(dice: String, modifier: int) -> String:
+	var expression := DiceExpression.parse(dice)
+	expression.modifier += modifier
+	return str(expression)
 
 
 ## Dificuldade dos talentos que dependem da conjuração da classe.
