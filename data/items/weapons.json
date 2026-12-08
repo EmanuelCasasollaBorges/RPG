@@ -1,0 +1,321 @@
+[
+  {
+    "id": "club",
+    "name": "Porrete",
+    "description": "Um bom pedaço de madeira. Cabe na outra mão de quem luta com duas armas.",
+    "category": "weapon", "icon": "club", "weight": 1000, "value": 10,
+    "weapon": {"category": "simple", "damage": "1d4", "type": "bludgeoning", "light": true, "art": "mace"}
+  },
+  {
+    "id": "dagger",
+    "name": "Adaga",
+    "description": "Leve e discreta. Serve de perto, na outra mão ou arremessada.",
+    "category": "weapon", "icon": "dagger", "weight": 500, "value": 200, "stack": 5,
+    "weapon": {
+      "category": "simple", "damage": "1d4", "type": "piercing", "finesse": true, "light": true,
+      "thrown": [20, 60], "art": "dagger", "projectile": "dagger"
+    }
+  },
+  {
+    "id": "greatclub",
+    "name": "Clava grande",
+    "description": "Um tronco aparado. Exige as duas mãos.",
+    "category": "weapon", "icon": "greatclub", "weight": 5000, "value": 20,
+    "weapon": {
+      "category": "simple", "damage": "1d8", "type": "bludgeoning", "two_handed": true,
+      "art": "mace"
+    }
+  },
+  {
+    "id": "handaxe",
+    "name": "Machadinha",
+    "description": "Corta lenha, corta corda e voa bem.",
+    "category": "weapon", "icon": "handaxe", "weight": 1000, "value": 500, "stack": 5,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "slashing", "light": true, "thrown": [20, 60],
+      "art": "axe", "projectile": "handaxe"
+    }
+  },
+  {
+    "id": "javelin",
+    "name": "Azagaia",
+    "description": "Lança curta, feita para o arremesso.",
+    "category": "weapon", "icon": "javelin", "weight": 1000, "value": 50, "stack": 5,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "piercing", "thrown": [30, 120],
+      "art": "staff", "projectile": "javelin"
+    }
+  },
+  {
+    "id": "light_hammer",
+    "name": "Martelo leve",
+    "description": "De carpinteiro ou de guerra, conforme o dia.",
+    "category": "weapon", "icon": "light_hammer", "weight": 1000, "value": 200, "stack": 5,
+    "weapon": {
+      "category": "simple", "damage": "1d4", "type": "bludgeoning", "light": true,
+      "thrown": [20, 60], "art": "mace", "projectile": "light_hammer"
+    }
+  },
+  {
+    "id": "mace",
+    "name": "Maça",
+    "description": "Cabeça de ferro em um cabo curto. Amassa até armadura.",
+    "category": "weapon", "icon": "mace", "weight": 2000, "value": 500,
+    "weapon": {"category": "simple", "damage": "1d6", "type": "bludgeoning", "art": "mace"}
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Bordão",
+    "description": "Apoio de viajantes e magos. Bate mais forte com as duas mãos.",
+    "category": "weapon", "icon": "quarterstaff", "weight": 2000, "value": 20,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "bludgeoning", "versatile": "1d8",
+      "art": "staff"
+    }
+  },
+  {
+    "id": "sickle",
+    "name": "Foice",
+    "description": "Ferramenta de colheita que também corta outras coisas.",
+    "category": "weapon", "icon": "sickle", "weight": 1000, "value": 100,
+    "weapon": {
+      "category": "simple", "damage": "1d4", "type": "slashing", "light": true, "art": "scimitar"
+    }
+  },
+  {
+    "id": "spear",
+    "name": "Lança",
+    "description": "Simples e confiável. Serve com uma mão, com duas ou arremessada.",
+    "category": "weapon", "icon": "spear", "weight": 1500, "value": 100, "stack": 3,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "piercing", "thrown": [20, 60],
+      "versatile": "1d8", "art": "staff", "projectile": "javelin"
+    }
+  },
+  {
+    "id": "light_crossbow",
+    "name": "Besta leve",
+    "description": "Fácil de mirar, lenta para recarregar: um tiro por ação.",
+    "category": "weapon", "icon": "light_crossbow", "weight": 2500, "value": 2500,
+    "weapon": {
+      "category": "simple", "damage": "1d8", "type": "piercing", "two_handed": true,
+      "loading": true, "range": [80, 320], "ammunition": "bolt", "art": "crossbow",
+      "projectile": "bolt"
+    }
+  },
+  {
+    "id": "dart",
+    "name": "Dardo",
+    "description": "Pequeno, com penas. Só serve para arremessar.",
+    "category": "weapon", "icon": "dart", "weight": 125, "value": 5, "stack": 20,
+    "weapon": {
+      "category": "simple", "damage": "1d4", "type": "piercing", "finesse": true,
+      "range": [20, 60], "art": "dagger", "projectile": "dart"
+    }
+  },
+  {
+    "id": "shortbow",
+    "name": "Arco curto",
+    "description": "Leve e rápido. Exige as duas mãos.",
+    "category": "weapon", "icon": "shortbow", "weight": 1000, "value": 2500,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "piercing", "two_handed": true,
+      "range": [80, 320], "ammunition": "arrow", "art": "bow", "projectile": "arrow"
+    }
+  },
+  {
+    "id": "battleaxe",
+    "name": "Machado de batalha",
+    "description": "Lâmina larga. Com as duas mãos, o golpe pesa mais.",
+    "category": "weapon", "icon": "battleaxe", "weight": 2000, "value": 1000,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "slashing", "versatile": "1d10",
+      "art": "axe"
+    }
+  },
+  {
+    "id": "flail",
+    "name": "Mangual",
+    "description": "Uma bola de ferro na ponta de uma corrente.",
+    "category": "weapon", "icon": "flail", "weight": 1000, "value": 1000,
+    "weapon": {"category": "martial", "damage": "1d8", "type": "bludgeoning", "art": "mace"}
+  },
+  {
+    "id": "greataxe",
+    "name": "Machado grande",
+    "description": "Enorme. Só os fortes o usam bem.",
+    "category": "weapon", "icon": "greataxe", "weight": 3500, "value": 3000,
+    "weapon": {
+      "category": "martial", "damage": "1d12", "type": "slashing", "heavy": true,
+      "two_handed": true, "art": "axe"
+    }
+  },
+  {
+    "id": "greatsword",
+    "name": "Espada grande",
+    "description": "Quase da altura de quem a carrega. Exige as duas mãos.",
+    "category": "weapon", "icon": "greatsword", "weight": 3000, "value": 5000,
+    "weapon": {
+      "category": "martial", "damage": "2d6", "type": "slashing", "heavy": true,
+      "two_handed": true, "art": "greatsword"
+    }
+  },
+  {
+    "id": "longsword",
+    "name": "Espada longa",
+    "description": "A arma dos cavaleiros. Com as duas mãos, o golpe pesa mais.",
+    "category": "weapon", "icon": "longsword", "weight": 1500, "value": 1500,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "slashing", "versatile": "1d10",
+      "art": "sword"
+    }
+  },
+  {
+    "id": "maul",
+    "name": "Malho",
+    "description": "Um martelo do tamanho de uma bigorna.",
+    "category": "weapon", "icon": "maul", "weight": 5000, "value": 1000,
+    "weapon": {
+      "category": "martial", "damage": "2d6", "type": "bludgeoning", "heavy": true,
+      "two_handed": true, "art": "mace"
+    }
+  },
+  {
+    "id": "morningstar",
+    "name": "Estrela da manhã",
+    "description": "Maça coberta de pontas.",
+    "category": "weapon", "icon": "morningstar", "weight": 2000, "value": 1500,
+    "weapon": {"category": "martial", "damage": "1d8", "type": "piercing", "art": "mace"}
+  },
+  {
+    "id": "rapier",
+    "name": "Rapieira",
+    "description": "Lâmina fina, de ponta. Para quem prefere a precisão à força.",
+    "category": "weapon", "icon": "rapier", "weight": 1000, "value": 2500,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "piercing", "finesse": true, "art": "rapier"
+    }
+  },
+  {
+    "id": "scimitar",
+    "name": "Cimitarra",
+    "description": "Lâmina curva e leve. Cabe na outra mão de quem luta com duas armas.",
+    "category": "weapon", "icon": "scimitar", "weight": 1500, "value": 2500,
+    "weapon": {
+      "category": "martial", "damage": "1d6", "type": "slashing", "finesse": true, "light": true,
+      "art": "scimitar"
+    }
+  },
+  {
+    "id": "shortsword",
+    "name": "Espada curta",
+    "description": "Rápida. Cabe na outra mão de quem luta com duas armas.",
+    "category": "weapon", "icon": "shortsword", "weight": 1000, "value": 1000,
+    "weapon": {
+      "category": "martial", "damage": "1d6", "type": "piercing", "finesse": true, "light": true,
+      "art": "sword"
+    }
+  },
+  {
+    "id": "trident",
+    "name": "Tridente",
+    "description": "Três pontas, com uma mão, com duas ou arremessado.",
+    "category": "weapon", "icon": "trident", "weight": 2000, "value": 500,
+    "weapon": {
+      "category": "martial", "damage": "1d6", "type": "piercing", "thrown": [20, 60],
+      "versatile": "1d8", "art": "staff", "projectile": "javelin"
+    }
+  },
+  {
+    "id": "war_pick",
+    "name": "Picareta de guerra",
+    "description": "O bico de aço procura as frestas da armadura.",
+    "category": "weapon", "icon": "war_pick", "weight": 1000, "value": 500,
+    "weapon": {"category": "martial", "damage": "1d8", "type": "piercing", "art": "axe"}
+  },
+  {
+    "id": "warhammer",
+    "name": "Martelo de guerra",
+    "description": "Com as duas mãos, o golpe pesa mais.",
+    "category": "weapon", "icon": "warhammer", "weight": 1000, "value": 1500,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "bludgeoning", "versatile": "1d10",
+      "art": "mace"
+    }
+  },
+  {
+    "id": "hand_crossbow",
+    "name": "Besta de mão",
+    "description": "Pequena, para uma só mão. Um tiro por ação.",
+    "category": "weapon", "icon": "hand_crossbow", "weight": 1500, "value": 7500,
+    "weapon": {
+      "category": "martial", "damage": "1d6", "type": "piercing", "light": true, "loading": true,
+      "range": [30, 120], "ammunition": "bolt", "art": "crossbow", "projectile": "bolt"
+    }
+  },
+  {
+    "id": "heavy_crossbow",
+    "name": "Besta pesada",
+    "description": "Atravessa escudos. Um tiro por ação.",
+    "category": "weapon", "icon": "heavy_crossbow", "weight": 9000, "value": 5000,
+    "weapon": {
+      "category": "martial", "damage": "1d10", "type": "piercing", "heavy": true,
+      "two_handed": true, "loading": true, "range": [100, 400], "ammunition": "bolt",
+      "art": "crossbow", "projectile": "bolt"
+    }
+  },
+  {
+    "id": "longbow",
+    "name": "Arco longo",
+    "description": "Alcança o que mal se vê. Exige as duas mãos e espaço.",
+    "category": "weapon", "icon": "longbow", "weight": 1000, "value": 5000,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "piercing", "heavy": true,
+      "two_handed": true, "range": [150, 600], "ammunition": "arrow", "art": "bow",
+      "projectile": "arrow"
+    }
+  },
+  {
+    "id": "longsword_1",
+    "name": "Espada longa +1",
+    "description": "O fio nunca perde o corte. Acerta e fere mais do que deveria.",
+    "category": "weapon", "icon": "longsword_1", "rarity": "uncommon", "weight": 1500,
+    "value": 50000,
+    "weapon": {
+      "category": "martial", "damage": "1d8", "type": "slashing", "versatile": "1d10", "bonus": 1,
+      "base": "longsword", "art": "sword"
+    }
+  },
+  {
+    "id": "shortsword_1",
+    "name": "Espada curta +1",
+    "description": "Leve como uma pena, e o fio brilha no escuro.",
+    "category": "weapon", "icon": "shortsword_1", "rarity": "uncommon", "weight": 1000,
+    "value": 50000,
+    "weapon": {
+      "category": "martial", "damage": "1d6", "type": "piercing", "finesse": true, "light": true,
+      "bonus": 1, "base": "shortsword", "art": "sword"
+    }
+  },
+  {
+    "id": "mace_1",
+    "name": "Maça +1",
+    "description": "Runas de proteção correm pelo cabo.",
+    "category": "weapon", "icon": "mace_1", "rarity": "uncommon", "weight": 2000, "value": 50000,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "bludgeoning", "bonus": 1, "base": "mace",
+      "art": "mace"
+    }
+  },
+  {
+    "id": "quarterstaff_1",
+    "name": "Bordão +1",
+    "description": "Madeira viva: às vezes, brota uma folha.",
+    "category": "weapon", "icon": "quarterstaff_1", "rarity": "uncommon", "weight": 2000,
+    "value": 50000,
+    "weapon": {
+      "category": "simple", "damage": "1d6", "type": "bludgeoning", "versatile": "1d8", "bonus": 1,
+      "base": "quarterstaff", "art": "staff"
+    }
+  }
+]

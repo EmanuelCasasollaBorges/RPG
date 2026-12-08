@@ -208,9 +208,10 @@ retirados.
 ## Ícones e projéteis (`icons/` e `battle/projectiles/`)
 
 - "496 pixel art icons for medieval/fantasy RPG", de Henrique Lazarini (7Soul1), em CC0. Alterações: recorte e
-  contorno.
+  contorno. Em `icons/items/`, algumas armaduras e joias têm outra cor, e as bestas juntam dois ícones.
   <https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg>
 - A flecha e os cantos do cursor, `battle/corners.png`, são da Tiny Swords.
+- Os mantos, `icons/items/cloak_*.png`, são a capa `cape/solid` dos personagens, dos mesmos autores.
 
 ## LPC Revised (`world/`)
 

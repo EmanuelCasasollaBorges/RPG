@@ -16,5 +16,18 @@ skill_choices = Array[String](["acrobatics", "athletics", "performance", "decept
 armor_proficiencies = Array[String](["light"])
 weapon_proficiencies = Array[String](["simple", "hand_crossbow", "longsword", "rapier", "shortsword"])
 tool_proficiencies = Array[String](["thieves_tools"])
-armor = "leather"
+starting_equipment = Dictionary[String, String]({
+"main_hand": "shortsword",
+"off_hand": "dagger",
+"armor": "leather"
+})
+starting_items = Dictionary[String, int]({
+"shortbow": 1,
+"arrow": 20,
+"dagger": 1,
+"thieves_tools": 1,
+"crowbar": 1,
+"healing_potion": 1,
+"rations": 2
+})
 sprite_row = 2

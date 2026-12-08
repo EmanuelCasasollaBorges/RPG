@@ -15,6 +15,15 @@ skill_count = 2
 skill_choices = Array[String](["history", "insight", "medicine", "persuasion", "religion"])
 armor_proficiencies = Array[String](["light", "medium", "shield"])
 weapon_proficiencies = Array[String](["simple"])
-armor = "scale_mail"
-has_shield = true
+starting_equipment = Dictionary[String, String]({
+"main_hand": "mace",
+"off_hand": "shield",
+"armor": "scale_mail"
+})
+starting_items = Dictionary[String, int]({
+"javelin": 3,
+"holy_symbol": 1,
+"healing_potion": 1,
+"rations": 2
+})
 sprite_row = 3

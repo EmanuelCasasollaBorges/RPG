@@ -1,5 +1,5 @@
 class_name Armor
-## Armaduras e o cálculo da classe de armadura.
+## Classe de armadura e o que a armadura atrapalha. Os itens vêm do `ItemCatalog`.
 
 const LIGHT := "light"
 const MEDIUM := "medium"
@@ -7,47 +7,38 @@ const HEAVY := "heavy"
 const SHIELD := "shield"
 
 const UNARMORED_CLASS := 10
-const SHIELD_BONUS := 2
 ## Quanto da Destreza a armadura média aproveita.
 const MEDIUM_DEXTERITY_LIMIT := 2
 ## Quanto a armadura pesada atrasa quem não tem força para ela, em pés.
 const SLOWDOWN := 10
 
-## Categoria, valor base, Força exigida e se atrapalha quem quer passar despercebido.
-const TABLE: Dictionary[String, Dictionary] = {
-	"padded": {"category": LIGHT, "base": 11, "strength": 0, "is_noisy": true},
-	"leather": {"category": LIGHT, "base": 11, "strength": 0, "is_noisy": false},
-	"studded_leather": {"category": LIGHT, "base": 12, "strength": 0, "is_noisy": false},
-	"hide": {"category": MEDIUM, "base": 12, "strength": 0, "is_noisy": false},
-	"chain_shirt": {"category": MEDIUM, "base": 13, "strength": 0, "is_noisy": false},
-	"scale_mail": {"category": MEDIUM, "base": 14, "strength": 0, "is_noisy": true},
-	"breastplate": {"category": MEDIUM, "base": 14, "strength": 0, "is_noisy": false},
-	"half_plate": {"category": MEDIUM, "base": 15, "strength": 0, "is_noisy": true},
-	"ring_mail": {"category": HEAVY, "base": 14, "strength": 0, "is_noisy": true},
-	"chain_mail": {"category": HEAVY, "base": 16, "strength": 13, "is_noisy": true},
-	"splint": {"category": HEAVY, "base": 17, "strength": 15, "is_noisy": true},
-	"plate": {"category": HEAVY, "base": 18, "strength": 15, "is_noisy": true},
-}
 
-
-## Classe de armadura de quem usa a armadura, ou nenhuma, se `armor` for vazio.
-static func get_class_for(armor: String, dexterity_modifier: int, has_shield: bool) -> int:
-	var shield := SHIELD_BONUS if has_shield else 0
+## Classe de armadura com o equipamento.
+static func get_class_for(equipment: Equipment, dexterity_modifier: int) -> int:
+	var total := equipment.get_bonus("armor_class")
+	if equipment.has_shield():
+		total += equipment.get_item(Equipment.OFF_HAND).shield.armor_class
+	var armor := _get_armor(equipment)
 	if armor.is_empty():
-		return UNARMORED_CLASS + dexterity_modifier + shield
-	var row := TABLE[armor]
-	match row.category:
+		return UNARMORED_CLASS + dexterity_modifier + total
+	match armor.category:
 		MEDIUM:
 			dexterity_modifier = mini(dexterity_modifier, MEDIUM_DEXTERITY_LIMIT)
 		HEAVY:
 			dexterity_modifier = 0
-	return row.base + dexterity_modifier + shield
+	return armor.base + armor.bonus + dexterity_modifier + total
 
 
-static func is_noisy(armor: String) -> bool:
-	return not armor.is_empty() and TABLE[armor].is_noisy
+## Atrapalha quem quer passar despercebido.
+static func is_noisy(equipment: Equipment) -> bool:
+	return _get_armor(equipment).get("noisy", false)
 
 
 ## Verdadeiro se a armadura pesa demais para quem tem essa Força.
-static func is_too_heavy(armor: String, strength: int) -> bool:
-	return not armor.is_empty() and strength < TABLE[armor].strength
+static func is_too_heavy(equipment: Equipment, strength: int) -> bool:
+	return strength < _get_armor(equipment).get("strength", 0)
+
+
+static func _get_armor(equipment: Equipment) -> Dictionary:
+	var item := equipment.get_item(Equipment.ARMOR)
+	return {} if item == null else item.armor

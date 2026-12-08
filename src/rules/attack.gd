@@ -26,23 +26,34 @@ func _init(character_name: String, title: String, damage: String, damage_type: S
 		_dice = DiceExpression.parse(damage)
 
 
-## Ataque de um personagem com uma arma de `Weapons`. O mesmo atributo entra no ataque e no dano, e
-## a proficiência, só no ataque.
+## Ataque de um personagem com uma arma do catálogo, ou sem nenhuma. O mesmo atributo entra no ataque
+## e no dano, e a proficiência, só no ataque. O golpe da outra mão, com `is_off_hand`, não soma o
+## atributo ao dano, a menos que ele seja negativo.
 static func with_weapon(
-	sheet: CharacterSheet, weapon: String, uses_two_hands := false
+	sheet: CharacterSheet, weapon: String, uses_two_hands := false, is_off_hand := false
 ) -> Attack:
-	var row := Weapons.TABLE[weapon]
+	var data := Weapons.find(weapon)
 	var attribute := Weapons.get_attribute(weapon, sheet)
 	var modifier := sheet.get_modifier(attribute)
-	var damage := str(Weapons.UNARMED_DAMAGE + modifier)
-	if row.has("dice"):
-		var dice: String = row.get("two_handed", row.dice) if uses_two_hands else row.dice
-		damage = dice + ("%+d" % modifier if modifier != 0 else "")
-	var attack := Attack.new(sheet.character_name, row.name, damage, row.type)
+	var extra := mini(modifier, 0) if is_off_hand else modifier
+	var damage := str(Weapons.UNARMED_DAMAGE + extra)
+	if not data.is_empty():
+		var is_stronger: bool = uses_two_hands and not data.versatile.is_empty()
+		extra += data.bonus
+		damage = data.versatile if is_stronger else data.damage
+		damage += "%+d" % extra if extra != 0 else ""
+	var attack := Attack.new(
+		sheet.character_name, Weapons.get_title(weapon), damage, data.get("type", Damage.BLUDGEONING)
+	)
 	attack.test.rerolls_one = sheet.race.is_lucky
 	attack.test.add_modifier(Attributes.NAMES[attribute], modifier)
 	if Weapons.is_proficient(weapon, sheet):
 		attack.test.add_modifier(D20Test.PROFICIENCY, sheet.get_proficiency_bonus())
+	if data.get("bonus", 0) > 0:
+		attack.test.add_modifier("Arma mágica", data.bonus)
+	if data.get("heavy", false) and sheet.race.size == BodySize.SMALL:
+		attack.test.add_disadvantage("Arma pesada")
+	attack.test.add_armor_penalty(sheet, attribute)
 	return attack
 
 

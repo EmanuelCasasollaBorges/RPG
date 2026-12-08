@@ -1,0 +1,26 @@
+[
+  {
+    "id": "agate",
+    "name": "Ágata",
+    "description": "Uma pedra polida, com faixas claras.",
+    "category": "treasure", "icon": "agate", "value": 1000, "stack": 10
+  },
+  {
+    "id": "jade",
+    "name": "Jade",
+    "description": "Verde-escura, fria.",
+    "category": "treasure", "icon": "jade", "value": 5000, "stack": 10
+  },
+  {
+    "id": "silver_bar",
+    "name": "Barra de prata",
+    "description": "Meio quilo, com a marca de uma mina antiga.",
+    "category": "treasure", "icon": "silver_bar", "weight": 500, "value": 500, "stack": 5
+  },
+  {
+    "id": "silver_ring",
+    "name": "Anel de prata",
+    "description": "Sem inscrição nem dono.",
+    "category": "treasure", "icon": "silver_ring", "value": 2500, "stack": 5
+  }
+]

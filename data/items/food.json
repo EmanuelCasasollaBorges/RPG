@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rations",
+    "name": "Ração de viagem",
+    "description": "Carne seca, frutas e biscoito duro. Um dia de comida, para os descansos longos.",
+    "category": "food", "icon": "rations", "weight": 1000, "value": 50, "stack": 10
+  },
+  {
+    "id": "bread",
+    "name": "Pão",
+    "description": "Do forno da taverna. Alimenta alguém em um descanso longo.",
+    "category": "food", "icon": "bread", "weight": 250, "value": 2, "stack": 10
+  },
+  {
+    "id": "cheese",
+    "name": "Queijo",
+    "description": "Um bom pedaço. Alimenta alguém em um descanso longo.",
+    "category": "food", "icon": "cheese", "weight": 250, "value": 10, "stack": 10
+  },
+  {
+    "id": "apple_pie",
+    "name": "Torta da Rosa",
+    "description": "Ainda morna. Alimenta alguém em um descanso longo e melhora qualquer dia.",
+    "category": "food", "icon": "apple_pie", "weight": 500, "value": 30, "stack": 10
+  }
+]

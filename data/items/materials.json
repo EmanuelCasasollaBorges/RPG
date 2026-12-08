@@ -1,0 +1,20 @@
+[
+  {
+    "id": "wolf_pelt",
+    "name": "Pele de lobo",
+    "description": "Inteira, boa para uma capa. Um ferreiro ou um mercador compra.",
+    "category": "material", "icon": "wolf_pelt", "weight": 2000, "value": 200, "stack": 20
+  },
+  {
+    "id": "silver_ore",
+    "name": "Minério de prata",
+    "description": "Pedra com veios claros.",
+    "category": "material", "icon": "silver_ore", "weight": 1000, "value": 500, "stack": 20
+  },
+  {
+    "id": "crystal_shard",
+    "name": "Lasca de cristal",
+    "description": "Brilha de leve no escuro. Boticários gostam.",
+    "category": "material", "icon": "crystal_shard", "weight": 125, "value": 300, "stack": 20
+  }
+]

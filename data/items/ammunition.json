@@ -1,0 +1,14 @@
+[
+  {
+    "id": "arrow",
+    "name": "Flecha",
+    "description": "Para arcos. Depois da luta, metade das usadas se recupera.",
+    "category": "consumable", "icon": "arrow", "weight": 25, "value": 5, "stack": 40
+  },
+  {
+    "id": "bolt",
+    "name": "Virote",
+    "description": "Para bestas. Depois da luta, metade dos usados se recupera.",
+    "category": "consumable", "icon": "bolt", "weight": 38, "value": 5, "stack": 40
+  }
+]

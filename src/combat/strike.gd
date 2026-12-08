@@ -15,7 +15,7 @@ var normal_range := 0
 var long_range := 0
 ## O que voa até o alvo, ou vazio.
 var projectile := ""
-## Arma de `Weapons`, ou vazio se for de uma criatura.
+## Arma do `ItemCatalog`, ou vazio se for de uma criatura.
 var weapon := ""
 ## Desenho da arma na mão, ou vazio.
 var art := ""
@@ -29,18 +29,19 @@ var _create: Callable
 static func from_weapon(
 	sheet: CharacterSheet, weapon_id: String, uses_two_hands := false, is_thrown := false
 ) -> Strike:
-	var row := Weapons.TABLE[weapon_id]
+	var data := Weapons.find(weapon_id)
 	var strike := Strike.new()
 	strike.id = weapon_id + ("_thrown" if is_thrown else "")
-	strike.name = row.name + (" (arremesso)" if is_thrown else "")
+	strike.name = Weapons.get_title(weapon_id) + (" (arremesso)" if is_thrown else "")
 	strike.weapon = weapon_id
-	strike.art = row.get("art", "")
-	strike.is_ranged = is_thrown or row.get("is_ranged", false)
-	strike.reach = row.get("reach", MELEE_REACH)
+	strike.art = data.get("art", "")
+	strike.reach = data.get("reach", MELEE_REACH)
+	var distances: Array = data.get("thrown" if is_thrown else "range", [])
+	strike.is_ranged = not distances.is_empty()
 	if strike.is_ranged:
-		strike.normal_range = row.range[0]
-		strike.long_range = row.range[1]
-		strike.projectile = row.get("projectile", "")
+		strike.normal_range = distances[0]
+		strike.long_range = distances[1]
+		strike.projectile = data.projectile
 	strike._create = Attack.with_weapon.bind(sheet, weapon_id, uses_two_hands)
 	return strike
 

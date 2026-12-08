@@ -4,6 +4,7 @@
     "name": "Vado",
     "race": "human",
     "class": "rogue",
+    "equipment": {"main_hand": "dagger", "armor": "leather"},
     "appearance": {"skin": 3, "hair_style": 2, "hair_color": 1, "beard": 1, "outfit_color": 6},
     "dialogue": "vado"
   },
@@ -12,6 +13,7 @@
     "name": "Prefeita Helena",
     "race": "human",
     "class": "cleric",
+    "equipment": {"main_hand": "mace", "armor": "scale_mail"},
     "appearance": {"skin": 3, "hair_style": 1, "hair_color": 4, "outfit_color": 4},
     "dialogue": "helena"
   },
@@ -36,6 +38,7 @@
     "name": "Marta",
     "race": "human",
     "class": "cleric",
+    "equipment": {"main_hand": "mace", "armor": "scale_mail"},
     "appearance": {"skin": 1, "hair_style": 1, "hair_color": 5, "outfit_color": 1},
     "dialogue": "marta"
   },
@@ -44,6 +47,7 @@
     "name": "Taverneira Rosa",
     "race": "human",
     "class": "rogue",
+    "equipment": {"main_hand": "dagger", "armor": "leather"},
     "appearance": {"skin": 2, "hair_style": 1, "hair_color": 0, "outfit_color": 0},
     "dialogue": "rosa"
   },
@@ -52,6 +56,7 @@
     "name": "Lino",
     "race": "halfling",
     "class": "rogue",
+    "equipment": {"main_hand": "dagger", "armor": "leather"},
     "appearance": {"skin": 0, "hair_color": 2, "beard": 1, "outfit_color": 5},
     "dialogue": "lino"
   },
@@ -60,6 +65,7 @@
     "name": "Téo",
     "race": "human",
     "class": "rogue",
+    "equipment": {"main_hand": "dagger", "armor": "leather"},
     "appearance": {"skin": 1, "hair_color": 3, "outfit_color": 6},
     "dialogue": "teo"
   }

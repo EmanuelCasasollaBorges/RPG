@@ -1,0 +1,59 @@
+[
+  {
+    "id": "cloak_of_protection",
+    "name": "Manto de proteção",
+    "description": "+1 na classe de armadura e nas resistências. Exige sintonia.",
+    "category": "artifact", "icon": "cloak_of_protection", "rarity": "uncommon", "weight": 500,
+    "value": 50000, "wear": {"slot": "cloak", "attunement": true, "armor_class": 1, "saves": 1}
+  },
+  {
+    "id": "cloak_of_elvenkind",
+    "name": "Manto élfico",
+    "description": "Muda de cor com o lugar: vantagem em Furtividade. Exige sintonia.",
+    "category": "artifact", "icon": "cloak_of_elvenkind", "rarity": "uncommon", "weight": 500,
+    "value": 50000, "wear": {"slot": "cloak", "attunement": true, "advantages": ["stealth"]}
+  },
+  {
+    "id": "boots_of_elvenkind",
+    "name": "Botas élficas",
+    "description": "Não fazem som nenhum: vantagem em Furtividade.",
+    "category": "artifact", "icon": "boots_of_elvenkind", "rarity": "uncommon", "weight": 500,
+    "value": 50000, "wear": {"slot": "boots", "advantages": ["stealth"]}
+  },
+  {
+    "id": "gauntlets_of_ogre_power",
+    "name": "Manoplas de força de ogro",
+    "description": "A Força de quem as usa passa a ser 19, se for menor. Exigem sintonia.",
+    "category": "artifact", "icon": "gauntlets_of_ogre_power", "rarity": "uncommon",
+    "weight": 1000, "value": 50000,
+    "wear": {"slot": "hands", "attunement": true, "attributes": {"strength": 19}}
+  },
+  {
+    "id": "ring_of_protection",
+    "name": "Anel de proteção",
+    "description": "+1 na classe de armadura e nas resistências. Exige sintonia.",
+    "category": "artifact", "icon": "ring_of_protection", "rarity": "rare", "value": 200000,
+    "wear": {"slot": "ring", "attunement": true, "armor_class": 1, "saves": 1}
+  },
+  {
+    "id": "ring_of_fire_resistance",
+    "name": "Anel de resistência ao fogo",
+    "description": "Uma granada que nunca esfria: metade do dano de fogo. Exige sintonia.",
+    "category": "artifact", "icon": "ring_of_fire_resistance", "rarity": "rare", "value": 200000,
+    "wear": {"slot": "ring", "attunement": true, "resistances": ["fire"]}
+  },
+  {
+    "id": "periapt_against_poison",
+    "name": "Pingente contra veneno",
+    "description": "Uma gema negra: venenos não fazem efeito.",
+    "category": "artifact", "icon": "periapt_against_poison", "rarity": "rare", "value": 200000,
+    "wear": {"slot": "amulet", "immunities": ["poison"], "condition_immunities": ["poisoned"]}
+  },
+  {
+    "id": "luckstone",
+    "name": "Pedra da sorte",
+    "description": "Uma ágata polida, presa ao pescoço: +1 em testes e resistências. Exige sintonia.",
+    "category": "artifact", "icon": "luckstone", "rarity": "uncommon", "value": 50000,
+    "wear": {"slot": "amulet", "attunement": true, "saves": 1, "checks": 1}
+  }
+]

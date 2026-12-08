@@ -54,8 +54,13 @@ static func for_ability(
 		or (not tool.is_empty() and sheet.has_tool(tool))
 	):
 		test.add_modifier(PROFICIENCY, sheet.get_proficiency_bonus())
-	if skill == Skills.STEALTH and Armor.is_noisy(sheet.character_class.armor):
+	test._add_items(sheet, "checks")
+	test.add_armor_penalty(sheet, attribute)
+	if skill == Skills.STEALTH and Armor.is_noisy(sheet.equipment):
 		test.add_disadvantage("Armadura")
+	var helpful_item := sheet.equipment.find_advantage(skill)
+	if not helpful_item.is_empty():
+		test.add_advantage(helpful_item)
 	return test
 
 
@@ -73,9 +78,18 @@ static func for_save(
 	test.add_modifier(Attributes.NAMES[attribute], sheet.get_modifier(attribute))
 	if sheet.has_saving_throw(attribute):
 		test.add_modifier(PROFICIENCY, sheet.get_proficiency_bonus())
+	test._add_items(sheet, "saves")
+	test.add_armor_penalty(sheet, attribute)
 	if against in sheet.race.saving_throw_advantages:
 		test.add_advantage(sheet.race.display_name)
 	return test
+
+
+## Quem veste o que não sabe usar tem desvantagem em tudo o que depende de Força ou de Destreza.
+func add_armor_penalty(sheet: CharacterSheet, attribute: String) -> void:
+	var is_physical := attribute in [Attributes.STRENGTH, Attributes.DEXTERITY]
+	if is_physical and not sheet.is_trained_in_armor():
+		add_disadvantage("Armadura sem treino")
 
 
 ## Soma `value` ao dado. O motivo aparece na tela e no histórico.
@@ -187,6 +201,12 @@ func _is_success(natural: int, total: int, difficulty: int) -> bool:
 	if is_decided_by_naturals and natural in [1, 20]:
 		return natural == 20
 	return total >= difficulty
+
+
+func _add_items(sheet: CharacterSheet, kind: String) -> void:
+	var bonus := sheet.equipment.get_bonus(kind)
+	if bonus != 0:
+		add_modifier("Itens mágicos", bonus)
 
 
 static func _from_sheet(sheet: CharacterSheet, test_title: String) -> D20Test:

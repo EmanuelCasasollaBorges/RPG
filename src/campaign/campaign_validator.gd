@@ -65,6 +65,7 @@ func find_problems(definition: Dictionary) -> Array[String]:
 		_check_narration(definition.narrations[narration_id], "narrations > %s" % narration_id)
 	for check_id: String in definition.checks:
 		_check_check(definition.checks[check_id], "checks > %s" % check_id)
+	_check_items()
 	for collection in CampaignSchema.COLLECTIONS:
 		for id: String in definition[collection]:
 			_check_rules(definition[collection][id], "%s > %s" % [collection, id])
@@ -211,6 +212,11 @@ func _check_npc(npc: Dictionary, path: String) -> void:
 	_check_reference("dialogues", npc.dialogue, path)
 	_check_race(npc.race, path)
 	_check_class(npc["class"], path)
+	for slot: String in npc.equipment:
+		if not _check_item(npc.equipment[slot], path):
+			continue
+		if slot not in Equipment.list_slots(_find_item(npc.equipment[slot])):
+			_report(path, "'%s' não serve em '%s'" % [npc.equipment[slot], slot])
 
 
 func _check_dialogue(dialogue: Dictionary, path: String) -> void:
@@ -644,6 +650,33 @@ func _check_objective(quest_id: String, objective_id: String, path: String) -> v
 func _check_race(race_id: String, path: String) -> void:
 	if CharacterCatalog.find_race(race_id) == null:
 		_report(path, "não existe a raça '%s'" % race_id)
+
+
+## Os itens da campanha se somam aos do jogo e não podem trocá-los.
+func _check_items() -> void:
+	var known := {}
+	for item_id in ItemCatalog.get_ids():
+		known[item_id] = true
+	for item_id: String in _definition.items:
+		if known.has(item_id):
+			_report("items > %s" % item_id, "o jogo já tem um item com esse identificador")
+		known[item_id] = true
+	for problem in ItemCatalog.find_problems(_definition.items, known):
+		problems.append("items > %s" % problem)
+
+
+func _check_item(item_id: String, path: String) -> bool:
+	var exists := _find_item(item_id) != null
+	if not exists:
+		_report(path, "não existe o item '%s'" % item_id)
+	return exists
+
+
+## Da campanha ou do jogo, ou `null` se não existir.
+func _find_item(item_id: String) -> Item:
+	if _definition.items.has(item_id):
+		return Item.new(_definition.items[item_id])
+	return ItemCatalog.find_common(item_id)
 
 
 func _check_class(class_id: String, path: String) -> void:

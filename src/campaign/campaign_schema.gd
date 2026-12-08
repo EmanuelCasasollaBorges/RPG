@@ -136,7 +136,11 @@ const _NPC := {
 	"required": {
 		"id": Type.ID, "name": Type.NAME, "race": Type.ID, "class": Type.ID, "dialogue": Type.ID
 	},
-	"optional": {"appearance": [Type.APPEARANCE, {}]},
+	"optional": {
+		"appearance": [Type.APPEARANCE, {}],
+		# Item de cada lugar de `Equipment`. Sem ele, o personagem usa o inicial da classe.
+		"equipment": [{"map_of": Type.ID, "keys": Equipment.SLOTS}, {}],
+	},
 }
 
 const _DIALOGUE_START := {
@@ -337,6 +341,8 @@ const COLLECTIONS: Dictionary[String, Dictionary] = {
 	"encounters": _ENCOUNTER,
 	"narrations": _NARRATION,
 	"checks": _CHECK,
+	# Só os da própria campanha. Os do jogo já existem em todas.
+	"items": ItemSchema.ITEM,
 }
 
 ## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.

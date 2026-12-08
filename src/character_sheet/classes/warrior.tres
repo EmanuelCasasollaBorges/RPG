@@ -15,6 +15,15 @@ skill_count = 2
 skill_choices = Array[String](["acrobatics", "athletics", "history", "intimidation", "insight", "animal_handling", "perception", "survival"])
 armor_proficiencies = Array[String](["light", "medium", "heavy", "shield"])
 weapon_proficiencies = Array[String](["simple", "martial"])
-armor = "chain_mail"
-has_shield = true
+starting_equipment = Dictionary[String, String]({
+"main_hand": "longsword",
+"off_hand": "shield",
+"armor": "chain_mail"
+})
+starting_items = Dictionary[String, int]({
+"handaxe": 2,
+"healing_potion": 1,
+"rations": 2,
+"torch": 2
+})
 sprite_row = 0

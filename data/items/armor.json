@@ -1,0 +1,107 @@
+[
+  {
+    "id": "padded",
+    "name": "Armadura acolchoada",
+    "description": "Camadas de pano e enchimento. Quente, barata e barulhenta.",
+    "category": "armor", "icon": "padded", "weight": 4000, "value": 500,
+    "armor": {"category": "light", "base": 11, "noisy": true, "look": "rogue"}
+  },
+  {
+    "id": "leather",
+    "name": "Armadura de couro",
+    "description": "Couro fervido em óleo no peito e nos ombros, macio no resto.",
+    "category": "armor", "icon": "leather", "weight": 5000, "value": 1000,
+    "armor": {"category": "light", "base": 11, "look": "rogue"}
+  },
+  {
+    "id": "studded_leather",
+    "name": "Couro batido",
+    "description": "Couro reforçado com rebites.",
+    "category": "armor", "icon": "studded_leather", "weight": 6500, "value": 4500,
+    "armor": {"category": "light", "base": 12, "look": "rogue"}
+  },
+  {
+    "id": "hide",
+    "name": "Gibão de peles",
+    "description": "Peles grossas, curtidas de qualquer jeito.",
+    "category": "armor", "icon": "hide", "weight": 6000, "value": 1000,
+    "armor": {"category": "medium", "base": 12, "look": "rogue"}
+  },
+  {
+    "id": "chain_shirt",
+    "name": "Camisão de malha",
+    "description": "Anéis de metal entre camadas de roupa.",
+    "category": "armor", "icon": "chain_shirt", "weight": 10000, "value": 5000,
+    "armor": {"category": "medium", "base": 13, "look": "cleric"}
+  },
+  {
+    "id": "scale_mail",
+    "name": "Brunea",
+    "description": "Couro coberto de escamas de metal. Protege bem e faz barulho.",
+    "category": "armor", "icon": "scale_mail", "weight": 22500, "value": 5000,
+    "armor": {"category": "medium", "base": 14, "noisy": true, "look": "cleric"}
+  },
+  {
+    "id": "breastplate",
+    "name": "Peitoral",
+    "description": "Uma peça de metal no tronco. O resto fica livre.",
+    "category": "armor", "icon": "breastplate", "weight": 10000, "value": 40000,
+    "armor": {"category": "medium", "base": 14, "look": "cleric"}
+  },
+  {
+    "id": "half_plate",
+    "name": "Meia armadura",
+    "description": "Placas em quase todo o corpo.",
+    "category": "armor", "icon": "half_plate", "weight": 20000, "value": 75000,
+    "armor": {"category": "medium", "base": 15, "noisy": true, "look": "warrior"}
+  },
+  {
+    "id": "ring_mail",
+    "name": "Cota de anéis",
+    "description": "Couro com anéis pesados costurados.",
+    "category": "armor", "icon": "ring_mail", "weight": 20000, "value": 3000,
+    "armor": {"category": "heavy", "base": 14, "noisy": true, "look": "warrior"}
+  },
+  {
+    "id": "chain_mail",
+    "name": "Cota de malha",
+    "description": "Anéis de metal do pescoço aos joelhos, com luvas.",
+    "category": "armor", "icon": "chain_mail", "weight": 27500, "value": 7500,
+    "armor": {"category": "heavy", "base": 16, "strength": 13, "noisy": true, "look": "warrior"}
+  },
+  {
+    "id": "splint",
+    "name": "Cota de talas",
+    "description": "Tiras de metal presas ao couro, com malha nas juntas.",
+    "category": "armor", "icon": "splint", "weight": 30000, "value": 20000,
+    "armor": {"category": "heavy", "base": 17, "strength": 15, "noisy": true, "look": "warrior"}
+  },
+  {
+    "id": "plate",
+    "name": "Armadura de placas",
+    "description": "Aço do elmo às botas. Vale uma casa.",
+    "category": "armor", "icon": "plate", "weight": 32500, "value": 150000,
+    "armor": {"category": "heavy", "base": 18, "strength": 15, "noisy": true, "look": "warrior"}
+  },
+  {
+    "id": "leather_1",
+    "name": "Armadura de couro +1",
+    "description": "Couro de um bicho que ninguém soube dizer qual era.",
+    "category": "armor", "icon": "leather_1", "rarity": "rare", "weight": 5000, "value": 150000,
+    "armor": {"category": "light", "base": 11, "bonus": 1, "look": "rogue"}
+  },
+  {
+    "id": "shield",
+    "name": "Escudo",
+    "description": "Madeira e ferro. Ocupa uma das mãos, e trocá-lo na luta gasta a ação.",
+    "category": "shield", "icon": "shield", "weight": 3000, "value": 1000,
+    "shield": {"armor_class": 2}
+  },
+  {
+    "id": "shield_1",
+    "name": "Escudo +1",
+    "description": "A pintura não risca, por mais que apanhe.",
+    "category": "shield", "icon": "shield_1", "rarity": "uncommon", "weight": 3000, "value": 50000,
+    "shield": {"armor_class": 3}
+  }
+]

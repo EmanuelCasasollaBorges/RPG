@@ -1,0 +1,38 @@
+[
+  {
+    "id": "acid",
+    "name": "Frasco de ácido",
+    "description": "Joga-se a até 6 m. Corrói quem for atingido: 2d6 de dano.",
+    "category": "consumable", "icon": "acid", "weight": 500, "value": 2500, "stack": 5,
+    "splash": {"type": "acid", "damage": "2d6"}
+  },
+  {
+    "id": "alchemist_fire",
+    "name": "Fogo alquímico",
+    "description": "Joga-se a até 6 m. Gruda e queima 1d4 por turno, até o alvo gastar a ação para apagar.",
+    "category": "consumable", "icon": "alchemist_fire", "weight": 500, "value": 5000, "stack": 5,
+    "splash": {"type": "fire", "burn": "1d4"}
+  },
+  {
+    "id": "holy_water",
+    "name": "Água benta",
+    "description": "Joga-se a até 6 m. Só fere mortos-vivos: 2d6 de dano radiante.",
+    "category": "consumable", "icon": "holy_water", "weight": 500, "value": 2500, "stack": 5,
+    "splash": {"type": "radiant", "damage": "2d6", "only": ["undead"]}
+  },
+  {
+    "id": "healers_kit",
+    "name": "Kit de curandeiro",
+    "description": "Ataduras, pomadas e talas para dez usos. Salva quem está morrendo, sem precisar de teste.",
+    "category": "consumable", "icon": "healers_kit", "weight": 1500, "value": 500, "charges": 10,
+    "use": {"verb": "Socorrer", "effects": [{"stabilize": true}]}
+  },
+  {
+    "id": "restorative_ointment",
+    "name": "Unguento restaurador",
+    "description": "Três doses com cheiro de babosa. Cada uma recupera 2d8+2 pontos de vida e acaba com o envenenamento.",
+    "category": "consumable", "icon": "restorative_ointment", "rarity": "uncommon", "weight": 250,
+    "value": 20000, "charges": 3,
+    "use": {"verb": "Passar", "effects": [{"heal": "2d8+2"}, {"cure": "poisoned"}]}
+  }
+]

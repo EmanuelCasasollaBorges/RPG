@@ -1,0 +1,30 @@
+[
+  {
+    "id": "healing_potion",
+    "name": "Poção de cura",
+    "description": "Vermelha, com um brilho que se mexe. Recupera 2d4+2 pontos de vida.",
+    "category": "potion", "icon": "healing_potion", "weight": 250, "value": 5000, "stack": 10,
+    "use": {"verb": "Beber", "effects": [{"heal": "2d4+2"}]}
+  },
+  {
+    "id": "greater_healing_potion",
+    "name": "Poção de cura maior",
+    "description": "Mais escura e mais doce. Recupera 4d4+4 pontos de vida.",
+    "category": "potion", "icon": "greater_healing_potion", "rarity": "uncommon", "weight": 250,
+    "value": 15000, "stack": 10, "use": {"verb": "Beber", "effects": [{"heal": "4d4+4"}]}
+  },
+  {
+    "id": "superior_healing_potion",
+    "name": "Poção de cura superior",
+    "description": "Quente ao toque. Recupera 8d4+8 pontos de vida.",
+    "category": "potion", "icon": "superior_healing_potion", "rarity": "rare", "weight": 250,
+    "value": 45000, "stack": 10, "use": {"verb": "Beber", "effects": [{"heal": "8d4+8"}]}
+  },
+  {
+    "id": "antitoxin",
+    "name": "Antitoxina",
+    "description": "Amarga. Acaba com o envenenamento e dá vantagem para resistir a venenos até o próximo descanso.",
+    "category": "potion", "icon": "antitoxin", "value": 5000, "stack": 10,
+    "use": {"verb": "Beber", "effects": [{"cure": "poisoned"}, {"ward": "poison"}]}
+  }
+]

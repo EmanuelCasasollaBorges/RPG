@@ -24,9 +24,12 @@ extends Resource
 ## `simple`, `martial` ou uma arma, como `rapier`.
 @export var weapon_proficiencies: Array[String]
 @export var tool_proficiencies: Array[String]
-## O que a classe veste enquanto não há inventário. Vazio, se não usar armadura.
-@export var armor: String
-@export var has_shield: bool
+
+@export_group("Equipamento inicial")
+## Itens que já começam na mão ou no corpo, pelos lugares de `Equipment`.
+@export var starting_equipment: Dictionary[String, String]
+## O que começa na mochila, com a quantidade de cada um.
+@export var starting_items: Dictionary[String, int]
 
 @export_group("Aparência")
 ## Bloco da classe nas imagens de roupa e de equipamento.

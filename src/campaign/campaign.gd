@@ -46,6 +46,9 @@ var narrations: Dictionary:
 var checks: Dictionary:
 	get:
 		return _definition.checks
+var items: Dictionary:
+	get:
+		return _definition.items
 
 var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}
@@ -89,6 +92,8 @@ func create_npc_sheet(npc_id: String) -> CharacterSheet:
 	sheet.character_name = npc.name
 	sheet.race = CharacterCatalog.find_race(npc.race)
 	sheet.character_class = CharacterCatalog.find_class(npc["class"])
+	if not npc.equipment.is_empty():
+		sheet.equipment = Equipment.create(npc.equipment)
 	for option: String in npc.appearance:
 		sheet.appearance.set_choice(option, npc.appearance[option])
 	return sheet

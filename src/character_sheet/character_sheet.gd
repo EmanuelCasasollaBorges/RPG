@@ -18,8 +18,11 @@ var race := CharacterCatalog.RACES[0]:
 var character_class := CharacterCatalog.CLASSES[0]:
 	set(value):
 		character_class = value
+		equipment = Equipment.create(value.starting_equipment)
 		_drop_unavailable_skills()
 var appearance := CharacterAppearance.new()
+## O que usa e veste. Começa com o da classe, muda durante a partida e não vai para o arquivo.
+var equipment := Equipment.create(CharacterCatalog.CLASSES[0].starting_equipment)
 var level := 1
 ## Experiência total. Não muda o nível: a progressão ainda não existe.
 var experience := 0
@@ -69,9 +72,11 @@ func get_base_attribute(attribute: String) -> int:
 	return _base_attributes[attribute]
 
 
-## Valor final do atributo, com o bônus da raça.
+## Valor final do atributo, com o bônus da raça e os itens mágicos.
 func get_attribute(attribute: String) -> int:
-	return _base_attributes[attribute] + race.get_bonus(attribute)
+	return maxi(
+		_base_attributes[attribute] + race.get_bonus(attribute), equipment.get_attribute(attribute)
+	)
 
 
 func get_modifier(attribute: String) -> int:
@@ -92,14 +97,12 @@ func get_max_hit_points() -> int:
 
 
 func get_armor_class() -> int:
-	return Armor.get_class_for(
-		character_class.armor, get_modifier(Attributes.DEXTERITY), character_class.has_shield
-	)
+	return Armor.get_class_for(equipment, get_modifier(Attributes.DEXTERITY))
 
 
 ## Deslocamento por rodada, em pés.
 func get_speed() -> int:
-	var is_slowed := Armor.is_too_heavy(character_class.armor, get_attribute(Attributes.STRENGTH))
+	var is_slowed := Armor.is_too_heavy(equipment, get_attribute(Attributes.STRENGTH))
 	return race.speed - Armor.SLOWDOWN if is_slowed and not race.is_sturdy else race.speed
 
 
@@ -119,6 +122,15 @@ func has_tool(tool: String) -> bool:
 ## `category` é uma das de `Armor`, ou `Armor.SHIELD`.
 func has_armor(category: String) -> bool:
 	return category in character_class.armor_proficiencies
+
+
+## Verdadeiro se sabe usar a armadura e o escudo que está usando. Sem isso, tudo o que depende de
+## Força ou de Destreza fica mais difícil (SRD, p. 62).
+func is_trained_in_armor() -> bool:
+	var armor := equipment.get_item(Equipment.ARMOR)
+	if armor != null and not has_armor(armor.armor.category):
+		return false
+	return not equipment.has_shield() or has_armor(Armor.SHIELD)
 
 
 ## `category` é `simple` ou `martial`. Uma arma pode ser conhecida sem o resto da categoria.
@@ -254,6 +266,7 @@ func create_copy() -> CharacterSheet:
 	copy.character_name = character_name
 	copy.race = race
 	copy.character_class = character_class
+	copy.equipment = equipment.create_copy()
 	for option in CharacterAppearance.ALL:
 		copy.appearance.set_choice(option, appearance.get_choice(option))
 	copy.level = level

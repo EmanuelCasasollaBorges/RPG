@@ -9,11 +9,6 @@ extends BodyVisual
 ## 50 pixels acima da origem, com moicano, a 4 abaixo.
 const CENTER := Vector2(0.0, -23.0)
 
-## Arma desenhada em cada classe enquanto ninguém disser outra.
-const _CLASS_WEAPONS: Dictionary[String, String] = {
-	"warrior": "sword", "mage": "staff", "rogue": "dagger", "cleric": "mace"
-}
-
 const _WALK_COLUMNS := 11
 ## Colunas da folha de caminhada: parado, 8 passos e 2 de repouso.
 const _FIRST_STEP := 1
@@ -59,10 +54,10 @@ func _ready() -> void:
 	_show_frame()
 
 
-## Mostra o personagem com a arma da classe.
+## Mostra o personagem com o que ele tem nas mãos e veste.
 func display(sheet: CharacterSheet) -> void:
-	var class_id := sheet.character_class.id
-	display_with(sheet, _CLASS_WEAPONS[class_id], class_id == "warrior")
+	var weapon := sheet.equipment.get_item(Equipment.MAIN_HAND)
+	display_with(sheet, "" if weapon == null else weapon.weapon.art, sheet.equipment.has_shield())
 
 
 ## Mostra o personagem com uma das `CharacterLayers.WEAPONS`, ou nenhuma, e com ou sem escudo.

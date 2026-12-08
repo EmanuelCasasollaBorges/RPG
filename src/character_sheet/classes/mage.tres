@@ -14,4 +14,15 @@ saving_throws = Array[String](["intelligence", "wisdom"])
 skill_count = 2
 skill_choices = Array[String](["arcana", "history", "insight", "investigation", "medicine", "religion"])
 weapon_proficiencies = Array[String](["dagger", "dart", "sling", "quarterstaff", "light_crossbow"])
+starting_equipment = Dictionary[String, String]({
+"main_hand": "quarterstaff"
+})
+starting_items = Dictionary[String, int]({
+"light_crossbow": 1,
+"bolt": 20,
+"arcane_focus": 1,
+"spellbook": 1,
+"healing_potion": 1,
+"rations": 2
+})
 sprite_row = 1

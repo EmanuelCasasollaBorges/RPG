@@ -1,0 +1,39 @@
+[
+  {
+    "id": "thieves_tools",
+    "name": "Ferramentas de ladrão",
+    "description": "Gazuas, lima, espelho e tesoura. Sem elas, ninguém abre uma fechadura com habilidade.",
+    "category": "tool", "icon": "thieves_tools", "weight": 500, "value": 2500,
+    "tool": "thieves_tools"
+  },
+  {
+    "id": "crowbar",
+    "name": "Pé de cabra",
+    "description": "Dá vantagem em testes de Força em que uma alavanca ajude.",
+    "category": "tool", "icon": "crowbar", "weight": 2500, "value": 200
+  },
+  {
+    "id": "torch",
+    "name": "Tocha",
+    "description": "Queima por uma hora.",
+    "category": "tool", "icon": "torch", "weight": 500, "value": 1
+  },
+  {
+    "id": "holy_symbol",
+    "name": "Símbolo sagrado",
+    "description": "O sinal de uma divindade. Canaliza as magias de um clérigo.",
+    "category": "tool", "icon": "holy_symbol", "weight": 500, "value": 500
+  },
+  {
+    "id": "arcane_focus",
+    "name": "Foco arcano",
+    "description": "Um cristal que canaliza as magias de um mago.",
+    "category": "tool", "icon": "arcane_focus", "weight": 500, "value": 1000
+  },
+  {
+    "id": "spellbook",
+    "name": "Grimório",
+    "description": "Cem folhas de pergaminho, as magias de um mago.",
+    "category": "tool", "icon": "spellbook", "weight": 1500, "value": 5000
+  }
+]

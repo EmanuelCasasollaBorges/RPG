@@ -92,7 +92,12 @@ func test_armor_class_follows_the_armor() -> void:
 		["plate", 5, true, 20],
 	]
 	for case in cases:
-		var result := Armor.get_class_for(case[0], case[1], case[2])
+		var equipment := Equipment.new()
+		if not case[0].is_empty():
+			equipment.put(Equipment.ARMOR, Inventory.create_stack(case[0]))
+		if case[2]:
+			equipment.put(Equipment.OFF_HAND, Inventory.create_stack("shield"))
+		var result := Armor.get_class_for(equipment, case[1])
 		check(result == case[3], "%s: %d" % [case, result])
 	check(create_sheet_as("warrior", "human").get_armor_class() == 18, "guerreiro: malha e escudo")
 	check(
@@ -138,12 +143,7 @@ func test_classes_grant_their_proficiencies() -> void:
 		for skill in item.skill_choices:
 			check(skill in Skills.ALL, "%s: existe a perícia %s" % [item.id, skill])
 		check(item.skill_choices.size() > item.skill_count, "%s: há o que escolher" % item.id)
-		if not item.armor.is_empty():
-			check(
-				sheet.has_armor(Armor.TABLE[item.armor].category),
-				"%s sabe usar o que veste" % item.id
-			)
-		check(not item.has_shield or sheet.has_armor(Armor.SHIELD), "%s e o escudo" % item.id)
+		check(sheet.is_trained_in_armor(), "%s sabe usar o que veste" % item.id)
 	check(
 		create_sheet_as("rogue", "human").has_tool("thieves_tools"),
 		"ladino e ferramentas de ladrão"

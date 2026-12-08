@@ -1,25 +1,16 @@
 class_name Loadout
-## Armas que cada classe leva para a luta enquanto não há inventário, entre as iniciais do SRD.
-
-## Arma e, se for o caso, o arremesso dela.
-const _WEAPONS: Dictionary[String, Array] = {
-	"warrior": ["longsword", "handaxe"],
-	"mage": ["quarterstaff", "light_crossbow"],
-	"rogue": ["shortsword", "shortbow", "dagger"],
-	"cleric": ["mace", "javelin"],
-}
+## Ataques que alguém tem com as armas que leva.
 
 
-static func get_weapons(sheet: CharacterSheet) -> Array:
-	return _WEAPONS[sheet.character_class.id]
-
-
-## Ataques possíveis com as armas da classe. Sem escudo, a arma que aceita as duas mãos as usa.
+## Com a outra mão livre, a arma que aceita as duas mãos as usa.
 static func get_strikes(sheet: CharacterSheet) -> Array[Strike]:
+	var weapons: Array[String] = [sheet.equipment.get_item(Equipment.MAIN_HAND).id]
+	for item_id in sheet.character_class.starting_items:
+		if not ItemCatalog.find(item_id).weapon.is_empty():
+			weapons.append(item_id)
 	var strikes: Array[Strike] = []
-	for weapon: String in get_weapons(sheet):
-		var row := Weapons.TABLE[weapon]
-		strikes.append(Strike.from_weapon(sheet, weapon, not sheet.character_class.has_shield))
-		if row.has("range") and not row.get("is_ranged", false):
+	for weapon in weapons:
+		strikes.append(Strike.from_weapon(sheet, weapon, not sheet.equipment.has_shield()))
+		if not Weapons.find(weapon).thrown.is_empty():
 			strikes.append(Strike.from_weapon(sheet, weapon, false, true))
 	return strikes
