@@ -6,9 +6,11 @@ extends RefCounted
 ## referência. Assim uma condição sobre algo que nunca acontece também é um problema.
 
 const _EFFECT_FIELDS: Array[String] = [
-	"effects", "effects_off", "on_complete", "on_fail", "on_victory"
+	"effects", "effects_off", "on_complete", "on_fail", "on_victory", "on_success", "on_failure"
 ]
-const _CONDITION_FIELDS: Array[String] = ["if", "requires"]
+const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only"]
+## Condições sobre a ficha de quem age.
+const _CHARACTER_CONDITIONS: Array[String] = ["race", "class", "attribute", "proficient"]
 const _REWARD_FIELDS: Array[String] = ["loot", "reward"]
 const _PATTERN_FIELDS: Array[String] = ["when", "done_when"]
 
@@ -27,6 +29,10 @@ var _revealed_objectives: Dictionary[String, bool] = {}
 var _choices: Dictionary[String, Array] = {}
 ## Itens que alguma recompensa entrega.
 var _items: Dictionary[String, bool] = {}
+## Testes que um objeto ou uma resposta pede, em nome de quem age.
+var _acted_checks: Dictionary[String, bool] = {}
+## Testes que algum efeito pede, em nome de ninguém.
+var _effect_checks: Dictionary[String, bool] = {}
 ## Caminhos dos nós de cada cenário já consultado.
 var _scene_nodes: Dictionary[String, Dictionary] = {}
 
@@ -53,9 +59,14 @@ func find_problems(definition: Dictionary) -> Array[String]:
 		_check_spot(encounter.map, encounter.spot, "encounters > %s" % encounter_id)
 	for narration_id: String in definition.narrations:
 		_check_narration(definition.narrations[narration_id], "narrations > %s" % narration_id)
+	for check_id: String in definition.checks:
+		_check_check(definition.checks[check_id], "checks > %s" % check_id)
 	for collection in CampaignSchema.COLLECTIONS:
 		for id: String in definition[collection]:
 			_check_rules(definition[collection][id], "%s > %s" % [collection, id])
+	# Só com as ligações certas dá para percorrer a história.
+	if problems.is_empty():
+		problems = CampaignReach.find_dead_ends(definition)
 	return problems
 
 
@@ -102,6 +113,8 @@ func _collect_effect(effect: Dictionary) -> void:
 		_choices.get_or_add(effect.decide, []).append(effect["as"])
 	elif effect.has("reward"):
 		_collect_items(effect.reward)
+	elif effect.has("check"):
+		_effect_checks[effect.check] = true
 
 
 func _collect_items(reward: Dictionary) -> void:
@@ -116,6 +129,11 @@ func _collect_objects(map_id: String) -> void:
 		if _object_kinds.has(entity.id):
 			_report("maps > %s" % map_id, "identificador de objeto repetido '%s'" % entity.id)
 		_object_kinds[entity.id] = entity.kind
+		if entity.kind == "region":
+			continue
+		_acted_checks[entity.check] = true
+		if entity.locked != null:
+			_acted_checks[entity.locked.check] = true
 
 
 func _check_chapters() -> void:
@@ -144,7 +162,7 @@ func _check_map(map: Dictionary, path: String) -> void:
 		var entity_path := "%s > %s" % [path, entity.get("id", "entities[%d]" % index)]
 		_check_spot(map.id, entity.spot, entity_path)
 		if entity["if"].any(_is_about_character):
-			_report(entity_path, "'if' não pode citar raça, classe ou atributo: o grupo chega junto")
+			_report(entity_path, "'if' não pode citar um personagem: o grupo chega junto")
 		if entity.kind == "npc":
 			_check_reference("npcs", entity.npc, entity_path)
 			continue
@@ -160,6 +178,12 @@ func _check_map(map: Dictionary, path: String) -> void:
 func _check_object(object: Dictionary, path: String) -> void:
 	if not object.state.is_empty():
 		_check_object_state(object.id, object.state, path)
+	if not object.check.is_empty():
+		_check_reference("checks", object.check, path)
+		if object.get("to") != null:
+			_report(path, "uma passagem não pede 'check'; use o 'check' de 'locked'")
+	if object.locked != null and not object.locked.check.is_empty():
+		_check_reference("checks", object.locked.check, path)
 	if not ResourceLoader.exists(Campaign.get_look_path(object)):
 		_report(path, "não existe a aparência '%s' para '%s'" % [object.look, object.kind])
 
@@ -170,7 +194,7 @@ func _is_about_character(condition: Dictionary) -> bool:
 		return condition.any.any(_is_about_character)
 	if condition.has("not"):
 		return _is_about_character(condition["not"])
-	return condition.has("race") or condition.has("class") or condition.has("attribute")
+	return _CHARACTER_CONDITIONS.any(func(kind: String) -> bool: return condition.has(kind))
 
 
 func _check_npc(npc: Dictionary, path: String) -> void:
@@ -192,8 +216,19 @@ func _check_dialogue(dialogue: Dictionary, path: String) -> void:
 			continue
 		if not node.next.is_empty():
 			_report(node_path, "use 'options' ou 'next', não os dois")
-		if node.options.all(func(option: Dictionary) -> bool: return not option["if"].is_empty()):
-			_report(node_path, "ao menos uma opção não pode ter 'if', para ninguém ficar preso")
+		var has_way_out := false
+		for option: Dictionary in node.options:
+			has_way_out = has_way_out or (option["if"].is_empty() and option.check == null)
+			if option.check != null:
+				_acted_checks[option.check.id] = true
+				_check_reference("checks", option.check.id, node_path)
+				if not option.next.is_empty():
+					_report(node_path, "use 'check' ou 'next', não os dois")
+		if not has_way_out:
+			_report(
+				node_path,
+				"ao menos uma opção não pode ter 'if' nem 'check', para ninguém ficar preso"
+			)
 
 	var pending: Array = dialogue.starts.map(func(start: Dictionary) -> String: return start.node)
 	var reached: Dictionary[String, bool] = {}
@@ -215,6 +250,9 @@ func _check_dialogue(dialogue: Dictionary, path: String) -> void:
 func _get_links(node: Dictionary) -> Array:
 	var links: Array = node.options.map(func(option: Dictionary) -> String: return option.next)
 	links.append(node.next)
+	for option: Dictionary in node.options:
+		if option.check != null:
+			links.append_array([option.check.success, option.check.failure])
 	return links.filter(func(node_id: String) -> bool: return not node_id.is_empty())
 
 
@@ -223,7 +261,7 @@ func _check_quest(quest: Dictionary, path: String) -> void:
 	if not _started_quests.has(quest.id):
 		_report(path, "nenhum efeito 'start_quest' inicia esta missão")
 	if quest.requires.any(_is_about_character):
-		_report(path, "'requires' não pode citar raça, classe ou atributo: a missão é do grupo")
+		_report(path, "'requires' não pode citar um personagem: a missão é do grupo")
 	if _find_required_quests(quest.id).has(quest.id):
 		_report(path, "'requires' depende da própria missão")
 	if quest.objectives.all(func(objective: Dictionary) -> bool: return objective.optional):
@@ -320,6 +358,38 @@ func _check_narration(narration: Dictionary, path: String) -> void:
 		_report(path, "'after' depende da própria narração")
 
 
+func _check_check(check: Dictionary, path: String) -> void:
+	if check.kind == "save":
+		if check.attribute.is_empty():
+			_report(path, "um teste de resistência precisa de 'attribute'")
+		if not check.skill.is_empty() or not check.tool.is_empty():
+			_report(path, "um teste de resistência não usa 'skill' nem 'tool'")
+	else:
+		if check.attribute.is_empty() and check.skill.is_empty():
+			_report(path, "precisa de 'attribute' ou de 'skill'")
+		if not check.skill.is_empty() and not check.tool.is_empty():
+			_report(path, "use 'skill' ou 'tool', não os dois")
+		if not check.against.is_empty():
+			_report(path, "'against' só vale em um teste de resistência")
+	if not check.attribute.is_empty():
+		_check_attribute(check.attribute, path)
+	if not check.skill.is_empty():
+		_check_skill(check.skill, path)
+	if not check.tool.is_empty() and not D20Test.TOOL_NAMES.has(check.tool):
+		_report(path, "não existe a ferramenta '%s'" % check.tool)
+	if not check.against.is_empty() and check.against not in D20Test.THREATS:
+		_report(path, "'against' deve ser %s" % ", ".join(D20Test.THREATS))
+	if check["if"].any(_is_about_character):
+		_report(path, "'if' não pode citar um personagem; para isso, use 'only'")
+	if check.who == "group" and check.retry == "each":
+		_report(path, "em um teste em grupo, todos já tentam; 'retry' deve ser never ou always")
+	var is_requested: bool = not check.when.is_empty() or _effect_checks.has(check.id)
+	if check.who == "actor" and is_requested:
+		_report(path, "o mestre não age por ninguém: com 'when' ou efeito, 'who' não é actor")
+	if not is_requested and not _acted_checks.has(check.id):
+		_report(path, "nada pede este teste")
+
+
 ## Confere condições, efeitos e padrões de evento, onde quer que estejam.
 func _check_rules(value: Variant, path: String) -> void:
 	if value is Array:
@@ -356,8 +426,14 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 	elif condition.has("class"):
 		_check_class(condition["class"], path)
 	elif condition.has("attribute"):
-		if condition.attribute not in Attributes.ALL:
-			_report(path, "não existe o atributo '%s'" % condition.attribute)
+		_check_attribute(condition.attribute, path)
+	elif condition.has("proficient"):
+		if not D20Test.TOOL_NAMES.has(condition.proficient):
+			_check_skill(condition.proficient, path)
+	elif condition.has("passive"):
+		_check_skill(condition.passive, path)
+	elif condition.has("check"):
+		_check_reference("checks", condition.check, path)
 	elif condition.has("any"):
 		for inner: Dictionary in condition.any:
 			_check_condition(inner, path)
@@ -380,6 +456,8 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_object_state(effect.set_object, effect.to, path)
 	elif effect.has("travel"):
 		_check_place(effect.travel, path)
+	elif effect.has("check"):
+		_check_reference("checks", effect.check, path)
 
 
 func _check_pattern(pattern: Dictionary, path: String) -> void:
@@ -414,6 +492,8 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_region(pattern.region, path)
 			"narration":
 				_check_reference("narrations", pattern.narration, path)
+			"check":
+				_check_reference("checks", pattern.check, path)
 			"mood":
 				if pattern.mood not in CampaignSchema.MOODS:
 					_report(path, "não existe o clima '%s'" % pattern.mood)
@@ -490,6 +570,16 @@ func _check_race(race_id: String, path: String) -> void:
 func _check_class(class_id: String, path: String) -> void:
 	if CharacterCatalog.find_class(class_id) == null:
 		_report(path, "não existe a classe '%s'" % class_id)
+
+
+func _check_attribute(attribute: String, path: String) -> void:
+	if attribute not in Attributes.ALL:
+		_report(path, "não existe o atributo '%s'" % attribute)
+
+
+func _check_skill(skill: String, path: String) -> void:
+	if skill not in Skills.ALL:
+		_report(path, "não existe a perícia '%s'" % skill)
 
 
 func _check_place(place: Dictionary, path: String) -> void:

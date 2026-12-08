@@ -43,6 +43,9 @@ var encounters: Dictionary:
 var narrations: Dictionary:
 	get:
 		return _definition.narrations
+var checks: Dictionary:
+	get:
+		return _definition.checks
 
 var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}
@@ -89,6 +92,12 @@ func create_npc_sheet(npc_id: String) -> CharacterSheet:
 	for option: String in npc.appearance:
 		sheet.appearance.set_choice(option, npc.appearance[option])
 	return sheet
+
+
+## Verdadeiro se o jogador pode ver a dificuldade do teste.
+func shows_difficulty(check_id: String) -> bool:
+	var choice: Variant = checks[check_id].show_difficulty
+	return _definition.show_difficulty if choice == null else choice
 
 
 ## Diálogo com o identificador, ou `null` se não existir.

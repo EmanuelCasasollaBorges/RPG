@@ -294,7 +294,7 @@ lugar, então atualize também `CharacterVisual`.
 ### `campaign`: leitura e conferência das campanhas
 
 `Campaign`, `Quest` e `Dialogue` (dados), `CampaignLoader`, `CampaignSchema`,
-`CampaignReader` e `CampaignValidator`
+`CampaignReader`, `CampaignValidator` e `CampaignReach`
 
 - **Faz:** lê uma pasta de arquivos JSON e confere tudo antes de a aventura começar:
   campos, tipos e referências entre arquivos. Com qualquer problema, a campanha é
@@ -305,7 +305,8 @@ lugar, então atualize também `CharacterVisual`.
 CampaignLoader          Abre os arquivos e junta os elementos por identificador
 ├─ CampaignReader       Confere a forma de cada elemento e completa os valores padrão
 │  └─ CampaignSchema    Contrato: campos, tipos e padrões, sem lógica
-└─ CampaignValidator    Confere as ligações: referências, marcas, falas, objetivos
+└─ CampaignValidator    Confere as ligações: referências, marcas, falas, objetivos, testes
+   └─ CampaignReach     Percorre a história para achar onde uma falha nos dados a encerraria
 ```
 
 A definição e o estado da partida ficam separados. `Campaign` é o livro: somente leitura,
@@ -318,7 +319,7 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
 ### `story`: estado da aventura
 
-`Story` (nó), `QuestLog`, `QuestGoal` e `ObjectLog`
+`Story` (nó), `QuestLog`, `QuestGoal`, `ObjectLog` e `CheckLog`
 
 - **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), decisões, missões, objetos usados,
   recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
@@ -326,8 +327,15 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
   objetivos que esperavam por um evento. Publica cada mudança.
 - **`QuestLog` e `ObjectLog` fazem:** as regras de andamento das missões e dos objetos, sem
   publicar nada.
+- **`CheckLog` faz:** diz quem pode tentar cada teste, monta as `CheckSession` com as fichas e as regras da
+  campanha e guarda os resultados.
 - **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
 - **Não fazem:** desenhar ou ler a campanha do disco.
+
+Um teste passa pela `Story` três vezes. `request_check()` confere se ele cabe e publica o pedido;
+`open_check()` confere de novo, quando chega a vez dele, e entrega a `CheckSession`; `close_check()` lê o
+resultado que a própria sessão calculou, guarda-o, publica `check_resolved` e aplica os efeitos. Nenhuma
+das três recebe um resultado.
 
 Condições e efeitos são a linguagem comum de diálogos, objetos, missões e narrações. Um
 efeito novo é programado em um só lugar e passa a valer para todos.
@@ -341,6 +349,9 @@ efeito novo é programado em um só lugar e passa a valer para todos.
   passo.
 - **Não faz:** desenhar a conversa nem dividi-la em páginas.
 
+Uma resposta com teste deixa a conversa esperando. Quando a janela dos dados fecha, `resume()` segue para
+a fala do sucesso ou da falha, conforme a `Story`.
+
 ### `game_master`: quem conduz a aventura
 
 `GameMaster` (contrato), `MasterDesk` e `ScriptedGameMaster`
@@ -351,12 +362,14 @@ efeito novo é programado em um só lugar e passa a valer para todos.
   simples. Confere tudo o que ele pede e entrega à `Story`:
   - `tell()` conta uma narração da campanha, se for a hora e ela não tiver sido contada;
   - `request_encounter()` pede um encontro da campanha, com as mesmas regras;
+  - `request_check()` pede um teste da campanha. O resultado chega como evento, igual para todos;
   - `act()` aplica efeitos criados pelo mestre, no formato das campanhas. São conferidos como se
     estivessem nela, e com um só problema nada é aplicado.
-- **`ScriptedGameMaster` faz:** a cada evento, conta as narrações e pede os encontros que a campanha
-  escreveu para ele, na ordem que ela mandar.
+- **`ScriptedGameMaster` faz:** a cada evento, conta as narrações e pede os encontros e os testes que a
+  campanha escreveu para ele, na ordem que ela mandar.
 - **Não fazem:** alterar a `Story`, o mapa ou a interface. Decidir pelo grupo, concluir objetivos e dar
-  recompensas não estão entre os efeitos que `act()` aceita.
+  recompensas não estão entre os efeitos que `act()` aceita. Os que são consequência de um teste também
+  não: só o resultado dos dados os aplica.
 
 ```
 eventos ─▶ GameMaster.observe ─▶ MasterDesk ─ confere ─▶ Story ─▶ narration_requested ─▶ AdventureUi
@@ -435,7 +448,8 @@ Uma etapa nova é um script que estende `CreationStep`, incluído na lista do
 
 Durante a aventura, `AdventureUi` garante que só uma janela fique aberta por vez e avisa o
 `World`, que para o grupo. O que chega nesse meio-tempo espera a vez, na ordem; só os pedidos de
-conversa e de diário são descartados, porque não fariam sentido minutos depois. Toda janela estende
+conversa e de diário são descartados, porque não fariam sentido minutos depois. A exceção é o teste pedido
+por uma resposta: ele passa na frente, e a conversa espera escondida. Toda janela estende
 `AdventureWindow`, que cuida de quem comanda, da pausa e do controle perdido.
 
 Do botão à resposta, cada módulo conhece só o vizinho:
@@ -483,11 +497,12 @@ mesmos personagens. Os objetos são recriados a partir do estado guardado na `St
 world ───────────▶ ui, game_master, dialogue, story, campaign, party, characters,
                    interaction, players, character_sheet
 ui ──────────────▶ core, settings, input, players, party, characters, character_sheet,
-                   interaction, dialogue, story, campaign
+                   interaction, dialogue, story, campaign, rules
 game_master ─────▶ story, campaign
 dialogue ────────▶ story, campaign
-story ───────────▶ campaign, character_sheet
-campaign ────────▶ character_sheet
+story ───────────▶ campaign, rules, dice, character_sheet
+campaign ────────▶ rules, character_sheet
+rules ───────────▶ dice, character_sheet
 party ───────────▶ characters, players
 characters ──────▶ interaction, players, character_sheet
 interaction ─────▶ players
@@ -553,8 +568,15 @@ preferência terminando em fim de frase, com as respostas na última página. O 
 campanhas limita a quantidade e o tamanho das respostas, para a janela sempre caber na tela.
 
 **Trancado não é um estado guardado.** É calculado das condições de `locked`, para a tranca e a
-história nunca discordarem. Elas podem citar a ficha de quem tenta: é por onde entrarão os testes
-de habilidade.
+história nunca discordarem. Elas podem citar a ficha de quem tenta. Passar no teste da tranca não muda
+as condições: o resultado guardado basta para ela deixar de valer.
+
+**Uma falha nos dados não encerra a campanha.** Quem confere é o programa, ao abrir a campanha, e não só
+o autor: ele percorre a história com todos os testes falhando e recusa a que ficar sem saída. Na dúvida,
+a análise supõe que dá para seguir, então um beco bem escondido ainda pode passar.
+
+**O mestre pede, as regras calculam, a história aplica.** São três módulos, e nenhum faz o trabalho do
+outro. Um futuro mestre por inteligência artificial não terá como escolher quem passa.
 
 **O conteúdo é entregue no uso, não na animação.** A `Story` marca o objeto como usado antes de
 aplicar os efeitos. Se dois jogadores abrirem um baú no mesmo quadro, só o primeiro recebe.
@@ -641,7 +663,6 @@ a estrutura atual não precise ser refeita.
 | --- | --- |
 | Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
 | Descanso | Módulo que atende `rest_requested`, publicado pelas fogueiras acesas |
-| Testes de habilidade | Uma condição nova, avaliada pela `Story` com a ficha de quem age |
 | Combate por turnos | Módulo próprio, que atende `encounter_requested`, lê as fichas e assume o comando dos personagens enquanto durar |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |

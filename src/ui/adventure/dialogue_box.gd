@@ -105,6 +105,29 @@ func _confirm() -> void:
 		_runner.advance()
 	else:
 		_runner.choose(_cursor)
+	if not _runner.is_waiting:
+		_show_progress()
+
+
+## Retoma a conversa depois do teste que ela pediu.
+func resume() -> void:
+	_runner.resume()
+	_show_for(_slot)
+	_show_progress()
+
+
+## Verdadeiro se a conversa espera o fim de um teste.
+func is_waiting() -> bool:
+	return visible and _runner.is_waiting
+
+
+## Sai da frente sem encerrar a conversa.
+func suspend() -> void:
+	_menu_input.set_active(false)
+	hide()
+
+
+func _show_progress() -> void:
 	if _runner.is_finished:
 		_close()
 	else:

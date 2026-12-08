@@ -9,6 +9,8 @@ extends AdventureWindow
 const _GUARD_TIME := 0.4
 const _SUCCESS_COLOR := Color("2c6a34")
 const _RULE_FONT_SIZE := 28
+const _MIN_RULE_FONT_SIZE := 18
+const _RULE_WIDTH := 1060.0
 const _OUTCOME_FONT_SIZE := 40
 
 ## Definição do teste, como na campanha.
@@ -46,10 +48,12 @@ func open(
 	_is_outcome_shown = false
 	_show_title(_title_label, check.name)
 	_text_label.text = check.text
-	_rule = _get_rule(shows_difficulty)
-	_rule_label.text = _rule
-	_rule_label.add_theme_font_size_override("font_size", _RULE_FONT_SIZE)
+	_rule = CheckTexts.get_rule(
+		session.get_test(session.get_candidates()[0]).title, session.is_group,
+		session.difficulty, not shows_difficulty
+	)
 	_rule_label.remove_theme_color_override("font_color")
+	_show_rule()
 	_lay_out()
 	_guard = _GUARD_TIME
 	_show_for(_get_leader())
@@ -113,6 +117,18 @@ func _lay_out() -> void:
 	_refresh_player()
 
 
+## Escreve a regra em uma só linha, menor se ela for comprida.
+func _show_rule() -> void:
+	var font := _rule_label.get_theme_font("font")
+	var font_size := _RULE_FONT_SIZE
+	while font_size > _MIN_RULE_FONT_SIZE and font.get_string_size(
+		_rule, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+	).x > _RULE_WIDTH:
+		font_size -= 1
+	_rule_label.text = _rule
+	_rule_label.add_theme_font_size_override("font_size", font_size)
+
+
 func _get_leader() -> PlayerSlot:
 	for slot in _heroes:
 		if slot.index == _session.leader:
@@ -128,17 +144,6 @@ func _find_card(player: int) -> CheckCard:
 		if _heroes[index].index == player:
 			return _cards[index]
 	return null
-
-
-func _get_rule(shows_difficulty: bool) -> String:
-	var rule: String = _session.get_test(_session.get_candidates()[0]).title
-	if _session.is_group:
-		rule += " do grupo"
-	if not shows_difficulty:
-		return "%s · Dificuldade secreta" % rule
-	return "%s · Dificuldade %d, %s" % [
-		rule, _session.difficulty, Checks.get_difficulty_name(_session.difficulty)
-	]
 
 
 func _refresh_player() -> void:

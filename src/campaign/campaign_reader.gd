@@ -48,6 +48,20 @@ func read(value: Variant, type: Variant, path: String) -> Variant:
 			return _read_choice(value, CampaignSchema.QUEST_KINDS, path)
 		_Type.QUEST_STATE:
 			return _read_choice(value, CampaignSchema.QUEST_STATES, path)
+		_Type.CHECK_TEXT:
+			return _read_line(value, CampaignSchema.MAX_CHECK_LENGTH, path)
+		_Type.REASON_TEXT:
+			return _read_line(value, CampaignSchema.MAX_REASON_LENGTH, path)
+		_Type.DIFFICULTY:
+			return _read_count(value, path, CampaignSchema.MAX_DIFFICULTY)
+		_Type.CHECK_KIND:
+			return _read_choice(value, CampaignSchema.CHECK_KINDS, path)
+		_Type.CHECK_WHO:
+			return _read_choice(value, CampaignSchema.CHECK_WHO, path)
+		_Type.CHECK_RETRY:
+			return _read_choice(value, CampaignSchema.CHECK_RETRIES, path)
+		_Type.CHECK_STATE:
+			return _read_choice(value, CampaignSchema.CHECK_STATES, path)
 		_Type.EVENT_PATTERN:
 			return _read_event_pattern(value, path)
 		_Type.APPEARANCE:
@@ -181,9 +195,9 @@ func _read_text(value: Variant, max_length: int, path: String) -> Variant:
 	return value
 
 
-func _read_count(value: Variant, path: String) -> Variant:
-	if not _is_integer(value) or value < 1:
-		return _report(path, "deve ser um número inteiro entre 1 e %d" % _MAX_NUMBER)
+func _read_count(value: Variant, path: String, limit := _MAX_NUMBER) -> Variant:
+	if not _is_integer(value) or value < 1 or value > limit:
+		return _report(path, "deve ser um número inteiro entre 1 e %d" % limit)
 	return int(value)
 
 

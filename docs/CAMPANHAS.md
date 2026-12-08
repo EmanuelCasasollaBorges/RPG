@@ -19,6 +19,7 @@ minha_campanha/
   quests/           Missões
   encounters/       Encontros com inimigos
   narrations/       Eventos narrativos
+  checks/           Testes resolvidos nos dados
 ```
 
 Cada arquivo das subpastas traz um elemento `{ }` ou uma lista deles `[ ]`. O nome do
@@ -28,8 +29,8 @@ Regras gerais:
 
 - Identificadores têm só letras minúsculas sem acento, números e `_`, e começam por letra.
   Não se repetem no mesmo tipo de elemento. Os de objetos não se repetem na campanha toda.
-- Nomes e títulos têm até 40 letras; respostas de diálogo e objetivos, até 90; narrações, até 1200; os
-  demais textos, até 400. Só estes últimos podem ter quebra de linha.
+- Nomes e títulos têm até 40 letras; respostas de diálogo e objetivos, até 90; textos de testes, até 200;
+  narrações, até 1200; os demais textos, até 400. Só estes últimos podem ter quebra de linha.
 - Campos desconhecidos são recusados, para que um erro de digitação não passe despercebido.
 - Se um mesmo campo for escrito duas vezes em um objeto, vale o último, sem aviso.
 - Cada arquivo tem até 1 MB e até 32 níveis de listas e objetos, um dentro do outro.
@@ -123,6 +124,7 @@ Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao me
 | **`version`** | Versão da campanha, escolhida pelo autor, como `"1.0.0"` |
 | **`start`** | Onde a aventura começa: **`map`** e **`entry`** |
 | **`chapters`** | Capítulos, na ordem da história: **`id`**, **`name`**, **`description`**, **`quests`** |
+| `show_difficulty` | `false` para o grupo não ver a dificuldade dos testes. Cada teste pode mudar isso |
 
 Toda missão pertence a exatamente um capítulo.
 
@@ -149,7 +151,7 @@ Cenários disponíveis:
 
 Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa. Se elas
 mudarem com o grupo ali, a entidade surge ou some aos poucos, assim que nenhuma janela estiver aberta.
-Como ninguém age sozinho nesse momento, elas não podem citar raça, classe ou atributo.
+Como ninguém age sozinho nesse momento, elas não podem citar raça, classe, atributo ou proficiência.
 
 - `npc` só tem mais o campo **`npc`**. Um NPC pode estar em vários lugares, com condições diferentes.
 - `region` é uma área invisível em volta do ponto, com **`id`** e `radius`, o raio em pixels (96, sem ele;
@@ -166,7 +168,8 @@ Campos comuns a todos:
 | `look` | Aparência, entre as do tipo. Sem ele, a comum |
 | `state` | Estado inicial, se não for o primeiro do tipo |
 | `action` | O que o aviso diz, como `"Abrir o baú de Téo"`. Sem ele, o verbo do tipo e o nome |
-| `locked` | Tranca: **`text`**, o que se lê ao tentar usar, e `if`. Vale enquanto as condições forem verdade; sem `if`, sempre |
+| `locked` | Tranca: **`text`**, o que se lê ao tentar usar, `if` e `check`. Vale enquanto as condições forem verdade; sem `if`, sempre. Com `check`, quem tenta pode passar no [teste](#checks) para abrir |
+| `check` | [Teste](#checks) pedido depois do uso, enquanto alguém puder tentar. Não vale em passagens |
 | `effects` | Efeitos do primeiro uso |
 
 Campos, estados e aparências de cada tipo:
@@ -212,9 +215,12 @@ Campos, estados e aparências de cada tipo:
 | **`starts`** | Começos possíveis: **`node`** e `if`. Vale o primeiro cujas condições forem verdade |
 | **`nodes`** | Falas: **`id`**, **`text`**, `effects` e `options` ou `next` |
 
-Cada fala tem até 5 itens em `options`. Cada um tem **`text`**, `if`, `effects` e `next`.
-Sem `next`, a conversa termina. Para ninguém ficar preso, o último começo e ao menos uma
-opção de cada fala não podem ter `if`.
+Cada fala tem até 5 itens em `options`. Cada um tem **`text`**, `if`, `effects` e `next` ou `check`.
+Sem nenhum dos dois, a conversa termina. Para ninguém ficar preso, o último começo não pode ter `if`, e
+ao menos uma opção de cada fala não pode ter `if` nem `check`.
+
+`check` pede um [teste](#checks), e a conversa continua conforme o resultado. Ele tem **`id`**, o teste, e
+`success` e `failure`, as falas seguintes. A opção só aparece para quem pode tentar.
 
 ### `quests`
 
@@ -316,6 +322,57 @@ São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo
 }
 ```
 
+### `checks`
+
+Testes resolvidos nos dados, pelas regras de [RPG_RULES.md](RPG_RULES.md).
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`name`** | Identificador e título da janela |
+| **`text`** | A situação, lida antes de rolar |
+| **`difficulty`** | De 1 a 30. Fácil é 10; média, 15; difícil, 20 |
+| **`success_text`**, **`failure_text`** | O que se lê depois |
+| `kind` | `ability`, de habilidade, ou `save`, de resistência. Sem ele, `ability` |
+| `attribute` | Atributo usado. Sem ele, o comum da perícia. Obrigatório em resistências e com `tool` |
+| `skill` | Perícia que ajuda: `acrobatics`, `animal_handling`, `arcana`, `athletics`, `deception`, `history`, `insight`, `intimidation`, `investigation`, `medicine`, `nature`, `perception`, `performance`, `persuasion`, `religion`, `sleight_of_hand`, `stealth` ou `survival` |
+| `tool` | Ferramenta que ajuda, no lugar da perícia: `thieves_tools` |
+| `against` | Em uma resistência, a ameaça: `poison`, `charm` ou `fear`. Algumas raças têm vantagem contra elas |
+| `when`, `if` | Evento que leva o mestre a pedi-lo, e condições para ele fazer sentido |
+| `who` | Quem rola: `anyone`, quem o grupo escolher; `actor`, só quem usou o objeto ou respondeu; `group`, todos, e passa se ao menos metade passar. Sem ele, `anyone` |
+| `only` | Condições sobre o personagem, como `[{"proficient": "thieves_tools"}]`. Quem não as cumpre não tenta nem ajuda |
+| `advantage`, `disadvantage` | Até 3 motivos cada: **`text`**, com até 30 letras, e `if`, que pode citar o personagem |
+| `help` | `false` se ninguém puder ajudar. Em resistências e testes em grupo, ninguém ajuda |
+| `retry` | Depois de uma falha: `never`, ninguém tenta de novo; `each`, uma vez para cada personagem; `always`, sem limite. Sem ele, `never` |
+| `show_difficulty` | Muda, só neste teste, a escolha da campanha |
+| `on_success`, `on_failure` | Efeitos de cada resultado, aplicados quando a janela fecha |
+| `decisive` | `true` se a falha puder encerrar a história principal |
+
+```json
+{
+  "id": "gate_tracks",
+  "name": "Rastros no portão",
+  "text": "A chuva quase apagou as marcas na lama.",
+  "skill": "investigation",
+  "difficulty": 13,
+  "advantage": [{"text": "Faro de caçador", "if": [{"proficient": "survival"}]}],
+  "success_text": "Botas pequenas e, ao lado, patas enormes.",
+  "failure_text": "A lama só conta que choveu.",
+  "on_success": [{"set_flag": "saw_paws"}],
+  "on_failure": [{"journal": "Os rastros do portão não disseram nada."}]
+}
+```
+
+Um teste é pedido por um objeto (`check` ou `locked`), por uma resposta de conversa, por um efeito
+`check` ou pelo mestre, com `when`. Nos dois últimos, ninguém age em especial, e `who` não pode ser
+`actor`. Quem passa em uma tranca já usa o objeto, sem apertar de novo. Depois de um sucesso, o teste não é
+mais pedido.
+
+**A falha muda a história, não a encerra.** Ao abrir a campanha, o jogo percorre a história supondo que
+todos os testes falhem. Se uma missão principal só puder ser concluída com sorte, ou fracassar por causa de
+uma falha, a campanha é recusada. Para corrigir, ofereça outro caminho, faça a falha custar algo e seguir
+adiante, ou use `"retry": "always"` com dificuldade até 19 e sem `only`. Se a derrota for mesmo um final
+escrito, marque o teste com `decisive`.
+
 ## Condições
 
 `if` é uma lista; todas precisam ser verdade.
@@ -329,6 +386,9 @@ São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo
 | `{"decision": "fate", "is": "mercy"}` | O grupo tomou a decisão com essa escolha |
 | `{"race": "elf"}`, `{"class": "mage"}` | O personagem de quem age tem essa raça ou classe |
 | `{"attribute": "charisma", "min": 14}` | O atributo dele é ao menos esse. São `strength`, `dexterity`, `constitution`, `intelligence`, `wisdom` e `charisma` |
+| `{"proficient": "stealth"}` | Ele é proficiente nessa perícia ou ferramenta |
+| `{"passive": "perception", "min": 14}` | O valor passivo da perícia é ao menos esse: o dele ou, se ninguém age, o melhor do grupo |
+| `{"check": "gate_tracks", "is": "passed"}` | O último resultado do teste foi `passed` ou `failed`, ou ele ainda está `untried` |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
 | `{"not": { … }}` | A condição não é verdade |
 
@@ -346,6 +406,7 @@ São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
 | `{"mood": "tense"}` | Muda o clima, até o grupo trocar de mapa |
+| `{"check": "gate_tracks"}` | Pede um teste, se alguém puder fazê-lo agora |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
@@ -372,6 +433,7 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `narration_started` | `narration`, `title`, `text`: o texto apareceu na tela |
 | `narration_ended` | `narration`: o grupo terminou de ler |
 | `mood_changed` | `mood` |
+| `check_resolved` | `check`, `passed` (`true` ou `false`), `player` (-1 em um teste em grupo), `results` |
 | `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com

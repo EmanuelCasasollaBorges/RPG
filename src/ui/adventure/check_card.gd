@@ -81,7 +81,7 @@ func show_hero(slot: PlayerSlot, test: D20Test, shows_dice: bool) -> void:
 		die.modulate = Color.WHITE
 		die.visible = die == _dice[0] or has_two
 		die.show_die(20, slot.get_color())
-	_total_label.text = "d20 %s" % _format_signed(test.get_total_modifier())
+	_total_label.text = "d20 %s" % CheckTexts.get_signed(test.get_total_modifier())
 	_detail_label.text = _describe(test)
 
 
@@ -110,7 +110,8 @@ func skip() -> void:
 func _describe(test: D20Test) -> String:
 	var parts := PackedStringArray()
 	for modifier in test.get_modifiers():
-		parts.append("%s %s" % [modifier.reason, _format_signed(modifier.value).replace(" ", "")])
+		var value := CheckTexts.get_signed(modifier.value).replace(" ", "")
+		parts.append("%s %s" % [modifier.reason, value])
 	var lines := PackedStringArray([(", " if vertical else "\n").join(parts)])
 	var has_both := not (test.get_advantages().is_empty() or test.get_disadvantages().is_empty())
 	if vertical and has_both:
@@ -130,19 +131,13 @@ func _join_reasons(reasons: Array[String]) -> String:
 	))
 
 
-static func _format_signed(value: int) -> String:
-	return "+ %d" % value if value >= 0 else "− %d" % -value
-
-
 func _on_landed() -> void:
 	if not is_rolling:
 		return
 	is_rolling = false
 	for index in _result.dice.size():
 		_dice[index].modulate = Color.WHITE if index == _result.kept else _UNUSED_DIE_COLOR
-	_total_label.text = "%d %s = %d" % [
-		_result.natural, _format_signed(_result.total - _result.natural), _result.total
-	]
+	_total_label.text = CheckTexts.get_sum(_result.natural, _result.total)
 	if _result.rerolled >= 0:
 		_detail_label.text += "\nSorte: rolou de novo um 1"
 	landed.emit()

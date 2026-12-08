@@ -2,8 +2,8 @@ class_name ScriptedGameMaster
 extends GameMaster
 ## Mestre que segue as regras escritas na campanha, sem depender de nada fora do jogo.
 ##
-## A cada evento, conta as narrações e pede os encontros que esperavam por ele. Uma narração que
-## chega antes das que devem precedê-la espera a vez.
+## A cada evento, conta as narrações e pede os testes e os encontros que esperavam por ele. Uma
+## narração que chega antes das que devem precedê-la espera a vez.
 
 ## Narrações já provocadas, à espera das anteriores.
 var _waiting: Array[String] = []
@@ -14,6 +14,9 @@ func observe(event: GameEvent) -> void:
 		if event.matches(desk.campaign.narrations[narration_id].when):
 			_react(narration_id)
 	_tell_waiting()
+	for check_id: String in desk.campaign.checks:
+		if event.matches(desk.campaign.checks[check_id].when):
+			desk.request_check(check_id)
 	for encounter_id: String in desk.campaign.encounters:
 		if event.matches(desk.campaign.encounters[encounter_id].when):
 			desk.request_encounter(encounter_id)

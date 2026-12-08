@@ -19,6 +19,14 @@ enum Type {
 	MOOD,
 	QUEST_KIND,
 	QUEST_STATE,
+	CHECK_TEXT,
+	## Motivo de uma vantagem ou desvantagem.
+	REASON_TEXT,
+	DIFFICULTY,
+	CHECK_KIND,
+	CHECK_WHO,
+	CHECK_RETRY,
+	CHECK_STATE,
 	## Evento esperado, conferido com `GameEvent.SCHEMA`.
 	EVENT_PATTERN,
 	## Escolhas de `CharacterAppearance`.
@@ -49,6 +57,18 @@ const QUEST_STATES: Array[String] = [
 	"inactive", "locked", "available", "active", "completed", "failed"
 ]
 
+## Com estes limites, um teste sempre cabe na janela.
+const MAX_CHECK_LENGTH := 200
+const MAX_REASON_LENGTH := 30
+const MAX_REASONS := 3
+const MAX_DIFFICULTY := 30
+const CHECK_KINDS: Array[String] = ["ability", "save"]
+## Quem rola: quem agiu, qualquer um que se ofereça ou todos.
+const CHECK_WHO: Array[String] = ["actor", "anyone", "group"]
+## Depois de uma falha: nunca mais, uma vez por personagem ou à vontade.
+const CHECK_RETRIES: Array[String] = ["never", "each", "always"]
+const CHECK_STATES: Array[String] = ["untried", "passed", "failed"]
+
 const _IDS := {"list_of": Type.ID}
 const _TEXTS := {"list_of": Type.TEXT}
 const _CONDITIONS := {"list_of": Type.CONDITION}
@@ -56,8 +76,12 @@ const _EFFECTS := {"list_of": Type.EFFECT}
 
 const _PLACE := {"required": {"map": Type.ID, "entry": Type.ID}, "optional": {}}
 
-## Tranca: vale enquanto as condições forem verdade. Sem `if`, vale sempre.
-const _LOCK := {"required": {"text": Type.TEXT}, "optional": {"if": [_CONDITIONS, []]}}
+## Tranca: vale enquanto as condições forem verdade. Sem `if`, vale sempre. Passar no teste de
+## `check` também a abre.
+const _LOCK := {
+	"required": {"text": Type.TEXT},
+	"optional": {"if": [_CONDITIONS, []], "check": [Type.ID, ""]},
+}
 
 const _ITEM := {
 	"required": {"id": Type.ID, "name": Type.NAME}, "optional": {"count": [Type.COUNT, 1]}
@@ -92,7 +116,7 @@ const CAMPAIGN := {
 		"start": _PLACE,
 		"chapters": {"list_of": _CHAPTER},
 	},
-	"optional": {},
+	"optional": {"show_difficulty": [Type.BOOL, true]},
 }
 
 const _MAP := {
@@ -111,9 +135,19 @@ const _DIALOGUE_START := {
 	"required": {"node": Type.ID}, "optional": {"if": [_CONDITIONS, []]}
 }
 
+## Teste pedido por uma resposta, e a fala que vem depois de cada resultado.
+const _OPTION_CHECK := {
+	"required": {"id": Type.ID, "success": Type.ID, "failure": Type.ID}, "optional": {}
+}
+
 const _DIALOGUE_OPTION := {
 	"required": {"text": Type.OPTION_TEXT},
-	"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []], "next": [Type.ID, ""]},
+	"optional": {
+		"if": [_CONDITIONS, []],
+		"effects": [_EFFECTS, []],
+		"next": [Type.ID, ""],
+		"check": [_OPTION_CHECK, null],
+	},
 }
 
 const _DIALOGUE_NODE := {
@@ -177,6 +211,39 @@ const _ENCOUNTER := {
 	"optional": {"if": [_CONDITIONS, []], "on_victory": [_EFFECTS, []]},
 }
 
+const _REASON := {"required": {"text": Type.REASON_TEXT}, "optional": {"if": [_CONDITIONS, []]}}
+
+const _CHECK := {
+	"required": {
+		"id": Type.ID,
+		"name": Type.NAME,
+		"text": Type.CHECK_TEXT,
+		"difficulty": Type.DIFFICULTY,
+		"success_text": Type.CHECK_TEXT,
+		"failure_text": Type.CHECK_TEXT,
+	},
+	"optional": {
+		"kind": [Type.CHECK_KIND, "ability"],
+		"attribute": [Type.ID, ""],
+		"skill": [Type.ID, ""],
+		"tool": [Type.ID, ""],
+		"against": [Type.ID, ""],
+		"when": [Type.EVENT_PATTERN, {}],
+		"if": [_CONDITIONS, []],
+		"who": [Type.CHECK_WHO, "anyone"],
+		"only": [_CONDITIONS, []],
+		"advantage": [{"list_of": _REASON, "max": MAX_REASONS}, []],
+		"disadvantage": [{"list_of": _REASON, "max": MAX_REASONS}, []],
+		"help": [Type.BOOL, true],
+		"retry": [Type.CHECK_RETRY, "never"],
+		# Sem este campo, vale o da campanha.
+		"show_difficulty": [Type.BOOL, null],
+		"on_success": [_EFFECTS, []],
+		"on_failure": [_EFFECTS, []],
+		"decisive": [Type.BOOL, false],
+	},
+}
+
 const _NARRATION := {
 	"required": {"id": Type.ID, "when": Type.EVENT_PATTERN},
 	"optional": {
@@ -199,6 +266,7 @@ const COLLECTIONS: Dictionary[String, Dictionary] = {
 	"quests": _QUEST,
 	"encounters": _ENCOUNTER,
 	"narrations": _NARRATION,
+	"checks": _CHECK,
 }
 
 ## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.
@@ -252,6 +320,9 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	"race": {"required": {"race": Type.ID}, "optional": {}},
 	"class": {"required": {"class": Type.ID}, "optional": {}},
 	"attribute": {"required": {"attribute": Type.ID, "min": Type.COUNT}, "optional": {}},
+	"proficient": {"required": {"proficient": Type.ID}, "optional": {}},
+	"passive": {"required": {"passive": Type.ID, "min": Type.COUNT}, "optional": {}},
+	"check": {"required": {"check": Type.ID, "is": Type.CHECK_STATE}, "optional": {}},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
 	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
 }
@@ -278,6 +349,7 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	},
 	"mood": {"required": {"mood": Type.MOOD}, "optional": {}},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
+	"check": {"required": {"check": Type.ID}, "optional": {}},
 }
 
 ## Metas dos objetivos, pelo campo que identifica cada uma.
@@ -313,6 +385,7 @@ static func _create_object(required := {}, optional := {}) -> Dictionary:
 			"state": [Type.ID, ""],
 			"action": [Type.NAME, ""],
 			"locked": [_LOCK, null],
+			"check": [Type.ID, ""],
 			"effects": [_EFFECTS, []],
 		}.merged(optional),
 	}

@@ -9,7 +9,7 @@ extends RefCounted
 ## Efeitos que o mestre pode pedir por conta própria, além dos escritos nas narrações.
 const ALLOWED_EFFECTS: Array[String] = [
 	"narrate", "journal", "set_flag", "clear_flag", "start_quest", "reveal_objective",
-	"set_object", "mood", "travel",
+	"set_object", "mood", "travel", "check",
 ]
 
 ## Definição da campanha, somente leitura.
@@ -51,6 +51,13 @@ func request_encounter(encounter_id: String) -> bool:
 	return campaign.encounters.has(encounter_id) and _story.request_encounter(encounter_id)
 
 
+## Pede um teste da campanha. Quem rola são os jogadores, e as consequências são as que a campanha
+## escreveu: o mestre não tem como escolher o resultado. Retorna `false` se o teste não existir ou
+## se ninguém puder tentar agora.
+func request_check(check_id: String) -> bool:
+	return campaign.checks.has(check_id) and _story.request_check(check_id)
+
+
 ## Aplica efeitos criados pelo mestre, no mesmo formato das campanhas. Com qualquer problema, nada é
 ## aplicado, e a lista do que corrigir é retornada.
 func act(effects: Array) -> Array[String]:
@@ -63,6 +70,19 @@ func act(effects: Array) -> Array[String]:
 	for effect: Dictionary in ready_effects:
 		if not ALLOWED_EFFECTS.any(func(kind: String) -> bool: return effect.has(kind)):
 			problems.append("mestre: '%s' não cabe ao mestre." % effect.keys()[0])
+		var check_id := _find_check_with(effect)
+		if not check_id.is_empty():
+			problems.append("mestre: isso depende do teste '%s'." % check_id)
 	if problems.is_empty():
 		_story.apply(ready_effects)
 	return problems
+
+
+## Teste que tem o efeito entre as consequências, ou vazio. Se o mestre pudesse provocá-la por conta
+## própria, o dado não valeria nada.
+func _find_check_with(effect: Dictionary) -> String:
+	for check_id: String in campaign.checks:
+		var check: Dictionary = campaign.checks[check_id]
+		if effect in check.on_success or effect in check.on_failure:
+			return check_id
+	return ""

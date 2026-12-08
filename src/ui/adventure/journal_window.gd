@@ -1,13 +1,20 @@
 class_name JournalWindow
 extends AdventureWindow
-## Diário do grupo: as missões, com os objetivos, e as anotações. Qualquer jogador folheia.
+## Diário do grupo: as missões, com os objetivos, as anotações e os testes. Qualquer um folheia.
 ##
 ## Uma missão com muito texto ocupa várias páginas, e descer passa por todas antes da próxima.
 
-enum Tab { QUESTS, NOTES }
+enum Tab { QUESTS, NOTES, CHECKS }
 
 const _ROW_SCENE := preload("res://src/ui/common/menu_row.tscn")
-const _TAB_NAMES: Dictionary[Tab, String] = {Tab.QUESTS: "Missões", Tab.NOTES: "Anotações"}
+const _TAB_NAMES: Dictionary[Tab, String] = {
+	Tab.QUESTS: "Missões", Tab.NOTES: "Anotações", Tab.CHECKS: "Testes"
+}
+const _EMPTY_TEXTS: Dictionary[Tab, String] = {
+	Tab.QUESTS: "O grupo ainda não aceitou nenhuma missão.",
+	Tab.NOTES: "Nada anotado ainda.",
+	Tab.CHECKS: "Ninguém rolou os dados ainda.",
+}
 const _SELECTED_TAB_COLOR := Color(0.75, 0.29, 0.29)
 const _TAB_COLOR := Color(0.62, 0.5, 0.36)
 const _CLOSED_COLOR := Color(1, 1, 1, 0.65)
@@ -16,7 +23,7 @@ const _VISIBLE_ROWS := 8
 const _NOTE_STYLE := &"InkLabel"
 
 
-## Parte de uma missão ou das anotações que cabe na tela. Cada linha é um par de texto e estilo.
+## Parte de uma aba que cabe na tela. Cada linha é um par de texto e estilo.
 class Page:
 	var quest_id := ""
 	var lines: Array[Array] = []
@@ -33,11 +40,11 @@ var _pages: Dictionary[Tab, Array] = {}
 ## Página aberta em cada aba.
 var _cursors: Dictionary[Tab, int] = {}
 
-@onready var _tab_boxes: Dictionary[Tab, Control] = {
-	Tab.QUESTS: %QuestsPage, Tab.NOTES: %NotesPage
-}
+@onready var _quests_page: Control = %QuestsPage
+## Serve às anotações e aos testes, que são só texto.
+@onready var _notes_page: Control = %NotesPage
 @onready var _tab_ribbons: Dictionary[Tab, PanelContainer] = {
-	Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab
+	Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab, Tab.CHECKS: %ChecksTab
 }
 @onready var _row_box: VBoxContainer = %Rows
 @onready var _name_label: Label = %NameLabel
@@ -64,8 +71,12 @@ func open(story: Story) -> void:
 	var notes: Array[Array] = []
 	for note in story.get_journal():
 		notes.push_front([note, _NOTE_STYLE])
-	_pages = {Tab.QUESTS: quest_pages, Tab.NOTES: _split(notes, _note_box)}
-	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0}
+	_pages = {
+		Tab.QUESTS: quest_pages,
+		Tab.NOTES: _split(notes, _note_box),
+		Tab.CHECKS: _split(_list_check_lines(), _note_box),
+	}
+	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0}
 	_show_tab(Tab.QUESTS)
 	_show_for(null)
 
@@ -73,9 +84,9 @@ func open(story: Story) -> void:
 func _execute(command: MenuInput.Command) -> void:
 	match command:
 		MenuInput.Command.LEFT:
-			_show_tab(Tab.QUESTS)
+			_show_tab(maxi(_tab - 1, 0) as Tab)
 		MenuInput.Command.RIGHT:
-			_show_tab(Tab.NOTES)
+			_show_tab(mini(_tab + 1, Tab.size() - 1) as Tab)
 		MenuInput.Command.UP:
 			_show_page(_cursors[_tab] - 1)
 		MenuInput.Command.DOWN:
@@ -90,15 +101,14 @@ func _get_hint(confirm: String) -> String:
 
 func _show_tab(tab: Tab) -> void:
 	_tab = tab
-	for other in _tab_boxes:
-		_tab_boxes[other].visible = other == tab and not _pages[tab].is_empty()
+	_quests_page.visible = tab == Tab.QUESTS and not _pages[tab].is_empty()
+	_notes_page.visible = tab != Tab.QUESTS and not _pages[tab].is_empty()
+	for other in _tab_ribbons:
 		_tab_ribbons[other].self_modulate = _SELECTED_TAB_COLOR if other == tab else _TAB_COLOR
 		var label: Label = _tab_ribbons[other].get_child(0)
 		label.text = "› %s ‹" % _TAB_NAMES[other] if other == tab else _TAB_NAMES[other]
 	_empty_label.visible = _pages[tab].is_empty()
-	_empty_label.text = (
-		"O grupo ainda não aceitou nenhuma missão." if tab == Tab.QUESTS else "Nada anotado ainda."
-	)
+	_empty_label.text = _EMPTY_TEXTS[tab]
 	_show_page(_cursors[tab])
 
 
@@ -149,6 +159,23 @@ func _list_quest_lines(quest: Quest) -> Array[Array]:
 		lines.append(["• %s" % objective.text, &"InkLabel"])
 	if quest.reward != null and _story.get_quest_state(quest.id) == QuestLog.COMPLETED:
 		lines.append(["Recompensa: %s" % QuestTexts.get_reward(quest.reward), &"InkStrongLabel"])
+	return lines
+
+
+## Cada teste em um só bloco, para não ser cortado entre páginas. O mais novo vem antes.
+func _list_check_lines() -> Array[Array]:
+	var lines: Array[Array] = []
+	for entry in _story.get_check_history():
+		var check: Dictionary = _story.campaign.checks[entry.check]
+		var texts := PackedStringArray([
+			"%s: %s" % [check.name, "sucesso" if entry.passed else "falha"],
+			CheckTexts.get_rule(
+				entry.results[0].title, check.who == "group", check.difficulty,
+				not _story.campaign.shows_difficulty(check.id)
+			),
+			"; ".join(entry.results.map(CheckTexts.get_entry)),
+		])
+		lines.push_front(["\n".join(texts), _NOTE_STYLE])
 	return lines
 
 

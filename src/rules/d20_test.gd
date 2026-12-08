@@ -12,6 +12,8 @@ const PASSIVE_STANCE := 5
 
 const _PROFICIENCY := "Proficiência"
 
+## Ameaças a que alguma raça resiste melhor.
+const THREATS: Array[String] = ["poison", "charm", "fear"]
 const TOOL_NAMES: Dictionary[String, String] = {"thieves_tools": "Ferramentas de ladrão"}
 
 ## Nome de quem rola.

@@ -25,6 +25,8 @@ var _story: Story
 var _window: AdventureWindow
 ## Pedidos que esperam a janela atual fechar.
 var _waiting: Array[GameEvent] = []
+## Verdadeiro se há uma conversa à espera do teste aberto.
+var _is_dialogue_suspended := false
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -37,8 +39,9 @@ var _waiting: Array[GameEvent] = []
 @onready var _reading_window: ReadingWindow = $ReadingWindow
 @onready var _journal_window: JournalWindow = $JournalWindow
 @onready var _narration_window: NarrationWindow = $NarrationWindow
+@onready var _check_window: CheckWindow = $CheckWindow
 @onready var _windows: Array[AdventureWindow] = [
-	_dialogue_box, _reading_window, _journal_window, _narration_window
+	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window
 ]
 
 
@@ -92,6 +95,14 @@ func _on_event_published(event: GameEvent) -> void:
 				_open(event)
 		GameEvent.READING_REQUESTED:
 			_wait_turn(event)
+		GameEvent.CHECK_REQUESTED:
+			if _window == _dialogue_box and _dialogue_box.is_waiting():
+				# A conversa continua depois do teste, que acabou de ser pedido e sempre abre.
+				_dialogue_box.suspend()
+				_is_dialogue_suspended = true
+				_open(event)
+			else:
+				_wait_turn(event)
 		GameEvent.NARRATION_REQUESTED:
 			if event.data.wait:
 				_wait_turn(event)
@@ -105,7 +116,7 @@ func _wait_turn(request: GameEvent) -> void:
 
 
 func _open_next() -> void:
-	if not has_window() and not is_on_hold and not _waiting.is_empty():
+	while not has_window() and not is_on_hold and not _waiting.is_empty():
 		_open(_waiting.pop_front())
 
 
@@ -125,6 +136,17 @@ func _open(request: GameEvent) -> void:
 		GameEvent.NARRATION_REQUESTED:
 			_window = _narration_window
 			_narration_window.open(request.data)
+		GameEvent.CHECK_REQUESTED:
+			var session := _story.open_check(request.data)
+			# Enquanto esperava a vez, o teste pode ter perdido o sentido.
+			if session == null:
+				return
+			_window = _check_window
+			_check_window.open(
+				_story.campaign.checks[request.data.check], session,
+				PlayerRoster.get_occupied_slots(),
+				_story.campaign.shows_difficulty(request.data.check)
+			)
 	_refresh_overlays()
 	window_opened.emit()
 
@@ -152,6 +174,14 @@ func _get_slot(player: int) -> PlayerSlot:
 
 
 func _on_window_closed() -> void:
+	if _window == _check_window:
+		# Com a janela ainda contada como aberta, o que as consequências pedirem espera a vez.
+		_story.close_check()
+	if _is_dialogue_suspended:
+		_is_dialogue_suspended = false
+		_window = _dialogue_box
+		_dialogue_box.resume()
+		return
 	_window = null
 	_open_next()
 	if not has_window():

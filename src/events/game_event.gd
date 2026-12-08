@@ -29,6 +29,7 @@ const NARRATION_STARTED := "narration_started"
 const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
 const DICE_ROLLED := "dice_rolled"
+const CHECK_RESOLVED := "check_resolved"
 
 # Pedidos. O nome sempre termina em `_requested`.
 const EXIT_REQUESTED := "exit_requested"
@@ -39,6 +40,7 @@ const NARRATION_REQUESTED := "narration_requested"
 const JOURNAL_REQUESTED := "journal_requested"
 const ENCOUNTER_REQUESTED := "encounter_requested"
 const REST_REQUESTED := "rest_requested"
+const CHECK_REQUESTED := "check_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
@@ -81,6 +83,11 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 		"purpose": TYPE_STRING, "expression": TYPE_STRING, "dice": TYPE_ARRAY,
 		"kept": TYPE_ARRAY, "rerolled": TYPE_INT, "modifier": TYPE_INT, "total": TYPE_INT,
 	},
+	# `player` é quem rolou, ou -1 em um teste em grupo. `results` traz a conta de cada um, como em
+	# `D20Result`.
+	CHECK_RESOLVED: {
+		"check": TYPE_STRING, "passed": TYPE_BOOL, "player": TYPE_INT, "results": TYPE_ARRAY
+	},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
@@ -93,6 +100,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	JOURNAL_REQUESTED: {},
 	ENCOUNTER_REQUESTED: {"encounter": TYPE_STRING, "map": TYPE_STRING, "spot": TYPE_STRING},
 	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
+	# `player` é quem provocou o teste, ou -1 se foi o mestre. `object` é o objeto usado, ou vazio.
+	CHECK_REQUESTED: {"check": TYPE_STRING, "object": TYPE_STRING, "player": TYPE_INT},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.

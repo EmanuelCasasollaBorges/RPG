@@ -1,11 +1,15 @@
 class_name Story
 extends Node
-## Estado narrativo da partida: marcas, decisões, missões, objetos dos mapas e diário do grupo.
+## Estado narrativo da partida: marcas, decisões, missões, testes, objetos dos mapas e diário do
+## grupo.
 ##
-## Nasce e termina com a aventura. Só muda por `apply`, por `use_object` ou por eventos que
-## concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
+## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, pelo fim de um teste ou
+## por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
 
 var campaign: Campaign
+## Ficha de cada personagem do grupo, pela vaga.
+var heroes: Dictionary[int, CharacterSheet] = {}
+var dice := DiceRoller.new()
 
 ## Mapa em que o grupo está. Vazio antes da primeira chegada.
 var current_map := ""
@@ -28,6 +32,12 @@ var _journal: Array[String] = []
 var _told: Dictionary[String, bool] = {}
 var _encounters: Dictionary[String, bool] = {}
 var _regions: Dictionary[String, bool] = {}
+var _checks := CheckLog.new(self)
+## Testes pedidos que ainda não foram abertos.
+var _requested_checks: Dictionary[String, bool] = {}
+## Teste aberto, com o pedido que o provocou. Só há um de cada vez.
+var _session: CheckSession
+var _session_request: Dictionary = {}
 
 
 func _ready() -> void:
@@ -96,6 +106,8 @@ func is_object_locked(object_id: String, sheet: CharacterSheet = null) -> bool:
 	var object := campaign.find_object(object_id)
 	if object.locked == null or not is_met(object.locked["if"], sheet):
 		return false
+	if _has_passed(object.locked.check):
+		return false
 	var is_open: bool = get_object_state(object_id) == CampaignSchema.OBJECT_STATES[object.kind][1]
 	return not is_open or _leads_away(object)
 
@@ -120,6 +132,21 @@ func has_reached(region_id: String) -> bool:
 	return _regions.has(region_id)
 
 
+## Resultado da última tentativa no teste, como uma das constantes de `CheckLog`.
+func get_check_state(check_id: String) -> String:
+	return _checks.get_state(check_id)
+
+
+## Testes resolvidos, do mais antigo para o mais novo, como no evento `check_resolved`.
+func get_check_history() -> Array[Dictionary]:
+	return _checks.get_history()
+
+
+## Verdadeiro se alguém pode tentar o teste agora. `player` é a vaga de quem o provocaria.
+func can_attempt(check_id: String, player := CheckSession.NOBODY) -> bool:
+	return not _checks.list_candidates(check_id, player).is_empty()
+
+
 ## Retrato da partida, só com dados simples.
 func get_snapshot() -> Dictionary:
 	var quests := {}
@@ -135,6 +162,9 @@ func get_snapshot() -> Dictionary:
 	var objects := {}
 	for object_id in campaign.get_object_ids():
 		objects[object_id] = get_object_state(object_id)
+	var checks := {}
+	for check_id: String in campaign.checks:
+		checks[check_id] = get_check_state(check_id)
 	return {
 		"campaign": campaign.id,
 		"map": current_map,
@@ -143,6 +173,7 @@ func get_snapshot() -> Dictionary:
 		"decisions": _decisions.duplicate(),
 		"quests": quests,
 		"objects": objects,
+		"checks": checks,
 		"regions": _regions.keys(),
 		"narrations": _told.keys(),
 		"encounters": _encounters.keys(),
@@ -152,7 +183,8 @@ func get_snapshot() -> Dictionary:
 
 
 ## Verdadeiro se todas as condições forem verdade. `sheet` é o personagem de quem age; sem
-## ninguém agindo, condições sobre raça, classe ou atributo são falsas.
+## ninguém agindo, condições sobre raça, classe, atributo ou proficiência são falsas, e as de valor
+## passivo aceitam qualquer um do grupo.
 func is_met(conditions: Array, sheet: CharacterSheet = null) -> bool:
 	return conditions.all(_is_true.bind(sheet))
 
@@ -195,6 +227,49 @@ func request_encounter(encounter_id: String) -> bool:
 	return true
 
 
+## Pede um teste da campanha. `player` é a vaga de quem o provocou, e `object_id`, o objeto em jogo.
+## Retorna `false`, sem fazer nada, se ninguém puder tentar agora ou se ele já foi pedido.
+func request_check(
+	check_id: String, player := CheckSession.NOBODY, object_id := ""
+) -> bool:
+	if _requested_checks.has(check_id) or not can_attempt(check_id, player):
+		return false
+	_requested_checks[check_id] = true
+	GameEvents.publish(GameEvent.CHECK_REQUESTED, {
+		"check": check_id, "object": object_id, "player": player
+	})
+	return true
+
+
+## Abre um teste pedido em um evento `check_requested`. Retorna `null` se ele não puder mais ser
+## feito ou se houver outro aberto.
+func open_check(request: Dictionary) -> CheckSession:
+	if not _requested_checks.has(request.check) or _session != null:
+		return null
+	_requested_checks.erase(request.check)
+	_session = _checks.create_session(request.check, request.player)
+	_session_request = request
+	return _session
+
+
+## Encerra o teste aberto e aplica as consequências escritas na campanha. Não faz nada enquanto
+## faltar rolar.
+func close_check() -> void:
+	if _session == null or not _session.is_resolved():
+		return
+	var check: Dictionary = campaign.checks[_session_request.check]
+	var object_id: String = _session_request.object
+	var leader := _session.leader
+	var entry := _checks.record(check.id, _session)
+	_session = null
+	GameEvents.publish(GameEvent.CHECK_RESOLVED, entry)
+	apply(check.on_success if entry.passed else check.on_failure)
+	# Quem abriu a tranca já usa o objeto.
+	if entry.passed and _is_lock_check(object_id, check.id):
+		var player: int = _session_request.player if leader == CheckSession.NOBODY else leader
+		use_object(object_id, player, heroes[player])
+
+
 ## Um jogador usa um objeto. `player` é a posição da vaga dele, e `sheet`, a ficha.
 ##
 ## O conteúdo só é entregue no primeiro uso: se dois jogadores abrirem um baú juntos, o segundo
@@ -210,6 +285,9 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 		"player": player,
 	}
 	if is_object_locked(object_id, sheet):
+		var lock_check: String = object.locked.check
+		if not lock_check.is_empty() and request_check(lock_check, player, object_id):
+			return
 		GameEvents.publish(GameEvent.OBJECT_REFUSED, use)
 		_request_reading(object, [object.locked.text], player)
 		return
@@ -224,8 +302,21 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
+	if not object.check.is_empty():
+		request_check(object.check, player, object_id)
 	if _leads_away(object):
 		GameEvents.publish(GameEvent.EXIT_REQUESTED, {"object": object_id, "player": player})
+
+
+func _has_passed(check_id: String) -> bool:
+	return not check_id.is_empty() and get_check_state(check_id) == CheckLog.PASSED
+
+
+func _is_lock_check(object_id: String, check_id: String) -> bool:
+	if object_id.is_empty():
+		return false
+	var object := campaign.find_object(object_id)
+	return object.locked != null and object.locked.check == check_id
 
 
 func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
@@ -242,6 +333,10 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return is_objective_done(condition.of, condition.objective) == condition["is"]
 	if condition.has("object"):
 		return get_object_state(condition.object) == condition["is"]
+	if condition.has("check"):
+		return get_check_state(condition.check) == condition["is"]
+	if condition.has("passive"):
+		return _has_passive_score(condition.passive, condition.min, sheet)
 	if condition.has("any"):
 		return condition.any.any(_is_true.bind(sheet))
 	if condition.has("not"):
@@ -252,7 +347,17 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return sheet.race.id == condition.race
 	if condition.has("class"):
 		return sheet.character_class.id == condition["class"]
+	if condition.has("proficient"):
+		return sheet.has_skill(condition.proficient) or sheet.has_tool(condition.proficient)
 	return sheet.get_attribute(condition.attribute) >= condition.min
+
+
+## Sem ninguém agindo, basta que um do grupo alcance o valor.
+func _has_passive_score(skill: String, minimum: int, sheet: CharacterSheet) -> bool:
+	var sheets: Array = heroes.values() if sheet == null else [sheet]
+	return sheets.any(func(hero: CharacterSheet) -> bool:
+		return D20Test.for_skill(hero, skill).get_passive_score() >= minimum
+	)
 
 
 func _apply_effect(effect: Dictionary) -> void:
@@ -294,6 +399,8 @@ func _apply_effect(effect: Dictionary) -> void:
 		_change_mood(effect.mood)
 	elif effect.has("travel"):
 		GameEvents.publish(GameEvent.TRAVEL_REQUESTED, effect.travel)
+	elif effect.has("check"):
+		request_check(effect.check)
 
 
 func _write_journal(text: String) -> void:

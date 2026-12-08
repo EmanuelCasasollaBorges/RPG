@@ -20,6 +20,10 @@ var has_next: bool:
 	get:
 		return not _node.next.is_empty()
 var is_finished := false
+## Verdadeiro enquanto a conversa espera o fim do teste que a resposta pediu.
+var is_waiting: bool:
+	get:
+		return not _awaited_check.is_empty()
 
 var _story: Story
 var _dialogue: Dialogue
@@ -28,6 +32,8 @@ var _player: int
 var _sheet: CharacterSheet
 var _node: Dictionary
 var _options: Array[Dictionary] = []
+## Teste em andamento, como na resposta escolhida. Vazio, se não houver.
+var _awaited_check: Dictionary = {}
 
 
 ## `player` é a posição da vaga de quem conversa, e `sheet`, a ficha dela.
@@ -54,7 +60,20 @@ func choose(index: int) -> void:
 	var option := _options[index]
 	_publish(GameEvent.DIALOGUE_OPTION_CHOSEN, {"text": option.text})
 	_story.apply(option.effects)
-	_enter(option.next)
+	if option.check == null:
+		_enter(option.next)
+		return
+	_awaited_check = option.check
+	if not _story.request_check(option.check.id, _player):
+		resume()
+
+
+## Retoma a conversa depois do teste, na fala do resultado.
+func resume() -> void:
+	var check := _awaited_check
+	_awaited_check = {}
+	var has_passed := _story.get_check_state(check.id) == CheckLog.PASSED
+	_enter(check.success if has_passed else check.failure)
 
 
 ## Segue adiante em uma fala sem respostas.
@@ -70,9 +89,14 @@ func _enter(node_id: String) -> void:
 		return
 	_node = _dialogue.find_node(node_id)
 	_story.apply(_node.effects)
-	_options.assign(_node.options.filter(
-		func(option: Dictionary) -> bool: return _story.is_met(option["if"], _sheet)
-	))
+	_options.assign(_node.options.filter(_is_available))
+
+
+## Uma resposta que pede um teste só aparece enquanto ele puder ser tentado.
+func _is_available(option: Dictionary) -> bool:
+	if not _story.is_met(option["if"], _sheet):
+		return false
+	return option.check == null or _story.can_attempt(option.check.id, _player)
 
 
 func _publish(type: String, extra: Dictionary) -> void:
