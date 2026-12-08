@@ -188,6 +188,7 @@ func _refresh_gear() -> void:
 ## Fim de uma luta. Até existir o descanso, quem caiu acorda com 1 ponto, e quem morreu volta com
 ## mais um nível de exaustão.
 func leave_battle() -> void:
+	end_spells(SpellLife.Moment.BATTLE_END)
 	if vitality.is_dead:
 		vitality.revive()
 		vitality.conditions.exhaustion += _DEATH_EXHAUSTION
@@ -218,7 +219,7 @@ func needs_rest(kind: String) -> bool:
 ## pontos recuperados.
 func take_short_rest(roller: DiceRoller, roll_id: String, player: int) -> int:
 	var healed := 0
-	_end_spells(SpellLife.Moment.SHORT_REST)
+	end_spells(SpellLife.Moment.SHORT_REST)
 	vitality.wards.clear()
 	# O dia não acabou: a Recuperação Arcana só volta com o descanso longo.
 	talent_uses.recover(false)
@@ -241,7 +242,7 @@ func take_short_rest(roller: DiceRoller, roll_id: String, player: int) -> int:
 ## talentos e, para quem comeu, um nível de exaustão. As magias podem ser preparadas de novo.
 func take_long_rest(has_eaten := true) -> int:
 	var healed := 0
-	_end_spells(SpellLife.Moment.LONG_REST)
+	end_spells(SpellLife.Moment.LONG_REST)
 	vitality.lose_temporary()
 	vitality.wards.clear()
 	talent_uses.recover(true)
@@ -256,11 +257,21 @@ func take_long_rest(has_eaten := true) -> int:
 	return healed
 
 
-## Encerra as magias que não passam desse momento. Dormir ou lutar também tira a concentração delas.
-func _end_spells(moment: SpellLife.Moment) -> void:
+## Encerra as magias que não passam desse momento. Nenhuma concentração passa de uma luta ou de um
+## descanso.
+func end_spells(moment: SpellLife.Moment) -> void:
 	SpellLife.expire(vitality.boons, moment)
+	if moment != SpellLife.Moment.MAP_CHANGE or _has_ended(moment):
+		magic.concentration = {}
 	if not light.is_empty() and SpellLife.ends_at(light.duration, moment):
 		light = {}
+
+
+## Verdadeiro se a magia em que se concentra não passa desse momento.
+func _has_ended(moment: SpellLife.Moment) -> bool:
+	return not magic.concentration.is_empty() and SpellLife.ends_at(
+		SpellCatalog.find(magic.concentration.spell).duration, moment
+	)
 
 
 func _can_recover_slots() -> bool:

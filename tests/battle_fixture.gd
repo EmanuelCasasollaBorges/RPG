@@ -15,8 +15,9 @@ var dice := LoadedDice.new()
 var facts: Array[Dictionary] = []
 
 
-## `heroes` são as fichas, na ordem dos números do desenho.
-func _init(drawing: Array[String], heroes: Array[CharacterSheet] = []) -> void:
+## `heroes` são as fichas, na ordem dos números do desenho. Com `level`, todos chegam a ele com as
+## escolhas sugeridas; com 0, não têm nem os talentos do primeiro.
+func _init(drawing: Array[String], heroes: Array[CharacterSheet] = [], level := 0) -> void:
 	var grid := BattleGrid.new(Rect2i(0, 0, drawing[0].length(), drawing.size()))
 	battle = Battle.new("teste", grid, DiceRoller.new(dice))
 	# A própria lista recebe os fatos: uma função daqui prenderia a luta e a fixture uma à outra.
@@ -46,15 +47,20 @@ func _init(drawing: Array[String], heroes: Array[CharacterSheet] = []) -> void:
 					enemy.cell = cell
 					battle.add(enemy)
 	for index in heroes.size():
-		var hero := create_hero(index, heroes[index])
+		var hero := create_hero(index, heroes[index], level)
 		hero.cell = found[index]
 		battle.add(hero)
 
 
 ## Herói com o equipamento inicial da classe, sem jogador: reage sozinho.
-static func create_hero(index: int, sheet: CharacterSheet) -> Combatant:
+static func create_hero(index: int, sheet: CharacterSheet, level := 0) -> Combatant:
 	var state := Hero.new(sheet)
-	var hero := Combatant.from_hero(index, sheet, state.vitality, state.pack)
+	if level > 0:
+		sheet.experience = Progression.get_experience_for(level)
+		state.grow_alone()
+	var hero := Combatant.from_hero(
+		index, sheet, state.vitality, state.pack, state.magic, state.talent_uses
+	)
 	hero.player = Combatant.NO_PLAYER
 	return hero
 

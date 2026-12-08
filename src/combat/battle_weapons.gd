@@ -84,7 +84,7 @@ static func _attack(
 static func _choose_cell(battle: Battle, from: Vector2i, target: Combatant) -> Vector2i:
 	var best := target.cell
 	var lowest := INF
-	var bodies := battle.list_occupied(null)
+	var bodies := battle.list_occupied(target)
 	for y in range(-1, target.size + 1):
 		for x in range(-1, target.size + 1):
 			var cell := target.cell + Vector2i(x, y)
