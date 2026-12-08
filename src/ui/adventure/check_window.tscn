@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/check_window.gd" id="1_window"]
+[ext_resource type="Theme" path="res://src/ui/ui_theme_large.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="3_input"]
+[ext_resource type="PackedScene" path="res://src/ui/adventure/check_card.tscn" id="4_card"]
+
+[node name="CheckWindow" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_window")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("3_input")
+
+[node name="Backdrop" type="Control" parent="."]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Backdrop"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = -2000.0
+offset_top = -2000.0
+offset_right = 4000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0.051, 0.047, 0.086, 0.62)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+
+[node name="Content" type="VBoxContainer" parent="Margin"]
+custom_minimum_size = Vector2(1060, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TextLabel" type="Label" parent="Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RuleLabel" type="Label" parent="Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Card1" parent="Margin/Content/Cards" instance=ExtResource("4_card")]
+layout_mode = 2
+
+[node name="Card2" parent="Margin/Content/Cards" instance=ExtResource("4_card")]
+layout_mode = 2
+
+[node name="Card3" parent="Margin/Content/Cards" instance=ExtResource("4_card")]
+layout_mode = 2
+
+[node name="Card4" parent="Margin/Content/Cards" instance=ExtResource("4_card")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HelpLabel" type="Label" parent="Margin/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 22
+
+[node name="HintLabel" type="Label" parent="Margin/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 22
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Ribbons" type="HBoxContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = -68.0
+offset_right = 12.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="MasterRibbon" type="PanelContainer" parent="Overlay/Ribbons"]
+self_modulate = Color(0.5, 0.36, 0.66, 1)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="MasterLabel" type="Label" parent="Overlay/Ribbons/MasterRibbon"]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+text = "O Mestre pede um teste"
+horizontal_alignment = 1
+
+[node name="Space" type="Control" parent="Overlay/Ribbons"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TitleRibbon" type="PanelContainer" parent="Overlay/Ribbons"]
+unique_name_in_owner = true
+self_modulate = Color(0.62, 0.5, 0.36, 1)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="TitleLabel" type="Label" parent="Overlay/Ribbons/TitleRibbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+autowrap_mode = 3

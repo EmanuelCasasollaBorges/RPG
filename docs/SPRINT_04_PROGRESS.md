@@ -13,7 +13,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | 04.2 Atributos e ficha | Pronta: 194 testes | `feat: follow the rules on the character sheet` |
 | 04.3 Perícias | Pronta: 200 testes | `feat: add skills and passive scores` |
 | 04.4 Testes de habilidade | Pronta: 211 testes | `feat: add checks, saves and contests` |
-| 04.5 Interface dos dados | A fazer | |
+| 04.5 Interface dos dados | Pronta: 229 testes. O histórico entra com a 04.6, que registra os testes | `feat: show checks with animated dice` |
 | 04.6 Mestre e campanhas | A fazer | |
 | 04.7 Cálculos de combate | A fazer | |
 | 04.8 Campanha de demonstração | A fazer | |

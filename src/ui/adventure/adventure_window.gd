@@ -29,6 +29,12 @@ func _execute(_command: MenuInput.Command) -> void:
 	pass
 
 
+## Recebe os comandos de todos os jogadores. Só os de quem pode comandar a janela seguem adiante.
+func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
+	if _slot == null or slot == _slot:
+		_execute(command)
+
+
 ## O que os botões fazem agora. `confirm` é o nome do botão de confirmar.
 func _get_hint(confirm: String) -> String:
 	return "%s: continuar" % confirm
@@ -86,8 +92,8 @@ func _on_command_issued(device_id: int, command: MenuInput.Command) -> void:
 		return
 	var is_confirming := command == MenuInput.Command.CONFIRM
 	var slot := PlayerRoster.find_commanded_slot(device_id, is_confirming)
-	if slot != null and (_slot == null or slot == _slot):
-		_execute(command)
+	if slot != null:
+		_execute_for(slot, command)
 
 
 ## Os mesmos botões que pausam com as janelas fechadas.

@@ -213,7 +213,7 @@ cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é reno
 
 ### `rules`: testes e cálculos
 
-`D20Test`, `D20Result` e `Checks`
+`D20Test`, `D20Result`, `Checks` e `CheckSession`
 
 - **Faz:** monta cada d20 a partir da ficha: atributo, perícia, ferramenta, proficiência, vantagens e
   desvantagens, cada parte com o seu motivo. Rola com o `DiceRoller` e compara com a dificuldade. Também dá
@@ -222,6 +222,9 @@ cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é reno
 
 `D20Result` guarda a conta inteira, inclusive as vantagens que se anularam, e não pode ser alterado. A
 tela, o histórico e os testes leem dele, sem refazer a conta.
+
+`CheckSession` é um teste em andamento: quem assume, quem ajuda e quem já rolou. Cada jogador só age pelo
+próprio personagem, e a primeira rolagem vale.
 
 ### `players`: vagas e associação
 
@@ -408,7 +411,8 @@ chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um ti
 | `lobby` | Sala de jogadores |
 | `character_creation` | Criação e seleção de personagens |
 | `pause_menu` | Pausa durante a aventura |
-| `adventure` | Conversa, leitura, diário, narração, acompanhamento das missões, notificações e avisos |
+| `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
+| `dice` | Dados animados |
 | `controller_notice` | Aviso de jogador sem controle |
 | `common` | Peças usadas por mais de uma tela |
 | `ui_theme.tres` | Fontes, cores e molduras |
@@ -456,6 +460,18 @@ Uma passagem só acontece depois que o grupo se reúne:
 MapObject ─▶ Story.use_object ─▶ exit_requested ─▶ World ─▶ GroupExit ─▶ todos perto ─▶ viagem
 Story.apply (efeito travel) ───▶ travel_requested ─▶ World ─▶ janelas fechadas ──────▶ viagem
 ```
+
+O dado na tela nunca decide. A `CheckWindow` pede a rolagem à `CheckSession`, recebe o resultado pronto e
+manda o `DieView` parar nele:
+
+```
+CheckWindow ─ roll ─▶ CheckSession ─▶ D20Test ─▶ DiceRoller
+     │                     │
+     └─ play ◀─ D20Result ─┘─▶ CheckCard ─▶ DieView (roda e para no número que já saiu)
+```
+
+O `DieView` é um sólido de verdade, montado pela geometria de cada dado e desenhado em baixa resolução, com
+poucos tons por face, para combinar com os personagens. O giro usa outro acaso, que não mexe no das regras.
 
 Na viagem, o `World` para o grupo, segura as janelas, escurece a tela, troca o mapa e recoloca os
 mesmos personagens. Os objetos são recriados a partir do estado guardado na `Story`, e

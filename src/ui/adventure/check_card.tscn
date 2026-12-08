@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/adventure/check_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://src/characters/character_visual.tscn" id="2_visual"]
+[ext_resource type="Script" path="res://src/ui/dice/die_view.gd" id="3_die"]
+
+[node name="CheckCard" type="BoxContainer"]
+theme_override_constants/separation = 6
+mouse_filter = 2
+vertical = true
+script = ExtResource("1_card")
+
+[node name="Header" type="BoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="PanelContainer" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallAlcovePanel"
+
+[node name="Stage" type="Control" parent="Header/Portrait"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CharacterVisual" parent="Header/Portrait/Stage" instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+
+[node name="Info" type="VBoxContainer" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Banner" type="PanelContainer" parent="Header/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BannerPanel"
+
+[node name="PlayerLabel" type="Label" parent="Header/Info/Banner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Header/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Dice" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="FirstDie" type="TextureRect" parent="Dice"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_die")
+
+[node name="SecondDie" type="TextureRect" parent="Dice"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_die")
+
+[node name="Sum" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="TotalLabel" type="Label" parent="Sum"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+
+[node name="DetailLabel" type="Label" parent="Sum"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+autowrap_mode = 3
+
+[node name="StateLabel" type="Label" parent="Sum"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+autowrap_mode = 3

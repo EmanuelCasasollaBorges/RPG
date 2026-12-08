@@ -51,7 +51,7 @@ static func for_ability(
 	):
 		test.add_modifier(_PROFICIENCY, sheet.get_proficiency_bonus())
 	if skill == Skills.STEALTH and Armor.is_noisy(sheet.character_class.armor):
-		test.add_disadvantage("Armadura barulhenta")
+		test.add_disadvantage("Armadura")
 	return test
 
 
