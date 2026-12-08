@@ -665,6 +665,9 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 			"outcome":
 				if pattern.outcome not in CampaignSchema.ENCOUNTER_OUTCOMES:
 					_report(path, "'outcome' deve ser %s" % ", ".join(CampaignSchema.ENCOUNTER_OUTCOMES))
+			"period":
+				if pattern.period not in CampaignSchema.PERIODS:
+					_report(path, "'period' deve ser %s" % ", ".join(CampaignSchema.PERIODS))
 			"mood":
 				if pattern.mood not in CampaignSchema.MOODS:
 					_report(path, "não existe o clima '%s'" % pattern.mood)

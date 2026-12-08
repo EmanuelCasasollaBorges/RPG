@@ -43,6 +43,11 @@ func is_dark() -> bool:
 	return _light.is_dark()
 
 
+## Mostra a luz da hora, em minutos desde a meia-noite, se o mapa for ao ar livre.
+func follow_time(minute: int) -> void:
+	_light.follow_time(minute)
+
+
 ## Ajusta ao ambiente do mapa as luzes de algo colocado nele.
 func light_up(root: Node) -> void:
 	_light.light_up(root)

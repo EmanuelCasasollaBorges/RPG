@@ -52,6 +52,10 @@ var items: Dictionary:
 var shops: Dictionary:
 	get:
 		return _definition.shops
+## Com `start`, a hora do começo, e `pace`, ou `null` se a campanha não conta o tempo.
+var clock: Variant:
+	get:
+		return _definition.clock
 ## Peças de ouro que cada personagem traz.
 var gold: int:
 	get:

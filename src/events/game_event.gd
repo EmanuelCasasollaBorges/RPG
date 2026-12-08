@@ -29,6 +29,8 @@ const JOURNAL_ENTRY_ADDED := "journal_entry_added"
 const NARRATION_STARTED := "narration_started"
 const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
+const SETTING_CHANGED := "setting_changed"
+const PERIOD_CHANGED := "period_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
 const HEROES_RESTED := "heroes_rested"
@@ -106,6 +108,12 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	NARRATION_ENDED: {"narration": TYPE_STRING},
 	# O clima da cena, para quem for escolher a música.
 	MOOD_CHANGED: {"mood": TYPE_STRING},
+	# O ambiente da cena, para quem for tocar a música e os sons do lugar. `from` é vazio no começo, e
+	# os dois são dos `CampaignSchema.SETTINGS`, `camp` ou `battle`.
+	SETTING_CHANGED: {"from": TYPE_STRING, "to": TYPE_STRING},
+	# Parte do dia, entre os `CampaignSchema.PERIODS`. Quando várias passam de uma vez, como em uma
+	# noite de sono, só a última é contada.
+	PERIOD_CHANGED: {"period": TYPE_STRING, "day": TYPE_INT},
 	# `player` é -1 se ninguém comanda o personagem. `kept` e `rerolled` são posições em `dice`.
 	DICE_ROLLED: {
 		"request": TYPE_STRING, "character": TYPE_STRING, "player": TYPE_INT,

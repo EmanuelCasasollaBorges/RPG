@@ -35,6 +35,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _encounters: EncounterKeeper = $EncounterKeeper
 @onready var _ui: AdventureUi = $AdventureUi
 @onready var _saves: SaveKeeper = $SaveKeeper
+@onready var _day: DayKeeper = $DayKeeper
 @onready var _fade: ScreenFade = $ScreenFade
 @onready var _pause_menu: PauseMenu = $PauseMenu
 
@@ -89,12 +90,14 @@ func _connect_parts() -> void:
 	_encounters.get_stage().get_hud().pause_requested.connect(_pause_menu.open)
 	_encounters.get_summary().pause_requested.connect(_pause_menu.open)
 	_pause_menu.difficulty_changed.connect(_update_difficulty.unbind(1))
+	_day.setup(_story, func() -> bool: return not _is_busy())
+	_day.darkness_changed.connect(_on_darkness_changed)
 	GameEvents.published.connect(_on_event_published)
 	_master.setup(MasterDesk.new(_story))
 	GameEvents.published.connect(_master.observe)
 	_saves.setup(_story, _master, find_save_problem, _describe_party)
 	_saves.finished.connect(_ui.show_save_result)
-	_pause_menu.setup(_saves.find_problem, _saves.save, _saves.get_minutes_since)
+	_pause_menu.setup(_story, _saves.find_problem, _saves.save, _saves.get_minutes_since)
 
 
 func _begin() -> void:
@@ -199,6 +202,7 @@ func _open_map(place: Dictionary) -> void:
 	_map = (load(Campaign.get_scene_path(definition.scene)) as PackedScene).instantiate()
 	_map.name = "Map"
 	add_child(_map)
+	_day.open(_map)
 	for index: int in definition.entities.size():
 		if _story.is_met(definition.entities[index]["if"]):
 			_add_entity(index)
@@ -307,6 +311,11 @@ func _start_next() -> void:
 		_travel(_next_place)
 	else:
 		_refresh_entities()
+
+
+func _on_darkness_changed() -> void:
+	_magic.refresh(_map.is_dark())
+	_encounters.rebuild()
 
 
 func _on_battle_started(npcs: Array[String]) -> void:

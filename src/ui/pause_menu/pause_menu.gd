@@ -10,7 +10,9 @@ var _find_save_problem: Callable
 var _save: Callable
 ## Minutos desde o último salvamento, ou -1.
 var _get_minutes: Callable
+var _story: Story
 
+@onready var _place_label: Label = %PlaceLabel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _save_button: Button = %SaveButton
 @onready var _save_label: Label = %SaveLabel
@@ -26,7 +28,10 @@ func _ready() -> void:
 	hide()
 
 
-func setup(find_save_problem: Callable, save: Callable, get_minutes: Callable) -> void:
+func setup(
+	story: Story, find_save_problem: Callable, save: Callable, get_minutes: Callable
+) -> void:
+	_story = story
 	_find_save_problem = find_save_problem
 	_save = save
 	_get_minutes = get_minutes
@@ -48,6 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	get_tree().paused = true
+	_place_label.text = TimeTexts.get_place(_story)
 	var problem: String = _find_save_problem.call()
 	_save_label.text = SaveTexts.get_last(_get_minutes.call()) if problem.is_empty() else problem
 	_main_menu_button.text = "Salvar e sair" if problem.is_empty() else "Sair sem salvar"

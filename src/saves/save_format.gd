@@ -132,6 +132,7 @@ const _STORY := {
 		"map": _STRING,
 		"mood": {"choice": CampaignSchema.MOODS},
 		"difficulty": {"choice": Difficulty.ALL},
+		"clock": {"required": {"now": _COUNT}, "optional": {}},
 		"flags": _MARKS,
 		"decisions": {"map_of": _STRING},
 		"quests": {

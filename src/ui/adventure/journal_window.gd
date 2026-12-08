@@ -53,6 +53,7 @@ var _cursors: Dictionary[Tab, int] = {}
 @onready var _note_box: VBoxContainer = %Notes
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _page_label: Label = %PageLabel
+@onready var _time_label: Label = %TimeLabel
 
 
 func _ready() -> void:
@@ -77,6 +78,7 @@ func open(story: Story) -> void:
 		Tab.CHECKS: _split(_list_check_lines(), _note_box),
 	}
 	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0}
+	_time_label.text = "" if story.campaign.clock == null else TimeTexts.get_moment(story.clock)
 	_show_tab(Tab.QUESTS)
 	_show_for(null)
 

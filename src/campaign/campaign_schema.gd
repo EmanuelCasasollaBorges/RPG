@@ -78,6 +78,16 @@ const PARTY_SIZES := 4
 const MAX_ENEMIES := 8
 const MAX_GOODS := 40
 
+## Partes do dia, na ordem. Cada uma começa na hora que está em `docs/REST_DESIGN.md`.
+const PERIODS: Array[String] = ["morning", "afternoon", "dusk", "night"]
+## Ambientes dos mapas, à espera da trilha sonora.
+const SETTINGS: Array[String] = ["village", "forest", "tavern", "house", "cave", "road", "castle"]
+## Ambientes que tomam o lugar do mapa por um tempo.
+const CAMP_SETTING := "camp"
+const BATTLE_SETTING := "battle"
+## Hora em que a aventura começa, sem `clock`.
+const DEFAULT_START_HOUR := 8
+
 const _IDS := {"list_of": Type.ID}
 const _TEXTS := {"list_of": Type.TEXT}
 const _CONDITIONS := {"list_of": Type.CONDITION}
@@ -131,6 +141,16 @@ const _CHAPTER := {
 	"optional": {},
 }
 
+## Com ele, o tempo passa enquanto o grupo explora, e os mapas ao ar livre seguem a hora.
+const _CLOCK := {
+	"required": {},
+	"optional": {
+		"start": [{"int": [0, 23]}, DEFAULT_START_HOUR],
+		# Minutos da aventura a cada minuto de exploração.
+		"pace": [{"int": [0, 600]}, 40],
+	},
+}
+
 const CAMPAIGN := {
 	"required": {
 		"format": Type.COUNT,
@@ -147,12 +167,17 @@ const CAMPAIGN := {
 		"gold": [{"int": [0, 10_000]}, 0],
 		# Conta o peso do que cada um carrega.
 		"carry_limit": [Type.BOOL, true],
+		"clock": [_CLOCK, null],
 	},
 }
 
 const _MAP := {
 	"required": {"id": Type.ID, "name": Type.NAME, "scene": Type.ID},
-	"optional": {"mood": [Type.MOOD, "calm"], "entities": [{"list_of": Type.ENTITY}, []]},
+	"optional": {
+		"mood": [Type.MOOD, "calm"],
+		"setting": [{"choice": SETTINGS}, "road"],
+		"entities": [{"list_of": Type.ENTITY}, []],
+	},
 }
 
 const _NPC := {
@@ -471,6 +496,12 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	"can_cast": {"required": {"can_cast": Type.ID}, "optional": {}},
 	# O grupo tem ao menos tantas peças de ouro.
 	"gold": {"required": {"gold": {"int": [1, 10_000]}}, "optional": {}},
+	# Parte do dia.
+	"time": {
+		"required": {"time": {"choice": PERIODS}}, "optional": {"is": [Type.BOOL, true]}
+	},
+	# Já é esse dia da aventura, ou depois dele.
+	"day": {"required": {"day": {"int": [1, 10_000]}}, "optional": {}},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
 	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
 }

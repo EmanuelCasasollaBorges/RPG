@@ -19,6 +19,9 @@ var campaign: Campaign:
 		campaign = value
 		ItemCatalog.open_campaign(value.items)
 		goods.counts_weight = value.has_carry_limit
+		clock.now = CampaignSchema.DEFAULT_START_HOUR * Clock.HOUR
+		if value.clock != null:
+			clock.now = value.clock.start * Clock.HOUR
 ## Ficha de cada personagem do grupo, pela vaga. É a desta partida: a gravada não muda.
 var heroes: Dictionary[int, CharacterSheet] = {}
 var dice := DiceRoller.new()
@@ -27,6 +30,7 @@ var goods := PartyGoods.new(get_party)
 ## Magias e talentos que o grupo usa fora das lutas.
 var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
+var clock := Clock.new()
 ## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
 var difficulty := Difficulty.ADVENTURE
 
@@ -34,6 +38,8 @@ var difficulty := Difficulty.ADVENTURE
 var current_map := ""
 ## Clima da cena, entre os de `CampaignSchema.MOODS`. O do mapa vale até um efeito mudá-lo.
 var mood := CampaignSchema.MOODS[0]
+## Ambiente da cena: o do mapa, o do acampamento ou o da luta. Vazio antes do primeiro.
+var setting := ""
 
 var _flags: Dictionary[String, bool] = {}
 ## Escolha feita em cada decisão.
@@ -232,6 +238,10 @@ func get_snapshot() -> Dictionary:
 		"campaign": campaign.id,
 		"map": current_map,
 		"mood": mood,
+		"setting": setting,
+		"time": {
+			"day": clock.get_day(), "minute": clock.get_time_of_day(), "period": clock.get_period()
+		},
 		"flags": _flags.keys(),
 		"decisions": _decisions.duplicate(),
 		"quests": quests,
@@ -270,6 +280,7 @@ func save() -> Dictionary:
 		"map": current_map,
 		"mood": mood,
 		"difficulty": difficulty,
+		"clock": clock.to_dict(),
 		"flags": _flags.duplicate(),
 		"decisions": _decisions.duplicate(),
 		"quests": _quests.to_dict(),
@@ -311,6 +322,7 @@ func restore(saved: Dictionary) -> void:
 	current_map = saved.map
 	mood = saved.mood
 	difficulty = saved.difficulty
+	clock.load_dict(saved.clock)
 	_flags.assign(saved.flags)
 	_decisions.assign(saved.decisions)
 	_quests.load_dict(saved.quests)
@@ -344,6 +356,27 @@ func is_met(conditions: Array, sheet: CharacterSheet = null) -> bool:
 func apply(effects: Array, player := CheckSession.NOBODY) -> void:
 	for effect: Dictionary in effects:
 		_apply_effect(effect, player)
+
+
+## O tempo passa. Uma nova parte do dia é anunciada.
+func pass_time(minutes: int) -> void:
+	var period := clock.get_period()
+	clock.advance(minutes)
+	if clock.get_period() != period:
+		GameEvents.publish(GameEvent.PERIOD_CHANGED, {
+			"period": clock.get_period(), "day": clock.get_day()
+		})
+
+
+## Muda o ambiente da cena. Vazio volta ao do mapa.
+func change_setting(new_setting := "") -> void:
+	var next: String = new_setting
+	if next.is_empty():
+		next = campaign.maps[current_map].setting
+	if setting != next:
+		var previous := setting
+		setting = next
+		GameEvents.publish(GameEvent.SETTING_CHANGED, {"from": previous, "to": next})
 
 
 ## Conta uma narração: pede que seja exibida, anota o que for para anotar e aplica os efeitos.
@@ -632,6 +665,10 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return magic.has_light() == condition.light
 	if condition.has("gold"):
 		return goods.purse.copper >= condition.gold * Purse.COPPER_PER_GOLD
+	if condition.has("time"):
+		return (clock.get_period() == condition.time) == condition["is"]
+	if condition.has("day"):
+		return clock.get_day() >= condition.day
 	if condition.has("passive"):
 		return _has_passive_score(condition.passive, condition.min, sheet)
 	if condition.has("any"):
@@ -947,6 +984,11 @@ func _on_event_published(event: GameEvent) -> void:
 			_end_spells(SpellLife.Moment.MAP_CHANGE)
 			current_map = event.data.map
 			_change_mood(campaign.maps[current_map].mood)
+			change_setting()
+		GameEvent.ADVENTURE_RESUMED, GameEvent.BATTLE_ENDED:
+			change_setting()
+		GameEvent.BATTLE_STARTED:
+			change_setting(CampaignSchema.BATTLE_SETTING)
 		GameEvent.REGION_ENTERED:
 			_regions[event.data.region] = true
 	_update_conversation_goals(event)

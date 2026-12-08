@@ -39,6 +39,7 @@ func test_quest_goes_from_start_to_end() -> void:
 	_check_events([
 		[GameEvent.QUEST_STARTED, {"quest": "rescue"}],
 		[GameEvent.MAP_ENTERED, {"map": "village", "entry": "start"}],
+		[GameEvent.SETTING_CHANGED, {"from": "", "to": "road"}],
 		[GameEvent.OBJECTIVE_COMPLETED, {"quest": "rescue", "objective": "look"}],
 		[GameEvent.OBJECTIVE_COMPLETED, {"quest": "rescue", "objective": "ask"}],
 		[GameEvent.JOURNAL_ENTRY_ADDED, {"text": "Perguntou."}],

@@ -28,6 +28,13 @@ func cast(root: Node, color: Color, length: float) -> void:
 		add_child(shadow)
 
 
+## Muda a cor e o comprimento de todas, conforme a luz.
+func adjust(color: Color, length: float) -> void:
+	self_modulate = color
+	for shadow: Sprite2D in get_children():
+		shadow.scale.y = length
+
+
 func _get_texture(source: Node2D) -> Texture2D:
 	var animated := source as AnimatedSprite2D
 	if animated != null:
