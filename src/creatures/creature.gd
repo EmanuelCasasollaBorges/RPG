@@ -19,6 +19,10 @@ var plural: String:
 var description: String:
 	get:
 		return _data.description
+## Um dos `CreatureSchema.KINDS`.
+var kind: String:
+	get:
+		return _data.kind
 ## Um dos tamanhos de `BodySize`.
 var size: String:
 	get:

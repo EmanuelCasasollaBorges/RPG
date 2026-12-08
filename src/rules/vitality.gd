@@ -14,6 +14,8 @@ var conditions: Conditions:
 	get:
 		return _conditions
 var defenses := Defenses.new()
+## Ameaças de `D20Test` a que resiste com vantagem até o próximo descanso.
+var wards: Array[String] = []
 ## Um inimigo comum morre ao chegar a 0, sem cair inconsciente.
 var dies_at_zero := false
 
@@ -176,6 +178,7 @@ func to_dict() -> Dictionary:
 		"temporary": _temporary_hit_points,
 		"exhaustion": conditions.exhaustion,
 		"is_dead": is_dead,
+		"wards": wards.duplicate(),
 	}
 
 
@@ -187,6 +190,7 @@ func load_dict(data: Dictionary) -> void:
 	_is_dead = data.is_dead
 	_hit_points = data.hit_points
 	_temporary_hit_points = data.temporary
+	wards.assign(data.wards)
 
 
 func _get_final(damage: Damage) -> int:

@@ -99,6 +99,11 @@ func remove(condition: String, source := "") -> bool:
 	return true
 
 
+## Encerra a condição, não importa quantos motivos ela tenha.
+func remove_all(condition: String) -> void:
+	_sources.erase(condition)
+
+
 ## Encerra todas as condições, menos a exaustão, que só o descanso cura.
 func clear() -> void:
 	_sources.clear()

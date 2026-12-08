@@ -123,8 +123,10 @@ func fight(encounter_id: String) -> void:
 		_release(character)
 	match choice:
 		BattleSummary.CONTINUE:
+			Arsenal.leave(battle)
 			for player in positions:
 				_story.get_hero(player).leave_battle()
+				characters[player].visual.display(_story.heroes[player])
 			_is_fighting = false
 			_story.close_encounter(_OUTCOMES[outcome])
 			finished.emit()
@@ -132,6 +134,7 @@ func fight(encounter_id: String) -> void:
 			_restore(encounter_id, saved)
 			for player in positions:
 				characters[player].global_position = positions[player]
+				characters[player].visual.display(_story.heroes[player])
 				characters[player].reset_physics_interpolation()
 			if not _story.request_encounter(encounter_id):
 				finished.emit()

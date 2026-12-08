@@ -20,6 +20,8 @@ var sheet: CharacterSheet
 ## Criatura do catálogo, ou `null`.
 var creature: Creature
 var vitality: Vitality
+## Mochila de um herói, ou `null`.
+var pack: Inventory
 ## Grupo de inimigos a que pertence no encontro.
 var group := ""
 ## Um dos comportamentos de `CreatureSchema`.
@@ -38,6 +40,20 @@ var attacks_left := 0
 var movement_used := 0
 ## Quantas vezes o deslocamento foi somado de novo.
 var dash_count := 0
+
+## Interação livre do turno, que serve para trocar de arma.
+var has_interaction := true
+## Já atacou com uma arma leve: pode atacar com a da outra mão.
+var has_light_attack := false
+## Armas lentas que já dispararam com a ação em curso.
+var fired: Array[String] = []
+## Munição gasta e armas arremessadas na luta, com a quantidade de cada uma.
+var spent_ammunition: Dictionary[String, int] = {}
+var thrown_weapons: Dictionary[String, int] = {}
+## O que tinha em cada mão no começo da luta.
+var first_hands: Dictionary[String, String] = {}
+## Arma que saiu da outra mão para dar lugar a uma que ocupa as duas.
+var stowed_weapon := ""
 
 ## Perde o primeiro turno.
 var is_surprised := false
@@ -64,7 +80,7 @@ var _strikes: Array[Strike] = []
 
 
 static func from_hero(
-	slot: int, hero_sheet: CharacterSheet, hero_vitality: Vitality, strikes: Array[Strike]
+	slot: int, hero_sheet: CharacterSheet, hero_vitality: Vitality, hero_pack: Inventory
 ) -> Combatant:
 	var combatant := Combatant.new()
 	combatant.id = "hero_%d" % slot
@@ -73,7 +89,11 @@ static func from_hero(
 	combatant.player = slot
 	combatant.sheet = hero_sheet
 	combatant.vitality = hero_vitality
-	combatant._strikes = strikes
+	combatant.pack = hero_pack
+	for hand: String in [Equipment.MAIN_HAND, Equipment.OFF_HAND]:
+		var item := hero_sheet.equipment.get_item(hand)
+		if item != null:
+			combatant.first_hands[hand] = item.id
 	return combatant
 
 
@@ -153,12 +173,13 @@ func has_trait(trait_id: String) -> bool:
 	return creature != null and creature.has_trait(trait_id)
 
 
+## Ataques que tem agora. Os de um herói dependem das mãos e da mochila.
 func get_strikes() -> Array[Strike]:
-	return _strikes
+	return _strikes if pack == null else Arsenal.list_strikes(self)
 
 
 func find_strike(strike_id: String) -> Strike:
-	for strike in _strikes:
+	for strike in get_strikes():
 		if strike.id == strike_id:
 			return strike
 	return null
@@ -166,6 +187,8 @@ func find_strike(strike_id: String) -> Strike:
 
 ## Ataque de perto que usa para reagir, ou `null` se não tiver nenhum.
 func get_melee_strike() -> Strike:
+	if pack != null:
+		return Arsenal.get_ready_strike(self)
 	for strike in _strikes:
 		if not strike.is_ranged:
 			return strike
@@ -186,6 +209,8 @@ func create_save(attribute: String, against := "") -> D20Test:
 		test = D20Test.new(name, "Resistência de %s" % Attributes.NAMES[attribute])
 		test.add_modifier(Attributes.NAMES[attribute], creature.get_save_bonus(attribute))
 	conditions.affect_save(test, attribute)
+	if against in vitality.wards:
+		test.add_advantage("Proteção")
 	if is_dodging and attribute == Attributes.DEXTERITY:
 		test.add_advantage("Esquiva")
 	return test
@@ -200,6 +225,18 @@ func create_check(skill: String) -> D20Test:
 		test.add_modifier(Skills.NAMES[skill], creature.get_skill_bonus(skill))
 	if skill == Skills.PERCEPTION and has_trait("keen_senses"):
 		test.add_advantage("Sentidos aguçados")
+	conditions.affect_check(test)
+	return test
+
+
+## Teste de atributo, sem perícia nenhuma.
+func create_ability_check(attribute: String) -> D20Test:
+	var test: D20Test
+	if sheet != null:
+		test = D20Test.for_ability(sheet, attribute)
+	else:
+		test = D20Test.new(name, Attributes.NAMES[attribute])
+		test.add_modifier(Attributes.NAMES[attribute], creature.get_modifier(attribute))
 	conditions.affect_check(test)
 	return test
 
@@ -226,6 +263,9 @@ func refresh_turn() -> void:
 	has_action = true
 	has_bonus_action = true
 	has_reaction = true
+	has_interaction = true
+	has_light_attack = false
+	fired.clear()
 	attacks_left = 0
 	movement_used = 0
 	dash_count = 0

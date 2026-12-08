@@ -8,7 +8,13 @@ class_name BattleEffects
 ## - `condition`: a condição imposta, ou vazio;
 ## - `rounds`: quantas vezes ainda passa por `when` antes de acabar;
 ## - `owner` e `when`: em que turno a contagem anda, e se no começo ou no fim dele;
-## - `save`: atributo e dificuldade para se livrar dele no fim do próprio turno, ou vazio.
+## - `save`: atributo e dificuldade para se livrar dele no fim do próprio turno, ou vazio;
+## - `burn`: dano no começo de cada turno do alvo, como em `Strike`, se houver.
+
+## Ameaça de cada condição, para os traços que ajudam a resistir a ela.
+const _THREATS: Dictionary[String, String] = {
+	Conditions.POISONED: "poison", Conditions.CHARMED: "charm", Conditions.FRIGHTENED: "fear"
+}
 
 
 ## Causa dano de um só golpe. Retorna quanto passou pelas defesas.
@@ -83,7 +89,8 @@ static func impose(
 		return
 	if effect.condition == Conditions.PRONE and target.conditions.has(Conditions.PRONE):
 		return
-	if not resist(battle, target, effect.save, effect.difficulty, cause):
+	var threat: String = _THREATS.get(effect.condition, "")
+	if not resist(battle, target, effect.save, effect.difficulty, cause, threat):
 		add_condition(battle, target, effect.condition, source.id)
 
 
@@ -121,8 +128,37 @@ static func add_timed_condition(
 	return true
 
 
+## Faz o alvo pegar fogo. O mesmo fogo não queima em dobro.
+static func ignite(
+	battle: Battle, target: Combatant, burn: Dictionary, source: Combatant, cause: String
+) -> void:
+	for effect in list_burns(battle, target):
+		if effect.name == cause:
+			return
+	battle.effects.append({
+		"target": target.id, "source": source.id, "name": cause, "condition": "", "rounds": 0,
+		"owner": "", "when": "", "save": {}, "burn": burn,
+	})
+	battle.tell("ignited", {"combatant": target.id, "cause": cause})
+
+
+static func list_burns(battle: Battle, target: Combatant) -> Array[Dictionary]:
+	return battle.effects.filter(
+		func(effect: Dictionary) -> bool: return effect.target == target.id and effect.has("burn")
+	)
+
+
+## Esquece os efeitos que impunham uma condição que já acabou por outro meio.
+static func forget(battle: Battle, target: Combatant, condition: String) -> void:
+	battle.effects = battle.effects.filter(func(effect: Dictionary) -> bool:
+		return effect.target != target.id or effect.condition != condition
+	)
+
+
 ## Avança os efeitos no começo ou no fim do turno de alguém.
 static func update(battle: Battle, actor: Combatant, when: String) -> void:
+	if when == "start":
+		_burn(battle, actor)
 	for effect: Dictionary in battle.effects.duplicate():
 		if not battle.effects.has(effect):
 			continue
@@ -141,6 +177,18 @@ static func end(battle: Battle, effect: Dictionary) -> void:
 	battle.effects.erase(effect)
 	if not effect.condition.is_empty():
 		remove_condition(battle, battle.find(effect.target), effect.condition, effect.source)
+
+
+static func _burn(battle: Battle, target: Combatant) -> void:
+	for effect in list_burns(battle, target):
+		if not target.is_present():
+			return
+		var request := DiceRequest.new(
+			battle.create_roll_id(), DiceExpression.parse(effect.burn.damage), target.name
+		)
+		request.purpose = "Dano: %s" % effect.name
+		var damage := Damage.new(battle.roller.roll(request).total, effect.burn.type)
+		deal(battle, target, [damage], battle.find(effect.source))
 
 
 ## Quem está morrendo enfrenta a morte.

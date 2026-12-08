@@ -15,6 +15,10 @@ const _TURN_TIME := 0.3
 const _ROUND_TIME := 0.5
 const _AFTER_HIT_TIME := 0.35
 const _NOTE_TIME := 0.45
+const _NOTES: Dictionary[String, String] = {
+	"protected": "Proteção", "warded": "Proteção", "ignited": "Em chamas!",
+	"unaffected": "Sem efeito",
+}
 ## Espaço acima de alguém, para a cabeça e a barra, e nos outros lados.
 const _HEAD_ROOM := 48.0
 const _ROOM := 24.0
@@ -273,6 +277,17 @@ func _show(fact: Dictionary) -> void:
 			)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
+		"geared":
+			fighter.show_gear()
+			_hud.refresh(fighter.combatant)
+		"item_used":
+			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
+			_hud.refresh(fighter.combatant)
+			await _wait(_NOTE_TIME)
+		"protected", "warded", "ignited", "unaffected":
+			_hud.float_text(fact.combatant, _NOTES[fact.what], FighterTags.NOTE_COLOR, 24)
+			_hud.refresh(fighter.combatant)
+			await _wait(_NOTE_TIME)
 		"revealed":
 			fighter.refresh()
 			_hud.refresh(fighter.combatant)
@@ -366,7 +381,7 @@ func _show_check(fighter: Fighter, fact: Dictionary) -> void:
 	if is_instant or fact.what == "ambush_rolled":
 		return
 	await _hud.show_roll(
-		Skills.NAMES[fact.skill], fact.roll, fighter.combatant,
+		BattleTexts.get_check_name(fact), fact.roll, fighter.combatant,
 		"Conseguiu" if fact.passed else "Falhou", fact.passed
 	)
 	await _wait(_NOTE_TIME)

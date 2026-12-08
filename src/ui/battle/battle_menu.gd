@@ -9,11 +9,6 @@ class_name BattleMenu
 ## - `targets`: quem pode ser escolhido. `command` então só espera o campo `target`;
 ## - `moves`: escolher uma casa.
 
-const _STRIKE_ICONS: Dictionary[String, String] = {
-	"shortbow": "bow", "longbow": "bow", "light_crossbow": "bow", "heavy_crossbow": "bow"
-}
-
-
 ## Opções principais de um turno.
 static func create(battle: Battle) -> Array[Dictionary]:
 	var actor := battle.get_current()
@@ -29,6 +24,9 @@ static func create(battle: Battle) -> Array[Dictionary]:
 		))
 	options.append(_create_move(battle, actor))
 	options.append(_create_attacks(battle, actor))
+	var items := _create_items(battle, actor)
+	if not items.options.is_empty():
+		options.append(items)
 	options.append(_create_actions(battle, actor))
 	options.append(_create_option(
 		battle, "Encerrar turno", "end_turn", "Passa a vez.", {"do": "end_turn"}
@@ -96,10 +94,9 @@ static func _create_attacks(battle: Battle, actor: Combatant) -> Dictionary:
 		func(option: Dictionary) -> bool: return option.problem.is_empty()
 	)
 	var problem := ""
-	if not actor.has_action and actor.attacks_left == 0:
-		problem = "Já usou a ação deste turno."
-	elif not is_possible:
-		problem = "Nenhum inimigo ao alcance."
+	if not is_possible:
+		var is_spent := not actor.has_action and actor.attacks_left == 0
+		problem = "Já usou a ação deste turno." if is_spent else "Nenhum inimigo ao alcance."
 	return {
 		"name": "Atacar", "icon": "attack", "text": "Escolha a arma e o alvo.", "problem": problem,
 		"options": options,
@@ -115,7 +112,7 @@ static func _create_strike(battle: Battle, actor: Combatant, strike: Strike) -> 
 			break
 	return {
 		"name": strike.name, "icon": get_strike_icon(strike), "problem": problem,
-		"text": BattleTexts.describe_strike(strike), "targets": targets, "strike": strike,
+		"text": BattleTexts.describe_strike(strike, actor), "targets": targets, "strike": strike,
 		"command": {"do": "attack", "strike": strike.id},
 	}
 
@@ -123,7 +120,35 @@ static func _create_strike(battle: Battle, actor: Combatant, strike: Strike) -> 
 static func get_strike_icon(strike: Strike) -> String:
 	if strike.weapon.is_empty():
 		return "claw"
-	return _STRIKE_ICONS.get(strike.weapon, "attack")
+	return "attack" if strike.weapon == Weapons.UNARMED else get_item_icon(strike.weapon)
+
+
+static func get_item_icon(item_id: String) -> String:
+	return "items/%s" % ItemCatalog.find(item_id).get_icon_path().get_file().get_basename()
+
+
+## O que dá para usar da mochila, com a quantidade de cada um.
+static func _create_items(battle: Battle, actor: Combatant) -> Dictionary:
+	var options: Array[Dictionary] = []
+	for item in BattleItems.list_usable(actor):
+		var targets := _get_ids(BattleItems.list_targets(battle, actor, item))
+		var command := {"do": "use_item", "item": item.id}
+		var problem := "Nenhum inimigo à vista."
+		for target in targets:
+			problem = battle.find_problem(command.merged({"target": target}))
+			if problem.is_empty():
+				break
+		var option := {
+			"name": BattleTexts.count_item(item, actor.pack), "icon": get_item_icon(item.id),
+			"problem": problem, "text": item.description, "targets": targets, "command": command,
+		}
+		if not item.splash.is_empty():
+			option.strike = Strike.from_splash(actor.sheet, item)
+		options.append(option)
+	return {
+		"name": "Itens", "icon": "items", "problem": "", "options": options,
+		"text": "Beber, socorrer ou jogar algo da mochila. Gasta a ação.",
+	}
 
 
 static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
@@ -137,6 +162,17 @@ static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
 	if not fallen.is_empty():
 		options.push_front(_create_targeted(battle, "stabilize", fallen))
 	options.append(_create_ready(battle, actor))
+	if not BattleEffects.list_burns(battle, actor).is_empty():
+		options.push_front(_create_option(
+			battle, BattleActions.ACTIONS.extinguish, "extinguish",
+			BattleTexts.ACTION_TEXTS.extinguish, {"do": "extinguish"}
+		))
+	if Arsenal.find_shield_problem(actor).is_empty():
+		var has_shield := actor.sheet.equipment.has_shield()
+		options.append(_create_option(
+			battle, "Guardar o escudo" if has_shield else "Pôr o escudo", "shield",
+			BattleTexts.ACTION_TEXTS.swap_shield, {"do": "swap_shield"}
+		))
 	if battle.get_opponents(actor).any(func(enemy: Combatant) -> bool: return enemy.is_hidden):
 		options.append(_create_option(
 			battle, BattleActions.ACTIONS.search, "search", BattleTexts.ACTION_TEXTS.search,
@@ -161,13 +197,17 @@ static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
 static func _create_ready(battle: Battle, actor: Combatant) -> Dictionary:
 	var options: Array[Dictionary] = []
 	for strike in actor.get_strikes():
-		options.append(_create_option(
-			battle, strike.name, get_strike_icon(strike), BattleTexts.describe_strike(strike),
-			{"do": "ready", "strike": strike.id}
-		))
+		if not strike.is_off_hand:
+			options.append(_create_option(
+				battle, strike.name, get_strike_icon(strike),
+				BattleTexts.describe_strike(strike, actor), {"do": "ready", "strike": strike.id}
+			))
+	var problem: String = options[0].problem
+	if options.any(func(option: Dictionary) -> bool: return option.problem.is_empty()):
+		problem = ""
 	return {
 		"name": BattleActions.ACTIONS.ready, "icon": "ready", "text": BattleTexts.ACTION_TEXTS.ready,
-		"problem": options[0].problem, "options": options,
+		"problem": problem, "options": options,
 	}
 
 

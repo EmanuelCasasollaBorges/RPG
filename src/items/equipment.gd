@@ -80,7 +80,7 @@ static func list_slots(item: Item) -> Array[String]:
 func choose_slot(item: Item) -> String:
 	var slots := list_slots(item)
 	for slot in slots:
-		if not _worn.has(slot) and not (slot == OFF_HAND and _is_holding_two_handed()):
+		if not _worn.has(slot) and not (slot == OFF_HAND and _has_hands_full()):
 			return slot
 	return "" if slots.is_empty() else slots[0]
 
@@ -106,9 +106,9 @@ func count_attuned() -> int:
 func put(slot: String, stack: Dictionary) -> Array[Dictionary]:
 	var removed: Array[Dictionary] = []
 	var slots: Array[String] = [slot]
-	if slot == MAIN_HAND and ItemCatalog.find(stack.item).is_two_handed():
+	if slot == MAIN_HAND and ItemCatalog.find(stack.item).takes_both_hands():
 		slots.append(OFF_HAND)
-	elif slot == OFF_HAND and _is_holding_two_handed():
+	elif slot == OFF_HAND and _has_hands_full():
 		slots.append(MAIN_HAND)
 	for other in slots:
 		if _worn.has(other):
@@ -178,5 +178,5 @@ func load_dict(data: Dictionary) -> void:
 		_worn[slot] = {"item": str(stack.item), "count": 1, "charges": int(stack.charges)}
 
 
-func _is_holding_two_handed() -> bool:
-	return _worn.has(MAIN_HAND) and get_item(MAIN_HAND).is_two_handed()
+func _has_hands_full() -> bool:
+	return _worn.has(MAIN_HAND) and get_item(MAIN_HAND).takes_both_hands()

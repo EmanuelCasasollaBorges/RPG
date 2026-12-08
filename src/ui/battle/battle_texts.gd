@@ -13,6 +13,8 @@ const ACTION_TEXTS: Dictionary[String, String] = {
 	"search": "Procura inimigos escondidos.",
 	"ready": "Espera: ataca com a reação o primeiro inimigo que chegar ao alcance.",
 	"stabilize": "Medicina, dificuldade 10: o companheiro deixa de correr risco.",
+	"swap_shield": "Prender ou soltar o escudo gasta a ação.",
+	"extinguish": "Destreza, dificuldade 10: as chamas param de queimar.",
 }
 const COVER_NAMES: Array[String] = [
 	"", "Meia cobertura", "Três quartos de cobertura", "Cobertura total"
@@ -22,6 +24,10 @@ const _VERBS: Dictionary[String, String] = {
 	"dodge": "se esquiva", "dash": "dispara", "disengage": "recua com cuidado",
 	"hide": "procura um esconderijo", "search": "procura quem se esconde",
 	"ready": "prepara um ataque", "help": "ajuda contra %s", "stabilize": "socorre %s",
+	"swap_shield": "ajeita o escudo", "extinguish": "tenta apagar o fogo",
+}
+const _THREAT_NAMES: Dictionary[String, String] = {
+	"poison": "venenos", "charm": "encantos", "fear": "medo"
 }
 
 
@@ -63,7 +69,7 @@ static func describe(battle: Battle, fact: Dictionary) -> String:
 			return "%s %s a %s." % [name, "resiste" if fact.passed else "não resiste", fact.cause]
 		"checked":
 			return "%s, %s: %d. %s" % [
-				name, Skills.NAMES[fact.skill], fact.roll.total, "Conseguiu." if fact.passed else "Falhou."
+				name, get_check_name(fact), fact.roll.total, "Conseguiu." if fact.passed else "Falhou."
 			]
 		"condition_added":
 			return "%s: %s." % [name, Conditions.NAMES[fact.condition]]
@@ -73,6 +79,18 @@ static func describe(battle: Battle, fact: Dictionary) -> String:
 				if "%s" in verb:
 					verb = verb % _get_name(battle, fact.target)
 				return "%s %s." % [name, verb]
+		"item_used":
+			if fact.target == fact.combatant:
+				return "%s usa %s." % [name, lower_first(fact.name)]
+			return "%s usa %s em %s." % [name, lower_first(fact.name), _get_name(battle, fact.target)]
+		"protected":
+			return "%s ganha %d pontos temporários." % [name, fact.amount]
+		"warded":
+			return "%s está com proteção contra %s." % [name, _THREAT_NAMES[fact.threat]]
+		"ignited":
+			return "%s está pegando fogo!" % name
+		"unaffected":
+			return "%s não faz efeito em %s." % [fact.cause, name]
 		"revealed":
 			return "%s aparece." % name
 		"left":
@@ -105,13 +123,33 @@ static func describe_preview(strike: Strike, preview: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-## Alcance e dano de um ataque, antes de escolher o alvo.
-static func describe_strike(strike: Strike) -> String:
+## Alcance e dano de um ataque, antes de escolher o alvo, e o que ele gasta de `actor`.
+static func describe_strike(strike: Strike, actor: Combatant = null) -> String:
 	var attack := strike.create_attack()
-	return "Ataque %s · Dano %s\nAlcance %s" % [
+	var notes := PackedStringArray(["Alcance %s" % strike.get_range_text()])
+	if strike.is_off_hand:
+		notes.append("Ação bônus")
+	if strike.needs_draw:
+		notes.append("Da mochila")
+	if actor != null and not strike.ammunition.is_empty():
+		notes.append(count_item(ItemCatalog.find(strike.ammunition), actor.pack))
+	return "Ataque %s · Dano %s\n%s" % [
 		CheckTexts.get_signed(attack.test.get_total_modifier()).replace(" ", ""),
-		attack.get_damage_text(), strike.get_range_text(),
+		strike.get_damage_text(), " · ".join(notes),
 	]
+
+
+## Nome e quantidade de um item na mochila, como "Poção de cura ×2". Com usos contados, "10 usos".
+static func count_item(item: Item, pack: Inventory) -> String:
+	if item.charges > 0:
+		var left: int = pack.peek(pack.find(item.id)).charges
+		return "%s: %s" % [item.name, "1 uso" if left == 1 else "%d usos" % left]
+	return "%s ×%d" % [item.name, pack.count(item.id)]
+
+
+## Perícia ou atributo de um teste feito na luta.
+static func get_check_name(fact: Dictionary) -> String:
+	return Attributes.NAMES[fact.attribute] if fact.skill.is_empty() else Skills.NAMES[fact.skill]
 
 
 static func count_points(amount: int) -> String:

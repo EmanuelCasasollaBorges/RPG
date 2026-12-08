@@ -14,6 +14,9 @@ static func find_problem(
 		return "O alvo não está mais na luta."
 	if target == attacker:
 		return "Ninguém ataca a si mesmo."
+	var problem := Arsenal.find_problem(attacker, strike)
+	if not problem.is_empty():
+		return problem
 	return find_problem_at(battle, attacker, attacker.cell, strike, target)
 
 
@@ -84,7 +87,7 @@ static func preview(
 		"bonus": attack.test.get_total_modifier(),
 		"advantages": attack.test.get_advantages(),
 		"disadvantages": attack.test.get_disadvantages(),
-		"damage": attack.get_damage_text(),
+		"damage": strike.get_damage_text() if strike.can_hurt(target) else "nenhum",
 		"average": attack.get_average_damage(),
 	}
 
@@ -99,6 +102,7 @@ static func resolve(
 	if battle.help.get(target.id, attacker.id) != attacker.id:
 		battle.help.erase(target.id)
 	BattleActions.reveal(battle, attacker)
+	Arsenal.consume(battle, attacker, strike)
 
 	var result := attack.roll(battle.roller, battle.create_roll_id(), armor_class, attacker.player)
 	var is_near := battle.get_distance(attacker, target) <= NEAR
@@ -110,6 +114,12 @@ static func resolve(
 		"is_critical": is_critical, "is_reaction": is_reaction,
 	})
 	if not result.is_success:
+		return
+	if not strike.can_hurt(target):
+		battle.tell("unaffected", {"combatant": target.id, "cause": strike.name})
+		return
+	if not strike.burn.is_empty():
+		BattleEffects.ignite(battle, target, strike.burn, attacker, strike.name)
 		return
 	var damage := attack.roll_damage(
 		battle.roller, battle.create_roll_id(), is_critical, attacker.player

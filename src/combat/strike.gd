@@ -21,28 +21,78 @@ var weapon := ""
 var art := ""
 ## O que o acerto provoca além do dano, como no `CreatureSchema`, ou vazio.
 var on_hit: Dictionary = {}
+## Munição que cada ataque gasta, ou vazio.
+var ammunition := ""
+## A própria arma vai embora com o ataque.
+var is_thrown := false
+## Feito com a arma da outra mão, com a ação bônus.
+var is_off_hand := false
+## Arma leve de perto: permite o ataque com a da outra mão.
+var is_light := false
+## Só dispara uma vez por ação.
+var is_slow := false
+## Ainda está na mochila.
+var needs_draw := false
+## Só fere criaturas destes tipos de `CreatureSchema`. Vazio, se ferir qualquer uma.
+var only: Array = []
+## Dano no começo de cada turno do alvo: `damage`, `type` e `difficulty`. Vazio, se não houver.
+var burn: Dictionary = {}
 
 var _create: Callable
 
 
-## Ataque com uma arma. `is_thrown` arremessa o que também serviria de perto.
+## Ataque com uma arma do catálogo, ou sem nenhuma. `throws` arremessa o que também serviria de
+## perto, e `uses_off_hand` é o golpe da outra mão.
 static func from_weapon(
-	sheet: CharacterSheet, weapon_id: String, uses_two_hands := false, is_thrown := false
+	sheet: CharacterSheet, weapon_id: String, uses_two_hands := false, throws := false,
+	uses_off_hand := false
 ) -> Strike:
 	var data := Weapons.find(weapon_id)
 	var strike := Strike.new()
-	strike.id = weapon_id + ("_thrown" if is_thrown else "")
-	strike.name = Weapons.get_title(weapon_id) + (" (arremesso)" if is_thrown else "")
+	strike.id = weapon_id + ("_thrown" if throws else "") + ("_off" if uses_off_hand else "")
+	strike.name = Weapons.get_title(weapon_id) + (" (arremesso)" if throws else "")
 	strike.weapon = weapon_id
 	strike.art = data.get("art", "")
 	strike.reach = data.get("reach", MELEE_REACH)
-	var distances: Array = data.get("thrown" if is_thrown else "range", [])
+	var distances: Array = data.get("thrown" if throws else "range", [])
 	strike.is_ranged = not distances.is_empty()
 	if strike.is_ranged:
 		strike.normal_range = distances[0]
 		strike.long_range = distances[1]
 		strike.projectile = data.projectile
-	strike._create = Attack.with_weapon.bind(sheet, weapon_id, uses_two_hands)
+		strike.ammunition = "" if throws else data.ammunition
+		strike.is_thrown = strike.ammunition.is_empty()
+	strike.is_off_hand = uses_off_hand
+	strike.is_light = data.get("light", false) and data.range.is_empty()
+	strike.is_slow = data.get("loading", false)
+	strike._create = Attack.with_weapon.bind(sheet, weapon_id, uses_two_hands, uses_off_hand)
+	return strike
+
+
+## Frasco que se joga em alguém. É uma arma improvisada: usa a Destreza, sem proficiência, e não
+## soma nada ao dano (SRD, p. 66).
+static func from_splash(sheet: CharacterSheet, item: Item) -> Strike:
+	var data := item.splash
+	var strike := Strike.new()
+	strike.id = item.id
+	strike.name = item.name
+	strike.is_ranged = true
+	strike.normal_range = data.range
+	strike.long_range = data.range
+	strike.projectile = "flask"
+	strike.only = data.only
+	if not data.burn.is_empty():
+		strike.burn = {"damage": data.burn, "type": data.type, "difficulty": data.difficulty}
+	strike._create = func() -> Attack:
+		var attack := Attack.new(
+			sheet.character_name, item.name, "0" if data.damage.is_empty() else data.damage, data.type
+		)
+		attack.test.rerolls_one = sheet.race.is_lucky
+		attack.test.add_modifier(
+			Attributes.NAMES[Attributes.DEXTERITY], sheet.get_modifier(Attributes.DEXTERITY)
+		)
+		attack.test.add_armor_penalty(sheet, Attributes.DEXTERITY)
+		return attack
 	return strike
 
 
@@ -75,8 +125,21 @@ func create_attack() -> Attack:
 	return _create.call()
 
 
+func can_hurt(target: Combatant) -> bool:
+	return only.is_empty() or (target.creature != null and target.creature.kind in only)
+
+
+## Dano em texto, como "1d8+3 cortante" ou "1d4 de fogo por turno".
+func get_damage_text() -> String:
+	if not burn.is_empty():
+		return "%s %s por turno" % [burn.damage, Damage.NAMES[burn.type]]
+	return create_attack().get_damage_text()
+
+
 ## Alcance em texto, como "24/96 m" ou "1,5 m".
 func get_range_text() -> String:
+	if is_ranged and normal_range == long_range:
+		return "%s m" % to_meters(normal_range)
 	if is_ranged:
 		return "%s/%s m" % [to_meters(normal_range), to_meters(long_range)]
 	return "%s m" % to_meters(reach)

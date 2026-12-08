@@ -2,8 +2,8 @@ class_name BattleActions
 ## O que se pode fazer em um turno: confere e executa cada comando.
 ##
 ## Um comando é um dicionário com `do` e o que ele precisar: `to`, a casa; `strike`, o ataque;
-## `target`, o identificador de alguém; `object`, o de algo do cenário. Com `bonus`, gasta a ação
-## bônus, se algum traço permitir.
+## `target`, o identificador de alguém; `object`, o de algo do cenário; `item`, o de algo da mochila.
+## Com `bonus`, gasta a ação bônus, se algum traço permitir.
 ##
 ## Uma coisa do cenário, em `Battle.features`, tem `id`, `name`, `cell`, `uses` e `effect`: dano em
 ## quem estiver a até `radius` pés, com resistência.
@@ -21,6 +21,8 @@ const ACTIONS: Dictionary[String, String] = {
 	"ready": "Preparar ataque",
 	"stabilize": "Estabilizar",
 	"use_object": "Usar objeto",
+	"swap_shield": "Trocar o escudo",
+	"extinguish": "Apagar o fogo",
 }
 
 const _NO_ACTION := "Já usou a ação deste turno."
@@ -41,11 +43,9 @@ static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) 
 		"flee":
 			return _find_flee_problem(battle, actor)
 		"attack":
-			if actor.attacks_left == 0 and not actor.has_action:
-				return _NO_ACTION
-			return BattleAttacks.find_problem(
-				battle, actor, actor.find_strike(command.strike), battle.find(command.target)
-			)
+			return _find_attack_problem(battle, actor, command)
+		"use_item":
+			return BattleItems.find_problem(battle, actor, command)
 	if not ACTIONS.has(command.do):
 		return "Esse comando não existe."
 	var problem := _find_cost_problem(actor, command)
@@ -65,14 +65,12 @@ static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 			actor.has_left = true
 			battle.tell("left", {"combatant": actor.id})
 		"attack":
-			if actor.attacks_left > 0:
-				actor.attacks_left -= 1
-			else:
-				actor.has_action = false
-				actor.attacks_left = actor.get_attack_count() - 1
-			BattleAttacks.resolve(
-				battle, actor, actor.find_strike(command.strike), battle.find(command.target)
-			)
+			var strike := actor.find_strike(command.strike)
+			Arsenal.spend_turn(actor, strike)
+			Arsenal.prepare(battle, actor, strike)
+			BattleAttacks.resolve(battle, actor, strike, battle.find(command.target))
+		"use_item":
+			BattleItems.run(battle, actor, command)
 	if ACTIONS.has(command.do):
 		_spend(actor, command)
 		_act(battle, actor, command)
@@ -104,6 +102,18 @@ static func list_fallen(battle: Battle, actor: Combatant) -> Array[Combatant]:
 			and battle.get_distance(actor, other) <= BattleAttacks.NEAR
 		)
 	)
+
+
+static func _find_attack_problem(
+	battle: Battle, actor: Combatant, command: Dictionary
+) -> String:
+	var strike := actor.find_strike(command.strike)
+	if strike == null:
+		return "Esse ataque não existe."
+	var problem := Arsenal.find_turn_problem(actor, strike)
+	if not problem.is_empty():
+		return problem
+	return BattleAttacks.find_problem(battle, actor, strike, battle.find(command.target))
 
 
 static func _find_stand_up_problem(actor: Combatant) -> String:
@@ -155,8 +165,18 @@ static func _find_action_problem(
 			):
 				return "Não há ninguém escondido."
 		"ready":
-			if actor.find_strike(command.get("strike", "")) == null:
+			var strike := actor.find_strike(command.get("strike", ""))
+			if strike == null:
 				return "Escolha um ataque."
+			if strike.is_off_hand:
+				return "Prepare a arma da mão principal."
+			var problem := Arsenal.find_turn_problem(actor, strike)
+			return problem if not problem.is_empty() else Arsenal.find_problem(actor, strike)
+		"swap_shield":
+			return Arsenal.find_shield_problem(actor)
+		"extinguish":
+			if BattleEffects.list_burns(battle, actor).is_empty():
+				return "Nada está pegando fogo."
 		"stabilize":
 			if target == null or target not in list_fallen(battle, actor):
 				return "Só dá para socorrer quem está morrendo ao lado."
@@ -202,6 +222,11 @@ static func _act(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 			_search(battle, actor)
 		"ready":
 			actor.readied = actor.find_strike(command.strike)
+			Arsenal.prepare(battle, actor, actor.readied)
+		"swap_shield":
+			Arsenal.swap_shield(battle, actor)
+		"extinguish":
+			_extinguish(battle, actor)
 		"stabilize":
 			_stabilize(battle, actor, battle.find(command.target))
 		"use_object":
@@ -256,6 +281,23 @@ static func _stabilize(battle: Battle, actor: Combatant, target: Combatant) -> v
 	})
 	if result.is_success and target.vitality.stabilize():
 		battle.tell("stabilized", {"combatant": target.id})
+
+
+static func _extinguish(battle: Battle, actor: Combatant) -> void:
+	var burns := BattleEffects.list_burns(battle, actor)
+	var difficulty := 0
+	for effect in burns:
+		difficulty = maxi(difficulty, effect.burn.difficulty)
+	var result := actor.create_ability_check(Attributes.DEXTERITY).roll(
+		battle.roller, battle.create_roll_id(), actor.player, difficulty
+	)
+	battle.tell("checked", {
+		"combatant": actor.id, "skill": "", "attribute": Attributes.DEXTERITY,
+		"roll": result.to_dict(), "passed": result.is_success,
+	})
+	if result.is_success:
+		for effect in burns:
+			BattleEffects.end(battle, effect)
 
 
 static func _use_feature(battle: Battle, actor: Combatant, feature: Dictionary) -> void:

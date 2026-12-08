@@ -8,7 +8,7 @@ const _SPEED := 620.0
 const _CHEST := Vector2(0.0, -22.0)
 ## As armas de arremesso estão desenhadas com a ponta para cima, à esquerda.
 const _WEAPON_ANGLE := PI * 0.75
-const _SPINNING: Array[String] = ["handaxe", "dagger", "light_hammer", "club"]
+const _SPINNING: Array[String] = ["handaxe", "dagger", "light_hammer", "flask"]
 const _POINTED: Array[String] = ["arrow", "bolt"]
 
 

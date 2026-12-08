@@ -51,11 +51,10 @@ func _init(drawing: Array[String], heroes: Array[CharacterSheet] = []) -> void:
 		battle.add(hero)
 
 
-## Herói com as armas provisórias da classe, sem jogador: reage sozinho.
+## Herói com o equipamento inicial da classe, sem jogador: reage sozinho.
 static func create_hero(index: int, sheet: CharacterSheet) -> Combatant:
-	var hero := Combatant.from_hero(
-		index, sheet, Vitality.for_sheet(sheet), Loadout.get_strikes(sheet)
-	)
+	var state := Hero.new(sheet)
+	var hero := Combatant.from_hero(index, sheet, state.vitality, state.pack)
 	hero.player = Combatant.NO_PLAYER
 	return hero
 

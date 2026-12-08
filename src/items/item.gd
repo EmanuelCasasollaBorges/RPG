@@ -93,8 +93,9 @@ func is_equipment() -> bool:
 	)
 
 
-func is_two_handed() -> bool:
-	return weapon.get("two_handed", false)
+## Verdadeiro também para uma besta de mão: carregá-la exige a outra mão livre (SRD, p. 64).
+func takes_both_hands() -> bool:
+	return weapon.get("two_handed", false) or not weapon.get("ammunition", "").is_empty()
 
 
 func is_ranged_weapon() -> bool:

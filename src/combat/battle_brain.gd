@@ -18,6 +18,10 @@ const _GUARD_DISTANCE := 40
 const _GUARD_ROUNDS := 3
 ## Distância, em pés, que um atirador gosta de manter.
 const _COMFORT := 25
+## Bebe uma poção com a vida em um terço ou menos.
+const _DIRE := 3
+## Vida que o fogo pode tirar em dois turnos.
+const _DEADLY_FIRE := 8
 
 ## Uma das dificuldades de `Difficulty`.
 var difficulty := Difficulty.ADVENTURE
@@ -53,19 +57,63 @@ func _decide() -> Dictionary:
 		return {"do": "stand_up"}
 	if not _actor.is_hero() and _battle.is_routed():
 		return _run_away()
+	var off_hand := _find_off_hand_attack()
+	if not off_hand.is_empty():
+		return off_hand
 	if _actor.has_action or _actor.attacks_left > 0:
-		var fallen := BattleActions.list_fallen(_battle, _actor)
-		if not fallen.is_empty() and _actor.has_action:
-			return {"do": "stabilize", "target": fallen[0].id}
+		var care := _find_care()
+		if not care.is_empty():
+			return care
 		var plan := _find_best_plan()
 		if plan.is_empty():
-			return _approach()
+			return {"do": "extinguish"} if _can({"do": "extinguish"}) else _approach()
 		if plan.cell != _actor.cell:
 			return {"do": "move", "to": plan.cell}
 		return {"do": "attack", "strike": plan.strike.id, "target": plan.target.id}
 	if _has_attacked:
 		return _withdraw()
 	return _approach()
+
+
+## O que vem antes de atacar: socorrer quem está morrendo ao lado, beber uma poção no aperto e
+## apagar o fogo que está para matar.
+func _find_care() -> Dictionary:
+	if not _actor.has_action:
+		return {}
+	var fallen := BattleActions.list_fallen(_battle, _actor)
+	var patient := _actor if fallen.is_empty() else fallen[0]
+	var vitality := patient.vitality
+	if patient != _actor or vitality.hit_points * _DIRE <= vitality.max_hit_points:
+		for item in BattleItems.list_usable(_actor):
+			var command := {"do": "use_item", "item": item.id, "target": patient.id}
+			if item.category == ItemSchema.POTION and _can(command):
+				return command
+	if patient != _actor:
+		return {"do": "stabilize", "target": patient.id}
+	var is_dire := vitality.hit_points <= _DEADLY_FIRE
+	return {"do": "extinguish"} if is_dire and _can({"do": "extinguish"}) else {}
+
+
+## O golpe da outra mão em quem já está ao alcance.
+func _find_off_hand_attack() -> Dictionary:
+	if not _actor.has_light_attack or not _actor.has_bonus_action:
+		return {}
+	for strike in _actor.get_strikes():
+		for target in _list_targets():
+			var command := {"do": "attack", "strike": strike.id, "target": target.id}
+			if strike.is_off_hand and not strike.is_thrown and _can(command):
+				return command
+	return {}
+
+
+## Ataques que ainda cabem neste turno.
+func _list_strikes() -> Array[Strike]:
+	return _actor.get_strikes().filter(func(strike: Strike) -> bool:
+		return (
+			not strike.is_off_hand and Arsenal.find_problem(_actor, strike).is_empty()
+			and Arsenal.find_turn_problem(_actor, strike).is_empty()
+		)
+	)
 
 
 func _can(command: Dictionary) -> bool:
@@ -87,11 +135,12 @@ func _list_targets() -> Array[Combatant]:
 ## Melhor par de casa e ataque deste turno, ou vazio se não alcançar ninguém.
 func _find_best_plan() -> Dictionary:
 	var reach := BattleMoves.find_reach(_battle, _actor)
+	var strikes := _list_strikes()
 	var best := {}
 	for target in _list_targets():
 		if _is_guarding(target):
 			continue
-		for strike in _actor.get_strikes():
+		for strike in strikes:
 			for cell in _list_cells_for(reach, strike, target):
 				var score := _rate(cell, reach[cell].cost, strike, target)
 				if best.is_empty() or score > best.score:

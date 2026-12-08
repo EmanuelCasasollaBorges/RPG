@@ -6,12 +6,18 @@ func test_main_menu_follows_the_turn() -> void:
 	var fixture := _create(["......", "1w....", "......"])
 	fixture.start(["hero_0", "wolf_1"])
 	var options := BattleMenu.create(fixture.battle)
-	check(_list(options, "icon") == ["move", "attack", "more", "end_turn"], "as quatro de sempre")
+	check(
+		_list(options, "icon") == ["move", "attack", "items", "more", "end_turn"],
+		"as de sempre: %s" % [_list(options, "icon")]
+	)
 	check(options[BattleMenu.find_default(options)].icon == "attack", "com alguém perto, ataca")
 	fixture.play({"do": "attack", "strike": _first_strike(fixture), "target": "wolf_1"}, [1])
 	options = BattleMenu.create(fixture.battle)
 	check(options[1].problem == "Já usou a ação deste turno.", "sem ação: %s" % options[1].problem)
 	check(options[BattleMenu.find_default(options)].icon == "end_turn", "só resta passar a vez")
+	fixture.find("hero_0").pack.clear()
+	options = BattleMenu.create(fixture.battle)
+	check("items" not in _list(options, "icon"), "sem nada para usar, sem a opção")
 
 
 func test_far_enemies_suggest_moving() -> void:
@@ -25,7 +31,7 @@ func test_far_enemies_suggest_moving() -> void:
 func test_options_explain_why_not() -> void:
 	var fixture := _create(["#####", "#1.w#", "#####"])
 	fixture.start(["hero_0", "wolf_1"])
-	var actions: Array = BattleMenu.create(fixture.battle)[2].options
+	var actions := _get_actions(fixture)
 	for option: Dictionary in actions:
 		check(not option.name.is_empty() and not option.text.is_empty(), "%s tem texto" % option.icon)
 		if option.icon == "flee":
@@ -33,7 +39,7 @@ func test_options_explain_why_not() -> void:
 	check(_list(actions, "icon").has("ready"), "pode preparar um ataque")
 	check(not _list(actions, "icon").has("search"), "sem ninguém escondido, nada a procurar")
 	fixture.find("wolf_1").is_hidden = true
-	actions = BattleMenu.create(fixture.battle)[2].options
+	actions = _get_actions(fixture)
 	check(_list(actions, "icon").has("search"), "com alguém escondido, procura")
 	check(BattleMenu.list_enemies(fixture.battle, fixture.find("hero_0")).is_empty(), "mas não mira")
 
@@ -73,7 +79,7 @@ func test_log_tells_what_happened() -> void:
 func test_every_fact_has_a_sentence_or_is_silent() -> void:
 	var silent: Array[String] = [
 		"battle_started", "initiative_rolled", "turn_started", "turn_ended", "moved", "condition_removed",
-		"battle_ended", "ambush_rolled", "reaction_offered",
+		"battle_ended", "ambush_rolled", "reaction_offered", "geared",
 	]
 	var fixture := _create(["........", "1...w.g.", "..,.....", "2...r.s."], 2)
 	fixture.dice.load_values([17, 4, 12, 8, 2, 19, 6, 10, 3, 15])
@@ -124,6 +130,11 @@ func _create(drawing: Array[String], count := 1) -> BattleFixture:
 		sheet.character_name = ["Bia", "Caio"][index]
 		sheets.append(sheet)
 	return BattleFixture.new(drawing, sheets)
+
+
+func _get_actions(fixture: BattleFixture) -> Array:
+	var options := BattleMenu.create(fixture.battle)
+	return options[_list(options, "icon").find("more")].options
 
 
 func _first_strike(fixture: BattleFixture) -> String:

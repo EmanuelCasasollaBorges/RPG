@@ -82,6 +82,11 @@ func refresh() -> void:
 		body.modulate.a = _HIDDEN_ALPHA if combatant.is_hidden else 1.0
 
 
+## Troca no desenho a arma e o escudo.
+func show_gear() -> void:
+	(visual as CharacterVisual).display(combatant.sheet)
+
+
 ## Some do mapa, morto ou em fuga.
 func vanish() -> void:
 	var tween := body.create_tween()

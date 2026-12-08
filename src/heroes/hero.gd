@@ -15,6 +15,8 @@ const _DEATH_EXHAUSTION := 1
 
 var sheet: CharacterSheet
 var vitality: Vitality
+## O que carrega, além do que está em `sheet.equipment`.
+var pack := Inventory.new()
 ## Dados de vida já gastos em descansos curtos.
 var spent_hit_dice := 0
 
@@ -22,6 +24,8 @@ var spent_hit_dice := 0
 func _init(hero_sheet: CharacterSheet) -> void:
 	sheet = hero_sheet
 	vitality = Vitality.for_sheet(sheet)
+	for item_id in sheet.character_class.starting_items:
+		pack.add(item_id, sheet.character_class.starting_items[item_id])
 
 
 ## Fim de uma luta. Até existir o descanso, quem caiu acorda com 1 ponto, e quem morreu volta com
@@ -89,9 +93,14 @@ func _is_hit_die_worth() -> bool:
 
 ## O que muda durante a partida, só com dados simples.
 func to_dict() -> Dictionary:
-	return {"vitality": vitality.to_dict(), "spent_hit_dice": spent_hit_dice}
+	return {
+		"vitality": vitality.to_dict(), "spent_hit_dice": spent_hit_dice,
+		"equipment": sheet.equipment.to_dict(), "pack": pack.to_dict(),
+	}
 
 
 func load_dict(data: Dictionary) -> void:
+	sheet.equipment.load_dict(data.equipment)
+	pack.load_dict(data.pack)
 	vitality.load_dict(data.vitality)
 	spent_hit_dice = data.spent_hit_dice
