@@ -1,0 +1,180 @@
+# Combate tático por turnos
+
+Como o combate funciona, quem faz o quê e onde ele se afasta das regras de papel. As regras vêm do SRD 5.1
+(2014), como em [RPG_RULES.md](RPG_RULES.md); os números de página são dele.
+
+## Princípios
+
+- **O motor não conhece a tela.** `src/combat` só tem regras, sem nós, e pode ser jogado inteiro por um
+  teste. A tela mostra o que o motor já decidiu.
+- **Uma só porta.** Jogadores e inimigos agem pelos mesmos comandos, conferidos pelas mesmas regras. A
+  inteligência dos inimigos não tem acesso aos dados nem a atalhos.
+- **Nada de conta escondida.** Toda rolagem traz os modificadores e o motivo de cada vantagem. A dificuldade
+  nunca muda um dado.
+- **O mestre pede, o motor resolve, a história aplica.** O combate devolve um resultado; só a `Story` muda a
+  narrativa, com o que a campanha escreveu.
+
+## Módulos
+
+| Módulo | Responsabilidade | Depende de |
+| --- | --- | --- |
+| `src/data` | Ler e conferir JSON a partir de uma descrição de campos. Usado por campanhas e catálogos | nada |
+| `src/creatures` | Catálogo de criaturas, em `data/creatures`, independente de campanhas | `data`, `rules` |
+| `src/combat` | Máquina de estados, grade, comandos, reações e inteligência dos inimigos | `rules`, `dice`, `creatures`, `character_sheet` |
+| `src/heroes` | O que muda em um herói durante a partida. Trabalha com uma cópia da ficha | `character_sheet`, `rules` |
+| `src/world/battle` | O combate no mapa: grade, figuras, câmera, animações e ponto de retorno | todos |
+| `src/ui/battle` | Ordem, menus, prévias, registro e resumo | `combat`, `players`, `input` |
+
+## Máquina de estados
+
+```
+PREPARAÇÃO ──start──▶ TURNO ──comando──▶ TURNO
+                        │  ▲
+         reação possível│  │resposta
+                        ▼  │
+                      REAÇÃO
+TURNO ──vitória, derrota ou retirada──▶ FIM
+```
+
+`Battle.execute(comando)` confere o comando, resolve tudo de uma vez e emite fatos em dados simples, como
+`moved`, `attacked` e `damaged`. A tela guarda os fatos em uma fila e os anima em ordem. Um comando inválido
+devolve o motivo e não muda nada.
+
+Se alguém puder reagir no meio de um movimento, o motor para em `REAÇÃO` até a resposta. Os inimigos
+respondem na hora; um jogador escolhe na tela.
+
+### Turno
+
+| Recurso | Regra (p. 90) |
+| --- | --- |
+| Movimento | O deslocamento, em partes, antes e depois da ação |
+| Ação | Uma |
+| Ação bônus | Uma, só se algo a conceder |
+| Reação | Uma, que volta no começo do próprio turno |
+
+### Comandos
+
+| Comando | Custo | Regra |
+| --- | --- | --- |
+| `move` | Movimento | Até a casa escolhida, pelo caminho mais barato |
+| `stand_up` | Metade do deslocamento | Levantar-se (p. 91) |
+| `attack` | Ação | De perto ou à distância (p. 94 e 95) |
+| `dodge` | Ação | Esquivar (p. 92) |
+| `dash` | Ação | Disparada (p. 92) |
+| `disengage` | Ação | Desengajar (p. 92) |
+| `help` | Ação | Vantagem no próximo ataque de um aliado contra um inimigo a 1,5 m (p. 92) |
+| `hide` | Ação | Esconder-se, contra a Percepção passiva dos inimigos (p. 92) |
+| `search` | Ação | Procurar quem está escondido (p. 93) |
+| `ready` | Ação | Preparar um ataque para o primeiro inimigo que entrar no alcance (p. 93) |
+| `stabilize` | Ação | Medicina, dificuldade 10 (p. 98) |
+| `use_object` | Ação | Algo do cenário que a campanha colocou no encontro (p. 93) |
+| `flee` | Nenhum | Sair da luta em uma casa da borda |
+| `death_save` | O turno | Único comando de quem está a 0 (p. 98) |
+| `end_turn` | | |
+
+## Grade
+
+Só aparece em combate. O SRD 5.1 descreve distâncias em pés e não traz regras de grade, então estas são
+**adaptações nossas**:
+
+| Assunto | Como é aqui |
+| --- | --- |
+| Casa | 32 pixels do mapa, que valem 5 pés (1,5 m) |
+| Diagonal | Custa o mesmo que um passo reto, mas não corta a quina de uma parede |
+| Distância | O maior dos dois eixos, entre as casas mais próximas |
+| Criatura grande | Ocupa 2×2 casas; enorme, 3×3. O caminho precisa ter a largura dela |
+| Arena | Um retângulo em volta do encontro. As casas da borda servem de saída |
+| Casas bloqueadas | Calculadas das colisões do próprio mapa, com os NPCs e objetos que estiverem nele |
+| Linha de visão | De uma das quinas de quem olha até as quatro do alvo. Vale a melhor quina |
+| Cobertura | Conforme quantas das quatro linhas são tapadas, e por quê: ver abaixo |
+
+| O que tapa | Exemplo | Máximo que oferece |
+| --- | --- | --- |
+| Obstáculo baixo ou outra criatura | Pedra, mesa, um aliado | Meia cobertura: +2 na CA e em Destreza |
+| Obstáculo estreito e alto | Tronco, coluna | Três quartos: +5 |
+| Parede | Rocha, casa, penhasco | Total: não pode ser alvo |
+| Água | Rio | Nenhuma: bloqueia o passo, mas não a vista |
+
+Meia cobertura pede 2 das 4 linhas tapadas; três quartos, 3; total, as 4.
+
+**Terreno difícil** (p. 92) custa o dobro: moitas, cogumelos altos e entulho. A casa de outra criatura também.
+Passa-se por um aliado, mas não se para na casa dele. Passa-se por um inimigo dois tamanhos maior ou menor
+(p. 92), ou um maior, se for halfling (p. 5).
+
+## Ataques e dano
+
+As contas são as de `Attack`, `D20Test`, `Damage` e `Vitality`, da Sprint 04. O combate acrescenta o que
+depende do lugar:
+
+| Situação | Efeito | Página |
+| --- | --- | --- |
+| Além do alcance normal | Desvantagem. Além do longo, não ataca | 95 |
+| Atirar com um inimigo a 1,5 m que possa agir e ver | Desvantagem | 95 |
+| Atacar sem ser visto | Vantagem, e o atacante se revela | 94 |
+| Alvo que se esquiva e vê o atacante | Desvantagem | 92 |
+| Sair do alcance de um inimigo sem desengajar | Ataque de oportunidade, antes de sair | 95 |
+| Matilha: outro inimigo do alvo a 1,5 m dele | Vantagem, para quem tem o traço | Criaturas |
+
+## Vida e morte
+
+- A 0, um herói cai, e a luta continua enquanto houver alguém de pé.
+- No turno de quem está morrendo, o jogador dele rola a resistência contra a morte.
+- Um companheiro pode estabilizar ou curar quem caiu.
+- A derrota vem quando nenhum herói está de pé na arena.
+
+### Provisório até a Sprint 08
+
+Sem salvamento nem descanso completos, estas regras evitam que alguém fique de fora da partida:
+
+| Situação | O que acontece |
+| --- | --- |
+| Fim de luta com heróis a 0, vivos | Os companheiros os socorrem, e eles acordam com 1 ponto de vida. É a regra de quem está estável (p. 98), com as horas resumidas |
+| Vitória com alguém morto | O grupo escolhe: voltar ao instante antes do encontro, ou seguir, com quem morreu a 1 ponto de vida e um nível de exaustão |
+| Derrota | Volta ao **ponto de retorno**: a partida como estava antes do encontro, com vida, missões e itens. O grupo escolhe tentar de novo ou recuar até a entrada do mapa |
+
+O ponto de retorno vive só na memória e termina com a aventura. **Nada disso toca nos arquivos dos
+personagens**: a partida usa uma cópia da ficha, e os pontos de vida da ficha gravada não mudam.
+
+## Dificuldade
+
+Escolhida na sala ou na pausa, vale a partir do próximo encontro. O dado é sempre o mesmo.
+
+| | História | Aventura | Desafio |
+| --- | --- | --- | --- |
+| Quantos inimigos | O que a campanha definir em `story` | `count` | O que a campanha definir em `challenge` |
+| Alvo | O mais próximo | O melhor para o comportamento dele | O mesmo, e o grupo concentra ataques |
+| Quem caiu | Ignorado | Ignorado | Atacado só se ninguém mais estiver ao alcance |
+| Fuga dos inimigos | Mais cedo | Como a campanha diz | Como a campanha diz |
+
+A campanha define a quantidade para grupos de 1, 2, 3 e 4 jogadores. Nenhum número da criatura muda.
+
+## Inteligência dos inimigos
+
+Regras fixas, sem rede. A cada passo, o `EnemyBrain` olha só o que a criatura pode ver, dá nota a cada par de
+casa e ataque e escolhe um comando. Se o motor recusar, o turno acaba. Há um limite de comandos por turno,
+então nenhum turno fica preso.
+
+| Comportamento | Como luta |
+| --- | --- |
+| `aggressive` | Vai até o alvo, corre se não alcançar, não teme ataques de oportunidade |
+| `defensive` | Guarda o lugar, espera quem chega perto e se esquiva se não puder atacar |
+| `stealthy` | Ataca, some e muda de lugar. Prefere quem está sozinho |
+| `ranged` | Mantém distância, procura cobertura e só luta de perto se for cercado |
+
+## Encontros na campanha
+
+O formato está em [CAMPANHAS.md](CAMPANHAS.md). Um encontro define criaturas, quantidades, lugares,
+surpresa, reforços, objetivo, retirada, recompensas e consequências, e pode ser **evitado** por uma conversa
+ou um teste, com a mesma recompensa de quem lutou.
+
+## Cooperação
+
+- Só o dono do personagem da vez comanda. Qualquer um pausa.
+- Um controle desligado não perde o turno: o jogo espera e, na volta, tudo está como estava.
+- Ninguém controla um personagem a mais. Grupos menores enfrentam menos inimigos.
+- As reações são perguntadas ao dono do personagem, mesmo fora do turno dele.
+
+## Som, música e narração
+
+O combate publica fatos na central de eventos no instante em que aparecem na tela: `battle_started`,
+`battle_turn_started`, `battle_attack`, `battle_damage`, `battle_fallen` e `battle_ended`.
