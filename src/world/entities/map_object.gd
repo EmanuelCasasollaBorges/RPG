@@ -67,6 +67,8 @@ func get_reach_point() -> Vector2:
 
 ## Atualiza o que depende da história: se dá para usar, para quê e se está trancado.
 func _refresh() -> void:
+	if is_leaving:
+		return
 	_interactable.is_enabled = not _look.is_walk_in and _story.can_use_object(_definition.id)
 	_interactable.action = _get_action()
 	_padlock.visible = _interactable.is_targeted() and _story.is_object_locked(_definition.id)

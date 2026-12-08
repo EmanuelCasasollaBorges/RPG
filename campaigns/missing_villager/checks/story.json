@@ -10,7 +10,8 @@
     "success_text": "Botas pequenas e, ao lado, patas enormes, no mesmo passo. Téo não fugia: saiu acompanhado.",
     "failure_text": "Depois de muito cochicho, a conclusão é uma só: choveu.",
     "on_success": [
-      {"journal": "Rastros no portão: botas pequenas e patas enormes, lado a lado. Téo saiu com um lobo."}
+      {"journal": "Rastros no portão: botas pequenas e patas enormes, lado a lado. Téo saiu com um lobo."},
+      {"reward": {"text": "Um bom par de olhos", "experience": 25}, "id": "tracks_read"}
     ]
   },
   {
@@ -119,7 +120,8 @@
     "retry": "each",
     "advantage": [
       {"text": "Diário de Anselmo", "if": [{"object": "anselmo_diary", "is": "read"}]},
-      {"text": "Sonho dos esporos", "if": [{"check": "mushroom_spores", "is": "failed"}]}
+      {"text": "Sonho dos esporos", "if": [{"check": "mushroom_spores", "is": "failed"}]},
+      {"text": "Fio de magia", "if": [{"flag": "felt_promise"}]}
     ],
     "success_text": "O lobo deu o coração à vila, e a vila prometeu manter a chama. Não um guardião: a vila inteira.",
     "failure_text": "As letras se embaralham. Sobra uma palavra, solta no meio da pedra: \"juntos\".",
@@ -180,7 +182,10 @@
     "skill": "intimidation",
     "difficulty": 14,
     "who": "actor",
-    "advantage": [{"text": "Cara de poucos amigos", "if": [{"class": "warrior"}]}],
+    "advantage": [
+      {"text": "Cara de poucos amigos", "if": [{"class": "warrior"}]},
+      {"text": "Fumaça de tropa", "if": [{"flag": "troop_smoke"}]}
+    ],
     "success_text": "Vado jura que ouviu tambores. Ruga não espera pela banda.",
     "failure_text": "\"Guarda? Que guarda?\" Ruga ri, e a floresta se cala para ouvir.",
     "on_success": [{"avoid_encounter": "toll_gang"}],

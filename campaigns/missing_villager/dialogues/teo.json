@@ -21,8 +21,27 @@
     },
     {
       "id": "explain",
-      "text": "Meu avô cuidava desta pedra. Enquanto a chama ardia, os lobos não desciam até a vila. Eu só queria ver de perto, e tirei o coração de prata do peito do lobo. Aí tudo escureceu.",
-      "next": "choice"
+      "text": "Meu avô cuidava desta pedra. Enquanto a chama ardia, os lobos não desciam até a vila. Eu só queria ver de perto, e tirei o coração de prata do peito do lobo. Aí tudo escureceu, e eu torci o pé.",
+      "options": [
+        {"text": "E onde está o coração?", "next": "choice"},
+        {
+          "text": "Deixe eu ver esse pé. (Curar Ferimentos)",
+          "if": [{"can_cast": "cure_wounds"}],
+          "effects": [
+            {"cast": "cure_wounds"},
+            {"reward": {"text": "Um aprendiz de pé", "experience": 25}, "id": "teo_foot"}
+          ],
+          "next": "healed"
+        },
+        {
+          "text": "Deixe eu ver esse pé. (Kit de curandeiro)",
+          "if": [{"item": "healers_kit"}],
+          "effects": [
+            {"reward": {"text": "Um aprendiz de pé", "experience": 25}, "id": "teo_foot"}
+          ],
+          "next": "healed"
+        }
+      ]
     },
     {
       "id": "choice",
@@ -48,6 +67,11 @@
         },
         {"text": "Precisamos conversar antes."}
       ]
+    },
+    {
+      "id": "healed",
+      "text": "Parou de doer! Se eu soubesse, tinha torcido os dois. Não contem à vó que eu falei isso.",
+      "next": "choice"
     },
     {"id": "chose_keep", "text": "É o que meu avô faria. Segurem a tocha para mim?"},
     {"id": "chose_take", "text": "Está bem. A pedra esperou tanto tempo... Pode esperar mais um pouco. Não pode?"},

@@ -37,5 +37,5 @@
       "goal": {"return": "helena"}
     }
   ],
-  "reward": {"text": "A gratidão da Vila do Carvalho", "experience": 150}
+  "reward": {"text": "A gratidão da Vila do Carvalho", "experience": 500}
 }

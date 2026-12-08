@@ -20,7 +20,7 @@
     ],
     "reward": {
       "text": "Uma noite de sono para Marta",
-      "experience": 25,
+      "experience": 75,
       "items": [{"id": "wool_scarf"}]
     },
     "on_complete": [
@@ -48,7 +48,7 @@
         "goal": {"return": "lino"}
       }
     ],
-    "reward": {"gold": 15, "experience": 25}
+    "reward": {"gold": 15, "experience": 75}
   },
   {
     "id": "forest_toll",
@@ -69,6 +69,6 @@
         "goal": {"return": "ivo"}
       }
     ],
-    "reward": {"gold": 20, "experience": 25}
+    "reward": {"gold": 20, "experience": 100}
   }
 ]

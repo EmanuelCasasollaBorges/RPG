@@ -68,7 +68,14 @@
       "spot": "apple_basket",
       "if": [{"not": {"encounter": "basket_rats", "is": "over"}}],
       "pages": ["Alguém largou a cesta às pressas. As maçãs rolaram pela trilha, e ratos enormes as seguem, de nariz no chão."],
-      "check": "distract_rats"
+      "check": "distract_rats",
+      "spells": [
+        {
+          "spell": "mage_hand",
+          "pages": ["Uma mão de luz ergue a maçã mais vermelha, mostra aos ratos e vai embora com ela, sem pressa. Eles seguem em fila."],
+          "effects": [{"avoid_encounter": "basket_rats"}]
+        }
+      ]
     },
     {
       "kind": "npc",
@@ -83,7 +90,15 @@
       "name": "Pilha de toras",
       "action": "Examinar a pilha de toras",
       "spot": "toll_logs",
-      "pages": ["Toras roubadas da serraria, mal empilhadas. Um empurrão, e descem todas de uma vez."]
+      "pages": ["Toras roubadas da serraria, mal empilhadas. Um empurrão, e descem todas de uma vez."],
+      "spells": [
+        {
+          "spell": "fire_bolt",
+          "if": [{"not": {"encounter": "toll_gang", "is": "over"}}],
+          "pages": ["A tora de cima pega fogo devagar, e a fumaça sobe reta, por cima das árvores. De longe, parece o acampamento de uma tropa."],
+          "effects": [{"set_flag": "troop_smoke"}]
+        }
+      ]
     },
     {
       "kind": "chest",
@@ -96,6 +111,21 @@
       },
       "pages": ["Moedas de muitos bolsos, um pente de prata e uma pedra polida, que esquenta na mão. Embaixo, um saco de botões que Lino vai querer ver."],
       "empty_text": "Só sobrou uma tabuleta: \"Não aceitamos galinhas\".",
+      "aura": {
+        "school": "enchantment",
+        "text": "No meio das moedas, alguma coisa zumbe baixinho, contente consigo mesma."
+      },
+      "spells": [
+        {
+          "spell": "mage_hand",
+          "if": [{"not": {"encounter": "toll_gang", "is": "over"}}],
+          "pages": [
+            "Uma mão de luz bate na tampa do baú: três pancadas, bem devagar.",
+            "\"Assombrado!\", grita Vado. \"Eu avisei que esta clareira estava barata demais!\" Ruga não ouve. Já vai longe, com o machado debaixo do braço."
+          ],
+          "effects": [{"avoid_encounter": "toll_gang"}]
+        }
+      ],
       "loot": {"gold": 40, "items": [{"id": "silver_comb"}, {"id": "luckstone"}]}
     },
     {"kind": "region", "spot": "crossroads", "id": "forest_crossroads", "radius": 110},
@@ -148,8 +178,13 @@
       ],
       "effects": [
         {"set_flag": "knows_pact"},
-        {"journal": "O lobo deu seu coração à vila, e a vila prometeu manter uma chama. A promessa era de todos, não de um só."}
-      ]
+        {"journal": "O lobo deu seu coração à vila, e a vila prometeu manter uma chama. A promessa era de todos, não de um só."},
+        {"reward": {"text": "A história do lobo", "experience": 25}, "id": "glade_story"}
+      ],
+      "aura": {
+        "school": "conjuration",
+        "text": "Um calor antigo sobe da terra. Não é um feitiço. É alguém que espera uma resposta."
+      }
     },
     {"kind": "region", "spot": "cave_mouth", "id": "cave_entrance", "radius": 170},
     {

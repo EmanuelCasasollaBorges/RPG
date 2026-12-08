@@ -308,7 +308,7 @@ func test_magic_objects_glow_while_sensed() -> void:
 	_story.get_hero(0).magic.book.append("detect_magic")
 	_story.magic.cast(0, "detect_magic", PartyMagic.RITUAL, 0, _story.dice)
 	await wait_frames(3)
-	check(magic._auras.has(chest), "o baú brilha")
+	check(magic._auras.has(chest.get_id()), "o baú brilha")
 	await press(0, JOY_BUTTON_LEFT_SHOULDER)
 	_story.magic.stop_concentration(0)
 	await press(0, JOY_BUTTON_B)

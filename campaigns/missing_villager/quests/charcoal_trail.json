@@ -42,5 +42,5 @@
       "goal": {"reach": "cave_entrance"}
     }
   ],
-  "reward": {"experience": 75}
+  "reward": {"experience": 600}
 }

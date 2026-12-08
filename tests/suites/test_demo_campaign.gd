@@ -126,8 +126,17 @@ func test_three_players_do_everything() -> void:
 	check(_story.has_received("wolf_medal"), "as oferendas, inteiras")
 	await _open_grate()
 	await _use("wolf_inscription")
-	await _free_teo(["Devolva. E a vila inteira"])
+	await _use("dark_wall")
+	check(_find_entity("wall_paintings") == null, "sem luz, só uma parede escura")
+	_story.get_hero(0).pack.add("torch")
+	await _use_item(0, "torch")
+	await _use("wall_paintings")
+	check(_find_entity("dark_wall") == null, "com a tocha, as cores aparecem")
+	for player in 3:
+		_story.get_hero(player).pack.add("healers_kit")
+	await _free_teo(["Deixe eu ver esse pé. (Kit", "Devolva. E a vila inteira"])
 	check(_heard("Vocês não são lobos!"), "Téo recebe o grupo sem susto")
+	check(_heard("torcido os dois"), "e fica de pé")
 	await _leave()
 	await _leave()
 	await _talk("ivo")
@@ -217,6 +226,80 @@ func test_mixed_luck_alone() -> void:
 
 func test_mixed_luck_in_a_pair() -> void:
 	await _play_with_real_dice(["warrior", "mage"])
+
+
+func test_mixed_luck_for_a_lone_warrior() -> void:
+	await _play_with_real_dice(["warrior"])
+
+
+func test_mixed_luck_for_a_lone_rogue() -> void:
+	await _play_with_real_dice(["rogue"])
+
+
+func test_mixed_luck_for_a_lone_mage() -> void:
+	await _play_with_real_dice(["mage"])
+
+
+func test_mixed_luck_with_warrior_and_cleric() -> void:
+	await _play_with_real_dice(["warrior", "cleric"])
+
+
+func test_mixed_luck_with_rogue_and_mage() -> void:
+	await _play_with_real_dice(["rogue", "mage"])
+
+
+func test_mixed_luck_with_two_warriors() -> void:
+	await _play_with_real_dice(["warrior", "warrior"])
+
+
+func test_mixed_luck_with_two_mages() -> void:
+	await _play_with_real_dice(["mage", "mage"])
+
+
+## A magia abre outros caminhos, mas nenhum que só ela abra.
+func test_magic_solves_what_others_fight() -> void:
+	await _start([0, 1], _ALWAYS_PASS, "", "human", ["cleric", "mage"])
+	var magic := _story.get_hero(1).magic
+	magic.cantrips.assign(["light", "mage_hand", "fire_bolt"])
+	magic.book.append("detect_magic")
+	await _solve_disappearance()
+	check(_story.heroes[0].level == 2, "saem da vila no nível 2")
+	await _visit("forest")
+	await _walk_to(_get_spot("apple_basket"), 60.0)
+	await _read()
+	await _cast(1, "mage_hand", "Cesta tombada")
+	check(_story.is_encounter("basket_rats", "avoided"), "os ratos seguem a mão")
+	await _walk_to(_get_spot("toll_stash"), 150.0)
+	await _read()
+	await _cast(1, "mage_hand", "Baú do pedágio")
+	check(_story.is_encounter("toll_gang", "avoided"), "Ruga tem medo de fantasmas")
+	await _cast(1, "detect_magic")
+	check(_story.magic.is_sensing() and not magic.has_spent_slots(), "um ritual não gasta espaço")
+	await _use("toll_chest")
+	check(_story.has_received("luckstone"), "e o baú zumbe antes de abrir")
+	# Pela clareira, longe dos lobos.
+	await _use("wolf_grave")
+	await _walk_to(_get_spot("camp_fire"), 120.0)
+	await _read()
+	await _cast(1, "fire_bolt", "Fogueira do acampamento")
+	check(_story.get_object_state("camp_fire") == "lit", "o fogo pega de longe")
+	await _use("wolf_signs")
+	await _follow_trail()
+	check(_story.heroes[1].level == 3, "entram na caverna no nível 3")
+	await _visit("cave")
+	await _use("fallen_watcher")
+	check(not _story.is_met([{"light": true}]), "ninguém leva uma luz")
+	await _cast(1, "light")
+	await _open_grate()
+	await _use("wall_paintings")
+	check(_story.has_flag("knows_pact"), "a luz mostra a promessa")
+	while _turn % 2 != 0:
+		_turn += 1
+	var slots := _story.get_hero(0).magic.get_slots_left(1)
+	await _free_teo(["Deixe eu ver esse pé. (Curar", "Devolva. E a vila inteira"])
+	check(_story.get_hero(0).magic.get_slots_left(1) == slots - 1, "a cura de Téo gasta um espaço")
+	await _go_home_and_finish("share")
+	check(_fights.is_empty(), "sem nenhuma luta")
 
 
 func test_mixed_luck_with_three() -> void:
@@ -398,6 +481,7 @@ func _play_with_real_dice(party: Array) -> void:
 	await _visit("forest")
 	await _use("apple_basket")
 	await _talk("vado", ["A guarda da vila"])
+	check(_find_entity("vado") == null, "Vado vai embora, com ou sem luta")
 	await _rest_if_needed()
 	await _use("camp_fire")
 	await _use("wolf_signs")
@@ -416,6 +500,8 @@ func _play_with_real_dice(party: Array) -> void:
 	for encounter_id: String in _story.campaign.encounters:
 		check(_story.is_encounter(encounter_id, "over"), "%s superado" % encounter_id)
 	check(_get_experience() > 0, "com experiência")
+	for player: int in _story.heroes:
+		check(_story.heroes[player].level == 3, "nível %d no fim" % _story.heroes[player].level)
 
 
 ## Vai do menu à vila, com heróis salvos, um para cada jogador. Todo dado cai em `value`, a não ser
@@ -572,14 +658,30 @@ func _get_experience() -> int:
 	)
 
 
-## Toda a experiência das missões e dos encontros, para este grupo.
+## Toda a experiência das missões, dos encontros e das descobertas, para este grupo.
 func _count_possible_experience() -> int:
-	var total := 0
+	var found: Dictionary[String, int] = {}
+	for part: Dictionary in [_story.campaign.maps, _story.campaign.checks]:
+		_find_rewards(part, found)
+	_find_rewards(_story.campaign.find_dialogue("teo").find_node("explain"), found)
+	var total: int = found.values().reduce(func(sum: int, one: int) -> int: return sum + one, 0)
 	for quest_id in _story.campaign.get_quest_ids():
 		total += _story.campaign.find_quest(quest_id).reward.experience
 	for encounter_id: String in _story.campaign.encounters:
 		total += _story.get_encounter_reward(encounter_id).experience
 	return total
+
+
+## Junta, pelo identificador, a experiência de cada recompensa entre os efeitos.
+func _find_rewards(data: Variant, found: Dictionary[String, int]) -> void:
+	if data is Array:
+		for part: Variant in data:
+			_find_rewards(part, found)
+	elif data is Dictionary:
+		if data.get("reward") is Dictionary and data.has("id") and data.reward.has("experience"):
+			found[data.id] = data.reward.experience
+		for part: Variant in data.values():
+			_find_rewards(part, found)
 
 
 func _go_home_and_finish(decision: String) -> void:
@@ -786,6 +888,38 @@ func _use_item(device: int, item_id: String) -> void:
 	await confirm(device)
 	await _go_back(device)
 	check(not window.visible, "e fecha")
+
+
+## Abre o grimório do jogador e conjura, no objeto com esse nome ou no primeiro alvo.
+func _cast(player: int, spell_id: String, object_name := "") -> void:
+	var device := PlayerRoster.get_slots()[player].device_id
+	await press(device, JOY_BUTTON_LEFT_SHOULDER)
+	var window: GrimoireWindow = _world.get_node("AdventureUi/GrimoireWindow")
+	check(window.visible, "o grimório abre")
+	var target := window._entries.find_custom(
+		func(entry: Dictionary) -> bool: return entry.spell.id == spell_id
+	)
+	check(target >= 0, "%s está no grimório" % spell_id)
+	await press(device, JOY_BUTTON_DPAD_DOWN, target)
+	await confirm(device)
+	if not object_name.is_empty():
+		check(window._actions.size() == 2, "há onde conjurar %s" % spell_id)
+		if window._actions.size() < 2:
+			return
+		var choice := window._actions[1].options.find(object_name)
+		check(choice >= 0, "%s ao alcance: %s" % [object_name, window._actions[1].options])
+		await press(device, JOY_BUTTON_DPAD_DOWN)
+		await press(device, JOY_BUTTON_DPAD_RIGHT, choice)
+		await press(device, JOY_BUTTON_DPAD_UP)
+	await confirm(device)
+	if window.visible:
+		await _go_back(device)
+	# O gesto e o que voa até o objeto.
+	for _tick in 200:
+		await wait_physics(1)
+		if not _world._is_casting:
+			break
+	await _read()
 
 
 func _go_back(device: int) -> void:

@@ -85,6 +85,10 @@
       },
       "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui. Entre elas, um manto dobrado, sem uma traça."],
       "empty_text": "Só restaram poeira e flores secas.",
+      "aura": {
+        "school": "abjuration",
+        "text": "Uma magia mansa dorme dentro do baú, dobrada com capricho, como roupa de domingo."
+      },
       "loot": {"gold": 30, "items": [{"id": "wolf_medal"}, {"id": "cloak_of_protection"}]}
     },
     {"kind": "region", "spot": "altar", "id": "shrine", "radius": 150},
@@ -98,7 +102,14 @@
         "if": [{"object": "altar_flame", "is": "unlit"}],
         "text": "As cinzas estão frias. No peito do lobo de pedra há um vazio, do tamanho de um punho."
       },
-      "rest_text": "A chama não queima. Aquece, como um bicho que dorme ao lado."
+      "rest_text": "A chama não queima. Aquece, como um bicho que dorme ao lado.",
+      "spells": [
+        {
+          "spell": "fire_bolt",
+          "if": [{"object": "altar_flame", "is": "unlit"}],
+          "pages": ["As cinzas engolem o fogo e continuam frias. Não é fogo que falta."]
+        }
+      ]
     },
     {
       "kind": "clue",
@@ -107,7 +118,43 @@
       "action": "Ler a inscrição do chão",
       "spot": "shrine_left",
       "pages": ["No chão de pedra, letras miúdas acompanham o desenho de uma alcateia. Alguém as limpou há pouco tempo, com a manga."],
-      "check": "read_inscription"
+      "check": "read_inscription",
+      "aura": {
+        "school": "abjuration",
+        "text": "Por baixo das letras corre um fio de magia, muito fino. Sai do lobo de pedra e vai na direção da vila.",
+        "effects": [
+          {"set_flag": "felt_promise"},
+          {"journal": "Um fio de magia ainda liga o lobo de pedra à Vila do Carvalho."}
+        ]
+      }
+    },
+    {
+      "kind": "clue",
+      "look": "charcoal",
+      "id": "dark_wall",
+      "name": "Parede escura",
+      "action": "Olhar a parede escura",
+      "spot": "shrine_right",
+      "if": [{"light": false}],
+      "pages": ["Há tinta nesta pedra, do chão até onde a vista alcança. Não alcança muito: falta uma luz de verdade, uma tocha acesa ou coisa melhor."]
+    },
+    {
+      "kind": "clue",
+      "look": "charcoal",
+      "id": "wall_paintings",
+      "name": "Pinturas na parede",
+      "action": "Olhar as pinturas",
+      "spot": "shrine_right",
+      "if": [{"light": true}],
+      "pages": [
+        "A luz sobe pela parede e acorda as cores: um lobo enorme, com um vazio no peito, e em volta dele uma multidão de gente pequena.",
+        "Cada um segura uma tocha. Quem pintou fez questão de contar a vila inteira."
+      ],
+      "effects": [
+        {"set_flag": "knows_pact"},
+        {"journal": "Nas pinturas do santuário, a vila inteira cuida da chama do lobo."},
+        {"reward": {"text": "As cores do santuário", "experience": 25}, "id": "paintings_found"}
+      ]
     },
     {
       "kind": "npc",

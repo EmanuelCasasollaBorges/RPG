@@ -40,7 +40,8 @@ var _party: Party
 var _get_objects: Callable
 ## Cada brilho que espera, com `player`, `kind` e `color`.
 var _waiting: Array[Dictionary] = []
-var _auras: Dictionary[MapObject, SpellAura] = {}
+## O brilho de cada objeto. Some junto com o objeto, quando o grupo muda de mapa.
+var _auras: Dictionary[String, SpellAura] = {}
 ## Intensidade, tamanho e cor da luz que cada um já tem, ou para a qual já está mudando.
 var _lights: Dictionary[PlayerCharacter, Vector3] = {}
 
@@ -82,17 +83,18 @@ func refresh(is_dark: bool) -> void:
 	).size()
 	for character in _party.get_characters():
 		_refresh_light(character, is_dark, lights)
-	for object: MapObject in _auras.keys():
-		if not is_instance_valid(object) or _story.get_aura(object.get_id()).is_empty():
-			if is_instance_valid(_auras[object]):
-				_auras[object].fade()
-			_auras.erase(object)
+	for object_id: String in _auras.keys():
+		if not is_instance_valid(_auras[object_id]):
+			_auras.erase(object_id)
+		elif _story.get_aura(object_id).is_empty():
+			_auras[object_id].fade()
+			_auras.erase(object_id)
 	for object: MapObject in _get_objects.call():
 		var school := _story.get_aura(object.get_id())
-		if not school.is_empty() and not _auras.has(object):
+		if not school.is_empty() and not _auras.has(object.get_id()):
 			var aura := SpellAura.create("glow", _SCHOOL_COLORS[school], 1.3)
 			object.add_child(aura)
-			_auras[object] = aura
+			_auras[object.get_id()] = aura
 
 
 ## `lights` é quantas luzes fortes o grupo leva.

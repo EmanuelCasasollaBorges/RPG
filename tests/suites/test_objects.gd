@@ -232,6 +232,18 @@ func test_object_in_the_map_shows_its_state() -> void:
 	check(get_characters(world)[1].interactor.target == null, "porta aberta não é mais alvo")
 
 
+## Um objeto que sai do mapa não volta a ser usado enquanto some, aconteça o que acontecer.
+func test_leaving_object_cannot_be_used() -> void:
+	var world := await _open([0, 1], [_NPC, _BOX, _GATE])
+	var box := _get_object(world, "box")
+	await _approach(world, 0, box)
+	check(get_characters(world)[0].interactor.target != null, "ao alcance")
+	box.leave()
+	GameEvents.publish(GameEvent.FLAG_CHANGED, {"flag": "any", "value": true})
+	await wait_physics(2)
+	check(get_characters(world)[0].interactor.target == null, "some sem poder ser usado")
+
+
 func test_players_open_the_same_chest_together() -> void:
 	var world := await _open([InputDevice.KEYBOARD, 1, 2, 3], [_NPC, _BOX, _GATE])
 	for index in 4:
