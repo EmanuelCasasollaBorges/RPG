@@ -12,11 +12,11 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [MAGIC_DE
 | 07.4 Classes | Pronto: `data/classes`, `src/talents` e `src/combat/battle_talents.gd` |
 | 07.5 Experiência e níveis | Pronto: `src/heroes/level_plan.gd` e a janela de evolução, `GrowthWindow` |
 | 07.6 Interface | Pronto: menus e miras da luta, grimório (`GrimoireWindow`, no LB ou Q) e evolução |
-| 07.7 Efeitos visuais | Luta pronta: `src/world/effects/spell_{art,aura,zone}.gd` e `BattleMagicView` |
+| 07.7 Efeitos visuais | Pronto: `src/world/effects/spell_{art,aura,zone}.gd`, `BattleMagicView` e `MapMagic` |
 | 07.8 Magias na exploração | Pronto: `PartyMagic`, grimório, `SpellReach` e `MapMagic`, com a luz, as auras e os efeitos no mapa |
-| 07.9 Descanso | Contratos prontos em `Hero`; falta documentar |
-| 07.10 Campanha | Falta mostrar as magias na campanha e refazer o equilíbrio das lutas |
-| 07.11 Validação | |
+| 07.9 Descanso | Pronto: contratos em `Hero`, documentados em MAGIC_DESIGN, RPG_RULES e CAMPANHAS |
+| 07.10 Campanha | Pronto: magias em objetos e conversas, auras, pinturas que pedem luz, experiência por descobertas, lutas ajustadas aos níveis 2 e 3 |
+| 07.11 Validação | Em andamento |
 
 ## Decisões
 
@@ -32,6 +32,11 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [MAGIC_DE
   ainda não abriu.
 - `ShelfWindow` é a base da mochila, da loja e do grimório.
 - Ninguém do lado inimigo conjura magias ainda.
+- O primeiro capítulo leva todos ao nível 2, e o segundo, ao nível 3. Como não dependem de lutas, as quantidades de
+  inimigos podem contar com esses níveis.
+- As quantidades de inimigos mudaram porque a regra mudou: heróis com magias e talentos são bem mais fortes. A
+  tabela está em [COMBAT_DESIGN.md](COMBAT_DESIGN.md#equilíbrio-da-campanha-de-demonstração).
+- Para quem joga sozinho, Vado só assiste, e Ruga luta. Os dois juntos eram demais para um herói.
 
 ## Último ponto seguro
 

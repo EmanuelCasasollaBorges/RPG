@@ -130,7 +130,6 @@
     },
     {
       "kind": "clue",
-      "look": "charcoal",
       "id": "dark_wall",
       "name": "Parede escura",
       "action": "Olhar a parede escura",
@@ -140,7 +139,6 @@
     },
     {
       "kind": "clue",
-      "look": "charcoal",
       "id": "wall_paintings",
       "name": "Pinturas na parede",
       "action": "Olhar as pinturas",

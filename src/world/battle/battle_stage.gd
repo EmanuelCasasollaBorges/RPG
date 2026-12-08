@@ -302,7 +302,7 @@ func _show(fact: Dictionary) -> void:
 			await _wait(_NOTE_TIME)
 		"spared":
 			for id: String in fact.targets:
-				_hud.float_text(id, "A salvo", FighterTags.HEAL_COLOR, 24)
+				_hud.float_text(id, "0", FighterTags.HEAL_COLOR, 24)
 			await _wait(_NOTE_TIME)
 		"effect_added", "effect_ended":
 			_hud.show_points(

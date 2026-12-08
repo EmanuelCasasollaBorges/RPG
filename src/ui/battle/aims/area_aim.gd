@@ -43,7 +43,8 @@ func describe() -> Dictionary:
 	var marks := {}
 	for target: Dictionary in preview.targets:
 		if target.is_spared:
-			marks[target.id] = "A salvo"
+			# Curto, para caber em uma casa: o grupo costuma estar lado a lado.
+			marks[target.id] = "0%"
 		elif target.chance >= 0.0:
 			marks[target.id] = "%d%%" % roundi(target.chance * 100.0)
 	return {
@@ -81,17 +82,22 @@ func _describe_targets(preview: Dictionary) -> String:
 		)
 	var enemies: Array[Combatant] = []
 	var friends: Array[Combatant] = []
+	var spared: Array[Combatant] = []
 	for target: Dictionary in preview.targets:
 		var one := _battle.find(target.id)
 		if _actor.is_against(one):
 			enemies.append(one)
-		elif not target.is_spared:
+		elif target.is_spared:
+			spared.append(one)
+		else:
 			friends.append(one)
 	var text: String = _option.text.get_slice("\n", 0)
 	if not enemies.is_empty():
 		text = "Na área: %s." % _get_names(enemies)
 	if not friends.is_empty() and not _spell.has_effect("grant"):
 		text += "\nCuidado: também atinge %s." % _get_names(friends)
+	elif not spared.is_empty():
+		text += "\nA salvo: %s." % _get_names(spared)
 	return text
 
 

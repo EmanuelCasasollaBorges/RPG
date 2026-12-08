@@ -116,6 +116,12 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Descanso em uma fogueira e em uma conversa | `camp_fire`, em `maps/forest.json`, e `dialogues/rosa.json` |
 | Chave e itens da história | `items/story.json` |
 | Lojas, com um item que só aparece depois, descontos e reposição | `shops/village.json`, e `village_return`, em `narrations/story.json` |
+| Objeto que reage a uma magia | `apple_basket` e `toll_chest`, em `maps/forest.json` |
+| Uma magia que ajuda em um teste | `toll_logs`, em `maps/forest.json`, e `scare_toll`, em `checks/story.json` |
+| Aura que só quem sente magia nota, e que também é uma pista | `wolf_inscription`, em `maps/cave.json` |
+| O que só se vê com uma luz | `dark_wall` e `wall_paintings`, em `maps/cave.json` |
+| Curar alguém em uma conversa, com uma magia ou com um item | `dialogues/teo.json` |
+| Experiência por uma descoberta | `glade_story`, em `maps/forest.json` |
 | Pagar para evitar uma luta | A resposta `"Trinta moedas"`, em `dialogues/vado.json` |
 | Ferramenta que ajuda em um teste | O pé de cabra, em `force_alcove`, em `checks/story.json` |
 | Missão cumprida antes de ser pedida | `toll_news`, em `dialogues/ivo.json` |
@@ -167,7 +173,8 @@ Cenários disponíveis:
 
 Toda entidade tem **`kind`** e **`spot`**, e pode ter `if`: as condições para estar no mapa. Se elas
 mudarem com o grupo ali, a entidade surge ou some aos poucos, assim que nenhuma janela estiver aberta.
-Como ninguém age sozinho nesse momento, elas não podem citar raça, classe, atributo ou proficiência.
+Como ninguém age sozinho nesse momento, elas não podem citar raça, classe, atributo, proficiência nem
+`can_cast`.
 
 - `npc` só tem mais o campo **`npc`**. Um NPC pode estar em vários lugares, com condições diferentes.
 - `region` é uma área invisível em volta do ponto, com **`id`** e `radius`, o raio em pixels (96, sem ele;
@@ -187,6 +194,8 @@ Campos comuns a todos:
 | `locked` | Tranca: **`text`**, o que se lê ao tentar usar, `if` e `check`. Vale enquanto as condições forem verdade; sem `if`, sempre. Com `check`, quem tenta pode passar no [teste](#checks) para abrir |
 | `check` | [Teste](#checks) pedido depois do uso, enquanto alguém puder tentar. Não vale em passagens |
 | `effects` | Efeitos do primeiro uso |
+| `spells` | Como o objeto [reage a magias](#magias-em-objetos) |
+| `aura` | A [magia que há nele](#magias-em-objetos) |
 
 Campos, estados e aparências de cada tipo:
 
@@ -211,6 +220,46 @@ Campos, estados e aparências de cada tipo:
 - Uma alavanca com `effects_off` pode voltar atrás: cada movimento aplica `effects` ou
   `effects_off`. Com `"toggles": true`, também volta atrás, sem precisar de efeitos: serve para enigmas em
   que o que importa é a posição de várias. Sem nenhum dos dois, só se move uma vez. O mecanismo é outro objeto, mudado por `set_object`.
+
+#### Magias em objetos
+
+Quatro magias se conjuram em um objeto ao alcance, sem parede no caminho: `fire_bolt`, `mage_hand`, `knock` e
+`dispel_magic`. Algumas coisas funcionam sem a campanha escrever nada:
+
+| Magia | Em qualquer objeto |
+| --- | --- |
+| `mage_hand` | Usa de longe portas, baús e alavancas que não estejam trancados nem levem a outro mapa |
+| `knock` | Abre uma tranca que tenha `check`, como se o teste tivesse dado certo. As outras são da história e resistem |
+| `fire_bolt` | Acende uma fogueira |
+
+`spells` escreve o resto: até 4 reações, e vale a primeira da magia cujo `if` for verdade. Cada uma acontece uma
+vez.
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`spell`** | A magia |
+| `if` | Condições |
+| `pages`, `effects` | O que se lê e o que acontece |
+| `use` | `true` se quem conjura também usa o objeto, mesmo trancado |
+
+`aura` é a magia do próprio objeto. Só aparece a quem conjurou Detectar Magia:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`school`** | `abjuration`, `conjuration`, `divination`, `enchantment`, `evocation`, `illusion`, `necromancy` ou `transmutation`. Define a cor do brilho |
+| **`text`** | O que se sente |
+| `effects` | Efeitos da primeira vez |
+
+```json
+{
+  "spell": "mage_hand",
+  "pages": ["Uma mão de luz leva a maçã embora, e os ratos vão atrás."],
+  "effects": [{"avoid_encounter": "basket_rats"}]
+}
+```
+
+**Magia é um caminho a mais, nunca o único.** Um grupo pode não ter quem conjure: uma campanha cuja missão
+principal dependa de uma magia é recusada.
 
 ### `npcs`
 
@@ -296,8 +345,19 @@ Toda missão precisa de um efeito `start_quest` em algum lugar.
 `loot`, `reward` e o efeito `reward` têm os mesmos campos: `text`, a parte narrativa, como
 `"A gratidão da vila"`; `gold`; `experience`; e `items`, uma lista de **`id`** e `count`, com itens do jogo
 (`data/items`) ou [da campanha](#items). O ouro, as chaves e os itens de missão são do grupo. O resto quem
-joga divide em uma janela, e fica na bolsa do grupo se ninguém o levar. A experiência fica registrada, à
-espera dos níveis.
+joga divide em uma janela, e fica na bolsa do grupo se ninguém o levar.
+
+A `experience` é de cada herói, inteira. Já a dos inimigos de um encontro é dividida pelo grupo, e vale o mesmo
+para quem o evita. Os níveis 2 a 5 pedem 300, 900, 2.700 e 6.500 no total.
+
+| Na campanha de demonstração | Experiência |
+| --- | --- |
+| Uma descoberta, como pinturas ou rastros | 25 |
+| Missão secundária | 75 a 100 |
+| Cada capítulo | 300 a 600 |
+
+O primeiro capítulo, sem lutas, leva todos ao nível 2 antes da floresta, e o segundo, ao nível 3 antes da
+caverna.
 
 ### `items`
 
@@ -381,7 +441,7 @@ pés, `uses` e `condition`, como `prone`, opcionais.
   "map": "forest",
   "spot": "camp_left",
   "when": {"event": "region_entered", "region": "camp"},
-  "enemies": [{"creature": "wolf", "count": [1, 1, 2, 2], "challenge": [1, 2, 3, 3]}],
+  "enemies": [{"creature": "wolf", "count": [1, 2, 3, 4], "challenge": [1, 3, 4, 5]}],
   "flee_at": 34,
   "on_victory": [{"journal": "O grupo venceu os lobos."}]
 }
@@ -396,9 +456,11 @@ uso de um objeto, resolve o encontro em paz. Todo encontro da campanha de demons
 
 #### Como calibrar
 
-Um grupo começa no nível 1, e os dados são de verdade. Como referência, na campanha de demonstração um
-lobo ou um esqueleto é um bom desafio para um ou dois heróis, e dois são para três ou quatro. Use `story`
-para quem só quer a história e `challenge` para quem quer sofrer. O jogo nunca muda dados nem atributos.
+Um grupo começa no nível 1, e os dados são de verdade. Conte com o nível em que ele chega ao encontro: magias e
+talentos pesam muito. Como referência, na campanha de demonstração um lobo por herói é um bom desafio no nível
+2, e três esqueletos, para um par no nível 3. Quem joga sozinho precisa de menos que a metade de um par: ninguém
+divide os golpes nem o socorre. Use `story` para quem só quer a história e `challenge` para quem quer sofrer. O
+jogo nunca muda dados nem atributos.
 
 ### Descansos
 
@@ -410,8 +472,11 @@ Nada se recupera sozinho entre as lutas: quem autoriza um descanso é a campanha
   longo, e quem não tiver não melhora da exaustão.
 - A condição `{"rested": "inn_night"}` diz se ele já foi usado. O de uma fogueira tem o `id` dela.
 
-No descanso curto, cada um gasta os dados de vida que valerem a pena. No longo, recupera a vida toda,
-metade dos dados de vida e um nível de exaustão. Se ninguém precisar, o descanso fica para depois.
+No descanso curto, cada um gasta os dados de vida que valerem a pena e recupera os talentos que voltam com
+ele. No longo, recupera a vida toda, metade dos dados de vida, os espaços de magia, todos os talentos e um nível
+de exaustão. Se ninguém precisar, o descanso fica para depois.
+
+Os espaços de magia só voltam assim. Ofereça ao menos um descanso antes de cada trecho com lutas.
 
 ### `narrations`
 
@@ -512,6 +577,8 @@ escrito, marque o teste com `decisive`.
 | `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos). Com `"is": false`, quando não usou |
 | `{"item": "mill_key"}` | Quem age leva o item, ou ele está na bolsa do grupo. Sem ninguém agindo, basta alguém ter. Aceita `count` e `"is": false` |
 | `{"gold": 30}` | O grupo tem ao menos esse ouro |
+| `{"light": true}` | Alguém do grupo leva uma luz forte: uma tocha acesa ou a magia Luz. Com `false`, ninguém leva |
+| `{"can_cast": "cure_wounds"}` | Quem age tem a magia pronta e, se não for um truque, um espaço para ela |
 | `{"any": [ … ]}` | Ao menos uma condição da lista é verdade |
 | `{"not": { … }}` | A condição não é verdade |
 
@@ -537,6 +604,7 @@ escrito, marque o teste com `decisive`.
 | `{"restock": "smithy"}` | Repõe o estoque |
 | `{"take_item": "mill_key"}` | O grupo entrega o item, se o tiver. Aceita `count` |
 | `{"pay": 30}` | O grupo paga. Só em uma resposta de conversa que exija esse ouro com a condição `gold` |
+| `{"cast": "cure_wounds"}` | Quem responde conjura a magia e gasta o espaço. Só em uma resposta de conversa que a exija com `can_cast` |
 | `{"travel": {"map": "village", "entry": "start"}}` | Leva o grupo a outro lugar, de onde cada um estiver, depois que as janelas abertas fecharem |
 
 ## Eventos
@@ -570,6 +638,9 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `item_used` | `item`, `player`, `to`, `results` |
 | `item_discarded` | `item`, `count`, `player` |
 | `equipment_changed` | `item`, `player` |
+| `spell_cast` | `spell`, `player`, `slot`, `object` (vazio, se não foi em um objeto), `results`. Só fora da luta |
+| `talent_used` | `talent`, `player`, `results`. Só fora da luta |
+| `level_gained` | `player`, `name`, `level` |
 | `item_bought`, `item_sold` | `shop`, `item`, `count`, `price` em cobre, `player` |
 | `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
 

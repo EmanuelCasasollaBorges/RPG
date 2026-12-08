@@ -28,7 +28,7 @@ Como o combate funciona, quem faz o quê e onde ele se afasta das regras de pape
 | --- | --- | --- |
 | `src/data` | Ler e conferir JSON a partir de uma descrição de campos. Usado por campanhas e catálogos | nada |
 | `src/creatures` | Catálogo de criaturas, em `data/creatures`, independente de campanhas | `data`, `rules` |
-| `src/combat` | Máquina de estados, grade, comandos, reações e inteligência dos inimigos | `rules`, `dice`, `creatures`, `character_sheet` |
+| `src/combat` | Máquina de estados, grade, comandos, reações, magias, talentos e inteligência dos inimigos | `rules`, `dice`, `creatures`, `character_sheet`, `magic`, `talents` |
 | `src/heroes` | O que muda em um herói durante a partida. Trabalha com uma cópia da ficha | `character_sheet`, `rules` |
 | `src/world/battle` | O combate no mapa: grade, figuras, câmera, animações e ponto de retorno | todos |
 | `src/ui/battle` | Ordem, menus, prévias, registro e resumo | `combat`, `players`, `input` |
@@ -76,9 +76,19 @@ respondem na hora; um jogador escolhe na tela.
 | `ready` | Ação | Preparar um ataque para o primeiro inimigo que entrar no alcance (p. 93) |
 | `stabilize` | Ação | Medicina, dificuldade 10 (p. 98) |
 | `use_object` | Ação | Algo do cenário que a campanha colocou no encontro (p. 93) |
+| `use_item` | Ação | Poção, frasco ou kit da mochila |
+| `cast` | Ação, ação bônus ou reação | Conjurar uma magia, com o espaço escolhido. Veja [MAGIC_DESIGN.md](MAGIC_DESIGN.md) |
+| `weapon` | Ação bônus | Mover a Arma Espiritual e atacar com ela |
+| `talent` | Depende do talento | Recuperar o Fôlego, Surto de Ação, Expulsar Mortos-Vivos e Preservar a Vida |
+| `wake` | Ação | Acordar um aliado adormecido por magia |
+| `extinguish` | Ação | Apagar o fogo de um frasco |
+| `swap_shield` | Ação | Vestir ou tirar o escudo |
 | `flee` | Nenhum | Sair da luta em uma casa da borda |
 | `death_save` | O turno | Único comando de quem está a 0 (p. 98) |
 | `end_turn` | | |
+
+Reações: ataque de oportunidade, ataque preparado, a magia Escudo, o estilo Proteção do guerreiro e a Esquiva
+Sobrenatural do ladino.
 
 ## Grade
 
@@ -162,6 +172,26 @@ A força que resta é a soma, entre os inimigos presentes, da parte da vida que 
 cai a `flee_at` vezes a quantidade inicial, o bando foge, o que conta como vitória. Assim, até um inimigo
 sozinho e ferido desiste. É uma regra nossa: no SRD, o mestre decide.
 
+### Equilíbrio da campanha de demonstração
+
+Porcentagem de vitórias em 30 lutas de cada tipo, sem jogadores: o computador comanda os dois lados, com vida,
+magias e talentos cheios, sem poções nem objetos do cenário. Pessoas que combinam jogadas costumam ir melhor, e
+quem chega ferido, pior. Na dificuldade História, ninguém ficou abaixo de 96%. Três são guerreiro, ladino e
+clérigo; quatro, um de cada classe.
+
+| Luta | Dificuldade | Só guerreiro, ladino, clérigo ou mago | Guerreiro e mago | Guerreiro e clérigo | Ladino e mago | Dois guerreiros | Dois magos | Três | Quatro |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ratos, nível 2 | Aventura | 100, 100, 100, 100 | 100 | 100 | 100 | 100 | 96 | 100 | 100 |
+| | Desafio | 100, 73, 86, 76 | 96 | 93 | 86 | 100 | 90 | 86 | 100 |
+| Pedágio, nível 2 | Aventura | 96, 66, 80, 93 | 100 | 100 | 96 | 93 | 93 | 100 | 100 |
+| | Desafio | 86, 46, 60, 90 | 96 | 96 | 83 | 90 | 70 | 86 | 100 |
+| Lobos, nível 2 | Aventura | 100, 93, 93, 96 | 100 | 100 | 100 | 100 | 96 | 100 | 100 |
+| | Desafio | 100, 93, 93, 96 | 96 | 80 | 83 | 76 | 80 | 100 | 96 |
+| Vigias, nível 3 | Aventura | 100, 100, 100, 100 | 100 | 100 | 96 | 100 | 96 | 100 | 100 |
+| | Desafio | 90, 43, 96, 86 | 96 | 100 | 66 | 100 | 90 | 100 | 100 |
+
+Todas as lutas têm uma saída sem combate, e uma derrota volta para antes delas.
+
 ## Inteligência dos inimigos
 
 Regras fixas, sem rede. A cada passo, o `BattleBrain` olha só o que a criatura pode ver, dá nota a cada par de
@@ -204,4 +234,5 @@ ninguém precisa fica guardado. Nada se recupera sozinho depois de uma luta.
 ## Som, música e narração
 
 O combate publica fatos na central de eventos no instante em que aparecem na tela: `battle_started`,
-`battle_turn_started`, `battle_attacked`, `battle_damaged`, `battle_healed`, `battle_fallen` e `battle_ended`.
+`battle_turn_started`, `battle_attacked`, `battle_cast`, `battle_talent_used`, `battle_damaged`,
+`battle_healed`, `battle_fallen` e `battle_ended`.

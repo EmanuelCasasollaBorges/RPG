@@ -1,7 +1,7 @@
 # Regras de RPG
 
-Que regras o jogo usa, de onde vêm e o que foi adaptado. O código fica em `src/dice`, `src/rules` e
-`src/character_sheet`.
+Que regras o jogo usa, de onde vêm e o que foi adaptado. O código fica em `src/dice`, `src/rules`,
+`src/character_sheet`, `src/magic` e `src/talents`.
 
 ## Fonte e licença
 
@@ -62,8 +62,16 @@ não guarda qual das duas foi usada. O bônus de raça é somado depois.
 O bônus de proficiência vai de +2, no nível 1, a +6, no 17 (p. 56). Ele entra uma só vez em cada rolagem,
 mesmo que duas regras o concedam (p. 77).
 
-A tabela de experiência está implementada, mas ninguém sobe de nível sozinho: todos começam no nível 1, e a
-progressão fica para outra sprint.
+| Nível | Experiência | Proficiência | Espaços de magia de clérigo e mago |
+| --- | --- | --- | --- |
+| 1 | 0 | +2 | 2 de nível 1 |
+| 2 | 300 | +2 | 3 de nível 1 |
+| 3 | 900 | +2 | 4 de nível 1, 2 de nível 2 |
+| 4 | 2.700 | +2 | 4 de nível 1, 3 de nível 2 |
+| 5 | 6.500 | +3 | 4 de nível 1, 3 de nível 2, 2 de nível 3 |
+
+Todos começam no nível 1 e vão até o 5. As tabelas de experiência e de proficiência já vão até o 20; para passar
+do 5, faltam os talentos, em `data/classes`, e as magias, em `data/spells`. Não há multiclasse.
 
 ## Raças e classes
 
@@ -83,8 +91,36 @@ Os nomes são os do jogo. Cada raça corresponde à única sub-raça que o SRD t
 | Ladino | Rogue (p. 39) | d8 | Destreza, Inteligência | 4 entre 11 | Leves | Simples, bestas de mão, espadas longas, rapieiras e espadas curtas | Ferramentas de ladrão |
 | Clérigo | Cleric (p. 15) | d8 | Sabedoria, Carisma | 2 entre 5 | Leves, médias, escudo | Simples | |
 
-As habilidades de classe, como a Especialização do ladino, ainda não existem. Os antecedentes, que dariam
-mais duas perícias, também não.
+Os antecedentes, que dariam mais duas perícias, ainda não existem.
+
+### Talentos
+
+O jogo chama de talento o que o SRD chama de *class feature*. Cada classe segue o único caminho que o SRD traz.
+
+| Nível | Guerreiro, Campeão | Ladino, Gatuno | Clérigo, Vida | Mago, Evocação |
+| --- | --- | --- | --- | --- |
+| 1 | Estilo de Luta, Recuperar o Fôlego | Especialização, Ataque Furtivo | Discípulo da Vida, armaduras pesadas | Grimório, Recuperação Arcana |
+| 2 | Surto de Ação | Ação Ardilosa | Expulsar Mortos-Vivos, Preservar a Vida | Esculpir Magias |
+| 3 | Crítico Aprimorado | Mãos Rápidas | | |
+| 4 | Aumento de Atributo | Aumento de Atributo | Aumento de Atributo | Aumento de Atributo |
+| 5 | Ataque Extra | Esquiva Sobrenatural | Destruir Mortos-Vivos | |
+
+Três ficaram de fora, porque o jogo ainda não tem onde usá-los: a gíria dos ladrões (*Thieves' Cant*), escalar
+mais depressa (*Second-Story Work*) e copiar evocações pela metade do preço (*Evocation Savant*).
+
+### Magias
+
+45 das 139 magias de clérigo e mago, dos truques ao nível 3. Como funcionam, o que foi adaptado e o que cada
+duração virou estão em [MAGIC_DESIGN.md](MAGIC_DESIGN.md). As outras 94 estão em `data/pending_spells.json`, com
+o motivo: só entra no jogo a magia que o motor faz do jeito certo.
+
+| Regra | Como funciona | Página |
+| --- | --- | --- |
+| Dificuldade para resistir | 8 + proficiência + atributo da classe | 16, 53 |
+| Ataque com magia | d20 + proficiência + o mesmo atributo | 16, 53 |
+| Preparar magias | Atributo + nível, ao menos uma. Troca-se depois de um descanso longo. As do domínio não contam | 16, 53 |
+| Espaço maior | Gasta um espaço acima do da magia, para o efeito crescer | 100 |
+| Ritual | Sem gastar espaço. O clérigo precisa tê-la preparada; o mago, no grimório | 101 |
 
 ### Pontos de vida
 
@@ -201,9 +237,13 @@ cobertura. Isso é do módulo `combat`.
 
 ### Descansos
 
-O descanso curto gasta dados de vida: cada um cura o que sair mais a Constituição. O longo recupera toda a
-vida, metade dos dados de vida (ao menos um) e um nível de exaustão (p. 87). Só acontecem onde a campanha
-autoriza.
+| Descanso (p. 87) | O que devolve |
+| --- | --- |
+| Curto | Vida, gastando dados de vida: cada um cura o que sair mais a Constituição. Recuperar o Fôlego, Surto de Ação e Canalizar Divindade |
+| Longo | Toda a vida, metade dos dados de vida (ao menos um), todos os espaços de magia e talentos e um nível de exaustão |
+
+A Recuperação Arcana do mago age em um descanso curto, uma vez por dia. Os descansos só acontecem onde a
+campanha autoriza, uma vez cada. Isso é provisório: o acampamento é da Sprint 08 e usará os mesmos contratos.
 
 ## Adaptações ao formato digital
 

@@ -6,8 +6,9 @@ inspirado em RPG de mesa. Feito em Godot 4 com GDScript.
 A organização do código está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o formato
 das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual está em
 [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md); as regras do jogo, em
-[docs/RPG_RULES.md](docs/RPG_RULES.md); o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md); e os
-itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md).
+[docs/RPG_RULES.md](docs/RPG_RULES.md); o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md); os
+itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md); e as magias, os talentos e os níveis, em
+[docs/MAGIC_DESIGN.md](docs/MAGIC_DESIGN.md).
 
 ## Requisitos
 
@@ -54,7 +55,8 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 | Continuar da sala, concluir o nome | Enter | Start | Options |
 | Abrir e fechar o diário | J ou Tab | Y | Triângulo |
 | Abrir e fechar a mochila | I | X | Quadrado |
-| Mudar de aba na mochila e na loja | Q e E | LB e RB | L1 e R1 |
+| Abrir e fechar o grimório | Q | LB | L1 |
+| Mudar de aba na mochila, na loja e no grimório | Q e E | LB e RB | L1 e R1 |
 | Organizar a mochila | J ou Tab | Y | Triângulo |
 | Pausar a aventura | Esc | Start | Options |
 
@@ -74,6 +76,12 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **A mochila** é de quem a abriu. Confirme em um item para usar, equipar, dar, dividir ou jogar fora. O
   ouro, as chaves e os itens de missão são do grupo, na última aba. O que aumenta ou piora com cada
   equipamento aparece ao lado.
+- **O grimório** tem as magias e os talentos de quem o abriu: conjurar, escolher as que vai usar no dia e ler o
+  que cada uma faz. Guerreiros e ladinos também têm o seu, só com os talentos.
+- **As magias** gastam espaços, as bolinhas ao lado de cada nível. Os truques são livres. Fora da luta, dá para
+  curar, iluminar uma caverna, sentir magia e mexer em objetos de longe.
+- **Ao subir de nível**, uma janela mostra o que cada um ganhou e o que precisa escolher. As sugestões já vêm
+  marcadas: em dúvida, é só confirmar.
 - **Ao achar um tesouro**, todos escolhem juntos quem leva o quê, com esquerda e direita. O que ficar com o
   grupo pode ser pego depois.
 - **As lojas** ficam na ferraria, na loja e na taverna. Fale com quem atende.
@@ -83,8 +91,8 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **Quem cai a 0** rola um dado a cada turno para resistir à morte. Um companheiro pode socorrê-lo.
 - **A dificuldade** (História, Aventura ou Desafio) muda quantos inimigos aparecem e como lutam, nunca os
   dados. Escolha na sala, com J, Y ou Triângulo, ou na pausa. Vale a partir da próxima luta.
-- **Para descansar**, use uma fogueira ou uma cama que a história ofereça. A vida não volta sozinha. No
-  descanso longo, cada um come uma refeição.
+- **Para descansar**, use uma fogueira ou uma cama que a história ofereça. Vida, espaços de magia e talentos não
+  voltam sozinhos. No descanso longo, cada um come uma refeição.
 - **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
   todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
@@ -112,7 +120,8 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 São pastas de arquivos JSON, sem código. A de demonstração, *O sumiço de Téo*, está em
 `campaigns/missing_villager`. É uma história completa e curta: comece pela prefeita Helena, na praça, e siga
 os objetivos do canto da tela. Há missões secundárias, um enigma, testes resolvidos nos dados, uma decisão
-que muda o final e quatro lutas, todas com uma saída pacífica.
+que muda o final e quatro lutas, todas com uma saída pacífica. O grupo chega ao nível 3, e qualquer classe
+termina a história, sozinha ou em grupo.
 
 O progresso da aventura ainda não é salvo: ao voltar ao menu, ela recomeça do início. Os personagens
 continuam salvos.

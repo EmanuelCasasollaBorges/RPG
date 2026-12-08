@@ -148,7 +148,8 @@ func test_area_warns_about_friends_and_empty_places() -> void:
 	check("Orc" in shown.text and not shown.highlight.area.is_empty(), shown.text)
 	check(shown.marks["orc_1"].ends_with("%"), "com a chance")
 	# O mago desta versão é um evocador: do segundo nível em diante, poupa os companheiros.
-	check(shown.marks["hero_1"] == "A salvo", "e quem será poupado")
+	check(shown.marks["hero_1"] == "0%", "e quem será poupado")
+	check("A salvo: " in shown.text, "pelo nome: %s" % shown.text)
 	var cone := AreaAim.new(fixture.battle, _find_spell(fixture, "burning_hands", 1))
 	cone.point_at(mage.cell + Vector2i.DOWN)
 	check(cone.describe().problem == "Não atinge ninguém.", cone.describe().problem)

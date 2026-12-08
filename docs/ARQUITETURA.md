@@ -110,6 +110,21 @@ O projeto está em [INVENTORY_DESIGN.md](INVENTORY_DESIGN.md), e o registro, em
 | Mochila, loja e tesouro | `ui/inventory` |
 | Itens, lojas e preços de cada história | `campaign` (formato) |
 
+### Sprint 07: magias, talentos e progressão
+
+O projeto está em [MAGIC_DESIGN.md](MAGIC_DESIGN.md), e o registro, em
+[SPRINT_07_PROGRESS.md](SPRINT_07_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Catálogo, espaços, preparo e concentração | `magic`, `data/spells` |
+| Talentos de cada classe, por nível | `talents`, `data/classes` |
+| Subida de nível, descansos e magias fora da luta | `heroes` (`LevelPlan`, `Hero`, `PartyMagic`) |
+| Magias, áreas, zonas e talentos na luta | `combat` |
+| Grimório e evolução | `ui/magic` |
+| Luz, auras e efeitos no mapa | `world` (`MapMagic`, `effects`) |
+| O que cada objeto e conversa faz com uma magia | `campaign` (formato), `story` |
+
 Fora do escopo atual: escolha entre campanhas, mestre por
 inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
 e rede.
@@ -143,7 +158,7 @@ assets/               Origem e licenças em CREDITS.md
   ui/                 Molduras, fitas e fundo dos menus
   world/              Terreno, construções, plantas e animais
 campaigns/            Campanhas: só dados, sem código (ver CAMPANHAS.md)
-data/                 Catálogos do jogo em JSON: criaturas, itens e créditos
+data/                 Catálogos do jogo em JSON: classes, magias, criaturas, itens e créditos
 demos/                Demonstrações visuais, que o jogo não usa (ver ART_DIRECTION.md)
 docs/                 Documentação
 src/
@@ -156,6 +171,8 @@ src/
   rules/              Testes, ataques, dano e condições
   data/               Leitura e conferência de JSON, para campanhas e catálogos
   items/              Catálogo de itens, mochila, equipamento, moedas e estoque
+  magic/              Catálogo de magias e o que cada herói sabe conjurar
+  talents/            Catálogo de talentos e os usos de cada um
   creatures/          Catálogo e desenho das criaturas
   heroes/             O que muda em um herói durante a partida
   combat/             Motor das lutas, sem tela
@@ -234,8 +251,8 @@ testes, `LoadedDice` devolve os valores combinados.
 
 ### `character_sheet`: ficha do personagem
 
-`CharacterSheet`, `Attributes`, `Skills`, `Progression`, `Armor`, `CharacterAppearance`, `CharacterRace`,
-`CharacterClass`, `CharacterCatalog` e `CharacterStore`
+`CharacterSheet`, `Growth`, `Attributes`, `Skills`, `Progression`, `Armor`, `CharacterAppearance`,
+`CharacterRace`, `CharacterClass`, `CharacterCatalog` e `CharacterStore`
 
 - **Faz:** guarda quem o personagem *é* e aplica as regras da ficha: nome válido, valores dos
   atributos, perícias, proficiências, vida máxima, classe de armadura e deslocamento. `CharacterStore`
@@ -246,7 +263,8 @@ Raças e classes são recursos `.tres`: textos, bônus e proficiências mudam no
 Para criar outra, adicione o arquivo e inclua-o no `CharacterCatalog`.
 
 A ficha guarda só o que foi escolhido ou vivido: valores iniciais, perícias, nível, experiência e vida
-atual. O resto é calculado, então não há como gravar uma classe de armadura errada.
+atual. O resto é calculado, então não há como gravar uma classe de armadura errada. `Growth` tem as escolhas de
+cada nível. Pertence à partida e não é gravada com a ficha.
 
 O nome do arquivo leva a versão do formato (`<id>.v2.json`). Uma ficha antiga é lida como está, e gravá-la
 cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é renomeado, nunca substituído.
@@ -254,7 +272,7 @@ cria o arquivo novo ao lado, sem tocar no original. Um arquivo ilegível é reno
 ### `rules`: testes e cálculos
 
 `D20Test`, `D20Result`, `Checks` e `CheckSession`; para o combate, `Attack`, `Weapons`, `Damage`, `Defenses`,
-`Conditions`, `Vitality` e `Initiative`
+`Conditions`, `Vitality` e `Initiative`; e `Boons`, os bônus e penalidades passageiros
 
 - **Faz:** monta cada d20 a partir da ficha: atributo, perícia, ferramenta, proficiência, vantagens e
   desvantagens, cada parte com o seu motivo. Rola com o `DiceRoller` e compara com a dificuldade. Também dá
@@ -298,6 +316,24 @@ if result.is_success:
   estoques, sem deixar nenhum ficar negativo.
 - **Não faz:** saber de quem é a mochila, o que um efeito causa ou quanto uma loja cobra.
 
+### `magic`: magias
+
+`Spell`, `SpellCatalog`, `SpellSchema`, `Spellcasting`, `SpellLife` e `SpellTexts`
+
+- **Faz:** lê `data/spells`. `Spellcasting` guarda truques, grimório, magias preparadas, espaços e concentração de
+  um herói e diz o que ele pode conjurar. `SpellLife` diz quando cada duração acaba.
+- **Não faz:** aplicar efeitos. Na luta, é o `combat`; fora dela, `PartyMagic`.
+
+Uma magia é só dados. Se os efeitos dela já existirem, entra no jogo sem código.
+
+### `talents`: talentos de classe
+
+`Talent`, `TalentCatalog`, `TalentSchema`, `TalentUses` e `TalentHealing`
+
+- **Faz:** lê `data/classes`: o que cada classe ganha em cada nível, as escolhas e os espaços de magia. Conta os
+  usos e sabe com que descanso cada um volta.
+- **Não faz:** escolher pelo jogador nem agir na luta.
+
 ### `creatures`: catálogo de criaturas
 
 `Creature`, `CreatureCatalog`, `CreatureSchema` e `CreatureVisual`
@@ -308,10 +344,14 @@ if result.is_success:
 
 ### `heroes`: o herói durante a partida
 
-`Hero` e `PartyGoods`
+`Hero`, `LevelPlan`, `PartyGoods` e `PartyMagic`
 
 - **`Hero` faz:** guarda o que a aventura muda em um personagem: vida, condições, dados de vida gastos,
-  mochila e equipamento. Aplica os descansos. Trabalha com uma cópia da ficha.
+  mochila, equipamento, magias, talentos e nível. Aplica os descansos. Trabalha com uma cópia da ficha.
+- **`LevelPlan` faz:** monta a subida de um nível, com o que se ganha e o que se escolhe, e só a deixa valer
+  completa.
+- **`PartyMagic` faz:** toda conjuração e todo talento fora da luta, entre os heróis: alcance, espaço,
+  concentração, ritual e duração.
 - **`PartyGoods` faz:** toda operação com itens fora da luta: receber, dar, usar, equipar, dividir e jogar
   fora. Confere antes e muda tudo de uma vez.
 - **Não fazem:** gravar no arquivo do personagem.
@@ -319,10 +359,12 @@ if result.is_success:
 ### `combat`: motor das lutas
 
 `Battle`, `Combatant`, `Strike`, `BattleGrid`, `BattleMoves`, `BattleAttacks`, `BattleActions`,
-`BattleEffects`, `Arsenal`, `BattleItems` e `BattleBrain`
+`BattleEffects`, `Arsenal`, `BattleItems` e `BattleBrain`; para as magias, `BattleMagic`, `BattleSpells`,
+`BattleArea`, `BattleZones`, `BattleWeapons` e `MagicBrain`; e `BattleTalents`
 
 - **Faz:** conduz turnos e reações, confere e resolve cada comando e emite o que aconteceu em dados simples.
-  `BattleBrain` escolhe os comandos dos inimigos, pela mesma porta dos jogadores.
+  `BattleBrain` escolhe os comandos dos inimigos, pela mesma porta dos jogadores. `MagicBrain` faz o mesmo com as
+  magias dos heróis, quando os testes jogam sozinhos.
 - **Não faz:** desenhar, ler controles ou mudar a história.
 
 ### `players`: vagas e associação
@@ -429,6 +471,8 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 - **`CheckLog` faz:** diz quem pode tentar cada teste, monta as `CheckSession` com as fichas e as regras da
   campanha e guarda os resultados.
 - **`Market` faz:** calcula preços, compra, vende e repõe o estoque das lojas.
+- **Com magias:** decide o que acontece quando alguém conjura em um objeto, pelo que a campanha escreveu nele e
+  por poucas regras gerais, e guarda cada reação já vista.
 - **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
 - **Não fazem:** desenhar ou ler a campanha do disco.
 
@@ -496,6 +540,8 @@ devolvida serve para ele se corrigir.
   `MapObject`, um só para todos os tipos de objeto, avisa a `Story` de que foi usado e mostra o
   estado que ela guarda; `MapRegion` avisa que o grupo chegou a uma área.
 - **`ObjectLook` faz:** a aparência de um objeto: desenho de cada estado, corpo, luz e brilho.
+- **`MapMagic` faz:** mostra a luz que cada um leva, as auras e as magias no mapa. `SpellReach` diz que objetos
+  uma magia alcança.
 - **Não fazem:** regras de movimento, de câmera ou de associação.
 
 O mapa é só o cenário; quem o povoa é a campanha. Um mapa novo é uma cena em `world/maps`
@@ -522,6 +568,7 @@ chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um ti
   retorno e devolve o resultado à `Story`.
 - **`BattleGround` faz:** transforma as colisões do mapa nas casas da arena.
 - **`BattleStage` faz:** pede um comando a quem está na vez e mostra cada fato do motor, na ordem.
+- **`BattleMagicView` faz:** as magias da luta: projéteis, áreas, zonas e auras.
 - **`Fighter`, `TacticalGrid` e `Projectile` fazem:** os corpos, a grade e o que voa.
 - **Não fazem:** regra nenhuma. Uma animação pulada não muda o resultado.
 
@@ -542,6 +589,7 @@ Story ─ encounter_started ─▶ EncounterKeeper ─▶ BattleStage ◀─ fat
 | `pause_menu` | Pausa durante a aventura |
 | `credits` | Atribuição das regras, autores e licenças |
 | `inventory` | Mochila, loja e divisão do tesouro |
+| `magic` | Grimório e subida de nível |
 | `battle` | Ordem, comandos, prévias, rolagens, registro e resumo de uma luta |
 | `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
 | `dice` | Dados animados |
@@ -617,14 +665,16 @@ world ───────────▶ todos
 ui ──────────────▶ todos, menos world e game_master
 game_master ─────▶ story, campaign
 dialogue ────────▶ story, campaign
-story ───────────▶ campaign, rules, dice, character_sheet, heroes, items
-campaign ────────▶ rules, character_sheet, data, creatures, heroes, items
-combat ──────────▶ rules, dice, creatures, character_sheet, items
-heroes ──────────▶ rules, dice, character_sheet, items
+story ───────────▶ campaign, rules, dice, character_sheet, heroes, items, magic
+campaign ────────▶ rules, character_sheet, data, creatures, heroes, items, magic
+combat ──────────▶ rules, dice, creatures, character_sheet, items, magic, talents
+heroes ──────────▶ rules, dice, character_sheet, items, magic, talents
+magic ───────────▶ talents, rules, data, dice, character_sheet, items
+talents ─────────▶ rules, data, dice, character_sheet
 creatures ───────▶ data, rules, characters
 settings ────────▶ rules
 data ────────────▶ dice
-rules ───────────▶ dice, character_sheet, items
+rules ───────────▶ dice, data, character_sheet, items
 character_sheet ─▶ items
 items ───────────▶ data
 party ───────────▶ characters, players
@@ -709,6 +759,18 @@ A grade sai das colisões que o mapa já tem, então um mapa novo serve para lut
 
 **O motor resolve tudo antes de a tela mostrar.** Uma luta inteira roda em um teste sem janela, e nenhuma
 animação pode mudar um resultado.
+
+**Magias são dados, e o motor só conhece efeitos.** Cura, dano, condição, zona e os outros efeitos são
+programados uma vez. Quem quiser uma magia nova escreve um arquivo, inclusive o que se vê na tela.
+
+**Um bônus passageiro tem um só lugar.** `vitality.boons` guarda cada um com a origem, na luta e fora dela. Acabar
+uma magia é apagar o que veio dela.
+
+**Subir de nível é uma escolha de cada um, na aventura.** As escolhas do nível 1 também: os personagens gravados
+antes não mudam de formato, e quem só quer jogar confirma a sugestão.
+
+**Magia abre caminhos, mas nenhum é só dela.** Um grupo pode não ter quem conjure. Ao abrir a campanha, o
+programa recusa uma missão principal que dependa de uma magia.
 
 **O conteúdo é entregue no uso, não na animação.** A `Story` marca o objeto como usado antes de
 aplicar os efeitos. Se dois jogadores abrirem um baú no mesmo quadro, só o primeiro recebe.
@@ -797,8 +859,9 @@ a estrutura atual não precise ser refeita.
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story.save()` já reúne tudo em dados simples, inclusive mochilas e lojas; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
-| Subir de nível | Tela que aplica a tabela de `Progression` à `CharacterSheet`, com as habilidades de cada classe |
-| Magias | Catálogo em `data/spells` e comandos no motor de combate, com `Attack`, `D20Test` e `BattleEffects` |
+| Níveis 6 a 20 | Arquivos em `data/classes` e `data/spells`, e os efeitos que faltarem |
+| Inimigos que conjuram | `Combatant` e `MagicBrain` já aceitam magias; faltam as das criaturas, em `data/creatures` |
+| Som das magias | Módulo que ouve `spell_cast` e `battle_cast` |
 | Jogo em rede | Outro tipo de dispositivo em `input`. As rolagens já têm identificador, e os resultados são dados simples, fáceis de enviar |
 | Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
 | Trilha sonora e sons | Módulo que ouve `mood_changed`, `map_entered` e os eventos `battle_*` |
