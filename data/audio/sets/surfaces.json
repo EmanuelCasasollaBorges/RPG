@@ -1,0 +1,7 @@
+[
+  {"id": "surface_grass", "sounds": {"step": "step_grass"}},
+  {"id": "surface_earth", "sounds": {"step": "step_earth"}},
+  {"id": "surface_stone", "sounds": {"step": "step_stone"}},
+  {"id": "surface_wood", "sounds": {"step": "step_wood"}},
+  {"id": "surface_bones", "sounds": {"step": "step_bones"}}
+]

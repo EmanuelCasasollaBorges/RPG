@@ -22,6 +22,7 @@ SceneRouter="*res://src/core/scene_router.gd"
 GameEvents="*res://src/events/game_events.gd"
 DisplaySettings="*res://src/settings/display_settings.gd"
 PlayerRoster="*res://src/players/player_roster.gd"
+AudioManager="*res://src/audio/audio_manager.gd"
 
 [display]
 

@@ -1,0 +1,20 @@
+[
+  {"id": "draw", "file": "effects/weapons/draw_#.wav", "count": 5, "volume": -6, "pitch": 4, "gap": 100, "voices": 2},
+  {"id": "sword_swing", "file": "effects/weapons/sword_swing_#.wav", "count": 3, "volume": -8, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "dagger_swing", "file": "effects/weapons/dagger_swing_#.wav", "count": 3, "volume": -9, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "heavy_swing", "file": "effects/weapons/heavy_swing_#.wav", "count": 3, "volume": -7, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "blunt_swing", "file": "effects/weapons/blunt_swing_#.wav", "count": 3, "volume": -8, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "blade_hit", "file": "effects/weapons/blade_hit_#.wav", "count": 3, "volume": -3, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "axe_hit", "file": "effects/weapons/axe_hit_#.wav", "count": 2, "volume": -3, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "blunt_hit", "file": "effects/weapons/blunt_hit_#.wav", "count": 3, "volume": -3, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "bow_draw", "file": "effects/weapons/bow_draw_#.wav", "count": 2, "volume": -9, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "bow_shot", "file": "effects/weapons/bow_shot_#.wav", "count": 2, "volume": -5, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "crossbow_shot", "file": "effects/weapons/crossbow_shot_#.wav", "count": 2, "volume": -5, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "arrow_hit", "file": "effects/weapons/arrow_hit_#.wav", "count": 2, "volume": -4, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "throw", "file": "effects/weapons/throw_#.wav", "count": 3, "volume": -7, "pitch": 7, "voices": 3, "priority": "low"},
+  {"id": "block", "file": "effects/weapons/block_#.wav", "count": 5, "volume": -4, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "deflect", "file": "effects/weapons/deflect_#.wav", "count": 4, "volume": -6, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "fists", "file": "effects/weapons/fists_#.wav", "count": 2, "volume": -4, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "body_fall", "file": "effects/weapons/body_fall_#.wav", "count": 2, "volume": -5, "pitch": 7, "voices": 3, "priority": "normal"},
+  {"id": "critical_hit", "file": "effects/weapons/critical_#.wav", "count": 2, "volume": -3, "pitch": 3, "voices": 1, "priority": "high"}
+]

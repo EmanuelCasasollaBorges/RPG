@@ -27,6 +27,7 @@ func _ready() -> void:
 	CharacterStore.directory = _DATA_DIRECTORY.path_join("characters")
 	SaveStore.directory = _DATA_DIRECTORY.path_join("saves")
 	DisplaySettings.file_path = _DATA_DIRECTORY.path_join("settings.cfg")
+	AudioManager.reload_settings()
 	# Um controle de verdade ligado no computador não muda os nomes dos botões.
 	InputDevice.reads_names = false
 	# Só os testes da janela de evolução escolhem à mão.
@@ -62,19 +63,24 @@ func _ready() -> void:
 		suite.free()
 
 	_clear_data()
+	AudioManager.set_screen("")
+	# O áudio anda no tempo do relógio, e os quadros dos testes são mais rápidos.
+	OS.delay_msec(200)
 	var error_count := errors.count - expected_error_count
 	print("Testes: %d, falhas: %d, erros: %d" % [test_count, failure_count, error_count])
 	var is_success := test_count > 0 and failure_count == 0 and error_count == 0
 	get_tree().quit(0 if is_success else 1)
 
 
-## Isola o teste do anterior: sem tela aberta, sem jogadores e sem dados gravados.
+## Isola o teste do anterior: sem tela aberta, sem jogadores, sem música e sem dados gravados.
 func _prepare() -> void:
 	if get_tree().current_scene != null:
 		get_tree().unload_current_scene()
 		await get_tree().process_frame
 	_clear_data()
 	PlayerRoster.reset()
+	AudioManager.set_screen("")
+	AudioManager.reload_settings()
 
 
 func _clear_data() -> void:

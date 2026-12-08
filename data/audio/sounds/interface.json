@@ -1,0 +1,10 @@
+[
+  {"id": "dice", "file": "effects/interface/dice_#.wav", "count": 8, "volume": -6, "pitch": 3, "voices": 2, "gap": 60, "channel": "interface"},
+  {"id": "die_quick", "file": "effects/interface/die_quick_#.wav", "count": 4, "volume": -9, "pitch": 4, "voices": 1, "gap": 150, "channel": "interface"},
+  {"id": "menu_move", "file": "effects/interface/move_#.wav", "count": 3, "volume": -11, "pitch": 3, "voices": 2, "gap": 45, "priority": "low", "channel": "interface"},
+  {"id": "menu_confirm", "file": "effects/interface/confirm_#.wav", "count": 3, "volume": -8, "pitch": 2, "voices": 2, "gap": 60, "channel": "interface"},
+  {"id": "menu_cancel", "file": "effects/interface/cancel_#.wav", "count": 2, "volume": -9, "pitch": 2, "voices": 1, "gap": 60, "channel": "interface"},
+  {"id": "menu_refused", "file": "effects/interface/refused_1.wav", "volume": -8, "voices": 1, "gap": 200, "channel": "interface"},
+  {"id": "window_open", "file": "effects/interface/open_#.wav", "count": 2, "volume": -9, "pitch": 3, "voices": 1, "gap": 120, "channel": "interface"},
+  {"id": "window_close", "file": "effects/interface/close_1.wav", "volume": -10, "pitch": 3, "voices": 1, "gap": 120, "channel": "interface"}
+]

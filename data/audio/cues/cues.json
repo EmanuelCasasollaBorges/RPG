@@ -1,0 +1,15 @@
+[
+  {"id": "quest_started", "on": {"event": "quest_started"}, "sound": "quest_started"},
+  {"id": "objective_completed", "on": {"event": "objective_completed"}, "sound": "quest_updated"},
+  {"id": "quest_completed", "on": {"event": "quest_completed"}, "sound": "quest_completed"},
+  {"id": "quest_failed", "on": {"event": "quest_failed"}, "sound": "quest_failed"},
+  {"id": "journal", "on": {"event": "journal_entry_added"}, "sound": "discovery"},
+  {"id": "level_gained", "on": {"event": "level_gained"}, "sound": "level_up"},
+  {"id": "item_bought", "on": {"event": "item_bought"}, "sound": "coins"},
+  {"id": "item_sold", "on": {"event": "item_sold"}, "sound": "coins"},
+  {"id": "item_given", "on": {"event": "item_given"}, "sound": "item"},
+  {"id": "nightfall", "on": {"event": "period_changed", "period": "night"}, "sound": "nightfall"},
+  {"id": "daybreak", "on": {"event": "period_changed", "period": "morning"}, "sound": "daybreak"},
+  {"id": "victory", "on": {"event": "battle_ended", "outcome": "victory"}, "music": "victory", "until": [{"event": "encounter_resolved"}, {"event": "checkpoint_restored"}]},
+  {"id": "defeat", "on": {"event": "battle_ended", "outcome": "defeat"}, "music": "defeat", "until": [{"event": "encounter_resolved"}, {"event": "checkpoint_restored"}]}
+]

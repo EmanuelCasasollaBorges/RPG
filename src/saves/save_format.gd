@@ -178,6 +178,7 @@ const _STORY := {
 		"rewards": [{"list_of": _REWARD}, []],
 		"journal": [_NAMES, []],
 		"rolls": [{"list_of": _ROLL}, []],
+		"soundscape": [{"map_of": _STRING, "keys": CampaignSchema.SOUND_KINDS}, {}],
 	},
 }
 

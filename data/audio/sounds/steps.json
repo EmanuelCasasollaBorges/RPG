@@ -1,0 +1,7 @@
+[
+  {"id": "step_grass", "file": "effects/steps/grass_#.wav", "count": 8, "volume": -11, "pitch": 6, "voices": 3, "gap": 60, "priority": "low"},
+  {"id": "step_earth", "file": "effects/steps/earth_#.wav", "count": 10, "volume": -11, "pitch": 6, "voices": 3, "gap": 60, "priority": "low"},
+  {"id": "step_stone", "file": "effects/steps/stone_#.wav", "count": 6, "volume": -12, "pitch": 6, "voices": 3, "gap": 60, "priority": "low"},
+  {"id": "step_wood", "file": "effects/steps/wood_#.wav", "count": 10, "volume": -11, "pitch": 6, "voices": 3, "gap": 60, "priority": "low"},
+  {"id": "step_bones", "file": "effects/steps/bones_#.wav", "count": 6, "volume": -9, "pitch": 6, "voices": 3, "gap": 60, "priority": "low"}
+]

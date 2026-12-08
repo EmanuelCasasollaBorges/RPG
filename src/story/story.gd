@@ -32,6 +32,7 @@ var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
 var clock := Clock.new()
 var resting := Resting.new(self)
+var soundscape := Soundscape.new(self)
 ## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
 var difficulty := Difficulty.ADVENTURE
 
@@ -252,6 +253,7 @@ func get_snapshot() -> Dictionary:
 		"narrations": _told.keys(),
 		"encounters": _encounters.duplicate(),
 		"difficulty": difficulty,
+		"soundscape": soundscape.describe(),
 		"rewards": get_rewards(),
 		"journal": get_journal(),
 		"gold": goods.purse.copper / float(Purse.COPPER_PER_GOLD),
@@ -299,6 +301,7 @@ func save() -> Dictionary:
 		"encounters": _encounters.duplicate(),
 		"rests": _rests.duplicate(),
 		"resting": resting.to_dict(),
+		"soundscape": soundscape.to_dict(),
 		"checks": _checks.to_dict(),
 		"goods": goods.to_dict(),
 		"magic": magic.to_dict(),
@@ -342,6 +345,7 @@ func restore(saved: Dictionary) -> void:
 	_encounters.assign(saved.encounters)
 	_rests.assign(saved.rests)
 	resting.load_dict(saved.resting)
+	soundscape.load_dict(saved.soundscape)
 	_checks.load_dict(saved.checks)
 	goods.load_dict(saved.goods)
 	magic.load_dict(saved.magic)
@@ -762,6 +766,12 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		})
 	elif effect.has("mood"):
 		_change_mood(effect.mood)
+	elif effect.has("music"):
+		soundscape.request("music", effect.music, effect.transition)
+	elif effect.has("ambience"):
+		soundscape.request("ambience", effect.ambience, effect.transition)
+	elif effect.has("sound"):
+		GameEvents.publish(GameEvent.SOUND_REQUESTED, {"sound": effect.sound})
 	elif effect.has("travel"):
 		GameEvents.publish(GameEvent.TRAVEL_REQUESTED, effect.travel)
 	elif effect.has("check"):
@@ -1018,6 +1028,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.MAP_ENTERED:
 			_end_spells(SpellLife.Moment.MAP_CHANGE)
 			current_map = event.data.map
+			soundscape.clear_requests()
 			_change_mood(campaign.maps[current_map].mood)
 			change_setting()
 		GameEvent.ADVENTURE_RESUMED, GameEvent.BATTLE_ENDED:
@@ -1032,6 +1043,7 @@ func _on_event_published(event: GameEvent) -> void:
 		return event.matches(objective.done_when) or QuestGoal.is_reached(objective, self)
 	))
 	_announce_available_quests()
+	soundscape.refresh()
 
 
 ## Pares de missão e objetivo, entre os que estão abertos, aceitos por `is_wanted`.

@@ -1,0 +1,19 @@
+[
+  {"id": "spell_fire", "sounds": {"cast": "fire_cast", "fly": "fire_fly", "impact": "fire_hit", "area": "explosion"}},
+  {"id": "spell_ice", "sounds": {"cast": "ice_cast", "fly": "ice_fly", "impact": "ice_hit", "area": "ice_hit"}},
+  {"id": "spell_lightning", "sounds": {"cast": "lightning_cast", "fly": "lightning_fly", "impact": "lightning_hit", "area": "lightning_area"}},
+  {"id": "spell_thunder", "sounds": {"cast": "soft_cast", "impact": "thunder", "area": "thunder"}},
+  {"id": "spell_healing", "sounds": {"cast": "soft_cast", "impact": "healing", "area": "healing"}},
+  {"id": "spell_revive", "sounds": {"cast": "soft_cast", "impact": "revive", "area": "revive"}},
+  {"id": "spell_divine", "sounds": {"cast": "soft_cast", "fly": "arcane_fly", "impact": "holy", "area": "holy"}},
+  {"id": "spell_blessing", "sounds": {"cast": "soft_cast", "impact": "blessing", "area": "blessing"}},
+  {"id": "spell_protection", "sounds": {"cast": "soft_cast", "impact": "ward", "area": "ward"}},
+  {"id": "spell_arcane", "sounds": {"cast": "soft_cast", "fly": "arcane_fly", "impact": "arcane_hit", "area": "arcane"}},
+  {"id": "spell_curse", "sounds": {"cast": "curse_cast", "fly": "arcane_fly", "impact": "curse", "area": "curse"}},
+  {"id": "spell_sleep", "sounds": {"cast": "soft_cast", "impact": "sleep", "area": "sleep"}},
+  {"id": "spell_teleport", "sounds": {"cast": "teleport_out", "impact": "teleport_in", "area": "teleport_in"}},
+  {"id": "spell_light", "sounds": {"cast": "light", "impact": "light", "area": "light"}},
+  {"id": "spell_water", "sounds": {"cast": "soft_cast", "fly": "throw", "impact": "spell_hit_splash", "area": "spell_hit_splash"}},
+  {"id": "spell_poison", "sounds": {"cast": "curse_cast", "fly": "arcane_fly", "impact": "poison", "area": "poison"}},
+  {"id": "spell_vigor", "sounds": {"cast": "soft_cast", "impact": "vigor", "area": "vigor"}}
+]

@@ -1,0 +1,13 @@
+[
+  {"id": "save_done", "file": "effects/motifs/save_done_1.wav", "volume": -10, "voices": 1, "gap": 1500, "priority": "low", "group": "notice", "channel": "interface"},
+  {"id": "daybreak", "file": "effects/motifs/daybreak_1.wav", "volume": -9, "voices": 1, "gap": 1500, "priority": "low", "group": "notice", "channel": "interface"},
+  {"id": "nightfall", "file": "effects/motifs/nightfall_1.wav", "volume": -9, "voices": 1, "gap": 1500, "priority": "low", "group": "notice", "channel": "interface"},
+  {"id": "quest_updated", "file": "effects/motifs/quest_updated_1.wav", "volume": -8, "voices": 1, "gap": 1500, "priority": "normal", "group": "notice", "channel": "interface"},
+  {"id": "discovery", "file": "effects/motifs/discovery_1.wav", "volume": -8, "voices": 1, "gap": 1500, "priority": "normal", "group": "notice", "channel": "interface"},
+  {"id": "quest_started", "file": "effects/motifs/quest_started_1.wav", "volume": -6, "voices": 1, "gap": 1500, "priority": "high", "group": "notice", "ducks": true, "channel": "interface"},
+  {"id": "quest_failed", "file": "effects/motifs/quest_failed_1.wav", "volume": -6, "voices": 1, "gap": 1500, "priority": "high", "group": "notice", "ducks": true, "channel": "interface"},
+  {"id": "quest_completed", "file": "effects/motifs/quest_completed_1.wav", "volume": -5, "voices": 1, "gap": 1500, "priority": "top", "group": "notice", "ducks": true, "channel": "interface"},
+  {"id": "level_up", "file": "effects/motifs/level_up_1.wav", "volume": -4, "voices": 1, "gap": 1500, "priority": "top", "group": "notice", "ducks": true, "channel": "interface"},
+  {"id": "die_critical", "file": "effects/motifs/critical_1.wav", "volume": -8, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"},
+  {"id": "die_fumble", "file": "effects/motifs/fumble_1.wav", "volume": -8, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"}
+]

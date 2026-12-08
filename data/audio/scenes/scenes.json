@@ -1,0 +1,22 @@
+[
+  {"id": "battle", "when": {"setting": ["battle"]}, "music": "battle"},
+  {"id": "menu", "when": {"setting": ["menu"]}, "music": "menu"},
+  {"id": "creation", "when": {"setting": ["creation"]}, "music": "creation"},
+  {"id": "camp_night", "when": {"setting": ["camp"], "period": ["dusk", "night"]}, "music": "camp", "ambience": "camp_night"},
+  {"id": "camp_day", "when": {"setting": ["camp"]}, "music": "camp", "ambience": "camp_day"},
+  {"id": "triumph", "when": {"mood": ["triumphant"]}, "music": "triumph"},
+  {"id": "sorrow", "when": {"mood": ["sad"]}, "music": "sorrow"},
+  {"id": "tavern_trouble", "when": {"setting": ["tavern"], "mood": ["tense", "mysterious"]}, "music": "mystery"},
+  {"id": "tavern", "when": {"setting": ["tavern"]}, "music": "tavern", "ambience": "tavern"},
+  {"id": "cave", "when": {"setting": ["cave"]}, "music": "cave", "ambience": "cave"},
+  {"id": "forest_night", "when": {"setting": ["forest"], "period": ["night"]}, "music": "mystery", "ambience": "forest_night"},
+  {"id": "forest_tense", "when": {"setting": ["forest"], "mood": ["tense"]}, "music": "mystery"},
+  {"id": "forest", "when": {"setting": ["forest"]}, "music": "forest", "ambience": "forest_day"},
+  {"id": "mystery", "when": {"mood": ["mysterious", "tense"]}, "music": "mystery"},
+  {"id": "castle", "when": {"setting": ["castle"]}, "music": "castle", "ambience": "castle"},
+  {"id": "indoors", "when": {"setting": ["house"]}, "ambience": "indoors"},
+  {"id": "village_night", "when": {"setting": ["village", "house"], "period": ["night"]}, "music": "village_night", "ambience": "village_night"},
+  {"id": "village_day", "when": {"setting": ["village", "house"]}, "music": "village_day", "ambience": "village_day"},
+  {"id": "road_night", "when": {"setting": ["road"], "period": ["night"]}, "music": "mystery", "ambience": "road_night"},
+  {"id": "road", "when": {"setting": ["road"]}, "music": "road", "ambience": "road_day"}
+]

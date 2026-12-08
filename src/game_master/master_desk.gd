@@ -9,7 +9,8 @@ extends RefCounted
 ## Efeitos que o mestre pode pedir por conta própria, além dos escritos nas narrações.
 const ALLOWED_EFFECTS: Array[String] = [
 	"narrate", "journal", "set_flag", "clear_flag", "start_quest", "reveal_objective",
-	"set_object", "mood", "travel", "check", "start_encounter", "allow_rest",
+	"set_object", "mood", "travel", "check", "start_encounter", "allow_rest", "music", "ambience",
+	"sound",
 ]
 
 ## Definição da campanha, somente leitura.

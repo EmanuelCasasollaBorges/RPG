@@ -1,0 +1,8 @@
+[
+  {"id": "creature_goblin", "sounds": {"alert": "goblin_alert", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "goblin_death"}},
+  {"id": "creature_orc", "sounds": {"alert": "orc_alert", "attack": "orc_attack", "hurt": "orc_hurt", "death": "orc_death"}},
+  {"id": "creature_wolf", "sounds": {"alert": "wolf_alert", "attack": "wolf_attack", "hurt": "wolf_hurt", "death": "wolf_death", "howl": "wolf_howl"}},
+  {"id": "creature_rat", "sounds": {"alert": "rat_alert", "attack": "rat_attack", "hurt": "rat_hurt", "death": "rat_death"}},
+  {"id": "creature_skeleton", "sounds": {"alert": "skeleton_alert", "attack": "skeleton_attack", "hurt": "skeleton_hurt", "death": "skeleton_death", "step": "step_bones"}},
+  {"id": "creature_bandit", "sounds": {"attack": "bandit_attack", "hurt": "bandit_hurt", "death": "bandit_death"}}
+]

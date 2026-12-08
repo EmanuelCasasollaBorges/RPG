@@ -31,6 +31,7 @@ const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
 const SETTING_CHANGED := "setting_changed"
 const PERIOD_CHANGED := "period_changed"
+const SOUNDSCAPE_CHANGED := "soundscape_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
 const CAMP_STARTED := "camp_started"
@@ -77,6 +78,7 @@ const SHOP_REQUESTED := "shop_requested"
 const GRIMOIRE_REQUESTED := "grimoire_requested"
 const GROWTH_REQUESTED := "growth_requested"
 const SAVE_REQUESTED := "save_requested"
+const SOUND_REQUESTED := "sound_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
@@ -113,14 +115,21 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	# de uma narração da campanha.
 	NARRATION_STARTED: {"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING},
 	NARRATION_ENDED: {"narration": TYPE_STRING},
-	# O clima da cena, para quem for escolher a música.
+	# O clima da cena, entre os `CampaignSchema.MOODS`.
 	MOOD_CHANGED: {"mood": TYPE_STRING},
-	# O ambiente da cena, para quem for tocar a música e os sons do lugar. `from` é vazio no começo, e
-	# os dois são dos `CampaignSchema.SETTINGS`, `camp` ou `battle`.
+	# O ambiente da cena. `from` é vazio no começo, e os dois são dos `CampaignSchema.SETTINGS`, `camp`
+	# ou `battle`.
 	SETTING_CHANGED: {"from": TYPE_STRING, "to": TYPE_STRING},
 	# Parte do dia, entre os `CampaignSchema.PERIODS`. Quando várias passam de uma vez, como em uma
 	# noite de sono, só a última é contada.
 	PERIOD_CHANGED: {"period": TYPE_STRING, "day": TYPE_INT},
+	# Tudo o que decide a música e o som do lugar. `place` é o lugar que se ouve, que em uma luta
+	# continua o do mapa. `music` e `ambience` são o que a campanha ou o mestre pediu, `silence`, ou
+	# vazio para o jogo escolher. `transition` é uma das `AudioSchema.TRANSITIONS`.
+	SOUNDSCAPE_CHANGED: {
+		"setting": TYPE_STRING, "place": TYPE_STRING, "mood": TYPE_STRING, "period": TYPE_STRING,
+		"music": TYPE_STRING, "ambience": TYPE_STRING, "transition": TYPE_STRING,
+	},
 	# `player` é -1 se ninguém comanda o personagem. `kept` e `rerolled` são posições em `dice`.
 	DICE_ROLLED: {
 		"request": TYPE_STRING, "character": TYPE_STRING, "player": TYPE_INT,
@@ -212,6 +221,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	GROWTH_REQUESTED: {},
 	# O mestre quer guardar este momento. A gravação espera o grupo ficar livre.
 	SAVE_REQUESTED: {},
+	# A campanha ou o mestre quer um som de `data/audio/sounds`.
+	SOUND_REQUESTED: {"sound": TYPE_STRING},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.

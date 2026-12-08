@@ -1,0 +1,16 @@
+[
+  {"id": "village_day", "beds": [{"sound": "wind_bed", "volume": -3}, {"sound": "forest_bed", "volume": -5}], "calls": [{"sound": "bird", "every": [5, 14]}, {"sound": "leaves", "every": [14, 34]}]},
+  {"id": "village_night", "beds": [{"sound": "crickets_bed", "volume": -1}, {"sound": "wind_bed", "volume": -4}], "calls": [{"sound": "night_bird", "every": [25, 60]}], "fade": 4000},
+  {"id": "forest_day", "beds": [{"sound": "forest_bed"}, {"sound": "wind_bed", "volume": -3}], "calls": [{"sound": "bird", "every": [3, 10]}, {"sound": "leaves", "every": [9, 22]}, {"sound": "crow", "every": [50, 120]}]},
+  {"id": "forest_night", "beds": [{"sound": "crickets_bed"}, {"sound": "wind_bed", "volume": -1}], "calls": [{"sound": "night_bird", "every": [18, 45]}, {"sound": "leaves", "every": [10, 26]}, {"sound": "far_howl", "every": [80, 200]}], "fade": 4000},
+  {"id": "road_day", "beds": [{"sound": "wind_bed"}, {"sound": "forest_bed", "volume": -6}], "calls": [{"sound": "bird", "every": [6, 16]}, {"sound": "crow", "every": [40, 100]}]},
+  {"id": "road_night", "beds": [{"sound": "wind_bed"}, {"sound": "crickets_bed", "volume": -2}], "calls": [{"sound": "night_bird", "every": [25, 60]}], "fade": 4000},
+  {"id": "indoors", "beds": [{"sound": "wind_bed", "volume": -12}], "fade": 1200},
+  {"id": "tavern", "beds": [{"sound": "crowd_bed"}], "calls": [{"sound": "cups", "every": [5, 14]}], "fade": 1200},
+  {"id": "cave", "beds": [{"sound": "cave_bed"}, {"sound": "drips_bed"}], "calls": [{"sound": "drip", "every": [3, 10]}], "echo": 26},
+  {"id": "castle", "beds": [{"sound": "wind_bed", "volume": -6}], "echo": 14},
+  {"id": "camp_day", "beds": [{"sound": "forest_bed", "volume": -4}, {"sound": "wind_bed", "volume": -4}], "calls": [{"sound": "bird", "every": [6, 15]}, {"sound": "leaves", "every": [14, 30]}]},
+  {"id": "camp_night", "beds": [{"sound": "crickets_bed", "volume": -1}, {"sound": "wind_bed", "volume": -3}], "calls": [{"sound": "night_bird", "every": [22, 50]}, {"sound": "leaves", "every": [16, 36]}], "fade": 3500},
+  {"id": "rain", "beds": [{"sound": "rain_bed"}, {"sound": "wind_bed", "volume": -4}], "fade": 5000},
+  {"id": "storm", "beds": [{"sound": "rain_bed", "volume": 2}, {"sound": "wind_bed", "volume": 2}], "calls": [{"sound": "far_thunder", "every": [12, 35]}], "fade": 5000}
+]

@@ -1,0 +1,23 @@
+[
+  {"id": "door_open", "file": "effects/objects/door_open_#.wav", "count": 2, "volume": -5, "pitch": 3, "group": "door"},
+  {"id": "door_close", "file": "effects/objects/door_close_#.wav", "count": 3, "volume": -5, "pitch": 3, "group": "door"},
+  {"id": "gate_open", "file": "effects/objects/gate_open_1.wav", "volume": -5},
+  {"id": "grate_open", "file": "effects/objects/grate_open_1.wav", "volume": -4},
+  {"id": "locked", "file": "effects/objects/locked_#.wav", "count": 3, "volume": -6, "pitch": 3, "gap": 250, "voices": 1},
+  {"id": "unlock", "file": "effects/objects/unlock_#.wav", "count": 2, "volume": -5},
+  {"id": "chest_open", "file": "effects/objects/chest_open_#.wav", "count": 2, "volume": -4, "pitch": 3},
+  {"id": "lever", "file": "effects/objects/lever_#.wav", "count": 2, "volume": -4, "pitch": 3},
+  {"id": "fire_light", "file": "effects/objects/fire_light_#.wav", "count": 2, "volume": -5, "pitch": 3},
+  {"id": "book_open", "file": "effects/objects/book_open_#.wav", "count": 3, "volume": -7, "pitch": 4, "voices": 1},
+  {"id": "page", "file": "effects/objects/page_#.wav", "count": 4, "volume": -9, "pitch": 4, "voices": 1, "gap": 80, "channel": "interface"},
+  {"id": "paper", "file": "effects/objects/paper_#.wav", "count": 4, "volume": -8, "pitch": 4, "voices": 1, "gap": 100},
+  {"id": "coins", "file": "effects/objects/coins_#.wav", "count": 4, "volume": -7, "pitch": 4, "gap": 120, "voices": 2, "channel": "interface"},
+  {"id": "item", "file": "effects/objects/item_#.wav", "count": 4, "volume": -8, "pitch": 4, "gap": 120, "channel": "interface"},
+  {"id": "wear_metal", "file": "effects/objects/wear_metal_#.wav", "count": 3, "volume": -8, "pitch": 4, "gap": 120, "voices": 1, "channel": "interface"},
+  {"id": "wear_cloth", "file": "effects/objects/wear_cloth_#.wav", "count": 3, "volume": -7, "pitch": 4, "gap": 120, "voices": 1, "channel": "interface"},
+  {"id": "wear_wood", "file": "effects/objects/wear_wood_#.wav", "count": 3, "volume": -8, "pitch": 4, "gap": 120, "voices": 1, "channel": "interface"},
+  {"id": "potion", "file": "effects/objects/potion_#.wav", "count": 3, "volume": -6, "pitch": 4, "gap": 200},
+  {"id": "eat", "file": "effects/objects/eat_#.wav", "count": 3, "volume": -8, "pitch": 4, "gap": 200},
+  {"id": "shatter", "file": "effects/objects/shatter_#.wav", "count": 3, "volume": -5, "pitch": 5},
+  {"id": "path", "file": "effects/objects/path_1.wav", "volume": -10, "voices": 1, "gap": 500}
+]

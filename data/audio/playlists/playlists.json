@@ -1,0 +1,20 @@
+[
+  {"id": "menu", "tracks": ["soliloquy", "winds_of_stories"], "pause": [4, 8]},
+  {"id": "creation", "tracks": ["field_of_dreams", "bards_tale"], "pause": [4, 8]},
+  {"id": "village_day", "tracks": ["market_day", "woodland_fantasy"], "pause": [15, 35]},
+  {"id": "village_night", "tracks": ["night_town", "angevin"], "pause": [15, 35], "fade": 4000},
+  {"id": "tavern", "tracks": ["old_tower_inn", "minstrel_dance", "kings_feast"], "pause": [3, 8]},
+  {"id": "forest", "tracks": ["silent_woods", "exploration"], "pause": [20, 45], "fade": 3500},
+  {"id": "mystery", "tracks": ["lord_of_the_land", "cave_theme"], "pause": [20, 40], "fade": 4000},
+  {"id": "cave", "tracks": ["cavern_of_wonders", "the_cave"], "pause": [15, 35], "fade": 4000},
+  {"id": "sorrow", "tracks": ["another_path"], "pause": [25, 45], "fade": 4000},
+  {"id": "road", "tracks": ["exploration", "woodland_fantasy"], "pause": [15, 35]},
+  {"id": "castle", "tracks": ["angevin", "lord_of_the_land"], "pause": [12, 25]},
+  {"id": "camp", "tracks": ["midnight_tale", "teller_of_the_tales"], "pause": [8, 16], "fade": 3500},
+  {"id": "battle", "tracks": ["medieval_battle", "battle_theme"], "fade": 900, "resume": false},
+  {"id": "battle_important", "tracks": ["dark_descent", "fantasy_armies"], "fade": 900, "resume": false},
+  {"id": "battle_boss", "tracks": ["blackmoor_colossus"], "fade": 900, "resume": false},
+  {"id": "victory", "tracks": ["victory"], "once": true, "fade": 500, "resume": false},
+  {"id": "defeat", "tracks": ["defeat"], "once": true, "fade": 1500, "resume": false},
+  {"id": "triumph", "tracks": ["orchestral_theme", "rejoicing"], "pause": [4, 8], "fade": 3000}
+]

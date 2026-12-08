@@ -185,6 +185,7 @@ func _check_rest_places() -> void:
 		fires[camp.object] = true
 		if not ResourceLoader.exists(Campaign.get_camp_scene_path(camp.scene)):
 			_report(path, "não existe o cenário de acampamento '%s'" % camp.scene)
+		_check_scene_sounds(camp.sounds, path)
 		_check_rest_place(camp, path)
 	for inn_id: String in _definition.inns:
 		var inn: Dictionary = _definition.inns[inn_id]
@@ -260,6 +261,7 @@ func _check_map(map: Dictionary, path: String) -> void:
 	if not ResourceLoader.exists(Campaign.get_scene_path(map.scene)):
 		_report(path, "não existe o cenário '%s'" % map.scene)
 		return
+	_check_scene_sounds(map.sounds, path)
 	for index: int in map.entities.size():
 		var entity: Dictionary = map.entities[index]
 		var entity_path := "%s > %s" % [path, entity.get("id", "entities[%d]" % index)]
@@ -506,6 +508,7 @@ func _check_check(check: Dictionary, path: String) -> void:
 
 
 func _check_encounter(encounter: Dictionary, path: String) -> void:
+	_check_sound("music", encounter.music, path)
 	_check_spot(encounter.map, encounter.spot, path)
 	if encounter.when.is_empty() and not _started_encounters.has(encounter.id):
 		_report(path, "nada começa este encontro; use 'when' ou o efeito 'start_encounter'")
@@ -638,6 +641,12 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_objective(effect.of, effect.reveal_objective, path)
 	elif effect.has("set_object"):
 		_check_object_state(effect.set_object, effect.to, path)
+	elif effect.has("music") and effect.music != CampaignSchema.SCENE_SOUND:
+		_check_sound("music", effect.music, path)
+	elif effect.has("ambience") and effect.ambience != CampaignSchema.SCENE_SOUND:
+		_check_sound("ambience", effect.ambience, path)
+	elif effect.has("sound"):
+		_check_sound("sound", effect.sound, path)
 	elif effect.has("travel"):
 		_check_place(effect.travel, path)
 	elif effect.has("check"):
@@ -664,6 +673,23 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 			_report(path, "'cast' só vale em uma resposta de diálogo")
 	elif effect.has("reward"):
 		_check_reward(effect.reward, path)
+
+
+func _check_scene_sounds(options: Array, path: String) -> void:
+	for option: Dictionary in options:
+		for kind in CampaignSchema.SOUND_KINDS:
+			_check_sound(kind, option[kind], "%s > sounds" % path)
+		if option["if"].any(_is_about_character):
+			_report(path, "as condições de 'sounds' não podem citar um personagem: todos ouvem juntos")
+
+
+## `kind` é `sound`, `music` ou `ambience`. Vazio é nenhum.
+func _check_sound(kind: String, id: String, path: String) -> void:
+	if id.is_empty() or (kind != "sound" and id == AudioSchema.SILENCE):
+		return
+	var folder: String = {"sound": "sounds", "music": "playlists", "ambience": "ambiences"}[kind]
+	if id not in AudioLibrary.get_ids(folder):
+		_report(path, "'%s' não existe em data/audio/%s" % [id, folder])
 
 
 func _check_reward(reward: Dictionary, path: String) -> void:

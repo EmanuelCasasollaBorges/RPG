@@ -1,0 +1,6 @@
+[
+  {"id": "object_door", "sounds": {"open": "door_open", "opened": "door_open", "closed": "door_close", "refused": "locked", "unlocked": "unlock"}},
+  {"id": "object_door_fence", "sounds": {"open": "gate_open", "opened": "gate_open", "closed": "door_close", "refused": "locked", "unlocked": "unlock"}},
+  {"id": "object_door_grate", "sounds": {"open": "grate_open", "opened": "grate_open", "closed": "grate_open", "refused": "locked", "unlocked": "unlock"}},
+  {"id": "object_chest", "sounds": {"open": "chest_open", "opened": "chest_open", "refused": "locked", "unlocked": "unlock"}}
+]

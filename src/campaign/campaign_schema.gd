@@ -80,15 +80,20 @@ const MAX_GOODS := 40
 
 ## Partes do dia, na ordem. Cada uma começa na hora que está em `docs/REST_DESIGN.md`.
 const PERIODS: Array[String] = ["morning", "afternoon", "dusk", "night"]
-## Ambientes dos mapas, à espera da trilha sonora.
+## Ambientes dos mapas.
 const SETTINGS: Array[String] = ["village", "forest", "tavern", "house", "cave", "road", "castle"]
 ## Ambientes que tomam o lugar do mapa por um tempo.
 const CAMP_SETTING := "camp"
 const BATTLE_SETTING := "battle"
+## O que se ouve em uma cena.
+const SOUND_KINDS: Array[String] = ["music", "ambience"]
+## No lugar de uma música ou de um ambiente, volta aos que a cena teria sem o pedido.
+const SCENE_SOUND := "scene"
 ## Hora em que a aventura começa, sem `clock`.
 const DEFAULT_START_HOUR := 8
 
 const _IDS := {"list_of": Type.ID}
+const _TRANSITION := {"choice": ["smooth", "slow", "cut"]}
 const _TEXTS := {"list_of": Type.TEXT}
 const _CONDITIONS := {"list_of": Type.CONDITION}
 const _EFFECTS := {"list_of": Type.EFFECT}
@@ -173,11 +178,19 @@ const CAMPAIGN := {
 	},
 }
 
+## Música e ambiente no lugar dos que o jogo escolheria. Vale a primeira opção, com `if` verdadeiro,
+## que tem cada um.
+const _SOUNDS := {"list_of": {
+	"required": {},
+	"optional": {"if": [_CONDITIONS, []], "music": [Type.ID, ""], "ambience": [Type.ID, ""]},
+}, "max": 12}
+
 const _MAP := {
 	"required": {"id": Type.ID, "name": Type.NAME, "scene": Type.ID},
 	"optional": {
 		"mood": [Type.MOOD, "calm"],
 		"setting": [{"choice": SETTINGS}, "road"],
+		"sounds": [_SOUNDS, []],
 		"entities": [{"list_of": Type.ENTITY}, []],
 	},
 }
@@ -316,6 +329,8 @@ const _ENCOUNTER := {
 		"surprised_if": [_CONDITIONS, []],
 		"goal": [{"variant": BATTLE_GOALS, "what": "um objetivo de luta"}, null],
 		"retreat": [Type.BOOL, true],
+		# Música da luta, no lugar da comum.
+		"music": [Type.ID, ""],
 		# Porcentagem da força dos inimigos que, ao restar, põe todos em fuga.
 		"flee_at": [{"int": [0, 99]}, 0],
 		"objects": [{"list_of": _BATTLE_OBJECT, "max": 4}, []],
@@ -450,6 +465,7 @@ static var _CAMP := {
 		"meal": [Type.BOOL, false],
 		# Cenário, de `src/world/camps`.
 		"scene": [Type.ID, "clearing"],
+		"sounds": [_SOUNDS, []],
 	}.merged(_REST_PLACE),
 }
 
@@ -586,6 +602,12 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 		"optional": {"title": [Type.NAME, ""], "wait": [Type.BOOL, false]},
 	},
 	"mood": {"required": {"mood": Type.MOOD}, "optional": {}},
+	# Valem até o grupo mudar de mapa.
+	"music": {"required": {"music": Type.ID}, "optional": {"transition": [_TRANSITION, "smooth"]}},
+	"ambience": {
+		"required": {"ambience": Type.ID}, "optional": {"transition": [_TRANSITION, "smooth"]}
+	},
+	"sound": {"required": {"sound": Type.ID}, "optional": {}},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
 	"check": {"required": {"check": Type.ID}, "optional": {}},
 	"start_encounter": {"required": {"start_encounter": Type.ID}, "optional": {}},
