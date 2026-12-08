@@ -79,7 +79,24 @@ As regras adotadas estão em [RPG_RULES.md](RPG_RULES.md), e o registro de cada 
 | Testes pedidos por objetos, conversas e pelo mestre | `campaign` (formato), `story` (estado e consequências) |
 | Janela dos dados e histórico no diário | `ui/adventure`, `ui/dice` |
 
-Fora do escopo atual: combate por turnos, inventário, compra e venda, escolha entre campanhas, mestre por
+### Sprint 05: combate tático
+
+O projeto está em [COMBAT_DESIGN.md](COMBAT_DESIGN.md), e o registro, em
+[SPRINT_05_PROGRESS.md](SPRINT_05_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Turnos, ações, reações, alcance e cobertura | `combat` |
+| Inteligência dos inimigos | `combat` (`BattleBrain`) |
+| Criaturas | `creatures`, `data/creatures` |
+| Grade, animações e câmera no próprio mapa | `world/battle` |
+| Ordem, menus, prévias, registro e resumo | `ui/battle` |
+| Encontros, saídas sem luta, descansos e recompensas | `campaign` (formato), `story` (estado) |
+| Vida do herói durante a partida | `heroes` |
+| Dificuldade | `rules/difficulty`, `settings` |
+| Créditos e licenças | `ui/credits`, `data/credits.json` |
+
+Fora do escopo atual: inventário, compra e venda, escolha entre campanhas, mestre por
 inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
 e rede.
 
@@ -92,7 +109,7 @@ Menu principal ─Nova campanha─▶ Sala de jogadores ─▶ Personagens ─�
       └──────────────────────── pausa: menu principal ──────────────────┘
 ```
 
-1. **Menu principal**: nova campanha, tela cheia ou sair.
+1. **Menu principal**: nova campanha, tela cheia, créditos ou sair.
 2. **Sala de jogadores**: cada pessoa ocupa uma das quatro vagas com seu controle. O
    jogador 1 também pode usar teclado e mouse.
 3. **Personagens**: todos ao mesmo tempo, cada um no seu painel, criam um personagem ou
@@ -103,12 +120,16 @@ Menu principal ─Nova campanha─▶ Sala de jogadores ─▶ Personagens ─�
 
 ```
 assets/               Origem e licenças em CREDITS.md
+  battle/             Casas, cursor e projéteis
   characters/         Camadas dos personagens e paleta
+  creatures/          Criaturas
   fonts/              Fontes livres (licença OFL)
+  icons/              Ícones das ações
   placeholder/        Imagens provisórias
   ui/                 Molduras, fitas e fundo dos menus
   world/              Terreno, construções, plantas e animais
 campaigns/            Campanhas: só dados, sem código (ver CAMPANHAS.md)
+data/                 Catálogos do jogo em JSON: criaturas e créditos
 demos/                Demonstrações visuais, que o jogo não usa (ver ART_DIRECTION.md)
 docs/                 Documentação
 src/
@@ -119,6 +140,10 @@ src/
   dice/               Expressões, sorteio e histórico de rolagens
   character_sheet/    Ficha: raças, classes, atributos, perícias, aparência e gravação
   rules/              Testes, ataques, dano e condições
+  data/               Leitura e conferência de JSON, para campanhas e catálogos
+  creatures/          Catálogo e desenho das criaturas
+  heroes/             O que muda em um herói durante a partida
+  combat/             Motor das lutas, sem tela
   players/            Vagas e associação dispositivo ↔ jogador ↔ ficha
   interaction/        Quem pode interagir e com o quê
   characters/         Desenho do personagem e presença no mapa
@@ -164,10 +189,10 @@ enviado a um futuro mestre por inteligência artificial.
 
 ### `settings`: preferências do computador
 
-`DisplaySettings` (autoload)
+`DisplaySettings` (autoload) e `DifficultySetting`
 
-- **Faz:** liga e desliga a tela cheia, grava a escolha e a reaplica ao abrir o jogo.
-- **Não faz:** desenhar a opção. Os menus usam o botão `FullscreenToggle`, da `ui`.
+- **Faz:** grava a tela cheia e a dificuldade escolhidas e as reaplica ao abrir o jogo.
+- **Não faz:** desenhar as opções. Os menus usam `FullscreenToggle` e `DifficultyToggle`, da `ui`.
 
 ### `input`: leitura dos dispositivos
 
@@ -227,8 +252,8 @@ tela, o histórico e os testes leem dele, sem refazer a conta.
 `CheckSession` é um teste em andamento: quem assume, quem ajuda e quem já rolou. Cada jogador só age pelo
 próprio personagem, e a primeira rolagem vale.
 
-As classes de combate são só cálculos, sem turnos, mapa ou interface, e o jogo ainda não as usa. Servem a
-personagens e a inimigos sem ficha. Um ataque completo:
+As classes de combate são só cálculos, sem turnos, mapa ou interface. Servem a personagens e a inimigos sem
+ficha. Um ataque completo:
 
 ```gdscript
 var attack := Attack.with_weapon(sheet, "longsword")
@@ -241,6 +266,39 @@ if result.is_success:
 ```
 
 `attacker` e `target` são `Vitality`: a vida e as condições de alguém enquanto o combate durar.
+
+### `data`: leitura de JSON
+
+`JsonFile`, `SchemaReader` e `JsonCatalog`
+
+- **Faz:** abre um arquivo com segurança, confere campos e tipos com uma descrição e completa os valores
+  padrão. Campanhas e catálogos usam o mesmo leitor.
+- **Não faz:** saber o que os dados significam.
+
+### `creatures`: catálogo de criaturas
+
+`Creature`, `CreatureCatalog`, `CreatureSchema` e `CreatureVisual`
+
+- **Faz:** lê `data/creatures`, confere cada ficha e a desenha. Uma criatura nova é um arquivo JSON e uma
+  folha de quadros.
+- **Não faz:** decidir como ela luta nem onde aparece.
+
+### `heroes`: o herói durante a partida
+
+`Hero`
+
+- **Faz:** guarda o que a aventura muda em um personagem: vida, condições e dados de vida gastos. Aplica os
+  descansos. Trabalha com uma cópia da ficha.
+- **Não faz:** gravar no arquivo do personagem.
+
+### `combat`: motor das lutas
+
+`Battle`, `Combatant`, `Strike`, `BattleGrid`, `BattleMoves`, `BattleAttacks`, `BattleActions`,
+`BattleEffects` e `BattleBrain`
+
+- **Faz:** conduz turnos e reações, confere e resolve cada comando e emite o que aconteceu em dados simples.
+  `BattleBrain` escolhe os comandos dos inimigos, pela mesma porta dos jogadores.
+- **Não faz:** desenhar, ler controles ou mudar a história.
 
 ### `players`: vagas e associação
 
@@ -432,6 +490,22 @@ Uma aparência nova para um objeto é só uma cena em `world/entities/looks` com
 chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um tipo novo entra em
 `CampaignSchema.ENTITIES` e `OBJECT_STATES`, com as regras de uso na `Story`.
 
+#### `world/battle`: a luta no mapa
+
+- **`EncounterKeeper` faz:** mostra quem espera o grupo, abre a luta quando a história pede, guarda o ponto de
+  retorno e devolve o resultado à `Story`.
+- **`BattleGround` faz:** transforma as colisões do mapa nas casas da arena.
+- **`BattleStage` faz:** pede um comando a quem está na vez e mostra cada fato do motor, na ordem.
+- **`Fighter`, `TacticalGrid` e `Projectile` fazem:** os corpos, a grade e o que voa.
+- **Não fazem:** regra nenhuma. Uma animação pulada não muda o resultado.
+
+```
+Story ─ encounter_started ─▶ EncounterKeeper ─▶ BattleStage ◀─ fatos ─ Battle
+  ▲                               │                 │  ▲                 ▲
+  └──────── resultado ────────────┘                 ▼  └─ comando ─▶ execute
+                                                BattleHud
+```
+
 ### `ui`: telas, menus e avisos
 
 | Parte | Papel |
@@ -440,6 +514,8 @@ chamada `<tipo>_<nome>.tscn`: a campanha a escolhe com `"look": "<nome>"`. Um ti
 | `lobby` | Sala de jogadores |
 | `character_creation` | Criação e seleção de personagens |
 | `pause_menu` | Pausa durante a aventura |
+| `credits` | Atribuição das regras, autores e licenças |
+| `battle` | Ordem, comandos, prévias, rolagens, registro e resumo de uma luta |
 | `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
 | `dice` | Dados animados |
 | `controller_notice` | Aviso de jogador sem controle |
@@ -510,20 +586,23 @@ mesmos personagens. Os objetos são recriados a partir do estado guardado na `St
 ## Regras de dependência
 
 ```
-world ───────────▶ ui, game_master, dialogue, story, campaign, party, characters,
-                   interaction, players, character_sheet
-ui ──────────────▶ core, settings, input, players, party, characters, character_sheet,
-                   interaction, dialogue, story, campaign, rules
+world ───────────▶ todos
+ui ──────────────▶ todos, menos world e game_master
 game_master ─────▶ story, campaign
 dialogue ────────▶ story, campaign
-story ───────────▶ campaign, rules, dice, character_sheet
-campaign ────────▶ rules, character_sheet
+story ───────────▶ campaign, rules, dice, character_sheet, heroes
+campaign ────────▶ rules, character_sheet, data, creatures, heroes
+combat ──────────▶ rules, dice, creatures, character_sheet
+heroes ──────────▶ rules, dice, character_sheet
+creatures ───────▶ data, rules, characters
+settings ────────▶ rules
+data ────────────▶ dice
 rules ───────────▶ dice, character_sheet
 party ───────────▶ characters, players
 characters ──────▶ interaction, players, character_sheet
 interaction ─────▶ players
 players ─────────▶ input, character_sheet
-events, core, settings, input, character_sheet, dice ▶ (nenhum módulo)
+events, core, input, character_sheet, dice ▶ (nenhum módulo)
 ```
 
 - Dependências seguem apenas o sentido das setas. Todos podem usar `events`.
@@ -593,6 +672,12 @@ a análise supõe que dá para seguir, então um beco bem escondido ainda pode p
 
 **O mestre pede, as regras calculam, a história aplica.** São três módulos, e nenhum faz o trabalho do
 outro. Um futuro mestre por inteligência artificial não terá como escolher quem passa.
+
+**O combate acontece no próprio mapa.** Sem outra cena, o grupo luta onde estava, e o cenário vira cobertura.
+A grade sai das colisões que o mapa já tem, então um mapa novo serve para lutar sem preparo.
+
+**O motor resolve tudo antes de a tela mostrar.** Uma luta inteira roda em um teste sem janela, e nenhuma
+animação pode mudar um resultado.
 
 **O conteúdo é entregue no uso, não na animação.** A `Story` marca o objeto como usado antes de
 aplicar os efeitos. Se dois jogadores abrirem um baú no mesmo quadro, só o primeiro recebe.
@@ -678,13 +763,12 @@ a estrutura atual não precise ser refeita.
 | Futuro | Encaixe |
 | --- | --- |
 | Inventário | Módulo de dados ligado à `CharacterSheet`, não ao `PlayerCharacter`, que é só a presença no mapa. Recebe o que chegar em `reward_granted` |
-| Descanso | Módulo que atende `rest_requested`, publicado pelas fogueiras acesas |
-| Combate por turnos | Módulo próprio, que atende `encounter_requested`, assume o comando dos personagens enquanto durar e faz as contas com `rules`. Ao fim, leva os pontos de vida de volta às fichas |
+| Acampamento | `Hero` já aplica os descansos curto e longo. Falta decidir onde, quando e a que custo o grupo acampa |
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
 | Subir de nível | Tela que aplica a tabela de `Progression` à `CharacterSheet`, com as habilidades de cada classe |
-| Magias | Módulo de dados ligado à `CharacterSheet`, que usa `Attack`, `D20Test` e `Damage` |
+| Magias | Catálogo em `data/spells` e comandos no motor de combate, com `Attack`, `D20Test` e `BattleEffects` |
 | Jogo em rede | Outro tipo de dispositivo em `input`. As rolagens já têm identificador, e os resultados são dados simples, fáceis de enviar |
 | Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
-| Trilha sonora dinâmica | Módulo que ouve `mood_changed` e `map_entered` |
+| Trilha sonora e sons | Módulo que ouve `mood_changed`, `map_entered` e os eventos `battle_*` |

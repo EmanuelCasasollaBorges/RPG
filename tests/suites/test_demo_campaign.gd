@@ -2,8 +2,9 @@ extends TestSuite
 ## Joga a campanha de demonstração do menu à narração final, só com os botões: os personagens andam
 ## de verdade, então um portão fechado ou um caminho bloqueado reprova o teste.
 ##
-## Os dados dos testes da história são viciados: em cada partida, todos passam ou todos falham. Os
-## das lutas são de verdade, com uma semente, e quem perde tenta de novo, como um grupo faria.
+## Em algumas partidas, os dados dos testes da história são viciados: todos passam ou todos falham. Em
+## outras, são de verdade, com uma semente, e o resultado é misturado. Os das lutas são sempre de
+## verdade, e quem perde tenta de novo, como um grupo faria.
 
 const _DEMO_DIRECTORY := "res://campaigns/missing_villager"
 ## Passo da busca por caminhos e folga em volta dos obstáculos, em pixels.
@@ -11,6 +12,8 @@ const _STEP := 16
 const _BODY_RADIUS := 9.0
 const _ALWAYS_PASS := 20
 const _ALWAYS_FAIL := 1
+## Dados de verdade também nos testes da história.
+const _REAL_DICE := 0
 const _SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _world: World
@@ -43,7 +46,7 @@ func _on_event_published(event: GameEvent) -> void:
 			_story.dice.source = DiceSource.from_seed(_fights.size() + 1)
 		GameEvent.BATTLE_ENDED:
 			_fights.append(event.data)
-			_story.dice.source = LoadedDice.new([_value])
+			_load_dice()
 
 
 ## Um jogador, sem desvios, sem acertar nenhum teste, devolvendo o coração.
@@ -204,6 +207,23 @@ func test_four_players_fail_every_check() -> void:
 	})
 
 
+## Com sorte e azar misturados, grupos de qualquer tamanho e classe chegam a um final.
+func test_mixed_luck_alone() -> void:
+	await _play_with_real_dice(["cleric"])
+
+
+func test_mixed_luck_in_a_pair() -> void:
+	await _play_with_real_dice(["warrior", "mage"])
+
+
+func test_mixed_luck_with_three() -> void:
+	await _play_with_real_dice(["rogue", "mage", "cleric"])
+
+
+func test_mixed_luck_with_four() -> void:
+	await _play_with_real_dice(["warrior", "rogue", "mage", "cleric"])
+
+
 ## Quem está ferido dorme na taverna, uma noite em cada parte da história.
 func test_tired_party_sleeps_at_the_tavern() -> void:
 	await _start([0, 1], _ALWAYS_PASS)
@@ -323,13 +343,45 @@ func test_everyone_appears_and_changes_with_the_story() -> void:
 		check(dialogue.starts.size() >= 4, "%s muda com a história" % npc_id)
 
 
-## Vai do menu à vila, com heróis salvos, um para cada jogador. Todo dado cai em `value`.
+## Joga a campanha inteira tentando a saída sem luta de cada encontro, com dados de verdade.
+func _play_with_real_dice(party: Array) -> void:
+	var devices: Array[int] = []
+	devices.assign(range(party.size()))
+	await _start(devices, _REAL_DICE, "", "human", party)
+	await _use("gate_tracks")
+	await _solve_disappearance()
+	await _accept_side_quests()
+	await _visit("forest")
+	await _use("apple_basket")
+	await _talk("vado", ["A guarda da vila"])
+	await _rest_if_needed()
+	await _use("camp_fire")
+	await _use("wolf_signs")
+	await _use("camp_fire")
+	await _use("moon_mushrooms")
+	await _follow_trail()
+	await _visit("cave")
+	await _use("fallen_watcher")
+	await _use("alcove_chest")
+	await _open_grate()
+	await _use("wolf_inscription")
+	await _free_teo(["Devolva o coração à pedra."])
+	await _go_home_and_finish("keep")
+	var results := _story.campaign.checks.keys().map(_story.get_check_state)
+	check(results.has(CheckLog.PASSED) and results.has(CheckLog.FAILED), "sorte misturada")
+	for encounter_id: String in _story.campaign.encounters:
+		check(_story.is_encounter(encounter_id, "over"), "%s superado" % encounter_id)
+	check(_get_experience() > 0, "com experiência")
+
+
+## Vai do menu à vila, com heróis salvos, um para cada jogador. Todo dado cai em `value`, a não ser
+## com `_REAL_DICE`. Com `party`, cada herói tem a própria classe.
 func _start(
-	devices: Array[int], value: int, class_id := "warrior", race_id := "human"
+	devices: Array[int], value: int, class_id := "warrior", race_id := "human", party := []
 ) -> void:
 	var names: Array[String] = ["Ana", "Bia", "Caio", "Davi"]
 	for index in devices.size():
-		var sheet := create_sheet_as(class_id, race_id)
+		var sheet := create_sheet_as(class_id if party.is_empty() else party[index], race_id)
 		sheet.character_name = names[index]
 		sheet.apply_standard_set()
 		choose_skills(sheet)
@@ -356,10 +408,32 @@ func _start(
 	_world = current_screen() as World
 	check(_world != null, "aventura iniciada")
 	_story = _world.get_node("Story")
-	_story.dice.source = LoadedDice.new([value])
+	_load_dice()
 	check(_get_window() == null, "a narração espera a tela clarear")
 	await _read()
 	check(_story.has_told("opening") and _story.get_journal().size() == 1, "abertura no diário")
+
+
+## Dados dos testes da história. Com os de verdade, a semente muda a cada luta e a cada grupo.
+func _load_dice() -> void:
+	if _value == _REAL_DICE:
+		_story.dice.source = DiceSource.from_seed(100 * _story.heroes.size() + _fights.size())
+	else:
+		_story.dice.source = LoadedDice.new([_value])
+
+
+## Se alguém estiver mal, volta à taverna para dormir, como um grupo prudente.
+func _rest_if_needed() -> void:
+	var is_hurt := _story.heroes.keys().any(func(player: int) -> bool:
+		var vitality := _story.get_hero(player).vitality
+		return vitality.hit_points * 2 < vitality.max_hit_points
+	)
+	if is_hurt:
+		await _leave()
+		await _visit("tavern")
+		await _talk("rosa", ["Queremos camas"])
+		await _leave()
+		await _visit("forest")
 
 
 ## Capítulo 1: da prefeita ao mapa no baú, e de volta.

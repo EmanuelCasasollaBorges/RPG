@@ -142,7 +142,7 @@ Os tons de pele, cabelo e roupa ficam em `assets/characters/palette.png`, nesta 
 
 | Pacote | Licença | Avaliação |
 | --- | --- | --- |
-| [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords), versão antiga | CC0, segundo o nome do arquivo do autor | **Adotado no cenário e na interface.** Os personagens ficam de fora: a caminhada só tem vista lateral e eles não permitem trocar pele, cabelo e roupa |
+| [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords), versão antiga | CC0, no nome do arquivo que o autor publica | **Adotado no cenário e na interface.** Os personagens ficam de fora: a caminhada só tem vista lateral e eles não permitem trocar pele, cabelo e roupa |
 | Tiny Swords, versão atual | Uso comercial livre; proíbe redistribuir os arquivos | Mais completo, mas os arquivos não podem ir para um repositório público |
 | [Liberated Pixel Cup](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) (LPC) | Varia por peça | **Adotado nos personagens.** São camadas, como no criador do jogo. Só usamos peças CC0 ou OGA-BY |
 | [LPC Revised](https://github.com/ElizaWy/LPC) | OGA-BY 3.0 | **Adotado nos objetos da campanha e nos interiores.** Tem a escala dos personagens. Ficam de fora as folhas sem autor e licença indicados |
@@ -152,9 +152,9 @@ Os tons de pele, cabelo e roupa ficam em `assets/characters/palette.png`, nesta 
 A origem de cada imagem está em `assets/CREDITS.md`. As peças do LPC
 receberam as cores e o contorno acima, para combinarem com o cenário.
 
-**A confirmar antes de publicar o jogo:** a licença da versão antiga da Tiny Swords. A página
-do autor não abriu na rede em que a pesquisa foi feita. O que sabemos vem de buscas e de
-projetos públicos que usam os mesmos arquivos.
+**Licença da Tiny Swords:** a página do autor lista o arquivo `TS_old version_CC0 Licensed` (conferida em
+dezembro de 2026). As imagens do jogo vieram de uma cópia pública desse pacote. Falta comparar as duas
+antes de publicar o jogo, porque o site só entrega o arquivo pelo navegador.
 
 ## Ferramentas avaliadas
 

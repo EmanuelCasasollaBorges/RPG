@@ -18,7 +18,7 @@ Atribuição exigida pela licença, no texto que ela pede:
 
 O material foi resumido, traduzido para o português e adaptado a um jogo digital. A licença pede que
 não se acrescente nenhuma outra atribuição além dessa. Por isso, o jogo não usa nomes nem marcas da
-editora. Ao publicar o jogo, inclua o texto acima nele, e não só neste repositório.
+editora. O texto acima aparece no jogo, em Créditos, no menu principal.
 
 ## No jogo
 
@@ -151,9 +151,9 @@ Um d20 mais os modificadores. Passa quem iguala ou supera a dificuldade (p. 77).
 | Ataque | Erra sempre | Acerta sempre, com acerto crítico | 94 |
 | Resistência contra a morte | Duas falhas | Recupera 1 ponto de vida | 98 |
 
-## Combate: só os cálculos
+## Combate
 
-Prontos para a Sprint 05, que terá turnos, arena e interface. Nada disso aparece ainda no jogo.
+Turnos, ações, grade e cobertura estão em [COMBAT_DESIGN.md](COMBAT_DESIGN.md). Aqui ficam os cálculos.
 
 | Regra | Como funciona | Página |
 | --- | --- | --- |
@@ -194,9 +194,14 @@ Prontos para a Sprint 05, que terá turnos, arena e interface. Nada disso aparec
 
 Duas fontes da mesma condição não pioram o efeito, mas ela só acaba quando as duas acabam.
 
-O motor calcula tudo, menos o que depende de lugar ou de turno: aproximar-se, atacar quem encantou,
-rastejar, alcance das armas, cobertura e atacar de longe com um inimigo ao lado. Isso fica para quem tiver o
-mapa do combate. As armas são só as que combinam com o desenho de cada classe, até existir o inventário.
+`rules` calcula tudo, menos o que depende de lugar ou de turno, como aproximar-se, rastejar, alcance e
+cobertura. Isso é do módulo `combat`.
+
+### Descansos
+
+O descanso curto gasta dados de vida: cada um cura o que sair mais a Constituição. O longo recupera toda a
+vida, metade dos dados de vida (ao menos um) e um nível de exaustão (p. 87). Só acontecem onde a campanha
+autoriza.
 
 ## Adaptações ao formato digital
 
@@ -207,7 +212,8 @@ mapa do combate. As armas são só as que combinam com o desenho de cada classe,
 | Dos pontos de vida temporários, fica sempre o maior valor | Pela regra, o jogador escolhe |
 | A 0, um golpe todo absorvido pelos pontos temporários não conta como falha | O SRD não diz |
 | Novas tentativas são definidas em cada teste: nunca, uma por personagem ou livres | O SRD deixa com o mestre |
-| O deslocamento da ficha não muda a velocidade no mapa | Todos andam juntos na mesma tela. Ele valerá no combate |
+| O deslocamento da ficha não muda a velocidade no mapa | Todos andam juntos na mesma tela. Ele vale no combate |
+| No descanso curto, os dados de vida são gastos sozinhos, um a um, até o herói se recuperar | Pela regra, o jogador decide a cada dado. Parar antes raramente compensa |
 | Falhar em um teste não pode impedir o fim da história | Uma campanha em que isso aconteça é recusada, a menos que o autor marque o teste como decisivo |
 | Quem está sem controle rola sozinho nos testes em grupo, depois dos outros | O grupo não fica preso por causa de um controle desligado |
 

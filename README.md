@@ -5,8 +5,8 @@ inspirado em RPG de mesa. Feito em Godot 4 com GDScript.
 
 A organização do código está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o formato
 das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual está em
-[docs/ART_DIRECTION.md](docs/ART_DIRECTION.md), e as regras do jogo, em
-[docs/RPG_RULES.md](docs/RPG_RULES.md).
+[docs/ART_DIRECTION.md](docs/ART_DIRECTION.md); as regras do jogo, em
+[docs/RPG_RULES.md](docs/RPG_RULES.md); e o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md).
 
 ## Requisitos
 
@@ -67,6 +67,13 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
   muda a história, mas não a encerra.
 - **O diário** é do grupo: qualquer jogador abre, folheia e fecha. Ele guarda missões, anotações e os testes
   já feitos, com a conta de cada um.
+- **Nas lutas**, cada jogador comanda o próprio herói, na ordem da iniciativa. Escolha uma opção com o
+  direcional e confirme; a explicação e a chance de acerto aparecem embaixo. Voltar desfaz a escolha, não a
+  ação. Cada herói anda e faz uma ação por turno, e pode andar antes e depois dela.
+- **Quem cai a 0** rola um dado a cada turno para resistir à morte. Um companheiro pode socorrê-lo.
+- **A dificuldade** (História, Aventura ou Desafio) muda quantos inimigos aparecem e como lutam, nunca os
+  dados. Escolha na sala, com J, Y ou Triângulo, ou na pausa. Vale a partir da próxima luta.
+- **Para descansar**, use uma fogueira ou uma cama que a história ofereça. A vida não volta sozinha.
 - **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
   todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
@@ -92,9 +99,9 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 ## Campanhas
 
 São pastas de arquivos JSON, sem código. A de demonstração, *O sumiço de Téo*, está em
-`campaigns/missing_villager`. É uma história completa e curta, sem combate: comece pela prefeita Helena,
-na praça, e siga os objetivos do canto da tela. Há duas missões secundárias, um enigma, oito testes
-resolvidos nos dados e uma decisão que muda o final.
+`campaigns/missing_villager`. É uma história completa e curta: comece pela prefeita Helena, na praça, e siga
+os objetivos do canto da tela. Há missões secundárias, um enigma, testes resolvidos nos dados, uma decisão
+que muda o final e quatro lutas, todas com uma saída pacífica.
 
 O progresso da aventura ainda não é salvo: ao voltar ao menu, ela recomeça do início. Os personagens
 continuam salvos.
@@ -132,5 +139,8 @@ O material foi resumido, traduzido e adaptado, como explica [docs/RPG_RULES.md](
 As fontes Cinzel e Alegreya usam a SIL Open Font License, incluída em `assets/fonts`.
 
 Os autores e as licenças da arte estão em [assets/CREDITS.md](assets/CREDITS.md) e, para a
-demonstração, em [demos/village_look/art/CREDITS.md](demos/village_look/art/CREDITS.md). Antes de
-publicar o jogo, confirme a licença da Tiny Swords, como explicado lá.
+demonstração, em [demos/village_look/art/CREDITS.md](demos/village_look/art/CREDITS.md). O jogo
+mostra um resumo em Créditos, no menu principal.
+
+A Tiny Swords tem duas versões com licenças diferentes. O jogo só pode usar a antiga, em CC0, como explica
+`assets/CREDITS.md`.

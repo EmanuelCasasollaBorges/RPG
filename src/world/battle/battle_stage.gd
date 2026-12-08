@@ -29,10 +29,22 @@ var _cursor: Variant = null
 
 @onready var _grid_view: TacticalGrid = $TacticalGrid
 @onready var _hud: BattleHud = $BattleHud
+@onready var _scenery: SceneryFade = $SceneryFade
 
 
 func _ready() -> void:
 	_hud.highlight_changed.connect(_on_highlight_changed)
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	var points: Array[Vector2] = []
+	for id in _fighters:
+		if _fighters[id].combatant.is_present():
+			points.append(_fighters[id].body.global_position)
+	if _cursor != null:
+		points.append(BattleGround.to_position(_cursor))
+	_scenery.reveal(points, delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,10 +77,10 @@ func get_area() -> Rect2:
 	return area.grow_individual(_ROOM, _HEAD_ROOM, _ROOM, _ROOM)
 
 
-## Luta até o fim e retorna um dos resultados da `Battle`. `characters` são os corpos dos heróis,
+## Luta em `map` até o fim e retorna um dos resultados da `Battle`. `characters` são os corpos dos heróis,
 ## pela vaga, e `bodies`, os dos inimigos.
 func play(
-	battle: Battle, encounter: Dictionary, difficulty: String,
+	battle: Battle, encounter: Dictionary, difficulty: String, map: GameMap,
 	characters: Dictionary[int, PlayerCharacter], bodies: EncounterBodies
 ) -> String:
 	_battle = battle
@@ -80,6 +92,8 @@ func play(
 	_hud.open(battle)
 	_add_fighters(characters)
 	_grid_view.open(battle.grid)
+	_scenery.open(map)
+	set_process(true)
 	GameEvents.publish(GameEvent.BATTLE_STARTED, {
 		"encounter": encounter.id, "enemies": _list_enemy_names()
 	})
@@ -102,6 +116,8 @@ func close() -> void:
 	_fighters.clear()
 	_battle = null
 	_grid_view.close()
+	set_process(false)
+	_scenery.close()
 	_cursor = null
 
 

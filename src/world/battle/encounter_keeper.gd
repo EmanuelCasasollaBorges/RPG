@@ -109,7 +109,7 @@ func fight(encounter_id: String) -> void:
 	)
 	_camera.turn_to(_stage, BattleHud.FREE_AREA)
 	var outcome := await _stage.play(
-		battle, encounter, _story.difficulty, characters, _groups[encounter_id]
+		battle, encounter, _story.difficulty, _map, characters, _groups[encounter_id]
 	)
 	if not BattleStage.is_instant:
 		await get_tree().create_timer(_AFTER_TIME, false).timeout

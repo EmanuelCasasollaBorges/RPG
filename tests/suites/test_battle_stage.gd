@@ -54,6 +54,28 @@ func test_battle_takes_over_the_map_and_gives_it_back() -> void:
 	), "os lobos não ficam no mapa")
 
 
+## Uma árvore na frente de alguém fica transparente, e só durante a luta.
+func test_scenery_does_not_hide_the_fighters() -> void:
+	var map: GameMap = load("res://src/world/maps/forest.tscn").instantiate()
+	add_child(map)
+	var fade := SceneryFade.new()
+	add_child(fade)
+	fade.open(map)
+	var tree: AnimatedSprite2D = map.get_node("Props/Tree")
+	var behind: Array[Vector2] = [tree.global_position + Vector2(0, -40)]
+	fade.reveal(behind, 1.0)
+	check(tree.modulate.a < 0.5, "quem está atrás aparece")
+	var front: Array[Vector2] = [tree.global_position + Vector2(0, 20)]
+	fade.reveal(front, 1.0)
+	check(tree.modulate.a == 1.0, "quem está na frente não precisa")
+	fade.reveal(behind, 1.0)
+	fade.close()
+	await wait_frames(30)
+	check(tree.modulate.a == 1.0, "depois da luta, tudo volta ao normal")
+	fade.queue_free()
+	map.queue_free()
+
+
 func test_every_party_size_fights_to_the_end() -> void:
 	for count: int in [1, 2, 3, 4]:
 		for seed_value: int in [1, 2, 3]:

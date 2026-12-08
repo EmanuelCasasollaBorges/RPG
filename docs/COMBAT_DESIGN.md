@@ -3,6 +3,14 @@
 Como o combate funciona, quem faz o quê e onde ele se afasta das regras de papel. As regras vêm do SRD 5.1
 (2014), como em [RPG_RULES.md](RPG_RULES.md); os números de página são dele.
 
+| A vez de um herói | Escolha da casa |
+| --- | --- |
+| ![](screenshots/battle.png) | ![](screenshots/battle_move.png) |
+
+| Na caverna, com quatro heróis | Fim da luta |
+| --- | --- |
+| ![](screenshots/battle_cave.png) | ![](screenshots/battle_summary.png) |
+
 ## Princípios
 
 - **O motor não conhece a tela.** `src/combat` só tem regras, sem nós, e pode ser jogado inteiro por um
@@ -144,13 +152,19 @@ Escolhida na sala ou na pausa, vale a partir do próximo encontro. O dado é sem
 | Quantos inimigos | O que a campanha definir em `story` | `count` | O que a campanha definir em `challenge` |
 | Alvo | O mais próximo | O melhor para o comportamento dele | O mesmo, e o grupo concentra ataques |
 | Quem caiu | Ignorado | Ignorado | Atacado só se ninguém mais estiver ao alcance |
-| Fuga dos inimigos | Mais cedo | Como a campanha diz | Como a campanha diz |
+| Fuga dos inimigos | Quando resta metade da força do bando, ou antes | Como a campanha diz | Como a campanha diz |
 
 A campanha define a quantidade para grupos de 1, 2, 3 e 4 jogadores. Nenhum número da criatura muda.
 
+### Fuga do bando
+
+A força que resta é a soma, entre os inimigos presentes, da parte da vida que cada um ainda tem. Quando ela
+cai a `flee_at` vezes a quantidade inicial, o bando foge, o que conta como vitória. Assim, até um inimigo
+sozinho e ferido desiste. É uma regra nossa: no SRD, o mestre decide.
+
 ## Inteligência dos inimigos
 
-Regras fixas, sem rede. A cada passo, o `EnemyBrain` olha só o que a criatura pode ver, dá nota a cada par de
+Regras fixas, sem rede. A cada passo, o `BattleBrain` olha só o que a criatura pode ver, dá nota a cada par de
 casa e ataque e escolhe um comando. Se o motor recusar, o turno acaba. Há um limite de comandos por turno,
 então nenhum turno fica preso.
 
@@ -167,6 +181,19 @@ O formato está em [CAMPANHAS.md](CAMPANHAS.md). Um encontro define criaturas, q
 surpresa, reforços, objetivo, retirada, recompensas e consequências, e pode ser **evitado** por uma conversa
 ou um teste, com a mesma recompensa de quem lutou.
 
+Um NPC pode ser um dos inimigos, com o campo `npc`: durante a luta, o corpo dele no mapa dá lugar ao do
+combatente. Em mapas escuros, cada inimigo leva uma luz fraca, para ninguém atacar o que o grupo não vê.
+
+## Descansos
+
+| Descanso | O que faz (p. 87) |
+| --- | --- |
+| Curto | Cada herói ferido gasta dados de vida, um de cada vez, até se recuperar ou eles acabarem |
+| Longo | Recupera toda a vida, metade dos dados de vida e um nível de exaustão |
+
+Só acontecem onde a campanha autoriza, uma vez cada: uma fogueira, uma cama, um efeito. Um descanso de que
+ninguém precisa fica guardado. Nada se recupera sozinho depois de uma luta.
+
 ## Cooperação
 
 - Só o dono do personagem da vez comanda. Qualquer um pausa.
@@ -177,4 +204,4 @@ ou um teste, com a mesma recompensa de quem lutou.
 ## Som, música e narração
 
 O combate publica fatos na central de eventos no instante em que aparecem na tela: `battle_started`,
-`battle_turn_started`, `battle_attack`, `battle_damage`, `battle_fallen` e `battle_ended`.
+`battle_turn_started`, `battle_attacked`, `battle_damaged`, `battle_healed`, `battle_fallen` e `battle_ended`.
