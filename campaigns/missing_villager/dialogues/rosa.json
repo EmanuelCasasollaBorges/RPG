@@ -42,12 +42,12 @@
     {
       "id": "room",
       "text": "Quatro camas, cinco cobertores e nenhuma pulga que eu conheça. Por conta da vila. Durmam, que a mata não vai a lugar nenhum.",
-      "effects": [{"rest": "long", "id": "rosa_room"}]
+      "effects": [{"rest": "long", "id": "rosa_room", "meal": true}]
     },
     {
       "id": "room_again",
       "text": "Deixei a lareira acesa. Só não me acordem com histórias de esqueleto antes do café.",
-      "effects": [{"rest": "long", "id": "rosa_room_again"}]
+      "effects": [{"rest": "long", "id": "rosa_room_again", "meal": true}]
     },
     {"id": "after", "text": "Agora a cantiga tem um verso novo, com vocês dentro. Rima mal, mas a taverna inteira canta."}
   ]

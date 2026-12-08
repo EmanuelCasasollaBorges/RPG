@@ -21,21 +21,26 @@ func _ready() -> void:
 		]
 		grid.add_child(label)
 
-	_add_label(&"InkStrongLabel").text = "Vida %d de %d\nArmadura %d" % [
+	_add_label(&"InkStrongLabel").text = "Vida %d/%d   Armadura %d" % [
 		sheet.hit_points, sheet.get_max_hit_points(), sheet.get_armor_class()
 	]
-	_add_label(&"InkLabel").text = "Nível %d   Proficiência %+d\nDeslocamento %s m" % [
-		sheet.level, sheet.get_proficiency_bonus(), _get_speed_text()
-	]
-	_add_label(&"InkLabel").text = "Percepção passiva %d" % (
-		D20Test.for_skill(sheet, Skills.PERCEPTION).get_passive_score()
+	_add_label(&"InkLabel").text = (
+		"Nível %d   Proficiência %+d\nDeslocamento %s m\nPercepção passiva %d" % [
+			sheet.level, sheet.get_proficiency_bonus(), _get_speed_text(),
+			D20Test.for_skill(sheet, Skills.PERCEPTION).get_passive_score(),
+		]
 	)
 	_add_label(&"InkLabel").text = "Resiste com %s." % " e ".join(
 		sheet.character_class.saving_throws.map(
-			func(attribute: String) -> String: return Attributes.NAMES[attribute]
+			func(attribute: String) -> String: return Attributes.SHORT_NAMES[attribute]
 		)
 	)
-	_add_label(&"InkLabel").text = "Perícias: %s." % Skills.join_names(sheet.get_skills())
+	_add_label(&"InkLabel").text = "Perícias: %s.\nLeva %s." % [
+		Skills.join_names(sheet.get_skills()),
+		", ".join(sheet.equipment.get_items().map(
+			func(item: Item) -> String: return item.name.to_lower()
+		)),
+	]
 
 
 func get_title() -> String:

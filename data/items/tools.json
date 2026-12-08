@@ -16,7 +16,7 @@
     "id": "torch",
     "name": "Tocha",
     "description": "Queima por uma hora.",
-    "category": "tool", "icon": "torch", "weight": 500, "value": 1
+    "category": "tool", "icon": "torch", "weight": 500, "value": 1, "stack": 5
   },
   {
     "id": "holy_symbol",

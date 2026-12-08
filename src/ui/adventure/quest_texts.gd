@@ -47,6 +47,17 @@ static func get_rest(rest: Dictionary) -> String:
 			parts.append("%s +%d" % [healed.name, healed.amount])
 	if rest.healed.is_empty():
 		return "Ninguém precisa dele agora. Fica para depois."
+	var food := _count_food(rest)
 	if parts.is_empty():
-		return "Todos já estavam inteiros, e o cansaço passou"
-	return "%s de vida" % ", ".join(parts)
+		return "Todos já estavam inteiros, e o cansaço passou%s" % food
+	return "%s de vida%s" % [", ".join(parts), food]
+
+
+## O que o grupo comeu do que levava, como ". Comeram 2 refeições".
+static func _count_food(rest: Dictionary) -> String:
+	var meals: int = rest.healed.filter(
+		func(healed: Dictionary) -> bool: return not healed.food.is_empty()
+	).size()
+	if meals == 0:
+		return ""
+	return ". Gastaram %s" % ("1 refeição" if meals == 1 else "%d refeições" % meals)

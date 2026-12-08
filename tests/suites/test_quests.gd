@@ -205,18 +205,18 @@ func test_tracker_follows_the_last_change() -> void:
 		"second": {"kind": "side"},
 	})
 	var tracker: QuestTracker = world.get_node("AdventureUi/QuestTracker")
-	check(_list_texts(tracker) == ["J ou Y: diário"], "vazio: %s" % [_list_texts(tracker)])
+	check(_list_texts(tracker) == ["J ou Y: diário    I ou X: mochila"], "vazio: %s" % [_list_texts(tracker)])
 	_story.apply([{"start_quest": "first"}])
 	check(_list_texts(tracker) == [
 		"Missão first", "• Um.", "• Dois. (opcional)", "• Três.", "e mais 1 no diário",
-		"J ou Y: diário",
+		"J ou Y: diário    I ou X: mochila",
 	], "missão: %s" % [_list_texts(tracker)])
 	_story.apply([{"start_quest": "second"}])
 	check(_list_texts(tracker)[0] == "Missão second", "a mais recente")
 	_finish("second")
 	check(_list_texts(tracker)[0] == "Missão first", "concluída, volta à outra")
 	_story.apply([{"fail_quest": "first"}])
-	check(_list_texts(tracker) == ["J ou Y: diário"], "nada a fazer")
+	check(_list_texts(tracker) == ["J ou Y: diário    I ou X: mochila"], "nada a fazer")
 
 
 func test_notices_show_every_change_in_order() -> void:

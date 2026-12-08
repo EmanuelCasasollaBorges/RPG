@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/adventure/narration_banner.tscn" id="10_banner"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/narration_window.tscn" id="11_narration"]
 [ext_resource type="PackedScene" path="res://src/ui/adventure/check_window.tscn" id="12_check"]
+[ext_resource type="PackedScene" path="res://src/ui/inventory/inventory_window.tscn" id="13_inventory"]
+[ext_resource type="PackedScene" path="res://src/ui/inventory/shop_window.tscn" id="14_shop"]
+[ext_resource type="PackedScene" path="res://src/ui/inventory/loot_window.tscn" id="15_loot"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -55,4 +58,13 @@ visible = false
 visible = false
 
 [node name="CheckWindow" parent="." instance=ExtResource("12_check")]
+visible = false
+
+[node name="InventoryWindow" parent="." instance=ExtResource("13_inventory")]
+visible = false
+
+[node name="ShopWindow" parent="." instance=ExtResource("14_shop")]
+visible = false
+
+[node name="LootWindow" parent="." instance=ExtResource("15_loot")]
 visible = false

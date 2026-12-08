@@ -83,9 +83,9 @@
         "text": "A tampa está emperrada.",
         "check": "force_alcove"
       },
-      "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui."],
+      "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui. Entre elas, um manto dobrado, sem uma traça."],
       "empty_text": "Só restaram poeira e flores secas.",
-      "loot": {"gold": 30, "items": [{"id": "wolf_medal"}]}
+      "loot": {"gold": 30, "items": [{"id": "wolf_medal"}, {"id": "cloak_of_protection"}]}
     },
     {"kind": "region", "spot": "altar", "id": "shrine", "radius": 150},
     {

@@ -1,0 +1,69 @@
+[
+  {
+    "id": "smithy",
+    "name": "Ferraria do Bento",
+    "npc": "bento",
+    "buys": ["weapon", "armor", "shield", "material"],
+    "prices": [
+      {"text": "Téo em casa", "percent": -20, "if": [{"objective": "choose", "of": "wolf_stone"}]}
+    ],
+    "stock": [
+      {"item": "dagger", "count": 3},
+      {"item": "handaxe", "count": 4},
+      {"item": "mace", "count": 1},
+      {"item": "spear", "count": 2},
+      {"item": "shortsword", "count": 2},
+      {"item": "longsword", "count": 1},
+      {"item": "battleaxe", "count": 1},
+      {"item": "rapier", "count": 1},
+      {"item": "greatsword", "count": 1},
+      {"item": "shield", "count": 2},
+      {"item": "chain_shirt", "count": 1},
+      {"item": "scale_mail", "count": 1},
+      {"item": "chain_mail", "count": 1},
+      {
+        "item": "shield_1", "count": 1, "price": 30000,
+        "if": [{"objective": "choose", "of": "wolf_stone"}]
+      }
+    ]
+  },
+  {
+    "id": "general_store",
+    "name": "Loja do Lino",
+    "npc": "lino",
+    "buys": ["weapon", "armor", "shield", "consumable", "food", "tool", "material", "treasure"],
+    "prices": [
+      {"text": "Desconto vitalício", "percent": -10, "if": [{"quest": "lino_crate", "is": "completed"}]}
+    ],
+    "stock": [
+      {"item": "arrow"},
+      {"item": "bolt"},
+      {"item": "torch"},
+      {"item": "rations", "count": 12},
+      {"item": "cheese", "count": 4},
+      {"item": "crowbar", "count": 1},
+      {"item": "healers_kit", "count": 1},
+      {"item": "thieves_tools", "count": 1},
+      {"item": "quarterstaff", "count": 2},
+      {"item": "javelin", "count": 6},
+      {"item": "shortbow", "count": 1},
+      {"item": "light_crossbow", "count": 1},
+      {"item": "leather", "count": 2},
+      {"item": "studded_leather", "count": 1}
+    ]
+  },
+  {
+    "id": "potions",
+    "name": "Frascos da Quitéria",
+    "npc": "quiteria",
+    "buys": ["potion", "consumable"],
+    "stock": [
+      {"item": "healing_potion", "count": 4},
+      {"item": "greater_healing_potion", "count": 1, "if": [{"quest": "charcoal_trail", "is": "completed"}]},
+      {"item": "antitoxin", "count": 2},
+      {"item": "holy_water", "count": 3},
+      {"item": "acid", "count": 2},
+      {"item": "alchemist_fire", "count": 2}
+    ]
+  }
+]

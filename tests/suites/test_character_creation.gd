@@ -402,17 +402,27 @@ func test_every_step_fits_its_panel() -> void:
 					if step == CreationPanel.Step.ATTRIBUTES:
 						for _point in 5:
 							panel.handle_command(MenuInput.Command.RIGHT)
-					await wait_frames(2)
-					var needed: Vector2 = panel._view.get_combined_minimum_size()
-					var available: Vector2 = panel._step_host.size
-					if needed.x > available.x or needed.y > available.y:
-						check(false, "%d jogadores, %s: precisa de %s e tem %s" % [
-							player_count, panel._view.get_title(), needed, available
-						])
+					await _check_step_size(panel, player_count)
+			# O resumo também lista o equipamento, que é de cada classe.
+			for character_class in CharacterCatalog.CLASSES:
+				panel._draft.character_class = character_class
+				choose_skills(panel._draft)
+				panel._open(CreationPanel.Step.REVIEW)
+				await _check_step_size(panel, player_count)
 			check(
 				safe_area.grow(0.5).encloses(panel.get_global_rect()),
 				"%d jogadores: painel fora da margem %s" % [player_count, panel.get_global_rect()]
 			)
+
+
+func _check_step_size(panel: CreationPanel, player_count: int) -> void:
+	await wait_frames(2)
+	var needed: Vector2 = panel._view.get_combined_minimum_size()
+	var available: Vector2 = panel._step_host.size
+	if needed.x > available.x or needed.y > available.y:
+		check(false, "%d jogadores, %s: precisa de %s e tem %s" % [
+			player_count, panel._view.get_title(), needed, available
+		])
 
 
 ## Aperta e solta o botão em todos os controles no mesmo quadro.

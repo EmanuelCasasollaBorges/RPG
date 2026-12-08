@@ -47,7 +47,10 @@ func _refresh() -> void:
 		return
 	if not _is_active(_quest_id):
 		_quest_id = _choose_quest()
-	_hint_label.text = "%s: diário" % PlayerRoster.get_button_names(MenuInput.Command.JOURNAL)
+	_hint_label.text = "%s: diário    %s: mochila" % [
+		PlayerRoster.get_button_names(MenuInput.Command.JOURNAL),
+		PlayerRoster.get_button_names(MenuInput.Command.INVENTORY),
+	]
 	_name_label.visible = not _quest_id.is_empty()
 	for label in _objective_labels.get_children():
 		_objective_labels.remove_child(label)

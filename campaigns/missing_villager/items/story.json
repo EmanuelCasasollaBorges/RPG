@@ -1,5 +1,11 @@
 [
   {
+    "id": "teo_key",
+    "name": "Chave do baú de Téo",
+    "description": "Pequena, limada à mão. Abre o baú do aprendiz, na ferraria.",
+    "category": "key", "icon": "iron_key"
+  },
+  {
     "id": "forest_map",
     "name": "Mapa do velho Anselmo",
     "description": "A floresta de antes da ponte, com um lobo desenhado onde hoje só há mato.",

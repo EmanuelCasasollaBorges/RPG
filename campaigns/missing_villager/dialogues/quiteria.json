@@ -1,0 +1,54 @@
+{
+  "id": "quiteria",
+  "starts": [
+    {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "bones", "if": [{"quest": "charcoal_trail", "is": "completed"}]},
+    {"node": "forest", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "greeting"}
+  ],
+  "nodes": [
+    {
+      "id": "greeting",
+      "text": "Quitéria, poções e tônicos. Ia embora hoje cedo, mas ninguém viaja com um rapaz sumido. O vermelho cura. O verde, não bebam.",
+      "options": [
+        {"text": "Vamos ver os frascos.", "effects": [{"open_shop": "potions"}]},
+        {"text": "Como se usa uma poção?", "next": "advice"},
+        {"text": "Hoje não."}
+      ]
+    },
+    {
+      "id": "forest",
+      "text": "Vão para a mata? Então levem um vermelho cada um. É caro, eu sei. Enterro também.",
+      "options": [
+        {"text": "Vamos ver os frascos.", "effects": [{"open_shop": "potions"}]},
+        {"text": "Como se usa uma poção?", "next": "advice"},
+        {"text": "Estamos bem assim."}
+      ]
+    },
+    {
+      "id": "bones",
+      "text": "Cheiro de caverna, e vocês nem entraram ainda. Para o que anda sem carne, água benta. Para o resto, o vermelho grande, que eu só mostro a quem vai precisar.",
+      "options": [
+        {"text": "Vamos ver os frascos.", "effects": [{"open_shop": "potions"}]},
+        {"text": "Como se usa uma poção?", "next": "advice"},
+        {"text": "Estamos bem assim."}
+      ]
+    },
+    {
+      "id": "advice",
+      "text": "Beber leva o tempo de um golpe. Se alguém cair, despejem na boca dele, que acorda na hora e reclama do gosto. Os que se jogam são para os inimigos. Não confundam. Já confundiram.",
+      "options": [
+        {"text": "Vamos ver os frascos.", "effects": [{"open_shop": "potions"}]},
+        {"text": "Anotado."}
+      ]
+    },
+    {
+      "id": "after",
+      "text": "Vendi tudo o que era vermelho só de contar a história de vocês. Reabasteci, por via das dúvidas.",
+      "options": [
+        {"text": "Vamos ver os frascos.", "effects": [{"open_shop": "potions"}]},
+        {"text": "Até a próxima."}
+      ]
+    }
+  ]
+}

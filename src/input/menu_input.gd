@@ -7,8 +7,16 @@ extends Node
 
 signal command_issued(device_id: int, command: Command)
 
-enum Command { NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START, JOURNAL }
+enum Command {
+	NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START, JOURNAL, INVENTORY, PREVIOUS, NEXT
+}
 
+const _BUTTON_COMMANDS: Dictionary[JoyButton, Command] = {
+	Gamepad.CONFIRM_BUTTON: Command.CONFIRM, Gamepad.BACK_BUTTON: Command.BACK,
+	Gamepad.START_BUTTON: Command.START, Gamepad.JOURNAL_BUTTON: Command.JOURNAL,
+	Gamepad.INVENTORY_BUTTON: Command.INVENTORY, Gamepad.PREVIOUS_BUTTON: Command.PREVIOUS,
+	Gamepad.NEXT_BUTTON: Command.NEXT,
+}
 const _REPEAT_DELAY := 0.4
 const _REPEAT_INTERVAL := 0.1
 ## Inclinação do analógico que conta como uma direção e a que a desfaz. A diferença
@@ -69,16 +77,11 @@ func set_active(is_active: bool) -> void:
 
 
 func _read_gamepad(event: InputEvent) -> void:
-	if Gamepad.is_button_press(event, Gamepad.CONFIRM_BUTTON):
-		command_issued.emit(event.device, Command.CONFIRM)
-	elif Gamepad.is_button_press(event, Gamepad.BACK_BUTTON):
-		command_issued.emit(event.device, Command.BACK)
-	elif Gamepad.is_button_press(event, Gamepad.START_BUTTON):
-		command_issued.emit(event.device, Command.START)
-	elif Gamepad.is_button_press(event, Gamepad.JOURNAL_BUTTON):
-		command_issued.emit(event.device, Command.JOURNAL)
-	else:
-		_update_held_direction(event.device)
+	for button in _BUTTON_COMMANDS:
+		if Gamepad.is_button_press(event, button):
+			command_issued.emit(event.device, _BUTTON_COMMANDS[button])
+			return
+	_update_held_direction(event.device)
 
 
 func _update_held_direction(device_id: int) -> void:
@@ -122,10 +125,17 @@ func _get_key_command(event: InputEventKey) -> Command:
 			return Command.BACK
 		if key == KEY_SPACE and not is_typing:
 			return Command.CONFIRM
-		if key in Keyboard.JOURNAL_KEYS and not is_typing:
-			return Command.JOURNAL
 	if is_typing:
 		return Command.NONE
+	if not event.echo:
+		if key in Keyboard.JOURNAL_KEYS:
+			return Command.JOURNAL
+		if key in Keyboard.INVENTORY_KEYS:
+			return Command.INVENTORY
+		if key in Keyboard.PREVIOUS_KEYS:
+			return Command.PREVIOUS
+		if key in Keyboard.NEXT_KEYS:
+			return Command.NEXT
 	if key in Keyboard.UP_KEYS:
 		return Command.UP
 	if key in Keyboard.DOWN_KEYS:

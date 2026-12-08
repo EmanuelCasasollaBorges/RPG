@@ -3,7 +3,8 @@
   "id": "missing_villager",
   "name": "O sumiço de Téo",
   "description": "Na Vila do Carvalho, o aprendiz do ferreiro não volta para casa há dois dias.",
-  "version": "0.4.0",
+  "version": "0.5.0",
+  "gold": 10,
   "start": {"map": "village", "entry": "start"},
   "chapters": [
     {

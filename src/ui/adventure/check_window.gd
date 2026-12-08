@@ -17,6 +17,7 @@ const _OUTCOME_FONT_SIZE := 40
 var _check: Dictionary
 var _session: CheckSession
 ## Vaga de cada personagem do grupo, na ordem dos cartões.
+var _sheets: Dictionary[int, CharacterSheet] = {}
 var _heroes: Array[PlayerSlot] = []
 ## O que é rolado e contra o quê.
 var _rule := ""
@@ -38,10 +39,13 @@ func _ready() -> void:
 		card.landed.connect(_on_card_landed)
 
 
-## Exibe um teste aberto. `heroes` são as vagas de todo o grupo, inclusive de quem só assiste.
+## Exibe um teste aberto. `heroes` são as vagas de todo o grupo, inclusive de quem só assiste, e
+## `sheets`, as fichas desta partida. Sem elas, valem as das vagas.
 func open(
-	check: Dictionary, session: CheckSession, heroes: Array[PlayerSlot], shows_difficulty: bool
+	check: Dictionary, session: CheckSession, heroes: Array[PlayerSlot], shows_difficulty: bool,
+	sheets: Dictionary[int, CharacterSheet] = {}
 ) -> void:
+	_sheets = sheets
 	_check = check
 	_session = session
 	_heroes = heroes
@@ -110,8 +114,9 @@ func _lay_out() -> void:
 		_cards[index].visible = index < shown.size()
 		if index < shown.size():
 			_cards[index].set_wide(leader != null)
+			var slot := shown[index]
 			_cards[index].show_hero(
-				shown[index], _session.get_test(shown[index].index),
+				slot, _sheets.get(slot.index, slot.sheet), _session.get_test(slot.index),
 				leader != null or _session.is_group
 			)
 	_refresh_player()

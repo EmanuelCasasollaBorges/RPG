@@ -26,6 +26,12 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 				return "Esc"
 			MenuInput.Command.JOURNAL:
 				return "J"
+			MenuInput.Command.INVENTORY:
+				return "I"
+			MenuInput.Command.PREVIOUS:
+				return "Q"
+			MenuInput.Command.NEXT:
+				return "E"
 		return "Enter"
 	var is_playstation := _is_playstation(device_id)
 	match command:
@@ -37,6 +43,12 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 			return "Options" if is_playstation else "Start"
 		MenuInput.Command.JOURNAL:
 			return "Triângulo" if is_playstation else "Y"
+		MenuInput.Command.INVENTORY:
+			return "Quadrado" if is_playstation else "X"
+		MenuInput.Command.PREVIOUS:
+			return "L1" if is_playstation else "LB"
+		MenuInput.Command.NEXT:
+			return "R1" if is_playstation else "RB"
 	return ""
 
 

@@ -56,6 +56,7 @@
         "challenge": [1, 2, 3, 4]
       }
     ],
+    "reward": {"text": "O anel do capitão dos vigias", "items": [{"id": "silver_ring"}]},
     "victory_text": "O último vigia cai de joelhos. Parece cansado. Parece, até, agradecido.",
     "on_victory": [{"journal": "Os vigias do salão caíram em combate, ainda de guarda."}],
     "on_avoid": [{"journal": "Os vigias do salão foram dispensados do juramento e descansaram."}]

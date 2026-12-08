@@ -19,6 +19,12 @@
           "text": "Quanto isso rende por semana, descontado o risco? (Persuasão)",
           "check": {"id": "reason_toll", "success": "quit", "failure": "fight"}
         },
+        {
+          "text": "Trinta moedas, e cada um segue o seu caminho. (30 PO)",
+          "if": [{"gold": 30}],
+          "effects": [{"pay": 30}],
+          "next": "paid"
+        },
         {"text": "O pedágio quem cobra somos nós.", "next": "fight"},
         {"text": "Estávamos só de passagem."}
       ]
@@ -37,6 +43,11 @@
       "id": "again",
       "text": "Voltaram! Ruga, eles voltaram! Trouxeram o troco?",
       "options": [{"text": "Trouxemos coisa melhor.", "next": "fight"}, {"text": "Ainda não."}]
+    },
+    {
+      "id": "paid",
+      "text": "Trinta? Ruga, trinta! É a entrada da padaria! Fiquem com a clareira, com o baú, com tudo. A gente vai viver de pão.",
+      "effects": [{"avoid_encounter": "toll_gang"}]
     },
     {"id": "run", "text": "Tambores! Eu ouvi tambores! Ruga, deixa o baú, o baú não corre!"},
     {

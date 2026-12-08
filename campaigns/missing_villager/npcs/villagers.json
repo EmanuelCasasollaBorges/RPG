@@ -52,6 +52,14 @@
     "dialogue": "rosa"
   },
   {
+    "id": "quiteria",
+    "name": "Quitéria dos Frascos",
+    "race": "elf",
+    "class": "mage",
+    "appearance": {"skin": 4, "hair_style": 2, "hair_color": 5, "outfit_color": 3},
+    "dialogue": "quiteria"
+  },
+  {
     "id": "lino",
     "name": "Lino",
     "race": "halfling",

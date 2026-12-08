@@ -5,6 +5,7 @@
   "mood": "cheerful",
   "entities": [
     {"kind": "npc", "spot": "innkeeper", "npc": "rosa"},
+    {"kind": "npc", "spot": "table", "npc": "quiteria"},
     {
       "kind": "clue",
       "look": "papers",

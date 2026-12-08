@@ -68,8 +68,7 @@ func find_buy_problem(shop_id: String, player: int, item_id: String, amount: int
 		return "A loja não tem tantos."
 	if get_price(shop_id, item_id) * amount > _story.goods.purse.copper:
 		return "Falta ouro."
-	var weight := ItemCatalog.find(item_id).weight * amount
-	if _story.goods.counts_weight and weight > _story.goods.get_room(player):
+	if not _story.goods.can_carry(player, ItemCatalog.find(item_id), amount):
 		return "%s não aguenta tanto peso." % _story.heroes[player].character_name
 	return ""
 

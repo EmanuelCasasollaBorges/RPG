@@ -57,6 +57,7 @@ const JOURNAL_REQUESTED := "journal_requested"
 const ENCOUNTER_REQUESTED := "encounter_requested"
 const REST_REQUESTED := "rest_requested"
 const CHECK_REQUESTED := "check_requested"
+const INVENTORY_REQUESTED := "inventory_requested"
 const SHOP_REQUESTED := "shop_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
@@ -155,6 +156,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	# `player` é quem provocou o teste, ou -1 se foi o mestre. `object` é o objeto usado, ou vazio.
 	CHECK_REQUESTED: {"check": TYPE_STRING, "object": TYPE_STRING, "player": TYPE_INT},
+	INVENTORY_REQUESTED: {"player": TYPE_INT},
 	SHOP_REQUESTED: {"shop": TYPE_STRING, "player": TYPE_INT},
 }
 

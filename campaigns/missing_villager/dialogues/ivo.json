@@ -17,7 +17,7 @@
     ]},
     {"node": "gate_open", "if": [{"quest": "missing_teo", "is": "completed"}]},
     {"node": "reminder_open", "if": [
-      {"objective": "ask_guard", "of": "missing_teo"}, {"flag": "has_chest_key", "is": false}
+      {"objective": "ask_guard", "of": "missing_teo"}, {"object": "teo_chest", "is": "open"}
     ]},
     {"node": "reminder", "if": [{"objective": "ask_guard", "of": "missing_teo"}]},
     {"node": "witness_open", "if": [
@@ -64,7 +64,7 @@
       "id": "secret",
       "text": "Ele passou ao anoitecer, com carvão nos bolsos, e deixou comigo a chave do baú dele, na ferraria. \"Se eu demorar, abra\", disse. Eu não tive coragem. Tomem.",
       "effects": [
-        {"set_flag": "has_chest_key"},
+        {"reward": {"items": [{"id": "teo_key"}]}, "id": "ivo_key"},
         {"complete_objective": "ask_guard", "of": "missing_teo"},
         {"journal": "Ivo viu Téo sair pelo portão leste, ao anoitecer, e entregou a chave do baú."}
       ]

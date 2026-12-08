@@ -413,16 +413,7 @@ func _get_lock_bonus() -> int:
 
 
 func _count_everything() -> Dictionary:
-	var counts := {}
-	var bags: Array = [_story.goods.get_bag(_GROUP)]
-	for hero: Hero in _story.get_party().values():
-		bags.append(hero.pack)
-		for item in hero.sheet.equipment.get_items():
-			counts[item.id] = counts.get(item.id, 0) + 1
-	for bag: Inventory in bags:
-		for stack in bag.get_stacks():
-			counts[stack.item] = counts.get(stack.item, 0) + stack.count
-	return counts
+	return _story.goods.count_all()
 
 
 func _count(type: String) -> int:

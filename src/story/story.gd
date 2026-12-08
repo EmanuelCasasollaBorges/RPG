@@ -224,6 +224,7 @@ func get_snapshot() -> Dictionary:
 		"rewards": get_rewards(),
 		"journal": get_journal(),
 		"gold": goods.purse.copper / float(Purse.COPPER_PER_GOLD),
+		"items": goods.count_all(),
 	}
 
 

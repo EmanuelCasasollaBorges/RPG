@@ -79,6 +79,13 @@ func equip(index: int, slot := "") -> void:
 	_refresh_gear()
 
 
+## Ficha de como ficaria com o item equipado, para comparar. Não muda nada.
+func preview(item: Item, slot := "") -> CharacterSheet:
+	var copy := sheet.create_copy()
+	copy.equipment.put(_choose_slot(item, slot), Inventory.create_stack(item.id))
+	return copy
+
+
 func unequip(slot: String) -> void:
 	pack.add_stack(sheet.equipment.take(slot))
 	_refresh_gear()

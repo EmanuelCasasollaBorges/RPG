@@ -134,7 +134,7 @@
     "when": {"event": "map_entered", "map": "village"},
     "if": [{"objective": "choose", "of": "wolf_stone"}],
     "text": "O sino da praça toca de novo, desta vez de alegria. Téo chegou primeiro, e todos querem tocar nele para ter certeza.",
-    "effects": [{"mood": "cheerful"}]
+    "effects": [{"mood": "cheerful"}, {"restock": "potions"}]
   },
   {
     "id": "tea_too_late",

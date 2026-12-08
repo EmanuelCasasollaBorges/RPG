@@ -94,9 +94,9 @@
         "if": [{"not": {"encounter": "toll_gang", "is": "over"}}],
         "text": "Ruga pigarreia. É um som parecido com o de um machado saindo do tronco."
       },
-      "pages": ["Moedas de muitos bolsos, um pente de prata e um saco de botões que Lino vai querer ver."],
+      "pages": ["Moedas de muitos bolsos, um pente de prata e uma pedra polida, que esquenta na mão. Embaixo, um saco de botões que Lino vai querer ver."],
       "empty_text": "Só sobrou uma tabuleta: \"Não aceitamos galinhas\".",
-      "loot": {"gold": 40, "items": [{"id": "silver_comb"}]}
+      "loot": {"gold": 40, "items": [{"id": "silver_comb"}, {"id": "luckstone"}]}
     },
     {"kind": "region", "spot": "crossroads", "id": "forest_crossroads", "radius": 110},
     {"kind": "region", "spot": "camp_fire", "id": "camp", "radius": 140},

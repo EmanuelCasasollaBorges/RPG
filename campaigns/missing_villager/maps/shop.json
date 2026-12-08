@@ -11,7 +11,7 @@
       "name": "Tabela de preços",
       "action": "Ler a tabela de preços",
       "spot": "display",
-      "pages": ["Corda: em falta. Lanternas: em falta. Maçãs: Téo levou as últimas. Botões: CHEGANDO!"]
+      "pages": ["Flechas: temos. Rações: temos. Maçãs: Téo levou as últimas. Botões: CHEGANDO! (Pergunte ao Lino. Não sobre os botões.)"]
     },
     {
       "kind": "exit",

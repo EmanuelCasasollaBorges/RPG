@@ -11,7 +11,7 @@
       "action": "Abrir o baú de Téo",
       "spot": "chest",
       "locked": {
-        "if": [{"flag": "has_chest_key", "is": false}],
+        "if": [{"item": "teo_key", "is": false}],
         "text": "Está trancado. Alguém na vila deve saber da chave.",
         "check": "pick_teo_lock"
       },
@@ -22,6 +22,7 @@
       "empty_text": "Só restaram as ferramentas de Téo.",
       "loot": {"items": [{"id": "forest_map"}]},
       "effects": [
+        {"take_item": "teo_key"},
         {"journal": "No baú de Téo havia um mapa antigo, com a Pedra do Lobo marcada a carvão."}
       ]
     },

@@ -11,6 +11,7 @@ var is_selected := false:
 		_refresh_style()
 
 @onready var _marker: Label = %Marker
+@onready var _icon: TextureRect = %Icon
 @onready var _title_label: Label = %TitleLabel
 @onready var _swatch: ColorRect = %Swatch
 @onready var _decrease_button: Button = %DecreaseButton
@@ -33,6 +34,11 @@ func _gui_input(event: InputEvent) -> void:
 
 func set_title(title: String) -> void:
 	_title_label.text = title
+
+
+func set_icon(texture: Texture2D) -> void:
+	_icon.texture = texture
+	_icon.show()
 
 
 ## Quebra um título longo em várias linhas, em vez de cortá-lo. Com `max_lines`, corta só o que

@@ -42,6 +42,20 @@ func count(item_id: String) -> int:
 	return total
 
 
+## Quantos há de cada item com o grupo inteiro.
+func count_all() -> Dictionary[String, int]:
+	var counts: Dictionary[String, int] = {}
+	var bags: Array[Inventory] = [_stash]
+	for hero: Hero in _get_party.call().values():
+		bags.append(hero.pack)
+		for item in hero.sheet.equipment.get_items():
+			counts[item.id] = counts.get(item.id, 0) + 1
+	for bag in bags:
+		for stack in bag.get_stacks():
+			counts[stack.item] = counts.get(stack.item, 0) + stack.count
+	return counts
+
+
 ## Gramas que ainda cabem. A bolsa do grupo é levada com a folga de todos.
 func get_room(owner: int) -> int:
 	if owner != GROUP:
@@ -51,6 +65,12 @@ func get_room(owner: int) -> int:
 	for hero: Hero in _get_party.call().values():
 		room += hero.get_capacity() - hero.get_load()
 	return room
+
+
+## O que não pesa nada sempre cabe.
+func can_carry(owner: int, item: Item, amount: int) -> bool:
+	var weight := item.weight * amount
+	return not counts_weight or weight == 0 or weight <= get_room(owner)
 
 
 ## Recebe uma recompensa, com `gold` e `items`. Sozinho, o herói já guarda o que couber; em grupo, os
@@ -77,7 +97,7 @@ func find_give_problem(
 	if item.is_essential():
 		return "É do grupo inteiro."
 	# Entre um herói e a bolsa comum, o peso do grupo não muda.
-	if counts_weight and to != GROUP and item.weight * amount > get_room(to):
+	if to != GROUP and not can_carry(to, item, amount):
 		return "%s não aguenta tanto peso." % _get_hero(to).sheet.character_name
 	return ""
 
@@ -105,6 +125,17 @@ func discard(owner: int, index: int, item_id: String, amount: int) -> String:
 		get_bag(owner).take(index, amount)
 		changed.emit({"what": "discarded", "item": item_id, "count": amount, "player": owner})
 	return problem
+
+
+## Separa parte de um espaço em outro.
+func split(owner: int, index: int, item_id: String, amount: int) -> String:
+	if not _is_there(owner, index, item_id, amount):
+		return _GONE
+	return "" if get_bag(owner).split(index, amount) else "Escolha menos do que há no espaço."
+
+
+func sort(owner: int) -> void:
+	get_bag(owner).sort()
 
 
 func find_equip_problem(player: int, index: int, item_id: String, slot := "") -> String:

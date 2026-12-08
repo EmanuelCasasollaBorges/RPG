@@ -2,8 +2,8 @@ class_name AdventureUi
 extends CanvasLayer
 ## Interface da aventura: avisos, acompanhamento das missões e janelas, uma de cada vez.
 ##
-## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa e o diário,
-## que só fazem sentido na hora em que o jogador os pede.
+## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa, o diário e a
+## mochila, que só fazem sentido na hora em que o jogador os pede.
 
 ## Uma janela abriu e o grupo deve esperar.
 signal window_opened
@@ -40,8 +40,12 @@ var _is_dialogue_suspended := false
 @onready var _journal_window: JournalWindow = $JournalWindow
 @onready var _narration_window: NarrationWindow = $NarrationWindow
 @onready var _check_window: CheckWindow = $CheckWindow
+@onready var _inventory_window: InventoryWindow = $InventoryWindow
+@onready var _shop_window: ShopWindow = $ShopWindow
+@onready var _loot_window: LootWindow = $LootWindow
 @onready var _windows: Array[AdventureWindow] = [
-	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window
+	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window,
+	_inventory_window, _shop_window, _loot_window,
 ]
 
 
@@ -61,20 +65,27 @@ func setup(story: Story, party: Party) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if has_window() or is_on_hold or not _is_journal_press(event):
+	if has_window() or is_on_hold:
 		return
-	get_viewport().set_input_as_handled()
-	GameEvents.publish(GameEvent.JOURNAL_REQUESTED)
+	if _find_presser(event, Gamepad.JOURNAL_BUTTON, Keyboard.JOURNAL_KEYS) != null:
+		get_viewport().set_input_as_handled()
+		GameEvents.publish(GameEvent.JOURNAL_REQUESTED)
+		return
+	var slot := _find_presser(event, Gamepad.INVENTORY_BUTTON, Keyboard.INVENTORY_KEYS)
+	if slot != null:
+		get_viewport().set_input_as_handled()
+		GameEvents.publish(GameEvent.INVENTORY_REQUESTED, {"player": slot.index})
 
 
-## Só de quem está jogando: um controle livre primeiro precisa assumir uma vaga.
-func _is_journal_press(event: InputEvent) -> bool:
+## Quem apertou o botão ou uma das teclas, ou `null`. Só vale de quem está jogando: um controle livre
+## primeiro precisa assumir uma vaga.
+func _find_presser(event: InputEvent, button: JoyButton, keys: Array[Key]) -> PlayerSlot:
 	var slot: PlayerSlot = null
-	if Gamepad.is_button_press(event, Gamepad.JOURNAL_BUTTON):
+	if Gamepad.is_button_press(event, button):
 		slot = PlayerRoster.find_by_device(event.device)
-	elif Keyboard.is_key_press(event, Keyboard.JOURNAL_KEYS):
+	elif Keyboard.is_key_press(event, keys):
 		slot = PlayerRoster.find_commanded_by(InputDevice.KEYBOARD)
-	return slot != null and not slot.is_missing_controller()
+	return null if slot == null or slot.is_missing_controller() else slot
 
 
 func has_window() -> bool:
@@ -90,11 +101,14 @@ func _on_event_published(event: GameEvent) -> void:
 	match event.type:
 		GameEvent.MAP_ENTERED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
-		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED:
+		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED:
 			if not has_window() and not is_on_hold:
 				_open(event)
-		GameEvent.READING_REQUESTED:
+		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED:
 			_wait_turn(event)
+		GameEvent.REWARD_GRANTED:
+			if not LootWindow.list_shares(_story, event.data.items).is_empty():
+				_wait_turn(event)
 		GameEvent.CHECK_REQUESTED:
 			if _window == _dialogue_box and _dialogue_box.is_waiting():
 				# A conversa continua depois do teste, que acabou de ser pedido e sempre abre.
@@ -133,6 +147,19 @@ func _open(request: GameEvent) -> void:
 		GameEvent.JOURNAL_REQUESTED:
 			_window = _journal_window
 			_journal_window.open(_story)
+		GameEvent.INVENTORY_REQUESTED:
+			_window = _inventory_window
+			_inventory_window.open(_story, _get_slot(request.data.player))
+		GameEvent.SHOP_REQUESTED:
+			_window = _shop_window
+			_shop_window.open(_story, request.data.shop, _get_slot(request.data.player))
+		GameEvent.REWARD_GRANTED:
+			# Enquanto esperava a vez, o grupo pode ter entregado tudo.
+			var shares := LootWindow.list_shares(_story, request.data.items)
+			if shares.is_empty():
+				return
+			_window = _loot_window
+			_loot_window.open(_story, shares)
 		GameEvent.NARRATION_REQUESTED:
 			_window = _narration_window
 			_narration_window.open(request.data)
@@ -145,7 +172,7 @@ func _open(request: GameEvent) -> void:
 			_check_window.open(
 				_story.campaign.checks[request.data.check], session,
 				PlayerRoster.get_occupied_slots(),
-				_story.campaign.shows_difficulty(request.data.check)
+				_story.campaign.shows_difficulty(request.data.check), _story.heroes
 			)
 	_refresh_overlays()
 	window_opened.emit()
@@ -154,8 +181,11 @@ func _open(request: GameEvent) -> void:
 ## Com uma janela aberta, só fica o que ajuda a entendê-la.
 func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
-	_tracker.visible = _window != _journal_window and not is_on_hold
-	_notices.visible = _window != _journal_window
+	var fills_screen := _window == _journal_window or _window is GoodsWindow
+	_tracker.visible = not fills_screen and not is_on_hold
+	_notices.visible = not fills_screen and _window != _loot_window
+	# Os avisos escondidos esperam, para ninguém perder nenhum.
+	_notices.process_mode = PROCESS_MODE_INHERIT if _notices.visible else PROCESS_MODE_DISABLED
 	_banner.is_on_hold = has_window() or is_on_hold
 
 
@@ -170,7 +200,10 @@ func _open_dialogue(request: Dictionary) -> void:
 	_dialogue_box.open(runner, campaign.create_npc_sheet(request.npc), slot)
 
 
+## Vaga de quem provocou o pedido. Sem ninguém, a do primeiro jogador.
 func _get_slot(player: int) -> PlayerSlot:
+	if player < 0:
+		return PlayerRoster.get_occupied_slots()[0]
 	return PlayerRoster.get_slots()[player]
 
 

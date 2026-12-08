@@ -32,7 +32,7 @@
     "tool": "thieves_tools",
     "difficulty": 15,
     "if": [{"quest": "missing_teo", "is": "active"}],
-    "only": [{"proficient": "thieves_tools"}],
+    "only": [{"proficient": "thieves_tools"}, {"item": "thieves_tools"}],
     "retry": "each",
     "success_text": "Um clique. A fechadura de Téo é boa. As suas mãos são melhores.",
     "failure_text": "A gazua escorrega e deixa um risco no metal. Alguém na vila deve ter a chave.",
@@ -85,7 +85,10 @@
     "attribute": "strength",
     "skill": "athletics",
     "difficulty": 13,
-    "advantage": [{"text": "Mãos de ladino", "if": [{"class": "rogue"}]}],
+    "advantage": [
+      {"text": "Pé de cabra", "if": [{"item": "crowbar"}]},
+      {"text": "Mãos de ladino", "if": [{"class": "rogue"}]}
+    ],
     "success_text": "A tampa se solta inteira. As oferendas estão como foram deixadas.",
     "failure_text": "A tampa estala e abre de uma vez. Quase todas as oferendas rolam por uma fenda no chão.",
     "on_failure": [

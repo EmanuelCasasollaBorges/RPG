@@ -180,6 +180,13 @@ func _update_torches() -> void:
 			torch.visible = _map.is_dark()
 
 
+## Mostra no corpo o que o herói veste nesta partida.
+func _dress(player: int) -> void:
+	for character in _party.get_characters():
+		if character.slot.index == player:
+			character.visual.display(_story.heroes[player])
+
+
 func _update_freeze() -> void:
 	_party.is_frozen = _is_travelling or _ui.has_window() or _encounters.is_fighting
 
@@ -254,6 +261,11 @@ func _on_event_published(event: GameEvent) -> void:
 		# Adiado, porque um fato pode chegar no meio de um passo da física.
 		_refresh_entities.call_deferred()
 	match event.type:
+		GameEvent.EQUIPMENT_CHANGED:
+			_dress(event.data.player)
+		GameEvent.CHECKPOINT_RESTORED:
+			for player in _story.heroes:
+				_dress(player)
 		GameEvent.EXIT_REQUESTED:
 			var object := _story.campaign.find_object(event.data.object)
 			var position := _map.get_spot_position(object.spot)

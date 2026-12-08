@@ -26,7 +26,7 @@ const _VERBS: Dictionary[String, String] = {
 	"ready": "prepara um ataque", "help": "ajuda contra %s", "stabilize": "socorre %s",
 	"swap_shield": "ajeita o escudo", "extinguish": "tenta apagar o fogo",
 }
-const _THREAT_NAMES: Dictionary[String, String] = {
+const THREAT_NAMES: Dictionary[String, String] = {
 	"poison": "venenos", "charm": "encantos", "fear": "medo"
 }
 
@@ -86,7 +86,7 @@ static func describe(battle: Battle, fact: Dictionary) -> String:
 		"protected":
 			return "%s ganha %d pontos temporários." % [name, fact.amount]
 		"warded":
-			return "%s está com proteção contra %s." % [name, _THREAT_NAMES[fact.threat]]
+			return "%s está com proteção contra %s." % [name, THREAT_NAMES[fact.threat]]
 		"ignited":
 			return "%s está pegando fogo!" % name
 		"unaffected":
@@ -188,6 +188,10 @@ static func _describe_damage(name: String, fact: Dictionary) -> String:
 	elif fact.amount > fact.rolled:
 		note = ", por vulnerabilidade"
 	return "%s perde %s%s." % [name, count_points(fact.amount), note]
+
+
+static func upper_first(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 static func lower_first(text: String) -> String:

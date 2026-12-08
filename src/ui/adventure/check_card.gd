@@ -63,11 +63,13 @@ func set_wide(is_wide: bool) -> void:
 
 
 ## Apresenta o personagem antes de rolar. `test` é `null` se ele não conseguiria tentar.
-func show_hero(slot: PlayerSlot, test: D20Test, shows_dice: bool) -> void:
+func show_hero(
+	slot: PlayerSlot, sheet: CharacterSheet, test: D20Test, shows_dice: bool
+) -> void:
 	_result = null
 	is_rolling = false
 	modulate = Color.WHITE if test != null else _DIMMED_COLOR
-	_visual.display(slot.sheet)
+	_visual.display(sheet)
 	_banner.self_modulate = slot.get_color()
 	_player_label.text = "Jogador %d" % (slot.index + 1)
 	_name_label.text = slot.sheet.character_name

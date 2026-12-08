@@ -11,6 +11,9 @@ const DOWN_KEYS: Array[Key] = [KEY_S, KEY_DOWN]
 const ENTER_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER]
 const CONFIRM_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 const JOURNAL_KEYS: Array[Key] = [KEY_J, KEY_TAB]
+const INVENTORY_KEYS: Array[Key] = [KEY_I]
+const PREVIOUS_KEYS: Array[Key] = [KEY_Q]
+const NEXT_KEYS: Array[Key] = [KEY_E]
 
 
 ## Direção pedida por WASD ou pelas setas, com comprimento 0 ou 1.

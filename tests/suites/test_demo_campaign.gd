@@ -25,6 +25,9 @@ var _last_talk: Array[String] = []
 var _turn := 0
 ## Valor dos testes da história.
 var _value := 0
+## O que comprar e o que vender na próxima loja.
+var _orders: Array[String] = []
+var _sales: Array[String] = []
 ## Como acabou cada luta, na ordem, com o encontro e o resultado.
 var _fights: Array[Dictionary] = []
 
@@ -243,6 +246,47 @@ func test_tired_party_sleeps_at_the_tavern() -> void:
 	check(_story.get_hero(0).vitality.hit_points == 1, "a segunda noite é só no capítulo 3")
 
 
+## Um par que vende, compra, equipa, bebe, divide o tesouro e paga o pedágio.
+func test_pair_trades_along_the_way() -> void:
+	await _start([0, 1], _ALWAYS_PASS)
+	check(_story.goods.purse.copper == 2000, "dez moedas de cada um")
+	await _solve_disappearance()
+	check(
+		_story.goods.count("healing_potion") == 4 and _story.get_hero(0).pack.count("healing_potion") < 4,
+		"as poções da prefeita foram divididas"
+	)
+	_orders = ["crowbar", "healers_kit"]
+	await _visit("shop")
+	await _talk("lino", ["O que há nas prateleiras?"])
+	check(_orders.is_empty() and _story.goods.count("crowbar") == 1, "um pé de cabra")
+	check(_story.goods.purse.copper == 1300, "por 2, e o kit por 5")
+	await _leave()
+	_sales = ["healing_potion"]
+	await _visit("tavern")
+	await _talk("quiteria", ["Vamos ver os frascos."])
+	check(_story.goods.purse.copper == 3800, "uma poção volta para a prateleira")
+	await _leave()
+	await _visit("forest")
+	await _talk("vado", ["Trinta moedas"])
+	check(_heard("padaria"), "Vado aceita")
+	check(_story.is_encounter("toll_gang", "avoided"), "sem luta")
+	check(_story.goods.purse.copper == 800, "e o grupo fica com o troco")
+	await _use("toll_chest")
+	check(_story.goods.purse.copper == 4800, "o baú compensa")
+	var owner := 0 if _story.get_hero(0).pack.has("luckstone") else 1
+	var hero := _story.get_hero(owner)
+	check(hero.pack.has("luckstone"), "alguém ficou com a pedra da sorte")
+	await _use_item(owner, "luckstone")
+	check(hero.sheet.equipment.get_item(Equipment.AMULET).id == "luckstone", "e a pôs no pescoço")
+	_story.dice.source = LoadedDice.new([4])
+	var drinker := 0 if _story.get_hero(0).pack.has("healing_potion") else 1
+	hurt(_story.get_hero(drinker).vitality, 1)
+	await _use_item(drinker, "healing_potion")
+	check(_story.get_hero(drinker).vitality.hit_points > 1, "a poção funciona fora da luta")
+	for slot in PlayerRoster.get_occupied_slots():
+		check(slot.sheet.equipment.get_item(Equipment.AMULET) == null, "a ficha original não muda")
+
+
 ## Vencido o pedágio antes do pedido, Ivo já sabe e paga na primeira conversa.
 func test_toll_can_be_solved_before_it_is_asked() -> void:
 	await _start([0, 1], _ALWAYS_PASS)
@@ -273,7 +317,7 @@ func test_rogue_opens_the_chest_without_the_key() -> void:
 	await _talk("ivo", ["A fechadura não resistiu"])
 	check(_story.is_objective_done("missing_teo", "ask_guard"), "Ivo conta o que viu")
 	check(_story.is_objective_done("missing_teo", "search_chest"), "e o baú já conta")
-	check(not _story.has_flag("has_chest_key"), "a chave fica com ele")
+	check(_story.goods.count("teo_key") == 0, "a chave fica com ele")
 	await _talk("ivo")
 	check(_heard("outra tranca"), "desconfiado")
 	await _visit("house")
@@ -304,7 +348,7 @@ func test_closed_ways_stay_closed_until_their_time() -> void:
 	await _use("forest_gate")
 	check(_story.get_object_state("forest_gate") == "closed", "trancado")
 	await _talk("ivo")
-	check(not _story.has_flag("has_chest_key"), "sem a missão, Ivo não entrega a chave")
+	check(_story.goods.count("teo_key") == 0, "sem a missão, Ivo não entrega a chave")
 	await _visit("smithy")
 	await _use("teo_chest")
 	check(_story.get_object_state("teo_chest") == "closed", "baú trancado")
@@ -445,11 +489,12 @@ func _solve_disappearance() -> void:
 	await _talk("marta")
 	await _leave()
 	await _talk("ivo", ["Segredo nenhum vale a vida dele."])
-	check(_story.has_flag("has_chest_key"), "chave do baú")
+	check(_story.goods.count("teo_key") == 1, "chave do baú")
 	await _visit("smithy")
 	await _talk("bento")
 	await _use("teo_chest")
 	check(_story.has_received("forest_map"), "mapa do avô")
+	check(_story.goods.count("teo_key") == 0, "a chave fica na fechadura")
 	await _leave()
 	await _talk("helena", ["Ele seguiu este mapa"])
 	check(_story.get_quest_state("missing_teo") == QuestLog.COMPLETED, "capítulo 1")
@@ -647,6 +692,15 @@ func _read(answers: Array[String] = []) -> void:
 		if window is DialogueBox:
 			_last_talk.append(window.get_node("%TextLabel").text)
 			await _choose(window, device, answers)
+		if window is ShopWindow:
+			await _trade(window, device)
+			await _go_back(device)
+			continue
+		if window is LootWindow:
+			# Cada coisa para uma pessoa diferente.
+			await wait_frames(26)
+			for _step in 1 + window._cursor % _story.heroes.size():
+				await _press_right(device)
 		await confirm(device)
 		# Uma página nova da narração ignora os botões por um instante.
 		await wait_frames(26 if window is NarrationWindow else 1)
@@ -691,6 +745,61 @@ func _choose(box: DialogueBox, device: int, answers: Array[String]) -> void:
 	answers.pop_front()
 	for _row in index:
 		await _press_down(device)
+
+
+## Vende e compra o combinado, só com os botões.
+func _trade(window: ShopWindow, device: int) -> void:
+	for tab: ShopWindow.Tab in [ShopWindow.Tab.SELL, ShopWindow.Tab.BUY]:
+		var wanted := _sales if tab == ShopWindow.Tab.SELL else _orders
+		if window._tab != tab:
+			await press(device, JOY_BUTTON_RIGHT_SHOULDER)
+		while not wanted.is_empty():
+			var item_id: String = wanted.pop_front()
+			await _find_entry(window, device, item_id)
+			await confirm(device)
+			await confirm(device)
+
+
+## Desce até o item na lista ou na grade aberta.
+func _find_entry(window: GoodsWindow, device: int, item_id: String) -> void:
+	var target := window._entries.find_custom(
+		func(entry: Dictionary) -> bool: return entry.item == item_id
+	)
+	check(target >= 0, "%s na lista" % item_id)
+	var columns: int = window._get_grid().x
+	@warning_ignore("integer_division")
+	for _row in target / columns - window._cursor / columns:
+		await _press_down(device)
+	if columns > 1:
+		for _column in target - window._cursor:
+			await _press_right(device)
+	check(window._cursor == target, "cursor em %s" % item_id)
+
+
+## Abre a mochila do jogador e confirma a primeira ação do item.
+func _use_item(device: int, item_id: String) -> void:
+	await press(device, JOY_BUTTON_X)
+	var window: InventoryWindow = _world.get_node("AdventureUi/InventoryWindow")
+	check(window.visible, "a mochila abre")
+	await _find_entry(window, device, item_id)
+	await confirm(device)
+	await confirm(device)
+	await _go_back(device)
+	check(not window.visible, "e fecha")
+
+
+func _go_back(device: int) -> void:
+	if device == InputDevice.KEYBOARD:
+		await press_key(KEY_ESCAPE)
+	else:
+		await press(device, JOY_BUTTON_B)
+
+
+func _press_right(device: int) -> void:
+	if device == InputDevice.KEYBOARD:
+		await press_key(KEY_RIGHT)
+	else:
+		await press(device, JOY_BUTTON_DPAD_RIGHT)
 
 
 func _press_down(device: int) -> void:

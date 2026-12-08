@@ -32,7 +32,9 @@
       "after": ["ask_smith", "ask_family", "search_chest"]
     }
   ],
-  "reward": {"text": "A confiança da prefeita", "experience": 50},
+  "reward": {
+    "text": "A confiança da prefeita", "experience": 50, "items": [{"id": "healing_potion", "count": 2}]
+  },
   "on_complete": [
     {"journal": "Téo foi procurar a Pedra do Lobo. A prefeita mandou destrancar o portão leste."}
   ]
