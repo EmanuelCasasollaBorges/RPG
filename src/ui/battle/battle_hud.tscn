@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://src/ui/battle/health_bar.gd" id="8_bar"]
 [ext_resource type="Script" path="res://src/ui/battle/command_bar.gd" id="9_commands"]
 [ext_resource type="Script" path="res://src/ui/battle/battle_log.gd" id="10_log"]
+[ext_resource type="Script" path="res://src/ui/magic/slot_pips.gd" id="14_slots"]
+[ext_resource type="Script" path="res://src/ui/magic/magic_icon.gd" id="15_icon"]
+[ext_resource type="Script" path="res://src/ui/magic/magic_details.gd" id="16_details"]
 [ext_resource type="Texture2D" path="res://assets/icons/actions/attack.png" id="11_action"]
 [ext_resource type="Texture2D" path="res://assets/icons/actions/bonus.png" id="12_bonus"]
 [ext_resource type="Texture2D" path="res://assets/icons/actions/react.png" id="13_reaction"]
@@ -98,6 +101,27 @@ layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
+
+[node name="Details" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(552, 0)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 332.0
+offset_top = -240.0
+offset_right = 884.0
+offset_bottom = -206.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"CompactPanel"
+
+[node name="MagicDetails" type="VBoxContainer" parent="Screen/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("16_details")
 
 [node name="Panels" type="HBoxContainer" parent="Screen"]
 layout_mode = 1
@@ -253,6 +277,32 @@ layout_mode = 2
 theme_type_variation = &"InkStrongLabel"
 theme_override_font_sizes/font_size = 18
 text = "Reação"
+
+[node name="Magic" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Slots" type="Control" parent="Screen/Panels/HeroPanel/Layout/Magic"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("14_slots")
+
+[node name="Concentration" type="HBoxContainer" parent="Screen/Panels/HeroPanel/Layout/Magic"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ConcentrationIcon" type="TextureRect" parent="Screen/Panels/HeroPanel/Layout/Magic/Concentration"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("15_icon")
+is_concentrated = true
 
 [node name="CommandBar" type="PanelContainer" parent="Screen/Panels"]
 unique_name_in_owner = true

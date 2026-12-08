@@ -213,6 +213,16 @@ retirados.
 - A flecha e os cantos do cursor, `battle/corners.png`, são da Tiny Swords.
 - Os mantos, `icons/items/cloak_*.png`, são a capa `cape/solid` dos personagens, dos mesmos autores.
 
+## Efeitos de magia (`effects/`)
+
+- `charge.png`, `fire_burst.png`, `spark.png`, `dark_burst.png` e `lightning.png`: "Gothicvania Magic Pack 9", de
+  Luis Zuno (ansimuz), em CC0. Alterações: recorte dos quadros. O jogo pinta todos, menos o fogo, com a cor de cada
+  magia. <https://opengameart.org/content/gothicvania-magic-pack-9>
+- `puff.png`: a fumaça de "Explosion Animations", de Richard Kettering (Jetrel), em CC0. Alterações: recorte e só
+  branco, para receber a cor da magia. <https://opengameart.org/content/explosion-animations>
+- A arma espiritual é o martelo de `battle/projectiles/`, com outra cor.
+- Os projéteis, as auras, as áreas no chão, os raios e as faíscas são desenhados pelo próprio jogo.
+
 ## LPC Revised (`world/`)
 
 Objetos, móveis, pisos e paredes do repositório <https://github.com/ElizaWy/LPC>, sob

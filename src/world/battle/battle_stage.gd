@@ -17,7 +17,8 @@ const _AFTER_HIT_TIME := 0.35
 const _NOTE_TIME := 0.45
 const _NOTES: Dictionary[String, String] = {
 	"protected": "Proteção", "warded": "Proteção", "ignited": "Em chamas!",
-	"unaffected": "Sem efeito",
+	"unaffected": "Sem efeito", "protected_ally": "Proteção", "destroyed": "Destruição!",
+	"revived": "De volta à vida!",
 }
 ## Espaço acima de alguém, para a cabeça e a barra, e nos outros lados.
 const _HEAD_ROOM := 48.0
@@ -34,6 +35,7 @@ var _cursor: Variant = null
 @onready var _grid_view: TacticalGrid = $TacticalGrid
 @onready var _hud: BattleHud = $BattleHud
 @onready var _scenery: SceneryFade = $SceneryFade
+@onready var _magic: BattleMagicView = $MagicView
 
 
 func _ready() -> void:
@@ -97,6 +99,8 @@ func play(
 	_add_fighters(characters)
 	_grid_view.open(battle.grid)
 	_scenery.open(map)
+	_magic.open(battle, _fighters)
+	_magic.refresh()
 	set_process(true)
 	GameEvents.publish(GameEvent.BATTLE_STARTED, {
 		"encounter": encounter.id, "enemies": _list_enemy_names()
@@ -117,6 +121,7 @@ func play(
 ## Tira da tela o que é da luta. Os corpos continuam onde ficaram.
 func close() -> void:
 	_hud.close()
+	_magic.close()
 	_fighters.clear()
 	_battle = null
 	_grid_view.close()
@@ -207,6 +212,7 @@ func _ask_reaction() -> bool:
 func _show(fact: Dictionary) -> void:
 	_publish(fact)
 	_hud.add_to_log(BattleTexts.describe(_battle, fact))
+	_magic.refresh()
 	var fighter: Fighter = _fighters.get(fact.get("combatant", ""))
 	match fact.what:
 		"battle_started":
@@ -284,7 +290,57 @@ func _show(fact: Dictionary) -> void:
 			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
-		"protected", "warded", "ignited", "unaffected":
+		"cast":
+			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
+			_hud.refresh(fighter.combatant)
+			fighter.refresh()
+			await _magic.show_cast(fact)
+		"talent_used":
+			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
+			_hud.refresh(fighter.combatant)
+			_magic.show_talent(fact)
+			await _wait(_NOTE_TIME)
+		"spared":
+			for id: String in fact.targets:
+				_hud.float_text(id, "A salvo", FighterTags.HEAL_COLOR, 24)
+			await _wait(_NOTE_TIME)
+		"effect_added", "effect_ended":
+			_hud.show_points(
+				fact.combatant, fact.hit_points, fighter.combatant.vitality.temporary_hit_points
+			)
+			fighter.refresh()
+			_hud.refresh(fighter.combatant)
+			# O nome de uma magia já apareceu em quem a conjurou.
+			if fact.what == "effect_added" and fact.spell.is_empty():
+				_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
+				await _wait(_NOTE_TIME)
+		"concentration_ended":
+			_hud.float_text(fact.combatant, "Fim da concentração", FighterTags.NOTE_COLOR, 22)
+			_hud.refresh(fighter.combatant)
+			await _wait(_NOTE_TIME)
+		"zone_changed":
+			_magic.show_zone(fact)
+		"zone_ended":
+			_magic.end_zone(fact)
+		"weapon_moved":
+			await _magic.move_weapon(fact)
+		"weapon_ended":
+			_magic.end_weapon(fact)
+		"pushed":
+			await _magic.show_push(fighter, fact)
+		"teleported":
+			await _magic.show_teleport(fighter, fact)
+		"revived":
+			fighter.jump_to(BattleGround.to_position(fact.cell, fighter.combatant.size))
+			fighter.refresh()
+			_hud.show_points(fact.combatant, fact.hit_points)
+			_hud.float_text(fact.combatant, _NOTES[fact.what], FighterTags.HEAL_COLOR, 28)
+			await _wait(_AFTER_HIT_TIME)
+		"destroyed":
+			_magic.show_destruction(fighter)
+			_hud.float_text(fact.combatant, _NOTES[fact.what], FighterTags.CRITICAL_COLOR, 28)
+			await _wait(_NOTE_TIME)
+		"protected", "warded", "ignited", "unaffected", "protected_ally":
 			_hud.float_text(fact.combatant, _NOTES[fact.what], FighterTags.NOTE_COLOR, 24)
 			_hud.refresh(fighter.combatant)
 			await _wait(_NOTE_TIME)
@@ -315,10 +371,14 @@ func _show_attack(attacker: Fighter, target: Fighter, fact: Dictionary) -> void:
 		"%s contra CA %d" % [fact.strike, fact.armor_class], fact.roll, attacker.combatant, verdict,
 		fact.hits
 	)
-	await attacker.strike(point, fact.art, fact.is_ranged)
-	if fact.is_ranged:
+	if not fact.spell.is_empty():
+		await _magic.show_attack(fact)
+	else:
+		await attacker.strike(point, fact.art, fact.is_ranged)
+	if fact.is_ranged and fact.spell.is_empty():
 		await Projectile.fly(_bodies, fact.projectile, attacker.body.global_position, point)
 	if fact.is_critical:
+		_magic.show_critical(fact)
 		_hud.float_text(target.combatant.id, "Crítico!", FighterTags.CRITICAL_COLOR, 36)
 	elif not fact.hits:
 		_hud.float_text(target.combatant.id, "Errou", FighterTags.NOTE_COLOR, 26)
@@ -424,6 +484,14 @@ func _publish(fact: Dictionary) -> void:
 			})
 		"healed":
 			GameEvents.publish(GameEvent.BATTLE_HEALED, {"name": name, "amount": fact.amount})
+		"cast":
+			GameEvents.publish(GameEvent.BATTLE_CAST, {
+				"name": name, "player": player, "spell": fact.spell
+			})
+		"talent_used":
+			GameEvents.publish(GameEvent.BATTLE_TALENT_USED, {
+				"name": name, "player": player, "talent": fact.talent
+			})
 		"fell", "died":
 			GameEvents.publish(GameEvent.BATTLE_FALLEN, {
 				"name": name, "player": player, "is_dead": fact.what == "died"

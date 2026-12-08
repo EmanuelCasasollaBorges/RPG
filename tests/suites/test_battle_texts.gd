@@ -77,10 +77,6 @@ func test_log_tells_what_happened() -> void:
 
 ## Todo fato que a luta conta tem uma frase ou é mudo de propósito.
 func test_every_fact_has_a_sentence_or_is_silent() -> void:
-	var silent: Array[String] = [
-		"battle_started", "initiative_rolled", "turn_started", "turn_ended", "moved", "condition_removed",
-		"battle_ended", "ambush_rolled", "reaction_offered", "geared",
-	]
 	var fixture := _create(["........", "1...w.g.", "..,.....", "2...r.s."], 2)
 	fixture.dice.load_values([17, 4, 12, 8, 2, 19, 6, 10, 3, 15])
 	fixture.dice.is_clamped = true
@@ -91,10 +87,8 @@ func test_every_fact_has_a_sentence_or_is_silent() -> void:
 			break
 		if fixture.battle.execute(brain.choose(fixture.battle)) != "":
 			fixture.battle.execute({"do": "end_turn"})
-	for fact in fixture.facts:
-		var line := BattleTexts.describe(fixture.battle, fact)
-		check(not line.is_empty() or fact.what in silent or fact.what == "acted", "frase: %s" % [fact])
-		check("%" not in line and "<null>" not in line, "frase completa: %s" % line)
+	for problem in fixture.list_bad_sentences():
+		check(false, problem)
 
 
 func test_preview_shows_chance_and_reasons() -> void:

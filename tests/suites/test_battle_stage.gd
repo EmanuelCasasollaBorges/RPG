@@ -136,7 +136,7 @@ func test_player_moves_and_attacks_with_the_buttons() -> void:
 	var start := hero.cell
 	await _choose("move")
 	await press(0, JOY_BUTTON_DPAD_LEFT)
-	check(_hud._cursor == start + Vector2i.LEFT, "o cursor anda uma casa")
+	check(_hud._aim.cursor == start + Vector2i.LEFT, "o cursor anda uma casa")
 	await press(0, JOY_BUTTON_B)
 	check(hero.cell == start, "voltar não gasta nada")
 	await _choose("move")
@@ -151,7 +151,7 @@ func test_player_moves_and_attacks_with_the_buttons() -> void:
 	check(hero.has_action, "andar não gasta a ação")
 	await _choose("attack")
 	await _choose("attack_thrown")
-	check(_hud._mode == BattleHud.Mode.TARGET, "a machadinha pede um alvo")
+	check(_hud._aim is TargetAim, "a machadinha pede um alvo")
 	_dice.load_values([15])
 	await press(0, JOY_BUTTON_A)
 	check(not hero.has_action, "o ataque gasta a ação")
@@ -176,7 +176,7 @@ func test_keyboard_and_mouse_belong_to_player_one() -> void:
 	var battle := _get_battle()
 	var goal := _find_free_step(battle, battle.get_current())
 	_hud.point_at(goal, false)
-	check(_hud._cursor == goal, "o mouse aponta a casa")
+	check(_hud._aim.cursor == goal, "o mouse aponta a casa")
 	_hud.point_at(goal, true)
 	await wait_frames(2)
 	check(battle.get_current().cell == goal, "o clique anda")
@@ -429,7 +429,7 @@ func _choose(icon: String, device := -2) -> void:
 func _move_cursor(goal: Vector2i) -> void:
 	var device := PlayerRoster.get_slots()[_get_player()].device_id
 	for _step in 40:
-		var offset := goal - _hud._cursor
+		var offset: Vector2i = goal - _hud._aim.cursor
 		if offset == Vector2i.ZERO:
 			return
 		var button := JOY_BUTTON_DPAD_RIGHT if offset.x > 0 else JOY_BUTTON_DPAD_LEFT

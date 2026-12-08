@@ -8,6 +8,8 @@ class_name BattleMenu
 ## - `options`: outra lista, aberta no lugar desta;
 ## - `targets`: quem pode ser escolhido. `command` então só espera o campo `target`;
 ## - `moves`: escolher uma casa.
+##
+## As de magia e de talentos vêm de `MagicMenu`.
 
 ## Opções principais de um turno.
 static func create(battle: Battle) -> Array[Dictionary]:
@@ -24,6 +26,11 @@ static func create(battle: Battle) -> Array[Dictionary]:
 		))
 	options.append(_create_move(battle, actor))
 	options.append(_create_attacks(battle, actor))
+	for group: Dictionary in [
+		MagicMenu.create_spells(battle, actor), MagicMenu.create_talents(battle, actor)
+	]:
+		if not group.is_empty():
+			options.append(group)
 	var items := _create_items(battle, actor)
 	if not items.options.is_empty():
 		options.append(items)
@@ -34,9 +41,12 @@ static func create(battle: Battle) -> Array[Dictionary]:
 	return options
 
 
-## Opção em que o cursor começa: atacar, se houver alguém ao alcance; senão, andar; por fim, passar
-## a vez.
+## Opção em que o cursor começa: a magia, para quem vive dela; atacar, se houver alguém ao alcance;
+## senão, andar; por fim, passar a vez.
 static func find_default(options: Array[Dictionary]) -> int:
+	for index in options.size():
+		if options[index].get("is_main", false) and options[index].problem.is_empty():
+			return index
 	for icon: String in ["stand_up", "attack", "move", "end_turn"]:
 		for index in options.size():
 			var is_spent: bool = icon == "move" and not options[index].get("is_useful", true)
@@ -49,16 +59,49 @@ static func find_default(options: Array[Dictionary]) -> int:
 static func create_reaction(battle: Battle) -> Array[Dictionary]:
 	var reaction := battle.reaction
 	var target := battle.find(reaction.target).name
-	var text := "%s se afasta. Ataque com %s." % [target, BattleTexts.lower_first(reaction.strike)]
-	if reaction.kind == "ready":
-		text = "%s chegou ao alcance de %s." % [target, BattleTexts.lower_first(reaction.strike)]
+	var strike := BattleTexts.lower_first(reaction.strike)
+	var accept := {"name": "Reagir", "icon": "react", "problem": "", "accepts": true}
+	match reaction.kind:
+		"opportunity":
+			accept.text = "%s se afasta. Ataque com %s." % [target, strike]
+		"ready":
+			accept.text = "%s chegou ao alcance de %s." % [target, strike]
+		BattleTalents.PROTECTION:
+			accept.merge({
+				"name": "Proteger", "icon": "shield", "text": "%s ataca %s. O seu escudo dá desvantagem." % [
+					target, battle.find(reaction.ally).name
+				],
+			}, true)
+		BattleTalents.UNCANNY_DODGE:
+			accept.merge({
+				"name": "Esquiva Sobrenatural", "icon": "talents/uncanny_dodge",
+				"text": "%s acertou com %s. Sofra só metade do dano." % [target, strike],
+			}, true)
+		_:
+			accept.merge(_create_shield(battle, reaction, target, strike), true)
 	return [
-		{"name": "Reagir", "icon": "react", "text": text, "problem": "", "accepts": true},
+		accept,
 		{
 			"name": "Deixar passar", "icon": "flee", "problem": "", "accepts": false,
 			"text": "Guarda a reação para outra hora nesta rodada.",
 		},
 	]
+
+
+## A magia que barra o golpe, com o espaço que ela gasta.
+static func _create_shield(
+	battle: Battle, reaction: Dictionary, target: String, strike: String
+) -> Dictionary:
+	var spell := SpellCatalog.find(reaction.kind)
+	var magic := battle.find(reaction.combatant).magic
+	var slot: int = magic.list_slots_for(spell)[0]
+	return {
+		"name": spell.name, "icon": "spells/%s" % spell.id,
+		"text": "%s acertaria com %s. A magia barra o golpe.\nGasta um espaço de nível %d. %s" % [
+			target, strike, slot, "É o último." if magic.get_slots_left(slot) == 1
+			else "Restam %d." % magic.get_slots_left(slot),
+		],
+	}
 
 
 ## Inimigos que se podem ver, do mais perto ao mais longe.
@@ -133,6 +176,8 @@ static func _create_items(battle: Battle, actor: Combatant) -> Dictionary:
 	for item in BattleItems.list_usable(actor):
 		var targets := _get_ids(BattleItems.list_targets(battle, actor, item))
 		var command := {"do": "use_item", "item": item.id}
+		if actor.has_bonus_action and BattleItems.allows_bonus(actor, item):
+			command.bonus = true
 		var problem := "Nenhum inimigo à vista."
 		for target in targets:
 			problem = battle.find_problem(command.merged({"target": target}))
@@ -147,7 +192,9 @@ static func _create_items(battle: Battle, actor: Combatant) -> Dictionary:
 		options.append(option)
 	return {
 		"name": "Itens", "icon": "items", "problem": "", "options": options,
-		"text": "Beber, socorrer ou jogar algo da mochila. Gasta a ação.",
+		"text": "Beber, socorrer ou jogar algo da mochila. %s" % (
+			"Itens comuns gastam só a ação bônus." if actor.has_talent("fast_hands") else "Gasta a ação."
+		),
 	}
 
 
@@ -161,6 +208,9 @@ static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
 	var fallen := _get_ids(BattleActions.list_fallen(battle, actor))
 	if not fallen.is_empty():
 		options.push_front(_create_targeted(battle, "stabilize", fallen))
+	var sleepers := _get_ids(BattleActions.list_sleepers(battle, actor))
+	if not sleepers.is_empty():
+		options.push_front(_create_targeted(battle, "wake", sleepers))
 	options.append(_create_ready(battle, actor))
 	if not BattleEffects.list_burns(battle, actor).is_empty():
 		options.push_front(_create_option(
@@ -180,9 +230,11 @@ static func _create_actions(battle: Battle, actor: Combatant) -> Dictionary:
 		))
 	for feature in battle.features:
 		if feature.uses > 0:
+			var command := {"do": "use_object", "object": feature.id}
+			if actor.has_bonus_action and actor.has_talent("fast_hands"):
+				command.bonus = true
 			options.append(_create_option(
-				battle, feature.name, "use_object", _describe_feature(feature),
-				{"do": "use_object", "object": feature.id}
+				battle, feature.name, "use_object", _describe_feature(feature), command
 			))
 	options.append(_create_option(
 		battle, "Fugir", "flee", "Deixa a luta. A recompensa só vem se o grupo voltar e vencer.",
@@ -220,7 +272,8 @@ static func _create_targeted(
 		if problem.is_empty():
 			break
 	return {
-		"name": BattleActions.ACTIONS[action], "icon": action, "problem": problem,
+		"name": BattleActions.ACTIONS[action], "problem": problem,
+		"icon": "spells/sleep" if action == "wake" else action,
 		"text": BattleTexts.ACTION_TEXTS[action], "targets": targets, "command": {"do": action},
 	}
 

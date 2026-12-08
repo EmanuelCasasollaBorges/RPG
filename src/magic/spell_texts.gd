@@ -28,6 +28,16 @@ static func describe_test(spell: Spell, magic: Spellcasting) -> String:
 	]
 
 
+## O mesmo, em menos palavras, como "Destreza 13 evita".
+static func describe_short_test(spell: Spell, magic: Spellcasting) -> String:
+	if spell.save.is_empty():
+		return describe_test(spell, magic)
+	return "%s %d%s" % [
+		Attributes.NAMES[spell.save.attribute], magic.get_difficulty(spell),
+		" reduz à metade" if spell.save.half else " evita",
+	]
+
+
 static func describe_range(spell: Spell) -> String:
 	if not spell.area.is_empty() and spell.distance == 0:
 		return _describe_area(spell.area)
@@ -60,6 +70,10 @@ static func describe_components(spell: Spell) -> String:
 ## Pés em metros, com 5 pés iguais a 1,5 m.
 static func to_meters(feet: int) -> String:
 	return ("%.1f" % (feet * 0.3)).trim_suffix(".0").replace(".", ",")
+
+
+static func lower_first(text: String) -> String:
+	return text.left(1).to_lower() + text.substr(1)
 
 
 static func _describe(

@@ -5,6 +5,12 @@ extends PanelContainer
 signal option_hovered(index: int)
 signal option_clicked(index: int)
 
+## Opções que cabem lado a lado. Com mais, aparece uma parte de cada vez.
+const _MAX_VISIBLE := 10
+
+## Posição da primeira opção à mostra.
+var _first := 0
+
 @onready var _title_label: Label = %TitleLabel
 @onready var _hint_label: Label = %HintLabel
 @onready var _options_box: HBoxContainer = %Options
@@ -21,12 +27,21 @@ func show_options(options: Array[Dictionary], index: int) -> void:
 		option.clicked.connect(option_clicked.emit.bind(position))
 		_options_box.add_child(option)
 	_options_box.visible = not options.is_empty()
+	_first = 0
 	select(options, index)
 
 
 func select(options: Array[Dictionary], index: int) -> void:
+	_first = clampi(_first, index - _MAX_VISIBLE + 1, index)
 	for position in _options_box.get_child_count():
-		(_options_box.get_child(position) as CommandOption).is_selected = position == index
+		var option := _options_box.get_child(position) as CommandOption
+		option.is_selected = position == index
+		option.visible = position >= _first and position < _first + _MAX_VISIBLE
+		# O que está na beirada mostra que há mais adiante.
+		option.is_faded = (
+			position == _first and _first > 0
+			or position == _first + _MAX_VISIBLE - 1 and position < options.size() - 1
+		)
 	if not options.is_empty():
 		var option := options[index]
 		show_text(option.name, option.text, option.problem)

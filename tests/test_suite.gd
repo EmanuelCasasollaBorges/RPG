@@ -7,6 +7,8 @@ const DEVICES: Array[int] = [0, 1, 2, 3]
 var failure_count := 0
 ## Erros que os testes da suíte causam de propósito. Qualquer outro reprova a execução.
 var expected_error_count := 0
+## Classes do grupo, na ordem das vagas. As que faltarem são guerreiros.
+var party_classes: Array[String] = []
 
 
 func check(condition: bool, description: String) -> void:
@@ -127,6 +129,19 @@ func create_sheet_as(class_id: String, race_id: String, values := {}) -> Charact
 	return sheet
 
 
+## Ficha humana com 16 no atributo mais importante da classe e 14 em Destreza e Constituição.
+func create_hero_sheet(class_id: String, race_id := "human") -> CharacterSheet:
+	var main: Dictionary[String, String] = {
+		"mage": Attributes.INTELLIGENCE, "cleric": Attributes.WISDOM,
+		"warrior": Attributes.STRENGTH, "rogue": Attributes.DEXTERITY,
+	}
+	var values := {Attributes.CONSTITUTION: 13, Attributes.DEXTERITY: 13}
+	values[main[class_id]] = 15
+	var sheet := create_sheet_as(class_id, race_id, values)
+	choose_skills(sheet)
+	return sheet
+
+
 ## Escolhe as primeiras perícias da classe que ainda couberem.
 func choose_skills(sheet: CharacterSheet) -> void:
 	for skill in sheet.get_skill_choices():
@@ -157,6 +172,9 @@ func start_adventure(devices: Array[int]) -> World:
 		PlayerRoster.claim(device)
 	for slot in PlayerRoster.get_occupied_slots():
 		var sheet := create_sheet("Teste")
+		if slot.index < party_classes.size():
+			sheet = create_hero_sheet(party_classes[slot.index])
+			sheet.character_name = "Teste"
 		sheet.id = str(slot.index)
 		PlayerRoster.choose_sheet(slot, sheet)
 	PlayerRoster.lock()

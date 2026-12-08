@@ -11,7 +11,7 @@ signal reaction_answered(accepts: bool)
 signal highlight_changed(highlight: Dictionary)
 signal pause_requested
 
-enum Mode { WATCH, MENU, MOVE, TARGET, REACTION }
+enum Mode { WATCH, MENU, AIM, REACTION }
 
 ## Parte da tela que os painéis deixam livre.
 const FREE_AREA := Rect2(48, 122, 1184, 396)
@@ -30,9 +30,10 @@ var _slot: PlayerSlot
 ## Listas de opções abertas, da principal à atual, e a posição escolhida em cada uma.
 var _menus: Array[Array] = []
 var _indexes: Array[int] = []
-var _cursor := Vector2i.ZERO
-var _reach: Dictionary[Vector2i, Dictionary] = {}
-var _target := 0
+## Escolha em andamento no mapa, ou `null`.
+var _aim: BattleAim
+## O jogador pediu a descrição completa do que escolhe.
+var _shows_details := false
 
 @onready var _menu_input: MenuInput = $MenuInput
 @onready var _tags: FighterTags = $Tags
@@ -41,6 +42,8 @@ var _target := 0
 @onready var _roll_panel: RollPanel = %RollPanel
 @onready var _hero_panel: HeroPanel = %HeroPanel
 @onready var _command_bar: CommandBar = %CommandBar
+@onready var _details_panel: PanelContainer = %Details
+@onready var _details: MagicDetails = %MagicDetails
 @onready var _log: BattleLog = %BattleLog
 @onready var _announcement: PanelContainer = %Announcement
 @onready var _announcement_label: Label = %AnnouncementLabel
@@ -174,22 +177,10 @@ func is_asking() -> bool:
 func point_at(cell: Vector2i, is_click: bool) -> void:
 	if not _accepts_mouse():
 		return
-	if _mode == Mode.MOVE:
-		if _battle.grid.area.has_point(cell):
-			_cursor = cell
-			_show_move()
-			if is_click:
-				_confirm_move()
-	elif _mode == Mode.TARGET:
-		var targets: Array = _get_option().targets
-		for index in targets.size():
-			var target := _battle.find(targets[index])
-			if cell in BattleGrid.list_cells(target.cell, target.size):
-				_target = index
-				_show_target()
-				if is_click:
-					_confirm_target()
-				return
+	if _mode == Mode.AIM and _aim.point_at(cell):
+		_show_aim()
+		if is_click:
+			_confirm_aim()
 
 
 func _stop_asking() -> void:
@@ -197,7 +188,9 @@ func _stop_asking() -> void:
 	_slot = null
 	_menus.clear()
 	_indexes.clear()
-	_tags.mark("", "")
+	_aim = null
+	_tags.mark({})
+	_details_panel.hide()
 	highlight_changed.emit({})
 
 
@@ -210,6 +203,7 @@ func _show_watching(combatant: Combatant) -> void:
 
 func _open_menus(mode: Mode, options: Array[Dictionary]) -> void:
 	_mode = mode
+	_shows_details = false
 	_menus = [options]
 	_indexes = [BattleMenu.find_default(options)]
 	_show_menu()
@@ -228,7 +222,7 @@ func _get_option() -> Dictionary:
 
 
 func _show_menu() -> void:
-	_tags.mark("", "")
+	_tags.mark({})
 	var options: Array[Dictionary] = []
 	options.assign(_menus[-1])
 	_command_bar.show_options(options, _indexes[-1])
@@ -241,11 +235,29 @@ func _select(index: int) -> void:
 	var options: Array[Dictionary] = []
 	options.assign(_menus[-1])
 	_command_bar.select(options, index)
+	_refresh_hint()
 	_highlight_option()
+
+
+## Só por pedido, para a luta não se encher de texto.
+func _refresh_details() -> void:
+	var option := _get_option()
+	_details_panel.visible = _shows_details and _has_details(option)
+	if not _details_panel.visible:
+		return
+	if option.has("spell"):
+		_details.show_spell(option.spell, _battle.get_current().magic, option.command.slot)
+	else:
+		_details.show_talent(option.talent, _battle.get_current().talents)
+
+
+func _has_details(option: Dictionary) -> bool:
+	return option.has("spell") or option.has("talent")
 
 
 ## Antes de escolher, o mapa já mostra até onde a opção chega.
 func _highlight_option() -> void:
+	_refresh_details()
 	var option := _get_option()
 	var actor := _battle.find(_battle.reaction.combatant) if _mode == Mode.REACTION else (
 		_battle.get_current()
@@ -255,47 +267,31 @@ func _highlight_option() -> void:
 		var enemy := _battle.find(_battle.reaction.target)
 		highlight.targets = BattleGrid.list_cells(enemy.cell, enemy.size)
 	elif option.has("moves") and option.problem.is_empty():
-		highlight.reach = _list_stops(BattleMoves.find_reach(_battle, actor))
+		highlight.reach = MoveAim.list_stops(BattleMoves.find_reach(_battle, actor))
 	elif option.has("targets"):
-		highlight.targets = _list_target_cells(option)
+		highlight.targets = TargetAim.list_cells(_battle, option)
 	highlight_changed.emit(highlight)
-
-
-func _list_stops(reach: Dictionary[Vector2i, Dictionary]) -> Array[Vector2i]:
-	return reach.keys().filter(func(cell: Vector2i) -> bool: return reach[cell].can_stop)
-
-
-func _list_target_cells(option: Dictionary) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for id: String in option.targets:
-		if _battle.find_problem(option.command.merged({"target": id})).is_empty():
-			var target := _battle.find(id)
-			cells.append_array(BattleGrid.list_cells(target.cell, target.size))
-	return cells
 
 
 func _execute(command: MenuInput.Command) -> void:
 	match _mode:
 		Mode.MENU, Mode.REACTION:
 			_execute_in_menu(command)
-		Mode.MOVE:
-			if _STEPS.has(command):
-				var area := _battle.grid.area
-				_cursor = (_cursor + _STEPS[command]).clamp(area.position, area.end - Vector2i.ONE)
-				_show_move()
-			elif command == MenuInput.Command.CONFIRM:
-				_confirm_move()
-			elif command == MenuInput.Command.BACK:
-				_return_to_menu()
-		Mode.TARGET:
-			if _STEPS.has(command):
-				var step := 1 if command in [MenuInput.Command.RIGHT, MenuInput.Command.DOWN] else -1
-				_target = posmod(_target + step, _get_option().targets.size())
-				_show_target()
-			elif command == MenuInput.Command.CONFIRM:
-				_confirm_target()
-			elif command == MenuInput.Command.BACK:
-				_return_to_menu()
+		Mode.AIM:
+			_execute_in_aim(command)
+
+
+func _execute_in_aim(command: MenuInput.Command) -> void:
+	if _STEPS.has(command):
+		_aim.step(_STEPS[command])
+		_show_aim()
+	elif command == MenuInput.Command.CONFIRM:
+		_confirm_aim()
+	elif command == MenuInput.Command.BACK:
+		if _aim.undo():
+			_show_aim()
+		else:
+			_return_to_menu()
 
 
 func _execute_in_menu(command: MenuInput.Command) -> void:
@@ -311,6 +307,9 @@ func _execute_in_menu(command: MenuInput.Command) -> void:
 				_menus.pop_back()
 				_indexes.pop_back()
 				_show_menu()
+		MenuInput.Command.JOURNAL:
+			_shows_details = not _shows_details
+			_refresh_details()
 
 
 func _choose() -> void:
@@ -324,19 +323,11 @@ func _choose() -> void:
 		_menus.append(option.options)
 		_indexes.append(_find_first_possible(option.options))
 		_show_menu()
-	elif option.has("moves"):
-		_mode = Mode.MOVE
-		_cursor = _battle.get_current().cell
-		_reach = BattleMoves.find_reach(_battle, _battle.get_current())
-		_show_move()
-	elif option.has("targets"):
-		_mode = Mode.TARGET
-		_target = 0
-		for index: int in option.targets.size():
-			if _find_target_problem(option, index).is_empty():
-				_target = index
-				break
-		_show_target()
+	elif option.has("moves") or option.has("targets") or option.has("aims"):
+		_mode = Mode.AIM
+		_details_panel.hide()
+		_aim = BattleAim.create(_battle, option)
+		_show_aim()
 	else:
 		_send(option.command)
 
@@ -348,67 +339,26 @@ func _send(command: Dictionary) -> void:
 
 func _return_to_menu() -> void:
 	_mode = Mode.MENU
+	_aim = null
+	_tags.mark({})
 	_show_menu()
 
 
-func _show_move() -> void:
-	var actor := _battle.get_current()
-	var highlight := {
-		"reach": _list_stops(_reach), "cursor": _cursor, "cursor_size": actor.size,
-	}
-	var problem := "" if _cursor == actor.cell else (
-		_battle.find_problem({"do": "move", "to": _cursor})
-	)
-	var text := "Escolha uma casa. Restam %s m." % Strike.to_meters(actor.get_movement_left())
-	if problem.is_empty() and _cursor != actor.cell:
-		var path := BattleGrid.trace_path(_reach, _cursor)
-		highlight.path = path
-		text = "Gasta %s m de %s m." % [
-			Strike.to_meters(_reach[_cursor].cost), Strike.to_meters(actor.get_movement_left())
-		]
-		var threats := BattleMoves.list_threats(_battle, actor, path)
-		if not threats.is_empty():
-			text += "\nCuidado: %s pode atacar quando você sair de perto." % BattleTexts.join(
-				threats.map(func(enemy: Combatant) -> String: return enemy.name)
-			)
-	_command_bar.show_text("Mover", text, problem)
+## Mostra no mapa o que está sendo escolhido.
+func _show_aim() -> void:
+	var view := _aim.describe()
+	_command_bar.show_text(view.title, view.text, view.problem)
+	_tags.mark(view.marks)
 	_refresh_hint()
-	highlight_changed.emit(highlight)
+	highlight_changed.emit(view.highlight)
 
 
-func _confirm_move() -> void:
-	if _battle.find_problem({"do": "move", "to": _cursor}).is_empty():
-		_send({"do": "move", "to": _cursor})
-
-
-func _find_target_problem(option: Dictionary, index: int) -> String:
-	return _battle.find_problem(option.command.merged({"target": option.targets[index]}))
-
-
-func _show_target() -> void:
-	var option := _get_option()
-	var target := _battle.find(option.targets[_target])
-	var problem := _find_target_problem(option, _target)
-	var text: String = option.text
-	var mark := ""
-	if option.has("strike") and problem.is_empty():
-		var preview := BattleAttacks.preview(
-			_battle, _battle.get_current(), option.strike, target
-		)
-		text = BattleTexts.describe_preview(option.strike, preview)
-		mark = "%d%%" % roundi(preview.chance * 100.0)
-	_command_bar.show_text(target.name, text, problem)
-	_tags.mark(target.id, mark)
-	_refresh_hint()
-	highlight_changed.emit({
-		"targets": _list_target_cells(option), "cursor": target.cell, "cursor_size": target.size,
-	})
-
-
-func _confirm_target() -> void:
-	var option := _get_option()
-	if _find_target_problem(option, _target).is_empty():
-		_send(option.command.merged({"target": option.targets[_target]}))
+func _confirm_aim() -> void:
+	var command := _aim.confirm()
+	if command.is_empty():
+		_show_aim()
+	else:
+		_send(command)
 
 
 ## Os botões exibidos mudam se outro dispositivo assumir a vaga.
@@ -421,9 +371,13 @@ func _refresh_hint() -> void:
 	var hint := "%s: escolher" % InputDevice.get_button_name(
 		_slot.device_id, MenuInput.Command.CONFIRM
 	)
-	if _mode in [Mode.MOVE, Mode.TARGET] or _menus.size() > 1:
+	if _mode == Mode.AIM or _menus.size() > 1:
 		hint += "   %s: voltar" % InputDevice.get_button_name(
 			_slot.device_id, MenuInput.Command.BACK
+		)
+	if _mode == Mode.MENU and _has_details(_get_option()):
+		hint += "   %s: detalhes" % InputDevice.get_button_name(
+			_slot.device_id, MenuInput.Command.JOURNAL
 		)
 	_command_bar.show_hint(hint)
 
@@ -465,7 +419,7 @@ func _on_option_hovered(index: int) -> void:
 func _on_option_clicked(index: int) -> void:
 	if not _accepts_mouse():
 		return
-	if _mode in [Mode.MOVE, Mode.TARGET]:
+	if _mode == Mode.AIM:
 		_mode = Mode.MENU
 	_select(index)
 	_choose()

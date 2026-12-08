@@ -73,13 +73,17 @@ func flash(is_healing := false) -> void:
 
 ## Mostra no corpo se está de pé, no chão ou escondido.
 func refresh() -> void:
-	var is_lying := combatant.conditions.has(Conditions.PRONE) or combatant.vitality.hit_points == 0
+	var is_lying := (
+		combatant.conditions.has(Conditions.PRONE) or combatant.vitality.hit_points == 0
+		or combatant.conditions.has(Conditions.UNCONSCIOUS)
+	)
 	if is_lying and not visual.is_down():
 		visual.fall()
 	elif not is_lying and visual.is_down():
 		visual.get_up()
 	if combatant.is_present():
-		body.modulate.a = _HIDDEN_ALPHA if combatant.is_hidden else 1.0
+		var is_unseen := combatant.is_hidden or combatant.conditions.has(Conditions.INVISIBLE)
+		body.modulate.a = _HIDDEN_ALPHA if is_unseen else 1.0
 
 
 ## Troca no desenho a arma e o escudo.

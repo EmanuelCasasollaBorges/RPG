@@ -8,6 +8,12 @@ extends RefCounted
 const CREATURES: Dictionary[String, String] = {
 	"g": "goblin", "w": "wolf", "s": "skeleton", "r": "giant_rat", "b": "bandit", "x": "orc",
 }
+## Fatos que não precisam de uma frase no registro: já se veem no mapa ou nos painéis.
+const SILENT_FACTS: Array[String] = [
+	"battle_started", "initiative_rolled", "turn_started", "turn_ended", "moved", "condition_removed",
+	"battle_ended", "ambush_rolled", "reaction_offered", "geared", "acted", "zone_changed",
+	"weapon_moved", "effect_added",
+]
 
 var battle: Battle
 var dice := LoadedDice.new()
@@ -92,6 +98,18 @@ func last(what: String) -> Dictionary:
 
 func has(what: String) -> bool:
 	return not list(what).is_empty()
+
+
+## Fatos sem frase no registro, ou com uma mal formada.
+func list_bad_sentences() -> Array[String]:
+	var problems: Array[String] = []
+	for fact in facts:
+		var line := BattleTexts.describe(battle, fact)
+		if line.is_empty() and fact.what not in SILENT_FACTS:
+			problems.append("sem frase: %s" % [fact])
+		if "%" in line or "<null>" in line or "  " in line:
+			problems.append("frase incompleta: %s" % line)
+	return problems
 
 
 ## Executa com dados combinados e retorna o motivo de uma recusa.

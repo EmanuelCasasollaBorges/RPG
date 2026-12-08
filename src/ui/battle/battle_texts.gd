@@ -15,6 +15,7 @@ const ACTION_TEXTS: Dictionary[String, String] = {
 	"stabilize": "Medicina, dificuldade 10: o companheiro deixa de correr risco.",
 	"swap_shield": "Prender ou soltar o escudo gasta a ação.",
 	"extinguish": "Destreza, dificuldade 10: as chamas param de queimar.",
+	"wake": "Sacode quem dorme por magia.",
 }
 const COVER_NAMES: Array[String] = [
 	"", "Meia cobertura", "Três quartos de cobertura", "Cobertura total"
@@ -24,7 +25,7 @@ const _VERBS: Dictionary[String, String] = {
 	"dodge": "se esquiva", "dash": "dispara", "disengage": "recua com cuidado",
 	"hide": "procura um esconderijo", "search": "procura quem se esconde",
 	"ready": "prepara um ataque", "help": "ajuda contra %s", "stabilize": "socorre %s",
-	"swap_shield": "ajeita o escudo", "extinguish": "tenta apagar o fogo",
+	"swap_shield": "ajeita o escudo", "extinguish": "tenta apagar o fogo", "wake": "acorda %s",
 }
 const THREAT_NAMES: Dictionary[String, String] = {
 	"poison": "venenos", "charm": "encantos", "fear": "medo"
@@ -83,6 +84,35 @@ static func describe(battle: Battle, fact: Dictionary) -> String:
 			if fact.target == fact.combatant:
 				return "%s usa %s." % [name, lower_first(fact.name)]
 			return "%s usa %s em %s." % [name, lower_first(fact.name), _get_name(battle, fact.target)]
+		"cast":
+			return _describe_cast(battle, name, fact)
+		"talent_used":
+			return "%s usa %s." % [name, fact.name]
+		"spared":
+			return "%s deixa %s a salvo." % [name, join(fact.targets.map(
+				func(id: String) -> String: return _get_name(battle, id)
+			))]
+		"sleep_rolled":
+			return "O sono alcança até %s." % count_points(fact.amount)
+		"effect_added":
+			# As magias já aparecem em quem as conjurou.
+			return "%s: %s." % [name, fact.name] if fact.spell.is_empty() else ""
+		"effect_ended":
+			return "%s: acaba %s." % [name, fact.name]
+		"concentration_ended":
+			return "%s: acaba a concentração em %s." % [name, fact.name]
+		"zone_ended", "weapon_ended":
+			return "%s se desfaz." % fact.name
+		"pushed":
+			return "A força da magia empurra %s." % name
+		"teleported":
+			return "%s some e reaparece adiante." % name
+		"revived":
+			return "%s volta à vida!" % name
+		"destroyed":
+			return "A luz sagrada destrói %s." % name
+		"protected_ally":
+			return "%s protege %s com o escudo." % [name, _get_name(battle, fact.target)]
 		"protected":
 			return "%s ganha %d pontos temporários." % [name, fact.amount]
 		"warded":
@@ -165,6 +195,20 @@ static func join(names: Array) -> String:
 	if names.size() < 2:
 		return "".join(PackedStringArray(names))
 	return "%s e %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
+
+
+## Quem conjurou o quê, em quem, e com que espaço, se for maior que o da magia.
+static func _describe_cast(battle: Battle, name: String, fact: Dictionary) -> String:
+	var text := "%s conjura %s" % [name, fact.name]
+	var names: Array = []
+	for id: String in fact.targets:
+		if id != fact.combatant and _get_name(battle, id) not in names:
+			names.append(_get_name(battle, id))
+	if not names.is_empty():
+		text += " em %s" % join(names)
+	if fact.slot > SpellCatalog.find(fact.spell).level:
+		text += ", com um espaço de nível %d" % fact.slot
+	return text + "."
 
 
 static func _describe_attack(battle: Battle, fact: Dictionary) -> String:

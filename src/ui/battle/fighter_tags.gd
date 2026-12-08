@@ -26,7 +26,12 @@ const _ICONS: Dictionary[String, Texture2D] = {
 	"hidden": preload("res://assets/icons/actions/hide.png"),
 	"readied": preload("res://assets/icons/actions/ready.png"),
 	"dying": preload("res://assets/icons/actions/death_save.png"),
+	Conditions.PARALYZED: preload("res://assets/icons/spells/hold_person.png"),
+	Conditions.UNCONSCIOUS: preload("res://assets/icons/spells/sleep.png"),
+	Conditions.INVISIBLE: preload("res://assets/icons/spells/invisibility.png"),
 }
+## Mais do que isto cobriria os vizinhos. A vida e as condições importam mais que os bônus.
+const _MAX_ICONS := 4
 
 ## Um por participante: o desenho no mapa, a caixa na tela e a barra.
 var _visuals: Dictionary[String, BodyVisual] = {}
@@ -96,21 +101,15 @@ func refresh(combatant: Combatant) -> void:
 	for icon in row.get_children():
 		row.remove_child(icon)
 		icon.queue_free()
-	for state in _list_states(combatant):
-		var icon := TextureRect.new()
-		icon.texture = _ICONS[state]
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.custom_minimum_size = Vector2.ONE * _ICON_SIZE
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for icon in _list_icons(combatant).slice(0, _MAX_ICONS):
 		row.add_child(icon)
 
 
-## Texto fixo sobre alguém, como a chance de acerto. Vazio, para tirá-lo.
-func mark(id: String, text: String) -> void:
-	for other in _marks:
-		_marks[other].visible = other == id and not text.is_empty()
-		_marks[other].text = text
+## Textos fixos sobre alguns, como a chance de acerto, pelo identificador. Os outros ficam sem nenhum.
+func mark(texts: Dictionary) -> void:
+	for id in _marks:
+		_marks[id].visible = texts.has(id)
+		_marks[id].text = texts.get(id, "")
 
 
 ## Texto que sobe de alguém e some.
@@ -132,6 +131,38 @@ func float_text(id: String, text: String, color := NOTE_COLOR, font_size := 30) 
 	).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.35).set_delay(_TEXT_DURATION - 0.35)
 	tween.tween_callback(label.queue_free)
+
+
+## Condições, a magia em que se concentra e os bônus que recebe, nessa ordem.
+func _list_icons(combatant: Combatant) -> Array[MagicIcon]:
+	var icons: Array[MagicIcon] = []
+	for state in _list_states(combatant):
+		var icon := MagicIcon.new(_ICON_SIZE)
+		icon.texture = _ICONS[state]
+		icons.append(icon)
+	if combatant.vitality.is_dying:
+		return icons
+	var concentration: String = (
+		"" if combatant.magic == null else combatant.magic.concentration.get("spell", "")
+	)
+	if not concentration.is_empty():
+		var icon := MagicIcon.new(_ICON_SIZE, SpellCatalog.find(concentration).get_icon_path())
+		icon.is_concentrated = true
+		icons.append(icon)
+	var boons := combatant.vitality.boons.get_all()
+	for key in boons:
+		var path := _find_boon_icon(key)
+		if key != concentration and not path.is_empty():
+			icons.append(MagicIcon.new(_ICON_SIZE, path))
+	return icons
+
+
+func _find_boon_icon(key: String) -> String:
+	var spell := SpellCatalog.find(key)
+	if spell != null:
+		return spell.get_icon_path()
+	var path := "res://assets/icons/talents/%s.png" % key
+	return path if ResourceLoader.exists(path) else ""
 
 
 func _list_states(combatant: Combatant) -> Array[String]:

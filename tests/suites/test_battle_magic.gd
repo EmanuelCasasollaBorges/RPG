@@ -553,6 +553,9 @@ func test_every_battle_spell_can_be_cast() -> void:
 			check(
 				fixture.facts.size() > fixture.list("cast").size(), "%s: não fez nada" % spell.id
 			)
+			BattleSpells.drop_concentration(fixture.battle, caster)
+			for bad in fixture.list_bad_sentences():
+				check(false, "%s: %s" % [spell.id, bad])
 
 
 ## Lutas inteiras, com cada um no piloto automático e alguns comandos ao acaso no meio.

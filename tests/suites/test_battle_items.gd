@@ -274,14 +274,17 @@ func test_menu_lists_what_the_pack_has() -> void:
 	hero.pack.add("holy_water", 3)
 	hero.pack.add("healers_kit")
 	var options := BattleMenu.create(fixture.battle)
-	var names: Array = options[2].options.map(
+	var items: Array = options.filter(
+		func(option: Dictionary) -> bool: return option.icon == "items"
+	)[0].options
+	var names: Array = items.map(
 		func(option: Dictionary) -> String: return option.name
 	)
 	check(
 		names == ["Poção de cura ×1", "Água benta ×3", "Kit de curandeiro: 10 usos"], "%s" % [names]
 	)
-	check(not options[2].options[0].problem.is_empty(), "com a vida cheia, a poção espera")
-	for option: Dictionary in options[1].options + options[2].options:
+	check(not items[0].problem.is_empty(), "com a vida cheia, a poção espera")
+	for option: Dictionary in options[1].options + items:
 		check(ResourceLoader.exists(CommandOption.get_icon_path(option.icon)), option.icon)
 
 

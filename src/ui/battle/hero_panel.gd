@@ -14,6 +14,10 @@ const _SPENT_COLOR := Color(1, 1, 1, 0.3)
 @onready var _action: Control = %Action
 @onready var _bonus: Control = %Bonus
 @onready var _reaction: Control = %Reaction
+@onready var _magic: HBoxContainer = %Magic
+@onready var _slots: SlotPips = %Slots
+@onready var _concentration: HBoxContainer = %Concentration
+@onready var _concentration_icon: MagicIcon = %ConcentrationIcon
 
 
 func show_fighter(combatant: Combatant) -> void:
@@ -41,6 +45,17 @@ func refresh(combatant: Combatant, is_instant := false) -> void:
 	_action.modulate = _get_color(is_able and (combatant.has_action or combatant.attacks_left > 0))
 	_bonus.modulate = _get_color(is_able and combatant.has_bonus_action)
 	_reaction.modulate = _get_color(is_able and combatant.has_reaction)
+	_show_magic(combatant.magic)
+
+
+## Os espaços que restam e a magia em que se concentra.
+func _show_magic(magic: Spellcasting) -> void:
+	_slots.display(magic)
+	var spell := "" if magic == null else magic.concentration.get("spell", "") as String
+	_concentration.visible = not spell.is_empty()
+	if _concentration.visible:
+		_concentration_icon.texture = load(SpellCatalog.find(spell).get_icon_path())
+	_magic.visible = _slots.visible or _concentration.visible
 
 
 func _get_color(is_available: bool) -> Color:

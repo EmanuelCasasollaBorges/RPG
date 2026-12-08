@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://src/world/battle/tactical_grid.gd" id="2_grid"]
 [ext_resource type="PackedScene" path="res://src/ui/battle/battle_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://src/world/battle/scenery_fade.gd" id="4_fade"]
+[ext_resource type="Script" path="res://src/world/battle/battle_magic_view.gd" id="5_magic"]
 
 [node name="BattleStage" type="Node2D"]
 script = ExtResource("1_stage")
 
 [node name="TacticalGrid" type="Node2D" parent="."]
 script = ExtResource("2_grid")
+
+[node name="MagicView" type="Node2D" parent="."]
+script = ExtResource("5_magic")
 
 [node name="SceneryFade" type="Node" parent="."]
 script = ExtResource("4_fade")
