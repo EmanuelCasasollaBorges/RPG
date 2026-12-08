@@ -68,7 +68,7 @@ Dividida em entregas independentes, todas prontas.
 
 ### Sprint 04: motor de regras
 
-Em andamento. As regras adotadas estão em [RPG_RULES.md](RPG_RULES.md), e a situação de cada etapa, em
+As regras adotadas estão em [RPG_RULES.md](RPG_RULES.md), e o registro de cada etapa, em
 [SPRINT_04_PROGRESS.md](SPRINT_04_PROGRESS.md).
 
 | Requisito | Onde fica |
@@ -77,11 +77,11 @@ Em andamento. As regras adotadas estão em [RPG_RULES.md](RPG_RULES.md), e a sit
 | Atributos, perícias, proficiências, vida e armadura | `character_sheet` |
 | Testes, resistências, disputas, ataques e dano | `rules` |
 | Testes pedidos por objetos, conversas e pelo mestre | `campaign` (formato), `story` (estado e consequências) |
-| Janela dos dados | `ui/adventure` |
+| Janela dos dados e histórico no diário | `ui/adventure`, `ui/dice` |
 
 Fora do escopo atual: combate por turnos, inventário, compra e venda, escolha entre campanhas, mestre por
 inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
-e rede. Raça, classe e atributos já abrem opções em diálogos; nada mais depende deles.
+e rede.
 
 ## Fluxo do jogo
 
@@ -683,5 +683,8 @@ a estrutura atual não precise ser refeita.
 | Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
 | Salvar a aventura | `Story` só guarda textos, números e estados; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
+| Subir de nível | Tela que aplica a tabela de `Progression` à `CharacterSheet`, com as habilidades de cada classe |
+| Magias | Módulo de dados ligado à `CharacterSheet`, que usa `Attack`, `D20Test` e `Damage` |
+| Jogo em rede | Outro tipo de dispositivo em `input`. As rolagens já têm identificador, e os resultados são dados simples, fáceis de enviar |
 | Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
 | Trilha sonora dinâmica | Módulo que ouve `mood_changed` e `map_entered` |

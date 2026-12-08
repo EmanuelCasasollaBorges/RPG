@@ -48,6 +48,7 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 | Entrar na sala, confirmar | Enter | A | X |
 | Voltar, sair da vaga | Esc | B | Círculo |
 | Falar, abrir, ler, examinar; responder | Enter ou Espaço | A | X |
+| Tentar, ajudar e rolar o dado em um teste | Enter ou Espaço | A | X |
 | Virar páginas | A e D, ou setas | Direcional ou analógico | Direcional ou analógico |
 | Continuar da sala, concluir o nome | Enter | Start | Options |
 | Abrir e fechar o diário | J ou Tab | Y | Triângulo |
@@ -60,7 +61,12 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
   aparecem na janela. O jogador 1 também pode clicar na resposta.
 - **Quando o mestre narra** em uma janela, o grupo espera, e qualquer jogador passa as páginas. As
   narrações curtas aparecem em uma faixa e somem sozinhas.
-- **O diário** é do grupo: qualquer jogador abre, folheia e fecha.
+- **Quando o mestre pede um teste**, a janela mostra quanto cada herói soma ao dado. Quem aperta primeiro
+  assume, e outro jogador pode ajudar, o que dá vantagem: rolam dois dados e vale o maior. Cada um rola só
+  pelo próprio herói. Nos testes em grupo, todos rolam, e o grupo passa se ao menos metade passar. Falhar
+  muda a história, mas não a encerra.
+- **O diário** é do grupo: qualquer jogador abre, folheia e fecha. Ele guarda missões, anotações e os testes
+  já feitos, com a conta de cada um.
 - **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
   todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
@@ -68,6 +74,12 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **Tela cheia** fica no menu principal e na pausa. A escolha é lembrada.
 
 ## Personagens salvos
+
+Um herói tem raça, classe, aparência, atributos e perícias. Os atributos começam com o conjunto padrão, e
+dá para trocar pela compra de pontos. Vida, classe de armadura e proficiências são calculadas.
+
+Heróis criados antes da versão 0.3.0 continuam na lista. Ao escolher um deles, defina só as perícias: o jogo
+grava a ficha nova ao lado da antiga, que não é alterada.
 
 Ficam em um arquivo por personagem, na pasta de dados do jogo:
 
@@ -81,8 +93,8 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 
 São pastas de arquivos JSON, sem código. A de demonstração, *O sumiço de Téo*, está em
 `campaigns/missing_villager`. É uma história completa e curta, sem combate: comece pela prefeita Helena,
-na praça, e siga os objetivos do canto da tela. O diário guarda todas as missões e anotações. Há duas
-missões secundárias, um enigma e uma decisão que muda o final.
+na praça, e siga os objetivos do canto da tela. Há duas missões secundárias, um enigma, oito testes
+resolvidos nos dados e uma decisão que muda o final.
 
 O progresso da aventura ainda não é salvo: ao voltar ao menu, ela recomeça do início. Os personagens
 continuam salvos.

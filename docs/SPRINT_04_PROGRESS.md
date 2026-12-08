@@ -17,7 +17,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | 04.6 Mestre e campanhas | Pronta: 254 testes, janela real em 720p e 1080p | `feat: let campaigns ask for checks` |
 | 04.7 Cálculos de combate | Pronta: 276 testes. O jogo ainda não os usa | `feat: add combat calculations` |
 | 04.8 Campanha de demonstração | Pronta: 280 testes, partidas completas em janela real em 720p e 1080p | `feat: bring checks to the demo campaign` |
-| 04.9 Validação e entrega | A fazer | tag `v0.3.0` |
+| 04.9 Validação e entrega | Pronta: 280 testes, também em um clone limpo | `docs: close sprint 04`, tag `v0.3.0` |
 
 ## Regras desta sprint
 
@@ -78,6 +78,51 @@ secundárias nem finais. Dois testes automatizados jogam a campanha do menu ao f
 | Atletismo | Baú da caverna | Oferendas inteiras | O baú quebra, e sobra pouco |
 | Acrobacia em grupo | Grade do santuário | Téo recebe bem o grupo | Todos chegam cobertos de poeira, e Téo reclama |
 | Religião | Inscrição do santuário | Libera o terceiro final | Cada um pode tentar uma vez. A clareira também o libera |
+
+## O que cada exigência tem de teste
+
+| Exigência | Suíte |
+| --- | --- |
+| Expressões, sorteio, histórico, rolagens repetidas | `test_dice` |
+| Modificadores, limites, proficiência, vida, armadura, fichas antigas | `test_character_rules` |
+| Perícias e valores passivos | `test_skills` |
+| Dificuldade, vantagem e desvantagem, 1 e 20 naturais, resistências, grupo, disputa | `test_checks` |
+| Ataque, dano, defesas, condições, morte, iniciativa, 1 e 20 naturais nos ataques | `test_combat_math` |
+| Quem assume, ajuda e rola; toques simultâneos; controle desconectado | `test_check_session`, `test_check_window` |
+| Consequências, novas tentativas, o que o mestre não pode fazer, becos sem saída | `test_story_checks` |
+| Objeto, conversa, pausa, viagem e diário, dentro do jogo | `test_check_flow` |
+| Campanha inteira, com 1 a 4 jogadores, só com sucessos e só com falhas | `test_demo_campaign` |
+
+**Em janela real**, do menu ao fim da campanha, com controles simulados:
+
+| Jogadores | Janela | Dados |
+| --- | --- | --- |
+| 1 | 1920 × 1080 | Todos os testes falham |
+| 2 | 1280 × 720 | Todos os testes passam |
+| 3 | 1280 × 720 | Todos os testes passam, com as missões secundárias |
+| 4 | 1920 × 1080 | Todos os testes falham |
+
+**Personagens salvos.** Cópias dos heróis que já existiam, nos formatos antigo e novo, foram lidas pela
+versão final. Nenhum arquivo mudou.
+
+## Limitações conhecidas
+
+- Ninguém sobe de nível: a experiência é só registrada, e a tabela de progressão espera as classes completas.
+- Vida, dano e condições são calculados, mas nada no jogo fere um herói até existir o combate.
+- Não há habilidades de classe nem antecedentes. Cada classe usa um equipamento fixo, até haver inventário.
+- A análise de becos sem saída só supõe todos os testes certos ou todos errados. Uma mistura incomum de
+  resultados ainda pode prender uma campanha mal escrita.
+- O progresso da aventura não é salvo, e com ele os resultados dos testes.
+- Os controles foram testados por eventos simulados, não com os aparelhos.
+- Antes de publicar o jogo: incluir nele a atribuição do SRD (`RPG_RULES.md`) e confirmar a licença da Tiny
+  Swords (`assets/CREDITS.md`).
+
+## Próximo passo
+
+A Sprint 04 termina na tag `v0.3.0`. A Sprint 05 não deve ser iniciada sem pedido. Continuam no plano, com o
+encaixe descrito em `ARQUITETURA.md`: combate por turnos, inventário, magias, progressão de nível, salvar a
+aventura, jogo em rede, mestre por inteligência artificial, narração por voz, trilha sonora e novas
+campanhas.
 
 ## Como testar
 

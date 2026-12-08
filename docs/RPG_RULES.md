@@ -20,6 +20,20 @@ O material foi resumido, traduzido para o português e adaptado a um jogo digita
 não se acrescente nenhuma outra atribuição além dessa. Por isso, o jogo não usa nomes nem marcas da
 editora. Ao publicar o jogo, inclua o texto acima nele, e não só neste repositório.
 
+## No jogo
+
+| O mestre pede um teste | Com vantagem, vale o maior dado |
+| --- | --- |
+| ![](screenshots/check.png) | ![](screenshots/check_success.png) |
+
+| Teste em grupo | Histórico, no diário |
+| --- | --- |
+| ![](screenshots/check_group.png) | ![](screenshots/journal_checks.png) |
+
+| Criação do herói | Perícias |
+| --- | --- |
+| ![](screenshots/heroes.png) | ![](screenshots/skills.png) |
+
 ## Dados
 
 - D4, D6, D8, D10, D12, D20 e D100, em expressões como `1d20+3`, `2d6+2`, `3d8` e `1d20-1`. `d20` é o
