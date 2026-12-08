@@ -242,8 +242,8 @@ cobertura. Isso é do módulo `combat`.
 | Curto | Vida, gastando dados de vida: cada um cura o que sair mais a Constituição. Recuperar o Fôlego, Surto de Ação e Canalizar Divindade |
 | Longo | Toda a vida, metade dos dados de vida (ao menos um), todos os espaços de magia e talentos e um nível de exaustão |
 
-A Recuperação Arcana do mago age em um descanso curto, uma vez por dia. Os descansos só acontecem onde a
-campanha autoriza, uma vez cada. Isso é provisório: o acampamento é da Sprint 08 e usará os mesmos contratos.
+A Recuperação Arcana do mago age em um descanso curto, uma vez por dia. Onde, quando e a que custo o grupo descansa
+está em [REST_DESIGN.md](REST_DESIGN.md), com os limites que são do jogo e não do SRD.
 
 ## Adaptações ao formato digital
 
@@ -255,7 +255,8 @@ campanha autoriza, uma vez cada. Isso é provisório: o acampamento é da Sprint
 | A 0, um golpe todo absorvido pelos pontos temporários não conta como falha | O SRD não diz |
 | Novas tentativas são definidas em cada teste: nunca, uma por personagem ou livres | O SRD deixa com o mestre |
 | O deslocamento da ficha não muda a velocidade no mapa | Todos andam juntos na mesma tela. Ele vale no combate |
-| No descanso curto, os dados de vida são gastos sozinhos, um a um, até o herói se recuperar | Pela regra, o jogador decide a cada dado. Parar antes raramente compensa |
+| Dois descansos curtos entre dois longos, e uma noite de sono que sempre acaba de manhã | O SRD deixa o ritmo com o mestre. A campanha pode mudar o primeiro número |
+| Magias de até 1 hora duram até o próximo descanso, mesmo com o relógio andando | O tempo da exploração corre mais depressa que o da mesa. Uma luz que se apaga no meio do corredor só irritaria |
 | Falhar em um teste não pode impedir o fim da história | Uma campanha em que isso aconteça é recusada, a menos que o autor marque o teste como decisivo |
 | Quem está sem controle rola sozinho nos testes em grupo, depois dos outros | O grupo não fica preso por causa de um controle desligado |
 

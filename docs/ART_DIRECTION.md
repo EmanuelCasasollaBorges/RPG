@@ -15,7 +15,13 @@ personagens, vila, câmera, luz e interface.
 | --- | --- |
 | ![](screenshots/heroes.png) | ![](screenshots/dialogue.png) |
 
-O jogo usa o dia. A demonstração mostra também o entardecer e a noite:
+No jogo, a vila e a floresta seguem a hora da aventura, e o acampamento, a luz da mesma hora:
+
+| Vila à noite | Acampamento ao entardecer |
+| --- | --- |
+| ![](screenshots/village_night.png) | ![](screenshots/camp_dusk.png) |
+
+As luzes nasceram na demonstração:
 
 | Entardecer | Noite |
 | --- | --- |
@@ -145,6 +151,7 @@ Os tons de pele, cabelo e roupa ficam em `assets/characters/palette.png`, nesta 
 | [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords), versão antiga | CC0, no nome do arquivo que o autor publica | **Adotado no cenário e na interface.** Os personagens ficam de fora: a caminhada só tem vista lateral e eles não permitem trocar pele, cabelo e roupa |
 | Tiny Swords, versão atual | Uso comercial livre; proíbe redistribuir os arquivos | Mais completo, mas os arquivos não podem ir para um repositório público |
 | [Liberated Pixel Cup](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) (LPC) | Varia por peça | **Adotado nos personagens.** São camadas, como no criador do jogo. Só usamos peças CC0 ou OGA-BY |
+| [Tent Rework](https://opengameart.org/node/77510), de Jordan Irwin | OGA-BY 3.0 | **Adotada nas barracas do acampamento.** Tem a escala e a perspectiva do LPC |
 | [LPC Revised](https://github.com/ElizaWy/LPC) | OGA-BY 3.0 | **Adotado nos objetos da campanha e nos interiores.** Tem a escala dos personagens. Ficam de fora as folhas sem autor e licença indicados |
 | [Mana Seed](https://selieltheshaper.weebly.com/user-license.html) | Uma compra por jogo | Excluído: a licença proíbe projetos com IA generativa, inclusive no código |
 | Cainos, Pixel Art Top Down – Village | Não confirmada | Pago (US$ 29,99 nos resultados de busca). Alternativa para mais construções |
@@ -171,7 +178,8 @@ Nada foi instalado nem contratado. Os preços são os encontrados na pesquisa.
 
 - **Objetos da vila:** poço e barracas.
 - **Interiores:** prefeitura.
-- **Inimigos:** o lobo da campanha. O pacote antigo só traz goblins.
+- **Acampamento:** há um só cenário, a clareira. Sentados, os heróis deixam de lado as armas, o escudo e a capa,
+  porque o LPC não tem essas peças na pose. A barraca é uma só, com a frente na cor de cada jogador.
 - **Personagens:** as peças de chapéu de mago e manto encontradas são CC-BY-SA, que obriga a
   compartilhar as modificações sob a mesma licença. O moicano foi recortado de outro penteado. Anão e
   Halfling usam o corpo comum, mais baixo, com as pernas cobertas em parte.

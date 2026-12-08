@@ -77,7 +77,7 @@ Cada loja tem regras de preço, com motivo, porcentagem e condições da campanh
 | Guardar e sacar contam como uma interação só | Trocar o arco pela espada não deve custar dois turnos |
 | O clérigo começa com 3 azagaias, e não com uma besta | A besta exige as duas mãos, e ele usa escudo |
 | O mago começa com uma besta leve | Até a Sprint 07, ele não tem truques |
-| Antitoxina vale até o próximo descanso | O jogo não conta as horas |
+| Antitoxina vale até o próximo descanso | Como as magias de até 1 hora |
 | Um alimento por pessoa no descanso longo | Sem comer, o descanso não reduz a exaustão (p. 358) |
 
 ## Desenho do equipamento
@@ -86,8 +86,7 @@ A mão principal, o escudo e o tipo de armadura aparecem no personagem. Cada arm
 que mais se parece com ela. Faltam desenhos para a arma da outra mão, mantos mágicos, botas, luvas e para
 distinguir duas armaduras do mesmo tipo.
 
-## Contrato para a Sprint 08
+## Gravação
 
-`Inventory`, `Equipment`, `Purse` e `ShopStock` têm `to_dict` e `load_dict`, só com dados simples. Nesta
-sprint eles servem ao ponto de retorno do combate. Nada é gravado em disco, e o arquivo do personagem não
-guarda equipamento.
+`Inventory`, `Equipment`, `Purse` e `ShopStock` têm `to_dict` e `load_dict`, só com dados simples. Servem ao ponto
+de retorno do combate e ao [salvamento](SAVE_DESIGN.md). O arquivo do personagem não guarda equipamento.

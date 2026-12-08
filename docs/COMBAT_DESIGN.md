@@ -140,9 +140,9 @@ depende do lugar:
 - Um companheiro pode estabilizar ou curar quem caiu.
 - A derrota vem quando nenhum herói está de pé na arena.
 
-### Provisório até a Sprint 08
+### Depois da queda
 
-Sem salvamento nem descanso completos, estas regras evitam que alguém fique de fora da partida:
+Estas regras evitam que alguém fique de fora da partida:
 
 | Situação | O que acontece |
 | --- | --- |
@@ -150,8 +150,9 @@ Sem salvamento nem descanso completos, estas regras evitam que alguém fique de 
 | Vitória com alguém morto | O grupo escolhe: voltar ao instante antes do encontro, ou seguir, com quem morreu a 1 ponto de vida e um nível de exaustão |
 | Derrota | Volta ao **ponto de retorno**: a partida como estava antes do encontro, com vida, missões e itens. O grupo escolhe tentar de novo ou recuar até a entrada do mapa. Se mudar a dificuldade na pausa, ela já vale para a nova tentativa |
 
-O ponto de retorno vive só na memória e termina com a aventura. **Nada disso toca nos arquivos dos
-personagens**: a partida usa uma cópia da ficha, e os pontos de vida da ficha gravada não mudam.
+O ponto de retorno vive só na memória. O salvamento nunca é do meio de uma luta: quem fecha o jogo durante uma
+volta ao último momento gravado antes dela. **Nada disso toca nos arquivos dos personagens**: a partida usa uma
+cópia da ficha, e os pontos de vida da ficha gravada não mudam.
 
 ## Dificuldade
 
@@ -216,13 +217,9 @@ combatente. Em mapas escuros, cada inimigo leva uma luz fraca, para ninguém ata
 
 ## Descansos
 
-| Descanso | O que faz (p. 87) |
-| --- | --- |
-| Curto | Cada herói ferido gasta dados de vida, um de cada vez, até se recuperar ou eles acabarem |
-| Longo | Recupera toda a vida, metade dos dados de vida e um nível de exaustão |
-
-Só acontecem onde a campanha autoriza, uma vez cada: uma fogueira, uma cama, um efeito. Um descanso de que
-ninguém precisa fica guardado. Nada se recupera sozinho depois de uma luta.
+Nada se recupera sozinho depois de uma luta. Os descansos, em acampamentos e hospedagens, estão em
+[REST_DESIGN.md](REST_DESIGN.md). Ninguém descansa com um encontro em curso, e um encontro pode começar no meio de
+uma noite, se a campanha escrever isso. A hora muda a luz da arena, mas não as regras da luta.
 
 ## Cooperação
 

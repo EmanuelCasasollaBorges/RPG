@@ -7,8 +7,9 @@ A organização do código está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), 
 das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual está em
 [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md); as regras do jogo, em
 [docs/RPG_RULES.md](docs/RPG_RULES.md); o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md); os
-itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md); e as magias, os talentos e os níveis, em
-[docs/MAGIC_DESIGN.md](docs/MAGIC_DESIGN.md).
+itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md); as magias, os talentos e os níveis, em
+[docs/MAGIC_DESIGN.md](docs/MAGIC_DESIGN.md); os descansos e o tempo, em
+[docs/REST_DESIGN.md](docs/REST_DESIGN.md); e o salvamento, em [docs/SAVE_DESIGN.md](docs/SAVE_DESIGN.md).
 
 ## Requisitos
 
@@ -42,7 +43,9 @@ godot --path . --resolution 1920x1080 res://demos/village_look/village_look_demo
 
 ## Como jogar
 
-Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar aventura.
+Para começar: Nova campanha → Sala de jogadores → Heróis → Iniciar aventura.
+
+Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pessoa assume um herói.
 
 | Ação | Teclado | Xbox | PlayStation |
 | --- | --- | --- | --- |
@@ -91,13 +94,23 @@ Menu principal → Nova campanha → Sala de jogadores → Heróis → Iniciar a
 - **Quem cai a 0** rola um dado a cada turno para resistir à morte. Um companheiro pode socorrê-lo.
 - **A dificuldade** (História, Aventura ou Desafio) muda quantos inimigos aparecem e como lutam, nunca os
   dados. Escolha na sala, com J, Y ou Triângulo, ou na pausa. Vale a partir da próxima luta.
-- **Para descansar**, use uma fogueira ou uma cama que a história ofereça. Vida, espaços de magia e talentos não
-  voltam sozinhos. No descanso longo, cada um come uma refeição.
+- **Para descansar**, acenda uma fogueira e use-a de novo para acampar, ou peça camas na taverna. Vida, espaços de
+  magia e talentos não voltam sozinhos. O descanso só começa quando todos aceitam.
+- **No descanso curto**, de 1 hora, cada um rola os dados de vida que quiser. São dois entre uma noite e outra.
+- **No descanso longo**, o grupo dorme até de manhã e recupera tudo, uma vez por dia. No acampamento, cada um come
+  uma refeição; na taverna, paga-se a noite, com jantar.
+- **No acampamento**, dá também para conversar, mexer nas mochilas, trocar as magias preparadas, esperar o tempo
+  passar e salvar. Qualquer jogador escolhe.
+- **O dia passa** enquanto o grupo explora, e a luz muda. Nenhuma missão tem prazo.
+- **A aventura se salva sozinha** nos momentos importantes, quando o grupo está livre. Para salvar na hora, use a
+  pausa ou o acampamento. "Salvar e sair", na pausa, grava antes de voltar ao menu.
+- **Ao continuar**, cada pessoa escolhe o seu herói com o controle que tiver. O herói de quem não veio acompanha o
+  grupo, e o dono pode assumi-lo a qualquer momento com um controle livre.
 - **Para mudar de lugar**, use uma porta ou siga uma trilha até a borda do mapa. O grupo viaja quando
   todos chegam perto, e um aviso diz quem falta.
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
   qualquer controle livre para assumi-lo.
-- **Tela cheia** fica no menu principal e na pausa. A escolha é lembrada.
+- **Tela cheia** fica nas configurações e na pausa. A escolha é lembrada.
 
 ## Personagens salvos
 
@@ -115,16 +128,22 @@ Ficam em um arquivo por personagem, na pasta de dados do jogo:
 | Windows | `%APPDATA%\Godot\app_userdata\RPG 2D\characters` |
 | Linux | `~/.local/share/godot/app_userdata/RPG 2D/characters` |
 
+## Aventuras salvas
+
+Ficam em `saves`, ao lado da pasta dos personagens, um arquivo por aventura com a cópia anterior ao lado. Cada uma
+leva os próprios heróis: nada do que acontece nela muda os personagens salvos. Em Carregar campanha, dá para
+continuar, duplicar ou excluir. Um arquivo danificado nunca é apagado pelo jogo, que usa a cópia anterior.
+
 ## Campanhas
 
 São pastas de arquivos JSON, sem código. A de demonstração, *O sumiço de Téo*, está em
 `campaigns/missing_villager`. É uma história completa e curta: comece pela prefeita Helena, na praça, e siga
 os objetivos do canto da tela. Há missões secundárias, um enigma, testes resolvidos nos dados, uma decisão
-que muda o final e quatro lutas, todas com uma saída pacífica. O grupo chega ao nível 3, e qualquer classe
-termina a história, sozinha ou em grupo.
+que muda o final e quatro lutas, todas com uma saída pacífica, além do que pode acontecer à noite. O grupo chega
+ao nível 3, e qualquer classe termina a história, sozinha ou em grupo.
 
-O progresso da aventura ainda não é salvo: ao voltar ao menu, ela recomeça do início. Os personagens
-continuam salvos.
+Para instalar outra campanha, ponha a pasta dela em `campaigns`, na pasta de dados do jogo. Com mais de uma, Nova
+campanha pergunta qual.
 
 Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
 campanhas ficam de fora.
@@ -141,7 +160,7 @@ inválidos e erros de evento e de campanha recusados são esperados: os testes o
 propósito.
 
 Para adicionar uma suíte, crie em `tests/suites` um script que estenda `TestSuite`, com
-métodos iniciados por `test_`.
+métodos iniciados por `test_`. Para jogar a campanha de demonstração em um teste, estenda `DemoJourney`.
 
 ## Licenças
 

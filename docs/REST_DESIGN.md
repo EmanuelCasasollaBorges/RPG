@@ -3,6 +3,18 @@
 As regras vêm do SRD 5.1, p. 87. O que o livro deixa com o mestre está marcado como **nosso**. O formato nas
 campanhas está em [CAMPANHAS.md](CAMPANHAS.md).
 
+| Acampamento à noite | Acampamento ao entardecer |
+| --- | --- |
+| ![](screenshots/camp_night.png) | ![](screenshots/camp_dusk.png) |
+
+| Descanso curto | Descanso longo |
+| --- | --- |
+| ![](screenshots/rest_short.png) | ![](screenshots/rest_long.png) |
+
+| Quartos da taverna | No meio da noite |
+| --- | --- |
+| ![](screenshots/inn.png) | ![](screenshots/night_event.png) |
+
 ## Descansos
 
 | | Curto | Longo |

@@ -3,6 +3,10 @@
 Como uma aventura é gravada, recuperada e retomada. O registro da sprint está em
 [SPRINT_08_PROGRESS.md](SPRINT_08_PROGRESS.md), e as regras de descanso, em [REST_DESIGN.md](REST_DESIGN.md).
 
+| Carregar campanha | Reunião do grupo |
+| --- | --- |
+| ![](screenshots/saves.png) | ![](screenshots/gathering.png) |
+
 ## Princípios
 
 - **A aventura tem os seus próprios heróis.** O arquivo leva uma cópia completa de cada ficha. Os arquivos em

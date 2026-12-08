@@ -97,15 +97,9 @@ módulo de áudio só precisa ouvir esses dois eventos e escolher o som pela mag
 
 ## Descanso
 
-Contrato definitivo, com uso limitado até a Sprint 08. `Hero.take_short_rest` e `Hero.take_long_rest` fazem o
-que o SRD manda (p. 87): dados de vida, vida, espaços, talentos e exaustão. Quem autoriza é a campanha, em
-pontos definidos, cada um uma vez. Não há recuperação depois de cada luta.
-
-| Provisório até a Sprint 08 | Depois |
-| --- | --- |
-| Só se descansa onde a campanha deixa, uma vez por lugar | O grupo acampa, com comida, vigília e riscos |
-| O descanso curto gasta os dados de vida e usa a Recuperação Arcana sozinho | Cada jogador decide |
-| As magias preparadas podem mudar depois de um descanso longo, até o primeiro espaço gasto | Durante o acampamento |
+Os espaços só voltam com um descanso longo, e o mago recupera alguns em um curto, uma vez por dia, à escolha dele.
+As magias preparadas podem mudar depois de um descanso longo, até o primeiro espaço gasto: o grimório abre pelo
+próprio acampamento. Não há recuperação depois de cada luta. O resto está em [REST_DESIGN.md](REST_DESIGN.md).
 
 ## Experiência e níveis
 

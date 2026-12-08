@@ -4,8 +4,8 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** tudo o que está abaixo funciona, menos duas coisas, que só ficam registradas: a
-experiência espera os níveis, e o clima das cenas espera a trilha sonora.
+**Situação atual:** tudo o que está abaixo funciona. O clima (`mood`) e o ambiente (`setting`) das cenas só
+ficam registrados, à espera da trilha sonora.
 
 ## Pasta
 
@@ -21,6 +21,8 @@ minha_campanha/
   checks/           Testes resolvidos nos dados
   items/            Itens que só existem nesta história
   shops/            Lojas
+  camps/            Acampamentos
+  inns/             Hospedagens
 ```
 
 Cada arquivo das subpastas traz um elemento `{ }` ou uma lista deles `[ ]`. O nome do
@@ -113,7 +115,10 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Um teste que ajuda em outro | `read_tracks` dá vantagem em `convince_ivo`, que dá vantagem em `notice_glade` |
 | Encontro com uma saída sem luta | `basket_rats`, em `encounters/story.json`, e `distract_rats`, em `checks/story.json` |
 | Inimigos que mudam com o tamanho do grupo e a dificuldade, NPC que luta, reforços e objeto usado como arma | `toll_gang`, em `encounters/story.json`, e `dialogues/vado.json` |
-| Descanso em uma fogueira e em uma conversa | `camp_fire`, em `maps/forest.json`, e `dialogues/rosa.json` |
+| Acampamento, com conversas e noites que dependem do que o grupo fez | `camps/forest.json` |
+| Hospedagem com a primeira noite de graça, negociação e trabalho no lugar do pagamento | `inns/oak_tavern.json` e `dialogues/rosa.json` |
+| Narração que muda com a hora, e outra que espera o anoitecer | `first_howl_at_night` e `first_night`, em `narrations/story.json` |
+| Uma pausa além do limite, liberada pela história | `breath_before_the_cave`, em `narrations/story.json` |
 | Chave e itens da história | `items/story.json` |
 | Lojas, com um item que só aparece depois, descontos e reposição | `shops/village.json`, e `village_return`, em `narrations/story.json` |
 | Objeto que reage a uma magia | `apple_basket` e `toll_chest`, em `maps/forest.json` |
@@ -147,6 +152,8 @@ Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao me
 | `show_difficulty` | `false` para o grupo não ver a dificuldade dos testes. Cada teste pode mudar isso |
 | `gold` | Ouro com que cada personagem começa. Sem ele, nenhum |
 | `carry_limit` | `false` para o peso não contar |
+| `clock` | Faz o tempo passar: `start`, a hora em que a aventura começa (8, sem ela), e `pace`, os minutos da história a cada minuto de exploração (40, sem ele; 0 para o tempo só passar nos descansos) |
+| `short_rests` | Descansos curtos entre dois longos, de 0 a 9. Sem ele, 2 |
 
 Toda missão pertence a exatamente um capítulo.
 
@@ -157,7 +164,10 @@ Toda missão pertence a exatamente um capítulo.
 | **`id`**, **`name`** | Identificador e nome exibido |
 | **`scene`** | Cenário do jogo. Vários mapas podem usar o mesmo |
 | `mood` | Clima ao chegar, para a futura trilha sonora: `calm`, `cheerful`, `mysterious`, `tense`, `sad` ou `triumphant`. Sem ele, `calm` |
+| `setting` | Ambiente, para a futura trilha sonora: `village`, `forest`, `tavern`, `house`, `cave`, `road` ou `castle`. Sem ele, `road` |
 | `entities` | O que há no mapa |
+
+Com `clock`, a vila e a floresta clareiam e escurecem com a hora. Os lugares fechados têm luz própria.
 
 Cenários disponíveis:
 
@@ -464,19 +474,73 @@ jogo nunca muda dados nem atributos.
 
 ### Descansos
 
-Nada se recupera sozinho entre as lutas: quem autoriza um descanso é a campanha, e cada um vale uma vez.
+Nada se recupera sozinho entre as lutas: quem diz onde e quando dá para descansar é a campanha. As regras e os
+limites estão em [REST_DESIGN.md](REST_DESIGN.md). Há três formas:
 
-- Uma `campfire` com `"rest": "short"` ou `"long"` dá esse descanso a quem usa o fogo já aceso.
-- O efeito `{"rest": "long", "id": "inn_night"}` dá um descanso em uma conversa, narração ou teste.
-- Com `"meal": true`, a comida está incluída. Sem ele, cada um come uma refeição do que leva no descanso
-  longo, e quem não tiver não melhora da exaustão.
-- A condição `{"rested": "inn_night"}` diz se ele já foi usado. O de uma fogueira tem o `id` dela.
+| Forma | Quantas vezes |
+| --- | --- |
+| Um acampamento, em `camps` | Sempre que o grupo quiser, com os limites do dia e uma refeição por pessoa a cada noite |
+| Uma hospedagem, em `inns` | Sempre que o grupo puder pagar, com os limites do dia |
+| Um descanso da história: `"rest": "short"` em uma `campfire`, ou o efeito `{"rest": "long", "id": "inn_night"}` | Uma só vez |
 
-No descanso curto, cada um gasta os dados de vida que valerem a pena e recupera os talentos que voltam com
-ele. No longo, recupera a vida toda, metade dos dados de vida, os espaços de magia, todos os talentos e um nível
-de exaustão. Se ninguém precisar, o descanso fica para depois.
+Nos da história, `"meal": true` inclui a comida. Sem ele, cada um come uma refeição do que leva no descanso longo, e
+quem não tiver não melhora da exaustão. Se ninguém precisar, o descanso fica para depois.
 
-Os espaços de magia só voltam assim. Ofereça ao menos um descanso antes de cada trecho com lutas.
+Os espaços de magia só voltam com descansos longos, e quem mais os gasta é quem tem menos vida. Deixe ao menos um
+lugar para dormir antes de cada trecho com lutas.
+
+### `camps`
+
+Um acampamento fica em volta de uma `campfire` do mapa. Usar o fogo já aceso leva o grupo até ele.
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`name`** | Identificador e nome. O `id` não pode ser o de outro descanso |
+| **`object`** | A `campfire`. Ela não pode ter `rest`, e cada uma só tem um acampamento |
+| `if`, `closed_text` | Condições para acampar e o que o grupo lê quando elas não valem. Com inimigos por perto, nunca dá |
+| `text` | O que se lê ao chegar |
+| `rests` | Descansos que o lugar permite. Sem ele, `["short", "long"]` |
+| `meal` | `true` se houver comida para todos |
+| `scene` | Cenário. Só há `clearing`, uma clareira na mata |
+| `talks` | Até 8 conversas do grupo: **`id`**, **`name`**, **`pages`**, `if` e `effects`, que só acontecem na primeira vez. `{hero}` vira o nome de quem cumpre as condições |
+| `nights` | Até 12 acontecimentos da noite |
+
+Cada um dos `nights` só acontece uma vez, e no máximo um por noite, na ordem em que foram escritos:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`text`** | Identificador e texto, que aparece no meio do descanso longo |
+| `title`, `if`, `effects` | Título, condições e efeitos |
+| `interrupts` | `true` para acordar o grupo: o descanso não vale, mas também não gasta nada. É o que se usa com `start_encounter` |
+| `asked` | `true` para só acontecer se o mestre pedir. O mestre do jogo pede depois que as outras noites acabam |
+
+```json
+{
+  "id": "old_mill",
+  "name": "Moinho velho",
+  "object": "mill_fire",
+  "if": [{"encounter": "mill_bats", "is": "over"}],
+  "closed_text": "Há asas demais no telhado para alguém dormir.",
+  "nights": [
+    {"id": "owl", "text": "Uma coruja passa a noite inteira perguntando quem está aí.", "if": [{"day": 2}]}
+  ]
+}
+```
+
+### `inns`
+
+Uma hospedagem abre com o efeito `open_inn`, em uma conversa. Tem os campos de um acampamento, menos `object` e
+`scene`, e mais estes:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`price`** | Preço da noite por pessoa, em peças de cobre. 100 são uma peça de ouro |
+| `prices` | Descontos e aumentos, como nas [lojas](#shops): **`text`**, **`percent`** e **`if`**. Somados, vão até 100% |
+| `free_if`, `free_text` | Condições para a noite ser de graça e o motivo, que aparece na janela |
+| `meal` | `false` para não incluir o jantar |
+
+O grupo só paga quando todos aceitam, e só se puder dormir. Para uma negociação, ligue um desconto ao resultado
+de um teste. Para quem não tem ouro, deixe outra saída, como um trabalho que crie a marca usada em `free_if`.
 
 ### `narrations`
 
@@ -574,7 +638,9 @@ escrito, marque o teste com `decisive`.
 | `{"passive": "perception", "min": 14}` | O valor passivo da perícia é ao menos esse: o dele ou, se ninguém age, o melhor do grupo |
 | `{"check": "gate_tracks", "is": "passed"}` | O último resultado do teste foi `passed` ou `failed`, ou ele ainda está `untried` |
 | `{"encounter": "wolves", "is": "over"}` | O encontro está `pending`, `won`, `avoided`, `fled` ou `over`, que é vencido ou evitado |
-| `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos). Com `"is": false`, quando não usou |
+| `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos) ou já descansou nesse acampamento ou hospedagem. Com `"is": false`, quando não |
+| `{"time": "night"}` | É essa parte do dia: `morning` (6h às 12h), `afternoon` (até 17h), `dusk` (até 20h) ou `night`. Aceita `"is": false` |
+| `{"day": 3}` | Já é o terceiro dia da aventura, ou depois |
 | `{"item": "mill_key"}` | Quem age leva o item, ou ele está na bolsa do grupo. Sem ninguém agindo, basta alguém ter. Aceita `count` e `"is": false` |
 | `{"gold": 30}` | O grupo tem ao menos esse ouro |
 | `{"light": true}` | Alguém do grupo leva uma luz forte: uma tocha acesa ou a magia Luz. Com `false`, ninguém leva |
@@ -602,6 +668,8 @@ escrito, marque o teste com `decisive`.
 | `{"rest": "long", "id": "inn_night"}` | Descansa o grupo, `short` ou `long`, uma só vez para cada `id`. Aceita `meal` |
 | `{"open_shop": "smithy"}` | Abre uma [loja](#shops) quando a conversa terminar |
 | `{"restock": "smithy"}` | Repõe o estoque |
+| `{"open_inn": "tavern"}` | Abre uma [hospedagem](#inns) quando a conversa terminar |
+| `{"allow_rest": "short"}` | Libera um descanso além dos limites, no máximo um por dia. O lugar, a comida e o preço continuam valendo |
 | `{"take_item": "mill_key"}` | O grupo entrega o item, se o tiver. Aceita `count` |
 | `{"pay": 30}` | O grupo paga. Só em uma resposta de conversa que exija esse ouro com a condição `gold` |
 | `{"cast": "cure_wounds"}` | Quem responde conjura a magia e gasta o espaço. Só em uma resposta de conversa que a exija com `can_cast` |
@@ -633,7 +701,12 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `mood_changed` | `mood` |
 | `check_resolved` | `check`, `passed` (`true` ou `false`), `player` (-1 em um teste em grupo), `results` |
 | `encounter_resolved` | `encounter`, `outcome` (`won`, `avoided` ou `fled`) |
+| `camp_started`, `camp_ended` | `camp` |
+| `rest_started` | `kind` e `source`, o acampamento ou a hospedagem: todos aceitaram |
+| `night_disturbed` | `source`, `night`, `interrupts` |
 | `heroes_rested` | `kind`, `source`, `healed` |
+| `period_changed` | `period`, `day`. Se o grupo dormir por vários períodos, só conta o último |
+| `setting_changed` | `from`, `to`: um `setting`, `camp` ou `battle` |
 | `item_given` | `item`, `count`, `player`, `to`. -1 é a bolsa do grupo |
 | `item_used` | `item`, `player`, `to`, `results` |
 | `item_discarded` | `item`, `count`, `player` |

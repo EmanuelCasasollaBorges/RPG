@@ -125,25 +125,42 @@ O projeto está em [MAGIC_DESIGN.md](MAGIC_DESIGN.md), e o registro, em
 | Luz, auras e efeitos no mapa | `world` (`MapMagic`, `effects`) |
 | O que cada objeto e conversa faz com uma magia | `campaign` (formato), `story` |
 
-Fora do escopo atual: escolha entre campanhas, mestre por
-inteligência artificial, salvamento do progresso da aventura, edição e exclusão de personagens, áudio
-e rede.
+### Sprint 08: descanso, acampamentos e persistência
+
+O projeto está em [SAVE_DESIGN.md](SAVE_DESIGN.md) e [REST_DESIGN.md](REST_DESIGN.md), e o registro, em
+[SPRINT_08_PROGRESS.md](SPRINT_08_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Arquivo, cópia de segurança, migração e conferência | `data` (`SafeFile`), `saves` |
+| Quando gravar e como retomar | `world` (`SaveKeeper`, `World`) |
+| Menus de aventuras, campanhas, personagens e configurações; reunião do grupo | `ui` |
+| Herói de quem não veio | `players` (`PlayerSlot.is_absent`), `party` (`Follower`) |
+| Escolhas e limites dos descansos | `heroes` (`RestSession`), `story` (`Resting`) |
+| Hora e luz | `story` (`Clock`), `world/light` (`DayKeeper`, `MapLight`) |
+| Acampamento na tela | `world/camps`, `ui/rest` |
+| Acampamentos, hospedagens e noites de cada história | `campaign` (formato) |
+
+Fora do escopo atual: mestre por inteligência artificial, áudio e rede.
 
 ## Fluxo do jogo
 
 ```
-Menu principal ─Nova campanha─▶ Sala de jogadores ─▶ Personagens ─▶ Aventura
-      ▲                              │    ▲               │             │
-      ├───────────── voltar ─────────┘    └─── voltar ────┘             │
-      └──────────────────────── pausa: menu principal ──────────────────┘
+                 ┌─ Nova campanha ─▶ Campanhas* ─▶ Sala de jogadores ─▶ Personagens ─┐
+Menu principal ──┼─ Continuar ─────────────────┐                                     ├─▶ Aventura
+   ▲             └─ Aventuras salvas ──────────┴─▶ Reunião do grupo ─────────────────┘      │
+   └────────────────────────────────── pausa: salvar e sair ───────────────────────────────┘
 ```
 
-1. **Menu principal**: nova campanha, tela cheia, créditos ou sair.
-2. **Sala de jogadores**: cada pessoa ocupa uma das quatro vagas com seu controle. O
+1. **Menu principal**: continuar a última aventura, abrir outra, começar uma campanha, ver os personagens,
+   ajustar o jogo, ler os créditos ou sair.
+2. **Campanhas** (*): só aparece se houver mais de uma instalada.
+3. **Sala de jogadores**: cada pessoa ocupa uma das quatro vagas com seu controle. O
    jogador 1 também pode usar teclado e mouse.
-3. **Personagens**: todos ao mesmo tempo, cada um no seu painel, criam um personagem ou
+4. **Personagens**: todos ao mesmo tempo, cada um no seu painel, criam um personagem ou
    escolhem um já salvo.
-4. **Aventura**: um personagem por vaga, no mesmo mapa e na mesma tela.
+5. **Reunião do grupo**: ao continuar uma aventura, cada pessoa assume um dos heróis dela com o aparelho que tiver.
+6. **Aventura**: um personagem por herói, no mesmo mapa e na mesma tela.
 
 ## Estrutura de pastas
 
@@ -181,7 +198,8 @@ src/
   characters/         Desenho do personagem e presença no mapa
   party/              Grupo de personagens e câmera compartilhada
   campaign/           Leitura e conferência das campanhas
-  story/              Estado da aventura: marcas, missões e diário
+  saves/              Aventuras gravadas: arquivo, formato e conferência
+  story/              Estado da aventura: marcas, missões, diário, hora e descansos
   dialogue/           Andamento de uma conversa
   game_master/        Quem narra e conduz a aventura
   world/              Cena da aventura, mapas, objetos e NPCs
@@ -344,12 +362,14 @@ Uma magia é só dados. Se os efeitos dela já existirem, entra no jogo sem cód
 
 ### `heroes`: o herói durante a partida
 
-`Hero`, `LevelPlan`, `PartyGoods` e `PartyMagic`
+`Hero`, `LevelPlan`, `RestSession`, `PartyGoods` e `PartyMagic`
 
 - **`Hero` faz:** guarda o que a aventura muda em um personagem: vida, condições, dados de vida gastos,
   mochila, equipamento, magias, talentos e nível. Aplica os descansos. Trabalha com uma cópia da ficha.
 - **`LevelPlan` faz:** monta a subida de um nível, com o que se ganha e o que se escolhe, e só a deixa valer
   completa.
+- **`RestSession` faz:** um descanso em andamento: quem já aceitou, os dados de vida que cada um rola e os espaços
+  que o mago recupera. Nada acontece antes de todos aceitarem, e cada jogador só mexe no próprio herói.
 - **`PartyMagic` faz:** toda conjuração e todo talento fora da luta, entre os heróis: alcance, espaço,
   concentração, ritual e duração.
 - **`PartyGoods` faz:** toda operação com itens fora da luta: receber, dar, usar, equipar, dividir e jogar
@@ -405,13 +425,13 @@ errada.
 
 - **`CharacterVisual` faz:** desenha uma ficha, com caminhada e repouso. É o mesmo desenho na
   prévia, no mapa e no retrato da conversa.
-- **`PlayerCharacter` faz:** move o corpo com colisão conforme a vaga; mostra o nome e a
-  cor do jogador.
+- **`PlayerCharacter` faz:** move o corpo com colisão conforme a vaga, ou conforme `Follower`, se o jogador não
+  veio; mostra o nome e a cor do jogador.
 - **`NameLabel` faz:** mantém o nome do mesmo tamanho na tela, seja qual for o zoom.
 - **Não fazem:** conhecer outros personagens ou o mapa.
 
 As camadas são folhas de 11×4 quadros de 64 pixels: parado, 8 passos e 2 de repouso, para cima,
-esquerda, baixo e direita. Cada classe, raça, penteado ou barba é um bloco de 256 pixels de altura,
+esquerda, baixo e direita. As poses sentadas, em `characters/rest`, têm 3 colunas e nenhuma arma. Cada classe, raça, penteado ou barba é um bloco de 256 pixels de altura,
 na ordem de `sprite_row` ou da opção. Pele, cabelo e roupa guardam só o número do tom, e
 `palette.png` tem uma linha de seis tons por cor. Uma cor nova é uma linha na paleta e um nome em
 `CharacterAppearance`, sempre no fim da lista da opção; as linhas seguintes da paleta mudam de
@@ -427,8 +447,8 @@ lugar, então atualize também `CharacterVisual`.
 
 `PartyCamera` (nó)
 
-- **Faz:** segue o centro do grupo, escolhe entre o zoom de perto e o afastado para enquadrar
-  todos e respeita os limites do mapa. Um mapa menor do que a tela fica no centro, tão perto quanto
+- **Faz:** segue o centro do grupo ou de um acampamento, escolhe entre o zoom de perto e o afastado para enquadrar
+  todos, na parte da tela que a janela aberta deixar livre, e respeita os limites do mapa. Um mapa menor do que a tela fica no centro, tão perto quanto
   couber inteiro.
 - **Não faz:** alterar a posição dos personagens.
 
@@ -458,9 +478,21 @@ Os eventos que uma campanha espera são conferidos com `GameEvent.SCHEMA` e comp
 `GameEvent.matches()`. Um tipo de evento novo fica disponível às campanhas sem mudar este
 módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 
+### `saves`: aventuras gravadas
+
+`SavedAdventure` (dados), `SaveStore`, `SaveFormat`, `SaveChecker`, `AdventureGate` e `NextAdventure`
+
+- **`SaveStore` faz:** lê, grava, duplica e apaga os arquivos, com a cópia anterior ao lado. O `SafeFile`, de
+  `data`, garante que sempre exista um inteiro.
+- **`SaveFormat` faz:** traduz a aventura para texto e de volta, conferindo cada campo e trazendo formatos antigos.
+- **`SaveChecker` faz:** compara o que foi gravado com a campanha instalada.
+- **`AdventureGate` faz:** diz se uma aventura gravada pode abrir agora e, se não, por quê.
+- **`NextAdventure` faz:** guarda, entre as telas, o que a cena da aventura vai abrir.
+- **Não fazem:** decidir quando gravar. Isso é do `SaveKeeper`, em `world`.
+
 ### `story`: estado da aventura
 
-`Story` (nó), `QuestLog`, `QuestGoal`, `ObjectLog`, `CheckLog` e `Market`
+`Story` (nó), `QuestLog`, `QuestGoal`, `ObjectLog`, `CheckLog`, `Market`, `Clock` e `Resting`
 
 - **`Story` faz:** guarda o que o grupo já viveu: marcas (`flags`), decisões, missões, objetos usados,
   recompensas e diário. Responde se uma lista de condições é verdadeira, aplica listas de
@@ -471,6 +503,9 @@ módulo. O formato está em [CAMPANHAS.md](CAMPANHAS.md).
 - **`CheckLog` faz:** diz quem pode tentar cada teste, monta as `CheckSession` com as fichas e as regras da
   campanha e guarda os resultados.
 - **`Market` faz:** calcula preços, compra, vende e repõe o estoque das lojas.
+- **`Clock` faz:** conta os minutos da aventura e diz o dia, a hora e a parte do dia.
+- **`Resting` faz:** diz onde e quando o grupo pode descansar, cobra, alimenta, passa o tempo, escolhe o que acontece
+  na noite e entrega a `RestSession`. Pagar e recuperar acontecem juntos ou não acontecem.
 - **Com magias:** decide o que acontece quando alguém conjura em um objeto, pelo que a campanha escreveu nele e
   por poucas regras gerais, e guarda cada reação já vista.
 - **`QuestGoal` faz:** diz se a meta de um objetivo foi alcançada, olhando o estado da história.
@@ -507,10 +542,13 @@ a fala do sucesso ou da falha, conforme a `Story`.
   - `tell()` conta uma narração da campanha, se for a hora e ela não tiver sido contada;
   - `request_encounter()` pede um encontro da campanha, com as mesmas regras;
   - `request_check()` pede um teste da campanha. O resultado chega como evento, igual para todos;
+  - `advise_rest()`, `allow_rest()` e `request_night()` cuidam dos descansos, dentro do que a campanha escreveu;
+  - `request_save()` pede para guardar o momento, assim que for seguro;
   - `act()` aplica efeitos criados pelo mestre, no formato das campanhas. São conferidos como se
     estivessem nela, e com um só problema nada é aplicado.
 - **`ScriptedGameMaster` faz:** a cada evento, conta as narrações e pede os encontros e os testes que a
-  campanha escreveu para ele, na ordem que ela mandar.
+  campanha escreveu para ele, na ordem que ela mandar. Escolhe o acontecimento de cada noite e lembra o grupo
+  cansado de descansar. O que ele precisa lembrar vai para o salvamento, com `save_state()` e `load_state()`.
 - **Não fazem:** alterar a `Story`, o mapa ou a interface. Decidir pelo grupo, concluir objetivos e dar
   recompensas não estão entre os efeitos que `act()` aceita. Os que são consequência de um teste também
   não: só o resultado dos dados os aplica.
@@ -540,6 +578,10 @@ devolvida serve para ele se corrigir.
   `MapObject`, um só para todos os tipos de objeto, avisa a `Story` de que foi usado e mostra o
   estado que ela guarda; `MapRegion` avisa que o grupo chegou a uma área.
 - **`ObjectLook` faz:** a aparência de um objeto: desenho de cada estado, corpo, luz e brilho.
+- **`SaveKeeper` faz:** grava a aventura, sozinho ou a pedido, só com o grupo em repouso.
+- **`DayKeeper` faz:** passa o tempo enquanto o grupo explora e leva a hora à luz do mapa.
+- **`CampKeeper` e `CampSite` fazem:** a cena do acampamento, que fica no lugar do mapa até o grupo levantar: fogo,
+  barracas com a cor de cada jogador e heróis sentados. Um cenário novo é uma cena em `world/camps`.
 - **`MapMagic` faz:** mostra a luz que cada um leva, as auras e as magias no mapa. `SpellReach` diz que objetos
   uma magia alcança.
 - **Não fazem:** regras de movimento, de câmera ou de associação.
@@ -584,12 +626,15 @@ Story ─ encounter_started ─▶ EncounterKeeper ─▶ BattleStage ◀─ fat
 | Parte | Papel |
 | --- | --- |
 | `main_menu` | Tela inicial |
+| `saves`, `gathering` | Aventuras salvas e reunião do grupo |
+| `campaigns`, `characters`, `settings` | Campanhas instaladas, personagens salvos e configurações |
 | `lobby` | Sala de jogadores |
 | `character_creation` | Criação e seleção de personagens |
 | `pause_menu` | Pausa durante a aventura |
 | `credits` | Atribuição das regras, autores e licenças |
 | `inventory` | Mochila, loja e divisão do tesouro |
 | `magic` | Grimório e subida de nível |
+| `rest` | Acampamento, hospedagem e descanso |
 | `battle` | Ordem, comandos, prévias, rolagens, registro e resumo de uma luta |
 | `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
 | `dice` | Dados animados |
@@ -616,7 +661,8 @@ Uma etapa nova é um script que estende `CreationStep`, incluído na lista do
 Durante a aventura, `AdventureUi` garante que só uma janela fique aberta por vez e avisa o
 `World`, que para o grupo. O que chega nesse meio-tempo espera a vez, na ordem; só os pedidos de
 conversa e de diário são descartados, porque não fariam sentido minutos depois. A exceção é o teste pedido
-por uma resposta: ele passa na frente, e a conversa espera escondida. Toda janela estende
+por uma resposta: ele passa na frente, e a conversa espera escondida. O acampamento também espera, por baixo da
+mochila, do grimório, do diário e do próprio descanso. Toda janela estende
 `AdventureWindow`, que cuida de quem comanda, da pausa e do controle perdido.
 
 Do botão à resposta, cada módulo conhece só o vizinho:
@@ -654,6 +700,15 @@ CheckWindow ─ roll ─▶ CheckSession ─▶ D20Test ─▶ DiceRoller
 O `DieView` é um sólido de verdade, montado pela geometria de cada dado e desenhado em baixa resolução, com
 poucos tons por face, para combinar com os personagens. O giro usa outro acaso, que não mexe no das regras.
 
+Um descanso também separa quem pede, quem decide e quem mostra:
+
+```
+MapObject ─▶ Story.use_object ─▶ camp_requested ─▶ World ─▶ CampKeeper (cena) e CampWindow (ações)
+Story.apply (open_inn) ────────▶ inn_requested ──▶ AdventureUi ─────────▶ CampWindow
+CampWindow ─▶ Resting.open ─▶ RestSession ◀─ escolhas ─ RestWindow
+                  └─ todos aceitam ─▶ paga, come, recupera, passa o tempo ─▶ heroes_rested
+```
+
 Na viagem, o `World` para o grupo, segura as janelas, escurece a tela, troca o mapa e recoloca os
 mesmos personagens. Os objetos são recriados a partir do estado guardado na `Story`, e
 `map_entered` avisa os demais. Pedidos que chegam no meio de uma viagem são ignorados.
@@ -665,6 +720,7 @@ world ───────────▶ todos
 ui ──────────────▶ todos, menos world e game_master
 game_master ─────▶ story, campaign
 dialogue ────────▶ story, campaign
+saves ───────────▶ campaign, character_sheet, data, heroes, items, magic, talents, rules
 story ───────────▶ campaign, rules, dice, character_sheet, heroes, items, magic
 campaign ────────▶ rules, character_sheet, data, creatures, heroes, items, magic
 combat ──────────▶ rules, dice, creatures, character_sheet, items, magic, talents
@@ -747,6 +803,24 @@ campanhas limita a quantidade e o tamanho das respostas, para a janela sempre ca
 história nunca discordarem. Elas podem citar a ficha de quem tenta. Passar no teste da tranca não muda
 as condições: o resultado guardado basta para ela deixar de valer.
 
+**A aventura gravada tem os próprios heróis.** Ela leva uma cópia de cada ficha e nunca escreve nos arquivos dos
+personagens. O mesmo herói pode viver duas aventuras, e apagar um personagem não quebra nenhuma.
+
+**Um ponto de retomada por aventura.** Não há vagas para escolher nem ordem para lembrar: continuar é sempre do
+último momento seguro. Quem quiser guardar um duplica a aventura.
+
+**Quem não veio continua no grupo.** O herói segue os outros, luta sob o comando de quem está e recebe tudo, mas só
+o dono escolhe a evolução dele. Faltar a uma noite de jogo não pode custar o personagem.
+
+**O relógio não cobra nada.** O tempo muda a luz e o que se conta, e serve de limite aos descansos. Nenhuma missão
+tem prazo, a menos que a campanha escreva um.
+
+**A noite acaba sempre de manhã.** Um descanso longo de 8 horas começado ao meio-dia terminaria à noite, e o grupo
+passaria a viver trocado. Assim, dormir é também virar o dia.
+
+**Os limites dos descansos são de conta, não de confiança.** Uma noite por dia, duas pausas curtas entre elas, e
+comida ou ouro a cada uma. Quem espera o tempo passar pode dormir de novo, mas gasta o que leva.
+
 **Uma falha nos dados não encerra a campanha.** Quem confere é o programa, ao abrir a campanha, e não só
 o autor: ele percorre a história com todos os testes falhando e recusa a que ficar sem saída. Na dúvida,
 a análise supõe que dá para seguir, então um beco bem escondido ainda pode passar.
@@ -800,14 +874,16 @@ instante, porque ela pode surgir no meio de um toque e quatro pessoas podem conf
 Não há outra linguagem de regras.
 
 **Voz e música só têm o encaixe.** `narration_started` leva o texto exibido, e `narration_ended` diz quando
-parar. `mood_changed` leva o clima da cena. Um módulo de áudio só precisa ouvir esses três eventos.
+parar. `mood_changed` leva o clima da cena, e `setting_changed`, o ambiente de antes e o novo, para uma música
+passar à outra aos poucos. `period_changed`, `camp_started` e `rest_started` completam o que um módulo de áudio
+precisa ouvir. A lista está em [REST_DESIGN.md](REST_DESIGN.md#som-na-sprint-09).
 
 **Cor do jogador separada da aparência.** A roupa é escolha do personagem; quem identifica
 o jogador no mapa é o anel no chão e a cor do nome.
 
 **Grupo limitado à tela, em vez de tela dividida.** Ao atingir a distância máxima, o
 personagem para de se afastar, mas ninguém é puxado ou teletransportado. Consequência:
-um personagem sem controle também segura o grupo até alguém assumi-lo.
+um personagem cujo controle caiu segura o grupo até alguém assumi-lo. O de quem nem veio segue os outros.
 
 **Personagens não colidem entre si.** Evita que um jogador bloqueie portas e pontes.
 
@@ -855,13 +931,10 @@ a estrutura atual não precise ser refeita.
 
 | Futuro | Encaixe |
 | --- | --- |
-| Acampamento | `Hero` já aplica os descansos curto e longo. Falta decidir onde, quando e a que custo o grupo acampa |
-| Campanhas externas | Tela de escolha que passa outra pasta, como `user://campaigns/...`, ao `CampaignLoader` |
-| Salvar a aventura | `Story.save()` já reúne tudo em dados simples, inclusive mochilas e lojas; basta gravá-los com o mapa atual |
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
 | Níveis 6 a 20 | Arquivos em `data/classes` e `data/spells`, e os efeitos que faltarem |
 | Inimigos que conjuram | `Combatant` e `MagicBrain` já aceitam magias; faltam as das criaturas, em `data/creatures` |
 | Som das magias | Módulo que ouve `spell_cast` e `battle_cast` |
 | Jogo em rede | Outro tipo de dispositivo em `input`. As rolagens já têm identificador, e os resultados são dados simples, fáceis de enviar |
 | Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
-| Trilha sonora e sons | Módulo que ouve `mood_changed`, `map_entered` e os eventos `battle_*` |
+| Trilha sonora e sons | Módulo que ouve `setting_changed`, `mood_changed`, `period_changed` e os eventos `camp_*` e `battle_*` |
