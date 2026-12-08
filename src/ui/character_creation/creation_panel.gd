@@ -53,7 +53,7 @@ var _updated: CharacterSheet
 
 
 func _ready() -> void:
-	_back_button.pressed.connect(handle_command.bind(MenuInput.Command.BACK))
+	_back_button.pressed.connect(_press.bind(MenuInput.Command.BACK))
 	_advance_button.pressed.connect(_on_advance_button_pressed)
 	_stage.resized.connect(_center_preview)
 	PlayerRoster.slots_changed.connect(_refresh)
@@ -94,6 +94,7 @@ func handle_command(command: MenuInput.Command) -> void:
 
 ## Exibe um aviso curto, de uma linha, até o próximo comando.
 func show_message(message: String) -> void:
+	MenuSounds.say(MenuSounds.REFUSED)
 	_message_label.text = message
 
 
@@ -200,6 +201,7 @@ func _open(step: Step) -> void:
 func _refresh() -> void:
 	if _view == null or not _view.is_inside_tree():
 		return
+	MenuSounds.touch()
 	var preview := _view.get_preview()
 	_visual.display(preview)
 	_name_label.text = preview.character_name if preview.character_name else "Novo herói"
@@ -224,7 +226,12 @@ func _get_advance_command() -> MenuInput.Command:
 
 
 func _on_advance_button_pressed() -> void:
-	handle_command(_get_advance_command())
+	_press(_get_advance_command())
+
+
+## Um botão da tela vale como o do jogador.
+func _press(command: MenuInput.Command) -> void:
+	MenuSounds.run(handle_command.bind(command), command)
 
 
 func _get_button_name(command: MenuInput.Command) -> String:

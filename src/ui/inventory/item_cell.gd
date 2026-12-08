@@ -18,6 +18,8 @@ const _COUNT_SIZE := 18
 var is_selected := false:
 	set(value):
 		is_selected = value
+		if value:
+			MenuSounds.touch()
 		theme_type_variation = &"SelectedIconPanel" if value else &"IconPanel"
 
 var _icon := TextureRect.new()
@@ -45,7 +47,7 @@ func _init() -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit()
+		MenuSounds.run(clicked.emit)
 
 
 func _draw() -> void:

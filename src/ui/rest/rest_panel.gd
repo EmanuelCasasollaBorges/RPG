@@ -242,6 +242,7 @@ func _adjust(step: int) -> void:
 		return
 	var problem := _session.change_pick(_slot.index, row.level, step)
 	if not problem.is_empty():
+		MenuSounds.say(MenuSounds.REFUSED)
 		_details.clear()
 		_details.add_warning(problem)
 
@@ -263,6 +264,7 @@ func _confirm() -> void:
 			_cycle(_rows[_cursor].level)
 		"done":
 			_die.skip()
+			MenuSounds.touch()
 			_session.finish(_slot.index)
 
 
@@ -273,6 +275,7 @@ func _roll() -> void:
 		return
 	var result := _session.roll(_slot.index)
 	if result.is_empty():
+		MenuSounds.say(MenuSounds.REFUSED)
 		return
 	_amount = result.amount
 	_show_die(true)

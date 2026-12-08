@@ -41,7 +41,7 @@ func _choose() -> void:
 	var loader := CampaignLoader.new()
 	if loader.load_from(directory) == null:
 		push_warning("Campanha recusada:\n%s" % "\n".join(loader.problems))
-		_message_label.text = "Esta campanha tem erros: %s" % loader.problems[0]
+		_refuse("Esta campanha tem erros: %s" % loader.problems[0])
 		return
 	NextAdventure.begin(directory)
 	SceneRouter.go_to_lobby()

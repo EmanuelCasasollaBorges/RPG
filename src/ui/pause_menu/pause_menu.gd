@@ -18,6 +18,7 @@ var _story: Story
 @onready var _save_label: Label = %SaveLabel
 @onready var _main_menu_button: Button = %MainMenuButton
 @onready var _confirm_box: ConfirmBox = $ConfirmBox
+@onready var _sound_menu: SoundMenu = $SoundMenu
 
 
 func _ready() -> void:
@@ -25,6 +26,8 @@ func _ready() -> void:
 	_save_button.pressed.connect(_on_save_pressed)
 	%DifficultyToggle.changed.connect(difficulty_changed.emit)
 	_main_menu_button.pressed.connect(_leave)
+	%SoundButton.pressed.connect(_sound_menu.open)
+	MenuSounds.watch($Center, [_resume_button])
 	hide()
 
 
@@ -38,7 +41,7 @@ func setup(
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _confirm_box.visible:
+	if _confirm_box.visible or _sound_menu.visible:
 		return
 	if _is_toggle_press(event):
 		get_viewport().set_input_as_handled()
@@ -57,11 +60,13 @@ func open() -> void:
 	var problem: String = _find_save_problem.call()
 	_save_label.text = SaveTexts.get_last(_get_minutes.call()) if problem.is_empty() else problem
 	_main_menu_button.text = "Salvar e sair" if problem.is_empty() else "Sair sem salvar"
+	MenuSounds.say(MenuSounds.OPEN)
 	show()
 	_resume_button.grab_focus()
 
 
 func close() -> void:
+	MenuSounds.say(MenuSounds.CLOSE)
 	hide()
 	get_tree().paused = false
 
@@ -75,6 +80,8 @@ func _is_toggle_press(event: InputEvent) -> bool:
 func _on_save_pressed() -> void:
 	var problem: String = _save.call()
 	_save_label.text = "Aventura salva." if problem.is_empty() else problem
+	if not problem.is_empty():
+		MenuSounds.say(MenuSounds.REFUSED)
 
 
 ## Volta ao menu principal, com tudo gravado ou com a certeza de que podem perder o que não foi.

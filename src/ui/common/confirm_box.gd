@@ -16,6 +16,7 @@ var _previous: Control
 func _ready() -> void:
 	_yes_button.pressed.connect(_answer.bind(true))
 	_no_button.pressed.connect(_answer.bind(false))
+	MenuSounds.watch(self, [_no_button])
 	hide()
 
 
@@ -25,6 +26,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		or Keyboard.is_key_press(event, [KEY_ESCAPE])
 	):
 		get_viewport().set_input_as_handled()
+		MenuSounds.say(MenuSounds.CANCEL)
 		_answer(false)
 
 
@@ -36,6 +38,7 @@ func ask(question: String, detail: String, yes: String, no := "Cancelar") -> boo
 	_yes_button.text = yes
 	_no_button.text = no
 	_previous = get_viewport().gui_get_focus_owner()
+	MenuSounds.say(MenuSounds.OPEN)
 	show()
 	_no_button.grab_focus()
 	return await answered

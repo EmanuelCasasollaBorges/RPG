@@ -9,5 +9,7 @@
   {"id": "quest_completed", "file": "effects/motifs/quest_completed_1.wav", "volume": -5, "voices": 1, "gap": 1500, "priority": "top", "group": "notice", "ducks": true, "channel": "interface"},
   {"id": "level_up", "file": "effects/motifs/level_up_1.wav", "volume": -4, "voices": 1, "gap": 1500, "priority": "top", "group": "notice", "ducks": true, "channel": "interface"},
   {"id": "die_critical", "file": "effects/motifs/critical_1.wav", "volume": -8, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"},
-  {"id": "die_fumble", "file": "effects/motifs/fumble_1.wav", "volume": -8, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"}
+  {"id": "die_fumble", "file": "effects/motifs/fumble_1.wav", "volume": -8, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"},
+  {"id": "check_passed", "file": "effects/motifs/check_passed_1.wav", "volume": -9, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"},
+  {"id": "check_failed", "file": "effects/motifs/check_failed_1.wav", "volume": -9, "voices": 1, "gap": 400, "priority": "normal", "group": "fate", "channel": "interface"}
 ]

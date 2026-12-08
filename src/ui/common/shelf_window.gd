@@ -150,6 +150,7 @@ func _execute(command: MenuInput.Command) -> void:
 
 
 func _show_tab(tab: int) -> void:
+	MenuSounds.say(MenuSounds.PAGE)
 	_tab = wrapi(tab, 0, _get_tab_names().size())
 	if _focus != Focus.TABS:
 		_focus = Focus.CELLS
@@ -160,6 +161,7 @@ func _show_tab(tab: int) -> void:
 
 
 func _move(step: Vector2i) -> void:
+	var place := [_focus, _cursor]
 	match _focus:
 		Focus.TABS:
 			if step.x != 0:
@@ -179,7 +181,8 @@ func _move(step: Vector2i) -> void:
 			_move_in_actions(step)
 			return
 	_message_label.text = ""
-	_refresh_selection()
+	if _focus == Focus.SIDE or place != [_focus, _cursor]:
+		_refresh_selection()
 
 
 func _move_in_cells(step: Vector2i) -> void:
@@ -261,6 +264,7 @@ func _run_action() -> void:
 		problem = action.execute()
 	if not problem.is_empty():
 		_tell(problem, true)
+		MenuSounds.say(MenuSounds.REFUSED)
 		return
 	_actions.clear()
 	_focus = _action_focus
@@ -281,6 +285,7 @@ func _refresh() -> void:
 
 
 func _refresh_selection() -> void:
+	MenuSounds.touch()
 	_show_tabs()
 	_show_cells()
 	_refresh_side()

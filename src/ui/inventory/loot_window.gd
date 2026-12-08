@@ -130,6 +130,7 @@ func _share_out() -> void:
 	_cursor = 0
 	_refresh()
 	_message_label.text = "%s Escolham outra pessoa." % reason
+	MenuSounds.say(MenuSounds.REFUSED)
 
 
 func _refresh() -> void:

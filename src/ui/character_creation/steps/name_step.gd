@@ -102,6 +102,7 @@ func _add_key(row_box: HBoxContainer, text: String, value: String) -> void:
 
 
 func _select(cell: Vector2i) -> void:
+	MenuSounds.touch()
 	_cursor = cell
 	for row in _key_rows.size():
 		for column in _key_rows[row].size():
@@ -141,5 +142,7 @@ func _on_text_changed(text: String) -> void:
 
 
 func _on_key_clicked(cell: Vector2i) -> void:
-	_select(cell)
-	press()
+	MenuSounds.run(func() -> void:
+		_select(cell)
+		press()
+	)

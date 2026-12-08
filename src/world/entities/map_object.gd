@@ -117,8 +117,9 @@ func _on_event_published(event: GameEvent) -> void:
 		return
 	if event.type == GameEvent.OBJECT_STATE_CHANGED and event.data.object == _definition.id:
 		_look.show_state(event.data.state, true)
-		if _definition.locked != null:
-			_play("unlocked")
+		# Sem uma condição para abrir, quem abre é um mecanismo, e não uma chave.
+		if _definition.locked != null and not _definition.locked["if"].is_empty():
+			_play("unlocked" if event.data.state == "open" else "")
 		_play(event.data.state)
 	_refresh()
 

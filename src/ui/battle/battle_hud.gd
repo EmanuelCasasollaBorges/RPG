@@ -52,7 +52,7 @@ var _shows_details := false
 
 
 func _ready() -> void:
-	_menu_input.command_issued.connect(_on_command_issued)
+	_menu_input.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	_menu_input.set_active(false)
 	_command_bar.option_hovered.connect(_on_option_hovered)
 	_command_bar.option_clicked.connect(_on_option_clicked)
@@ -323,13 +323,16 @@ func _execute_in_menu(command: MenuInput.Command) -> void:
 				_show_menu()
 		MenuInput.Command.JOURNAL:
 			_shows_details = not _shows_details
+			MenuSounds.touch()
 			_refresh_details()
 
 
 func _choose() -> void:
 	var option := _get_option()
 	if not option.problem.is_empty():
+		MenuSounds.say(MenuSounds.REFUSED)
 		return
+	MenuSounds.touch()
 	if option.has("accepts"):
 		_stop_asking()
 		reaction_answered.emit(option.accepts)
@@ -360,6 +363,7 @@ func _return_to_menu() -> void:
 
 ## Mostra no mapa o que está sendo escolhido.
 func _show_aim() -> void:
+	MenuSounds.touch()
 	var view := _aim.describe()
 	_command_bar.show_text(view.title, view.text, view.problem)
 	_tags.mark(view.marks)
@@ -371,6 +375,7 @@ func _confirm_aim() -> void:
 	var command := _aim.confirm()
 	if command.is_empty():
 		_show_aim()
+		MenuSounds.say(MenuSounds.REFUSED)
 	else:
 		_send(command)
 

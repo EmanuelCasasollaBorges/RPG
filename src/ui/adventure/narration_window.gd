@@ -67,6 +67,8 @@ func _execute(command: MenuInput.Command) -> void:
 func _show_page(page: int) -> void:
 	if page > _page or page == 0:
 		_guard = _GUARD_TIME
+	if page != _page:
+		MenuSounds.say(MenuSounds.PAGE)
 	_page = page
 	_text_label.text = _pages[page]
 	_page_label.text = "Página %d de %d" % [page + 1, _pages.size()] if _pages.size() > 1 else ""

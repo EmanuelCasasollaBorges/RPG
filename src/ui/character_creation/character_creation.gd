@@ -19,8 +19,9 @@ var _panels: Dictionary[int, CreationPanel] = {}
 
 
 func _ready() -> void:
+	AudioManager.set_screen("creation")
 	_create_panels()
-	_menu_input.command_issued.connect(_on_command_issued)
+	_menu_input.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	_start_button.pressed.connect(_start_adventure)
 	if is_workshop:
 		_start_button.text = "Voltar aos heróis"
@@ -62,6 +63,7 @@ func _on_leave_requested(panel: CreationPanel) -> void:
 		if not other.is_at_first_step():
 			panel.show_message("Os outros ainda estão aqui.")
 			return
+	MenuSounds.touch()
 	if is_workshop:
 		SceneRouter.go_to_characters()
 	else:
@@ -69,6 +71,7 @@ func _on_leave_requested(panel: CreationPanel) -> void:
 
 
 func _start_adventure() -> void:
+	MenuSounds.say(MenuSounds.CONFIRM)
 	if is_workshop:
 		SceneRouter.go_to_characters()
 	else:

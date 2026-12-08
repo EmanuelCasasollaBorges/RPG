@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/common/village_background.tscn" id="2_background"]
 [ext_resource type="Script" path="res://src/ui/common/fullscreen_toggle.gd" id="3_fullscreen"]
 [ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="4_difficulty"]
+[ext_resource type="PackedScene" path="res://src/ui/settings/sound_menu.tscn" id="5_sound"]
 
 [node name="SettingsScreen" type="Control"]
 layout_mode = 3
@@ -59,6 +60,13 @@ theme_override_font_sizes/font_size = 26
 text = "Tela cheia"
 script = ExtResource("3_fullscreen")
 
+[node name="SoundButton" type="Button" parent="Center/Content/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Som"
+
 [node name="DifficultyToggle" type="Button" parent="Center/Content/Panel/Margin/Options" node_paths=PackedStringArray("description_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
@@ -90,3 +98,5 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Voltar"
+
+[node name="SoundMenu" parent="." instance=ExtResource("5_sound")]

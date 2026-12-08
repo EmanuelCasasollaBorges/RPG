@@ -90,7 +90,7 @@ func _continue() -> void:
 	if problems.is_empty():
 		SceneRouter.go_to_gathering()
 	else:
-		_message_label.text = "\n".join(problems)
+		_refuse("\n".join(problems))
 
 
 func _copy() -> void:

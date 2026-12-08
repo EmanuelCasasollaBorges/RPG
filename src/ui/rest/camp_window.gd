@@ -99,7 +99,9 @@ func _choose(slot: PlayerSlot) -> void:
 	_message = option.problem
 	if not option.problem.is_empty():
 		_refresh()
+		MenuSounds.say(MenuSounds.REFUSED)
 		return
+	MenuSounds.touch()
 	if _is_talking:
 		if option.id == _BACK:
 			_show_talks(false)
@@ -127,6 +129,8 @@ func _choose(slot: PlayerSlot) -> void:
 			_message = _save.call()
 			if _message.is_empty():
 				_message = "Aventura salva."
+			else:
+				MenuSounds.say(MenuSounds.REFUSED)
 			_refresh()
 		_LEAVE:
 			_close()

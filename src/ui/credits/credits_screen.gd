@@ -17,10 +17,12 @@ var _page := 0
 
 
 func _ready() -> void:
-	$MenuInput.command_issued.connect(_on_command_issued)
+	AudioManager.set_screen("menu")
+	$MenuInput.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	_previous_button.pressed.connect(_turn.bind(-1))
 	_next_button.pressed.connect(_turn.bind(1))
-	%BackButton.pressed.connect(SceneRouter.go_to_main_menu)
+	%BackButton.pressed.connect(_leave)
+	MenuSounds.watch(self, [%BackButton])
 	for section: Dictionary in load_sections():
 		for text in TextPages.split(section.text, _text_label, _LINES_PER_PAGE):
 			_pages.append({"title": section.title, "text": text})
@@ -45,17 +47,25 @@ func _on_command_issued(_device_id: int, command: MenuInput.Command) -> void:
 			_turn(1)
 		MenuInput.Command.CONFIRM, MenuInput.Command.START:
 			if _page == _pages.size() - 1:
-				SceneRouter.go_to_main_menu()
+				_leave()
 			else:
 				_turn(1)
 		MenuInput.Command.BACK:
-			SceneRouter.go_to_main_menu()
+			_leave()
+
+
+func _leave() -> void:
+	MenuSounds.touch()
+	SceneRouter.go_to_main_menu()
 
 
 func _turn(step: int) -> void:
 	if _pages.is_empty():
 		return
-	_page = clampi(_page + step, 0, _pages.size() - 1)
+	var page := clampi(_page + step, 0, _pages.size() - 1)
+	if page != _page:
+		MenuSounds.say(MenuSounds.PAGE)
+	_page = page
 	_title_label.text = _pages[_page].title
 	_text_label.text = _pages[_page].text
 	_page_label.text = "Página %d de %d" % [_page + 1, _pages.size()]

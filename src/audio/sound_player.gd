@@ -4,6 +4,8 @@ extends Node
 ##
 ## Os do mundo param com o jogo pausado e continuam depois. Os dos menus nunca param.
 
+signal played(id: String)
+
 ## Quantos sons tocam ao mesmo tempo, ao todo.
 const MAX_VOICES := 24
 ## Distância do ponto de escuta em que um som no mapa começa a enfraquecer e em que chega ao mínimo.
@@ -81,6 +83,7 @@ func play(sound: Dictionary, at: Variant = null, gain := 0.0) -> bool:
 	(_menu_players if voice.is_menu else _world_players).add_child(voice.player)
 	_voices.append(voice)
 	voice.player.play()
+	played.emit(sound.id)
 	return true
 
 

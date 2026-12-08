@@ -83,6 +83,10 @@ func open(story: Story) -> void:
 	_show_for(null)
 
 
+func _get_opening_sound() -> String:
+	return "book_open"
+
+
 func _execute(command: MenuInput.Command) -> void:
 	match command:
 		MenuInput.Command.LEFT:
@@ -102,6 +106,8 @@ func _get_hint(confirm: String) -> String:
 
 
 func _show_tab(tab: Tab) -> void:
+	if tab != _tab:
+		MenuSounds.say(MenuSounds.PAGE)
 	_tab = tab
 	_quests_page.visible = tab == Tab.QUESTS and not _pages[tab].is_empty()
 	_notes_page.visible = tab != Tab.QUESTS and not _pages[tab].is_empty()
@@ -119,7 +125,10 @@ func _show_page(index: int) -> void:
 	_page_label.text = ""
 	if pages.is_empty():
 		return
-	_cursors[_tab] = clampi(index, 0, pages.size() - 1)
+	index = clampi(index, 0, pages.size() - 1)
+	if index != _cursors[_tab]:
+		MenuSounds.say(MenuSounds.PAGE)
+	_cursors[_tab] = index
 	if pages.size() > 1:
 		_page_label.text = "Página %d de %d" % [_cursors[_tab] + 1, pages.size()]
 	var page: Page = pages[_cursors[_tab]]

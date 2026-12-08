@@ -200,6 +200,7 @@ func _is_picked(index: int) -> bool:
 
 
 func _refresh() -> void:
+	MenuSounds.touch()
 	for row in _row_box.get_children():
 		_row_box.remove_child(row)
 		row.queue_free()
@@ -248,6 +249,7 @@ func _show_title(title: String) -> void:
 
 ## Uma recusa ocupa o lugar da contagem até o próximo comando.
 func _warn(problem: String) -> void:
+	MenuSounds.say(MenuSounds.REFUSED)
 	_count_label.show()
 	_count_label.text = problem
 	_count_label.theme_type_variation = &"WarningLabel"

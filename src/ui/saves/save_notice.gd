@@ -15,6 +15,7 @@ var _tween: Tween
 ## Com `free_area`, aparece no alto dela, e não no canto da tela, que uma janela cobre.
 func announce(problem: String, free_area := Rect2()) -> void:
 	_label.text = "Aventura salva" if problem.is_empty() else problem
+	AudioManager.play("save_done" if problem.is_empty() else MenuSounds.REFUSED)
 	show()
 	modulate.a = 0.0
 	if free_area.has_area():

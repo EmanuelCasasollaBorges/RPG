@@ -14,6 +14,8 @@ const _FADED_ALPHA := 0.45
 var is_selected := false:
 	set(value):
 		is_selected = value
+		if value:
+			MenuSounds.touch()
 		theme_type_variation = &"SelectedIconPanel" if value else &"IconPanel"
 
 ## Há mais opções depois dela.
@@ -59,7 +61,7 @@ func _add_letter(option: Dictionary) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit()
+		MenuSounds.run(clicked.emit)
 
 
 ## Um ícone sem pasta é de uma ação.

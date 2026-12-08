@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/ui/common/fullscreen_toggle.gd" id="2_fullscreen"]
 [ext_resource type="Script" path="res://src/ui/common/difficulty_toggle.gd" id="3_difficulty"]
 [ext_resource type="PackedScene" path="res://src/ui/common/confirm_box.tscn" id="4_confirm"]
+[ext_resource type="PackedScene" path="res://src/ui/settings/sound_menu.tscn" id="5_sound"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -26,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(480, 0)
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 theme_type_variation = &"TitledPanel"
 
@@ -70,8 +71,20 @@ theme_type_variation = &"InkLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FullscreenToggle" type="Button" parent="Center/Panel/Margin/Options"]
+[node name="DeviceOptions" type="HBoxContainer" parent="Center/Panel/Margin/Options"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SoundButton" type="Button" parent="Center/Panel/Margin/Options/DeviceOptions"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Som"
+
+[node name="FullscreenToggle" type="Button" parent="Center/Panel/Margin/Options/DeviceOptions"]
+custom_minimum_size = Vector2(330, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Tela cheia"
@@ -125,3 +138,5 @@ text = "Pausa"
 horizontal_alignment = 1
 
 [node name="ConfirmBox" parent="." instance=ExtResource("4_confirm")]
+
+[node name="SoundMenu" parent="." instance=ExtResource("5_sound")]

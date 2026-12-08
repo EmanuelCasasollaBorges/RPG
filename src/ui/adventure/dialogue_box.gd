@@ -112,7 +112,7 @@ func _confirm() -> void:
 ## Retoma a conversa depois do teste que ela pediu.
 func resume() -> void:
 	_runner.resume()
-	_show_for(_slot)
+	_appear(_slot)
 	_show_progress()
 
 

@@ -49,6 +49,11 @@ func open(story: Story) -> void:
 	create_tween().tween_property(_shade, "modulate:a", 1.0, _GUARD_TIME)
 
 
+## O novo nível já foi anunciado.
+func _get_opening_sound() -> String:
+	return ""
+
+
 func _get_hint(confirm: String) -> String:
 	return "Cima e baixo: ver    %s: marcar ou continuar    %s: página anterior" % [
 		confirm, _get_button_names(MenuInput.Command.BACK)

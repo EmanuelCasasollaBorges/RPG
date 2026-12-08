@@ -103,6 +103,7 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 				_panels[slot.index].execute(command)
 		RestSession.Step.NIGHT:
 			if command == MenuInput.Command.CONFIRM:
+				MenuSounds.touch()
 				_session.wake_up()
 				if _session.is_interrupted():
 					_close()
@@ -115,10 +116,12 @@ func _accept(player: int) -> void:
 	# Enquanto a tela escurece, os painéis ainda mostram o que cada um tinha.
 	var is_night := _session.kind == Hero.LONG_REST
 	_is_sleeping = is_night
+	MenuSounds.touch()
 	var problem := _session.toggle(player)
 	_is_sleeping = is_night and _session.step != RestSession.Step.CONFIRM
 	if not problem.is_empty():
 		_info_label.text = problem
+		MenuSounds.say(MenuSounds.REFUSED)
 	if _is_sleeping:
 		_sleep()
 	else:

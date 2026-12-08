@@ -15,6 +15,7 @@ var _cards: Array[GatheringCard] = []
 
 
 func _ready() -> void:
+	AudioManager.set_screen("creation")
 	_adventure = NextAdventure.get_saved()
 	assert(_adventure != null, "Não há aventura para continuar.")
 	_title_label.text = _adventure.campaign_name
@@ -28,10 +29,11 @@ func _ready() -> void:
 		_card_box.add_child(card)
 		card.setup(slot)
 		card.clicked.connect(_on_card_clicked.bind(slot))
-	_menu_input.command_issued.connect(_on_command_issued)
+	_menu_input.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	PlayerRoster.slots_changed.connect(_refresh)
 	%BackButton.pressed.connect(_leave)
 	_continue_button.pressed.connect(_continue)
+	MenuSounds.watch(self, [%BackButton])
 	_refresh()
 
 
@@ -69,16 +71,19 @@ func _on_card_clicked(slot: PlayerSlot) -> void:
 
 func _continue() -> void:
 	if not PlayerRoster.get_present_slots().is_empty():
+		MenuSounds.touch()
 		PlayerRoster.lock()
 		SceneRouter.go_to_world()
 
 
 func _leave() -> void:
+	MenuSounds.touch()
 	NextAdventure.take_saved()
 	SceneRouter.go_to_saves()
 
 
 func _refresh() -> void:
+	MenuSounds.touch()
 	for card in _cards:
 		card.refresh()
 	var absent := PackedStringArray()

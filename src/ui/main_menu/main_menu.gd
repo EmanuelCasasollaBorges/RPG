@@ -11,6 +11,7 @@ var _latest: SavedAdventure
 
 
 func _ready() -> void:
+	AudioManager.set_screen("menu")
 	PlayerRoster.reset()
 	CharacterCreation.is_workshop = false
 	_continue_button.pressed.connect(_continue)
@@ -28,6 +29,7 @@ func _ready() -> void:
 			_latest.campaign_name, _latest.place, SaveTexts.get_played(_latest.played)
 		]
 	# Sem um botão em foco, controle e teclado não conseguem navegar pelo menu.
+	MenuSounds.watch(self)
 	(_new_campaign_button if _latest == null else _continue_button).grab_focus()
 
 
@@ -37,6 +39,7 @@ func _continue() -> void:
 		SceneRouter.go_to_gathering()
 	else:
 		_latest_label.text = problems[0]
+		MenuSounds.say(MenuSounds.REFUSED)
 
 
 ## Com uma só campanha instalada, não há o que escolher.

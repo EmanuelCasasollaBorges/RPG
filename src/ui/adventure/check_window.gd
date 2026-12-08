@@ -90,10 +90,12 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 		_guard = _GUARD_TIME
 		_slot = slot
 		_lay_out()
+		MenuSounds.touch()
 	elif _session.can_roll(player):
 		_roll(player)
 	elif _session.help(player):
 		_lay_out()
+		MenuSounds.touch()
 	else:
 		var card := _find_card(player)
 		if card != null and card.is_rolling:
@@ -234,6 +236,7 @@ func _show_outcome() -> void:
 	_is_outcome_shown = true
 	_guard = _GUARD_TIME
 	var is_success := _session.is_success()
+	AudioManager.play("check_passed" if is_success else "check_failed")
 	_rule_label.text = "Sucesso!" if is_success else "Falha"
 	_rule_label.add_theme_font_size_override("font_size", _OUTCOME_FONT_SIZE)
 	if is_success:

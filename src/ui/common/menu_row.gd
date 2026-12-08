@@ -10,6 +10,8 @@ const _DIM_ALPHA := 0.55
 var is_selected := false:
 	set(value):
 		is_selected = value
+		if value:
+			MenuSounds.touch()
 		_refresh_style()
 
 ## Apagada, se não serve agora ou se a lista continua depois dela.
@@ -30,15 +32,19 @@ var is_dim := false:
 
 
 func _ready() -> void:
-	_decrease_button.pressed.connect(adjusted.emit.bind(-1))
-	_increase_button.pressed.connect(adjusted.emit.bind(1))
+	_decrease_button.pressed.connect(_adjust.bind(-1))
+	_increase_button.pressed.connect(_adjust.bind(1))
 	_refresh_style()
 
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit()
+		MenuSounds.run(clicked.emit)
+
+
+func _adjust(step: int) -> void:
+	MenuSounds.run(adjusted.emit.bind(step), MenuInput.Command.RIGHT)
 
 
 func set_title(title: String) -> void:

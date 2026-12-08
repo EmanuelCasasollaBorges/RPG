@@ -19,7 +19,7 @@ var _slot: PlayerSlot
 
 
 func _ready() -> void:
-	_menu_input.command_issued.connect(_on_command_issued)
+	_menu_input.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	_menu_input.set_active(false)
 	PlayerRoster.slots_changed.connect(_on_slots_changed)
 
@@ -40,8 +40,18 @@ func _get_hint(confirm: String) -> String:
 	return "%s: continuar" % confirm
 
 
+## Som de quando a janela abre, ou vazio se algo do mundo já a anuncia.
+func _get_opening_sound() -> String:
+	return MenuSounds.OPEN
+
+
 ## Exibe a janela, já preenchida, e passa a receber os comandos.
 func _show_for(slot: PlayerSlot) -> void:
+	MenuSounds.say(_get_opening_sound())
+	_appear(slot)
+
+
+func _appear(slot: PlayerSlot) -> void:
 	_slot = slot
 	_refresh_player()
 	show()
@@ -56,7 +66,7 @@ func suspend() -> void:
 
 ## Volta a aparecer, quando a outra fechar.
 func resume() -> void:
-	_show_for(_slot)
+	_appear(_slot)
 
 
 ## Escreve o título em uma fita, que fica com a largura dele.
@@ -69,6 +79,7 @@ func _show_title(label: Label, title: String) -> void:
 
 
 func _close() -> void:
+	MenuSounds.say(MenuSounds.CLOSE)
 	_menu_input.set_active(false)
 	hide()
 	closed.emit()

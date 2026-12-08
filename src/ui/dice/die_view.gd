@@ -27,6 +27,8 @@ const _MIN_FACING := 0.6
 ## Um d4 ou um d6 visto bem de frente pareceria chapado.
 const _TILT := Vector3(0.32, -0.36, 0.0)
 const _SPINS := 2.5
+## A partir deste tempo, o som é o de dados que rolam pela mesa, e não o de um toque só.
+const _LONG_ROLL_TIME := 1.0
 const _HOP := 0.34
 const _SLIDE := 0.3
 
@@ -116,7 +118,16 @@ func roll_to(value: int) -> void:
 	_axis = Vector3(randf_range(0.6, 1.0), randf_range(-0.8, 0.8), randf_range(-0.3, 0.3))
 	_axis = _axis.normalized()
 	_is_rolling = true
+	AudioManager.play("dice" if roll_time >= _LONG_ROLL_TIME else "die_quick")
 	_pose()
+
+
+## Som de um 20 ou de um 1 que valeu em um d20.
+static func play_fate(natural: int) -> void:
+	if natural == 20:
+		AudioManager.play("die_critical")
+	elif natural == 1:
+		AudioManager.play("die_fumble")
 
 
 ## Termina a animação agora.

@@ -45,6 +45,7 @@ func play(title: String, roll: Dictionary, color: Color, verdict: String, is_goo
 	for index: int in roll.dice.size():
 		_dice[index].modulate = Color.WHITE if index == roll.kept else _UNUSED_COLOR
 	_sum_label.text = CheckTexts.get_sum(roll.dice[roll.kept], roll.total)
+	DieView.play_fate(roll.dice[roll.kept])
 	_verdict_label.text = verdict
 	_verdict_label.add_theme_color_override("font_color", _GOOD if is_good else _BAD)
 	_hide_later(number)

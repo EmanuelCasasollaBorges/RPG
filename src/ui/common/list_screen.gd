@@ -26,8 +26,9 @@ func _ready() -> void:
 	var joypads := Input.get_connected_joypads()
 	if not joypads.is_empty():
 		_device = joypads[0]
-	_menu_input.command_issued.connect(_on_command_issued)
+	_menu_input.command_issued.connect(MenuSounds.wrap(_on_command_issued))
 	_title_label.text = _get_title()
+	AudioManager.set_screen("menu")
 	_empty_label.text = _get_empty_text()
 	_reload()
 
@@ -114,7 +115,7 @@ func _refresh_actions() -> void:
 			InputDevice.get_button_name(_device, command), actions[command].text
 		]
 		# Adiado, porque a ação pode refazer o próprio botão.
-		button.pressed.connect(actions[command].run, CONNECT_DEFERRED)
+		button.pressed.connect(_run.bind(command), CONNECT_DEFERRED)
 		_action_box.add_child(button)
 
 
@@ -133,9 +134,22 @@ func _on_command_issued(device_id: int, command: MenuInput.Command) -> void:
 		return
 	if command == MenuInput.Command.START:
 		command = MenuInput.Command.CONFIRM
-	var actions := _get_actions()
-	if actions.has(command):
-		actions[command].run.call()
+	if _get_actions().has(command):
+		_run(command)
+
+
+func _run(command: MenuInput.Command) -> void:
+	var action: Callable = _get_actions()[command].run
+	MenuSounds.run(func() -> void:
+		MenuSounds.touch()
+		action.call()
+	, command)
+
+
+## Diz por que a ação não aconteceu.
+func _refuse(problem: String) -> void:
+	_message_label.text = problem
+	MenuSounds.say(MenuSounds.REFUSED)
 
 
 ## Pergunta com os botões da lista desligados.

@@ -26,6 +26,11 @@ func open(title: String, pages: Array, slot: PlayerSlot) -> void:
 	_show_for(slot)
 
 
+## Quem toca é o livro, a placa ou o baú.
+func _get_opening_sound() -> String:
+	return ""
+
+
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -49,6 +54,8 @@ func _execute(command: MenuInput.Command) -> void:
 
 
 func _show_page(page: int) -> void:
+	if page != _page:
+		MenuSounds.say(MenuSounds.PAGE)
 	_page = page
 	_text_label.text = _pages[page]
 	_page_label.text = "Página %d de %d" % [page + 1, _pages.size()] if _pages.size() > 1 else ""

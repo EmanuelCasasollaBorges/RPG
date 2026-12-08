@@ -60,6 +60,11 @@ func open(battle: Battle, encounter: Dictionary, reward: String) -> void:
 	_show_for(null)
 
 
+## A música já diz como acabou.
+func _get_opening_sound() -> String:
+	return ""
+
+
 ## Frase da campanha para este fim ou, sem ela, uma comum.
 static func get_text(battle: Battle, encounter: Dictionary) -> String:
 	var rounds := "1 rodada" if battle.round_number == 1 else "%d rodadas" % battle.round_number

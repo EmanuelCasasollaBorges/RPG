@@ -140,6 +140,7 @@ func _on_landed() -> void:
 	for index in _result.dice.size():
 		_dice[index].modulate = Color.WHITE if index == _result.kept else _UNUSED_DIE_COLOR
 	_total_label.text = CheckTexts.get_sum(_result.natural, _result.total)
+	DieView.play_fate(_result.natural)
 	if _result.rerolled >= 0:
 		_detail_label.text += "\nSorte: rolou de novo um 1"
 	landed.emit()
