@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Regras",
+    "text": "This work includes material taken from the System Reference Document 5.1 (\"SRD 5.1\") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.\n\nAs regras foram resumidas, traduzidas e adaptadas para este jogo."
+  },
+  {
+    "title": "Cenário e interface",
+    "text": "Tiny Swords, de Pixel Frog, em domínio público (CC0): pixelfrog-assets.itch.io/tiny-swords.\n\nIlustrações adaptadas: recortes, cores e molduras."
+  },
+  {
+    "title": "Heróis e criaturas",
+    "text": "Liberated Pixel Cup, sob OGA-BY 3.0 ou CC0, com cores e contorno adaptados. Autores: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman, Eliza Wyatt (ElizaWy), Benjamin K. Smith (BenCreating), Evert, TheraHedwig, MuffinElZangano, Durrani, Stephen Challener (Redshrike), Napsio, Pierre Vigier (pvigier), Nila122, Manuel Riecke (MrBeast), Joe White, William.Thomsponj, Zi Ye, Lanea Zimmerman (Sharm), Sander Frenken (castelonia), Tuomo Untinen (reemax), drjamgo e os artistas de Dungeon Crawl Stone Soup."
+  },
+  {
+    "title": "Animais",
+    "text": "Lobo: Stephen \"Redshrike\" Challener e William.Thompsonj, sob OGA-BY 3.0.\n\nRato gigante: adapted from work by Sevarihk under CC-BY 4.0 license (creativecommons.org/licenses/by/4.0), including the shiba dog, shark, giant rat, walking mushroom, and underwater tile sprites. Pacote reunido por tapatilorenzo."
+  },
+  {
+    "title": "Objetos e interiores",
+    "text": "LPC Revised, sob OGA-BY 3.0, com cores e contorno adaptados. Autores: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), BlueCarrot16, Richard Kettering (Jetrel), Thekingphoenix e Hyptosis."
+  },
+  {
+    "title": "Ícones e letras",
+    "text": "Ícones: Henrique Lazarini (7Soul1), em domínio público (CC0).\n\nLetras: Cinzel, de The Cinzel Project Authors, e Alegreya, de The Alegreya Project Authors, sob a SIL Open Font License 1.1.\n\nA origem de cada imagem está no arquivo assets/CREDITS.md, que acompanha o jogo."
+  }
+]

@@ -2,7 +2,7 @@
 
 As fontes têm as próprias licenças, em `fonts/`.
 
-## Tiny Swords (`world/` e `ui/`)
+## Tiny Swords (`world/`, `ui/` e `battle/`)
 
 Autoria de Pixel Frog: <https://pixelfrog-assets.itch.io/tiny-swords>. São arquivos da versão antiga
 do pacote ("Update 010"), que o autor distribui como `TS_old version_CC0 Licensed`.
@@ -12,23 +12,24 @@ ponte, entrada da caverna feita com a mina de ouro sem o ouro, versões em cinza
 que recebem a cor de cada jogador, e placa selecionada com os cantos do ponteiro. `ui/village.png` é uma
 imagem da vila do jogo.
 
-A página do autor não abriu na rede em que a arte foi preparada. As imagens vieram de
-<https://github.com/noejunior299/tiny-swords> e são idênticas às de outras cópias públicas. Antes de
-publicar o jogo, confirme a licença na página do autor. A versão atual do pacote tem outra licença,
-que proíbe redistribuir os arquivos.
+A página do autor lista esse arquivo, com a licença no nome (conferida em dezembro de 2026). As imagens
+vieram de <https://github.com/noejunior299/tiny-swords> e são idênticas às de outras cópias públicas, mas não
+foram comparadas com o arquivo do autor, que o site só entrega pelo navegador. A versão atual do pacote tem
+outra licença, que proíbe redistribuir os arquivos: não misture as duas.
 
 ## Feito para o projeto
 
-`placeholder/`, `ui/shield.png`, `world/collision.png`, `world/glint.png` e
+`placeholder/`, `battle/cell.png`, `battle/grid.png`, `battle/step.png`, `ui/shield.png`, `world/collision.png`, `world/glint.png` e
 `world/objects/padlock.png`.
 
-## Liberated Pixel Cup (`characters/`)
+## Liberated Pixel Cup (`characters/` e `creatures/`)
 
 Camadas do
 [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator),
 usadas sob CC0 ou [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt), que exige citar os
-autores. Alterações: peças reunidas por camada, cores trocadas pela paleta do jogo e moicano
-recortado de `hair/afro/adult`.
+autores. Servem aos heróis e, em `creatures/`, ao bandido, ao goblin, ao orc e ao esqueleto. Alterações:
+peças reunidas por camada ou por criatura, cores trocadas pela paleta do jogo, contorno escuro, moicano
+recortado de `hair/afro/adult` e órbitas pintadas no crânio do esqueleto.
 
 - `arms/armour/plate/thin` (OGA-BY 3.0): Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
@@ -39,6 +40,21 @@ recortado de `hair/afro/adult`.
   <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
 - `beards/beard/winter/male` (CC0): bluecarrot16.
   <https://opengameart.org/content/lpc-santa>
+- `body/bodies/male` (OGA-BY 3.0): bluecarrot16, JaidynReiman, Benjamin K. Smith (BenCreating), Evert, Eliza Wyatt (ElizaWy), TheraHedwig, MuffinElZangano, Durrani, Johannes Sjölund (wulax), Stephen Challener (Redshrike).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-male-jumping-animation-by-durrani>
+  <https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle>
+  <https://opengameart.org/content/lpc-revised-character-basics>
+  <https://opengameart.org/content/lpc-be-seated>
+  <https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads>
+  <https://opengameart.org/content/lpc-jump-expanded>
+  <https://opengameart.org/content/lpc-character-bases>
+- `body/bodies/skeleton` (OGA-BY 3.0): bluecarrot16, Napsio, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-skeleton>
+  <https://opengameart.org/content/lpc-character-bases>
 - `body/bodies/teen` (OGA-BY 3.0): bluecarrot16, Evert, TheraHedwig, Benjamin K. Smith (BenCreating), MuffinElZangano, Durrani, Pierre Vigier (pvigier), Eliza Wyatt (ElizaWy), Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
@@ -56,6 +72,9 @@ recortado de `hair/afro/adult`.
   <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
   <https://opengameart.org/content/lpc-roman-armor>
   <http://opengameart.org/content/lpc-clothing-updates>
+- `feet/boots/basic/male` (OGA-BY 3.0): JaidynReiman, bluecarrot16, Nila122.
+  <https://opengameart.org/content/lpc-clothes-and-hair>
+  <https://opengameart.org/content/lpc-expanded-socks-shoes>
 - `feet/boots/basic/thin` (OGA-BY 3.0): JaidynReiman, bluecarrot16, Nila122.
   <https://opengameart.org/content/lpc-clothes-and-hair>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
@@ -67,14 +86,34 @@ recortado de `hair/afro/adult`.
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/ponytail-and-plain-hairstyles>
   <https://opengameart.org/content/lpc-expanded-hair>
+- `hat/cloth/hood` (OGA-BY 3.0): Johannes Sjölund (wulax), JaidynReiman.
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 - `hat/headband/thick/adult` (OGA-BY 3.0+): JaidynReiman.
   <https://opengameart.org/content/lpc-relm-hair-xlong-ponytail>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 - `head/ears/medium/adult` (OGA-BY 3.0+): JaidynReiman.
   <https://opengameart.org/content/lpc-new-elven-ear-variants>
+- `head/heads/goblin/adult` (OGA-BY 3.0): bluecarrot16, Stephen Challener (Redshrike), William.Thomsponj.
+  <https://opengameart.org/content/lpc-goblin>
+  <https://opengameart.org/content/lpc-folk>
 - `head/heads/human/male` (OGA-BY 3.0): bluecarrot16, Benjamin K. Smith (BenCreating), Stephen Challener (Redshrike).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-character-bases>
+- `head/heads/orc/male` (OGA-BY 3.0): bluecarrot16, Matthew Krohn (makrohn), Stephen Challener (Redshrike), Zi Ye.
+  <https://opengameart.org/content/four-characters-my-lpc-entries>
+  <https://opengameart.org/content/sinbad-the-ogre>
+  <https://opengameart.org/content/lpc-male-sheets>
+  <https://opengameart.org/content/lpc-character-bases>
+- `head/heads/skeleton/adult` (OGA-BY 3.0): bluecarrot16, Napsio, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-skeleton>
+  <https://opengameart.org/content/lpc-character-bases>
+- `legs/pants/male` (OGA-BY 3.0): bluecarrot16, JaidynReiman, ElizaWy, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike).
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-expanded-pants>
 - `legs/pants/thin` (OGA-BY 3.0): bluecarrot16, JaidynReiman, ElizaWy, Joe White, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
@@ -98,8 +137,16 @@ recortado de `hair/afro/adult`.
   <https://opengameart.org/content/lpc-shields>
 - `shield/heater/revised/wood/fg` (OGA-BY 3.0): bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman.
   <https://opengameart.org/content/lpc-shields>
+- `tools/axe` (OGA-BY 3.0): bluecarrot16, JaidynReiman, Pierre Vigier (pvigier), Tuomo Untinen (reemax).
+  <https://opengameart.org/content/lpc-hand-tools>
+- `tools/axe/thin` (OGA-BY 3.0): bluecarrot16, JaidynReiman, Pierre Vigier (pvigier), Tuomo Untinen (reemax).
+  <https://opengameart.org/content/lpc-hand-tools>
 - `torso/aprons/apron/female` (OGA-BY 3.0): Nila122.
   <https://opengameart.org/content/lpc-aprons>
+- `torso/armour/leather/male` (OGA-BY 3.0): Johannes Sjölund (wulax), bluecarrot16, JaidynReiman.
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-clothing-updates>
+  <https://opengameart.org/content/lpc-expanded-armor>
 - `torso/armour/leather/teen` (OGA-BY 3.0): Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-combat-armor-for-women>
@@ -121,22 +168,49 @@ recortado de `hair/afro/adult`.
 - `weapon/blunt/mace` (OGA-BY 3.0): Johannes Sjölund (wulax), bluecarrot16.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
-- `weapon/blunt/mace/universal_behind` (OGA-BY 3.0): Johannes Sjölund (wulax), bluecarrot16.
+- `weapon/magic/gnarled` (OGA-BY 3.0+): bluecarrot16.
+  <https://opengameart.org/content/lpc-more-weapons>
+- `weapon/ranged/bow/arrow` (OGA-BY 3.0): Johannes Sjölund (wulax).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
-  <https://opengameart.org/content/lpc-extended-weapon-animations>
-- `weapon/magic/gnarled/universal/background` (OGA-BY 3.0+): bluecarrot16.
-  <https://opengameart.org/content/lpc-more-weapons>
-- `weapon/magic/gnarled/universal/foreground` (OGA-BY 3.0+): bluecarrot16.
-  <https://opengameart.org/content/lpc-more-weapons>
-- `weapon/sword/arming/universal/bg` (OGA-BY 3.0): ElizaWy; walk and down by JaidynReiman.
-  <https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword>
-  <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
-- `weapon/sword/arming/universal/fg` (OGA-BY 3.0): ElizaWy; walk and down by JaidynReiman.
+- `weapon/ranged/bow/normal` (OGA-BY 3.0+): Johannes Sjölund (wulax), Pierre Vigier (pvigier).
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-walk-animations-for-bows>
+- `weapon/ranged/crossbow` (CC0): bluecarrot16, drjamgo@hotmail.com.
+  <https://opengameart.org/content/lpc-crossbow-final>
+- `weapon/sword/arming` (OGA-BY 3.0): ElizaWy; walk and down by JaidynReiman.
   <https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword>
   <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
 - `weapon/sword/dagger` (OGA-BY 3.0): bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
+- `weapon/sword/longsword` (OGA-BY 3.0): Johannes Sjölund (wulax), bluecarrot16.
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-extended-weapon-animations>
+- `weapon/sword/rapier` (OGA-BY 3.0): Johannes Sjölund (wulax), bluecarrot16.
+  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+  <https://opengameart.org/content/lpc-extended-weapon-animations>
+- `weapon/sword/scimitar` (OGA-BY 3.0): Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md).
+  <https://opengameart.org/content/lpc-dcss-swords>
+
+## Animais (`creatures/`)
+
+Alterações nos dois: quadros reorganizados, cores próximas das do cenário, contorno escuro e pixels soltos
+retirados.
+
+- Lobo, `creatures/wolf.png` (OGA-BY 3.0): Stephen "Redshrike" Challener, com animações de
+  William.Thompsonj.
+  <https://opengameart.org/content/lpc-wolf-animation>
+- Rato gigante, `creatures/giant_rat.png` ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): Sevarihk,
+  no pacote de tapatilorenzo. Adapted from work by Sevarihk under CC-BY 4.0 license, including the shiba dog,
+  shark, giant rat, walking mushroom, and underwater tile sprites.
+  <https://opengameart.org/content/lpc-bears-deer-lions-and-more>
+
+## Ícones e projéteis (`icons/` e `battle/projectiles/`)
+
+- "496 pixel art icons for medieval/fantasy RPG", de Henrique Lazarini (7Soul1), em CC0. Alterações: recorte e
+  contorno.
+  <https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg>
+- A flecha e os cantos do cursor, `battle/corners.png`, são da Tiny Swords.
 
 ## LPC Revised (`world/`)
 

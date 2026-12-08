@@ -56,6 +56,38 @@ func test_fullscreen_choice_is_saved() -> void:
 	check(not DisplaySettings.load_fullscreen_preference(), "desligada e gravada")
 
 
+## A licença das regras exige este texto, sem mudar uma letra.
+func test_credits_carry_the_licence_of_the_rules() -> void:
+	SceneRouter.go_to_main_menu()
+	await wait_frames(3)
+	await press(0, JOY_BUTTON_DPAD_DOWN, 2)
+	await press(0, JOY_BUTTON_A)
+	await wait_frames(3)
+	var credits := current_screen() as CreditsScreen
+	check(credits != null, "o menu abre os créditos")
+	if credits == null:
+		return
+	var text := ""
+	var label: Label = credits.get_node("%TextLabel")
+	for page in credits._pages.size():
+		check(label.text == credits._pages[page].text, "página %d" % page)
+		check(label.get_line_count() <= 9, "cabe no pergaminho")
+		text += label.text + " "
+		await press(0, JOY_BUTTON_DPAD_RIGHT)
+	check((
+		'This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards'
+		+ " of the Coast LLC and available at"
+		+ " https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under"
+		+ " the Creative Commons Attribution 4.0 International License available at"
+		+ " https://creativecommons.org/licenses/by/4.0/legalcode."
+	) in text.replace("  ", " "), "atribuição obrigatória")
+	for author: String in ["Pixel Frog", "Sevarihk", "Redshrike", "7Soul1", "bluecarrot16", "wulax"]:
+		check(author in text, author)
+	await press(0, JOY_BUTTON_B)
+	await wait_frames(3)
+	check(current_screen() is MainMenu, "e voltar leva ao menu")
+
+
 func test_escape_pauses_and_resumes() -> void:
 	var world := await open_adventure([InputDevice.KEYBOARD])
 	var character := get_characters(world)[0]

@@ -6,10 +6,9 @@ Autoria de Pixel Frog: <https://pixelfrog-assets.itch.io/tiny-swords>. São arqu
 do pacote ("Update 010"), que o autor distribui como `TS_old version_CC0 Licensed`. Aqui só mudaram
 os nomes dos arquivos.
 
-A página do autor não abriu na rede em que a arte foi preparada. As imagens vieram de
-<https://github.com/noejunior299/tiny-swords> e são idênticas às de outras cópias públicas. Antes de
-publicar o jogo, confirme a licença na página do autor. A versão atual do pacote tem outra licença,
-que proíbe redistribuir os arquivos.
+A página do autor lista esse arquivo, com a licença no nome. As imagens vieram de
+<https://github.com/noejunior299/tiny-swords>. A versão atual do pacote tem outra licença, que proíbe
+redistribuir os arquivos.
 
 ## Liberated Pixel Cup (`lpc/`)
 

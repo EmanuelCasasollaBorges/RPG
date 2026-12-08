@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/credits/credits_screen.gd" id="1_credits"]
+[ext_resource type="PackedScene" path="res://src/ui/common/village_background.tscn" id="2_background"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="3_input"]
+
+[node name="CreditsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_credits")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("3_input")
+
+[node name="Background" parent="." instance=ExtResource("2_background")]
+modulate = Color(0.6, 0.57, 0.68, 1)
+layout_mode = 1
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Créditos"
+horizontal_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="Center/Content"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Content/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 4
+
+[node name="Page" type="VBoxContainer" parent="Center/Content/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Center/Content/Panel/Margin/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 32
+text = "Regras"
+
+[node name="TextLabel" type="Label" parent="Center/Content/Panel/Margin/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(960, 324)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="PageLabel" type="Label" parent="Center/Content/Panel/Margin/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PreviousButton" type="Button" parent="Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Anterior"
+
+[node name="BackButton" type="Button" parent="Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Esc, B ou Círculo: voltar"
+
+[node name="NextButton" type="Button" parent="Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Próxima"

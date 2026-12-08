@@ -2,6 +2,7 @@ extends Node
 ## Autoload `SceneRouter`: troca entre as telas principais do jogo.
 
 const MAIN_MENU := "res://src/ui/main_menu/main_menu.tscn"
+const CREDITS := "res://src/ui/credits/credits_screen.tscn"
 const LOBBY := "res://src/ui/lobby/lobby.tscn"
 const CHARACTER_CREATION := "res://src/ui/character_creation/character_creation.tscn"
 const WORLD := "res://src/world/world.tscn"
@@ -9,6 +10,10 @@ const WORLD := "res://src/world/world.tscn"
 
 func go_to_main_menu() -> void:
 	_change_to(MAIN_MENU)
+
+
+func go_to_credits() -> void:
+	_change_to(CREDITS)
 
 
 func go_to_lobby() -> void:

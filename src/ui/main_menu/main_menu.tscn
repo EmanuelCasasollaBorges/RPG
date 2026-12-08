@@ -74,6 +74,13 @@ theme_override_font_sizes/font_size = 26
 text = "Tela cheia"
 script = ExtResource("3_fullscreen")
 
+[node name="CreditsButton" type="Button" parent="Center/Content/Panel/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Créditos"
+
 [node name="QuitButton" type="Button" parent="Center/Content/Panel/Margin/Options"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
