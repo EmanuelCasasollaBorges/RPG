@@ -125,7 +125,7 @@ O `SaveKeeper`, no `World`, ouve os eventos e anota que há algo a guardar. Grav
 | Descanso | `heroes_rested` |
 | Evolução | `level_gained` |
 | Decisão importante | `decision_made` |
-| Pedido do mestre | `save_requested` |
+| Pedido do mestre, ao montar o acampamento e a cada período do dia | `save_requested` |
 
 Vários acontecimentos juntos geram uma gravação só. Pela pausa ou pelo acampamento, qualquer jogador grava na
 hora. O jogo recusa, com o motivo, durante uma luta, uma conversa, um teste, uma viagem, uma magia em curso ou
