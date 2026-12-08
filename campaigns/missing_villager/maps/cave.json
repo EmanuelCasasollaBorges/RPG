@@ -67,10 +67,12 @@
       "name": "Baú emperrado",
       "spot": "alcove",
       "locked": {
-        "if": [{"not": {"any": [{"class": "rogue"}, {"attribute": "strength", "min": 14}]}}],
-        "text": "A tampa está emperrada. Mãos mais fortes, ou mais espertas, talvez consigam."
+        "if": [{"object": "alcove_chest", "is": "closed"}],
+        "text": "A tampa está emperrada.",
+        "check": "force_alcove"
       },
       "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui."],
+      "empty_text": "Só restaram poeira e flores secas.",
       "loot": {"gold": 30, "items": [{"id": "wolf_medal", "name": "Medalha do lobo"}]}
     },
     {"kind": "region", "spot": "altar", "id": "shrine", "radius": 150},
@@ -85,6 +87,15 @@
         "text": "As cinzas estão frias. No peito do lobo de pedra há um vazio, do tamanho de um punho."
       },
       "rest_text": "A chama não queima. Aquece, como um bicho que dorme ao lado."
+    },
+    {
+      "kind": "clue",
+      "id": "wolf_inscription",
+      "name": "Inscrição do santuário",
+      "action": "Ler a inscrição do chão",
+      "spot": "shrine_left",
+      "pages": ["No chão de pedra, letras miúdas acompanham o desenho de uma alcateia. Alguém as limpou há pouco tempo, com a manga."],
+      "check": "read_inscription"
     },
     {
       "kind": "npc",

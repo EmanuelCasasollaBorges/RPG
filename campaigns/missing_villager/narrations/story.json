@@ -27,6 +27,19 @@
     "text": "A vila fica para trás, e com ela quase todo o barulho. Entre os pinheiros, só o rio fala."
   },
   {
+    "id": "glade_noticed",
+    "when": {"event": "region_entered", "region": "forest_crossroads"},
+    "if": [
+      {"objective": "find_glade", "of": "charcoal_trail", "is": false},
+      {"passive": "perception", "min": 14}
+    ],
+    "text": "Bons olhos nem precisam procurar: a leste da encruzilhada, galhos dobrados à mão marcam um caminho que não é trilha.",
+    "effects": [
+      {"reveal_objective": "find_glade", "of": "charcoal_trail"},
+      {"journal": "A leste da encruzilhada da floresta, um caminho escondido leva a uma clareira."}
+    ]
+  },
+  {
     "id": "camp_found",
     "when": {"event": "region_entered", "region": "camp"},
     "text": "Um acampamento para uma pessoa só. Nas bordas da clareira, dois pares de olhos amarelos observam, piscam e vão embora."
@@ -58,7 +71,6 @@
       {"object": "lever_middle", "is": "off"},
       {"object": "lever_east", "is": "on"}
     ],
-    "text": "Dentro da parede, as correntes se lembram do que fazer. A grade sobe, devagar, e uma voz grita lá dentro.",
     "effects": [{"set_object": "shrine_grate", "to": "open"}]
   },
   {

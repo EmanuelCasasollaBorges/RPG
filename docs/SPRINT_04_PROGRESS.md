@@ -16,7 +16,7 @@ Para continuar em outra sessão, leia este arquivo, `RPG_RULES.md`, `ARQUITETURA
 | 04.5 Interface dos dados | Pronta: 229 testes. O histórico veio com a 04.6 | `feat: show checks with animated dice` |
 | 04.6 Mestre e campanhas | Pronta: 254 testes, janela real em 720p e 1080p | `feat: let campaigns ask for checks` |
 | 04.7 Cálculos de combate | Pronta: 276 testes. O jogo ainda não os usa | `feat: add combat calculations` |
-| 04.8 Campanha de demonstração | A fazer | |
+| 04.8 Campanha de demonstração | Pronta: 280 testes, partidas completas em janela real em 720p e 1080p | `feat: bring checks to the demo campaign` |
 | 04.9 Validação e entrega | A fazer | tag `v0.3.0` |
 
 ## Regras desta sprint
@@ -64,6 +64,20 @@ que não puder ser concluída. `decisive` libera a falha que for um final escrit
 
 **Combate só em contas.** `Attack`, `Vitality`, `Conditions`, `Defenses` e `Initiative` recebem números e
 fichas, e devolvem resultados. Não conhecem turnos, mapa nem tela.
+
+**Testes na campanha de demonstração.** Oito, em `checks/story.json`, sem mudar capítulos, missões
+secundárias nem finais. Dois testes automatizados jogam a campanha do menu ao fim com todos os dados em 1:
+
+| Teste | Onde | Sucesso | Falha |
+| --- | --- | --- | --- |
+| Investigação | Restos de carvão, no portão | Descobre quem ia com Téo e tem vantagem com Ivo | Cada um pode tentar uma vez |
+| Persuasão | Conversa com Ivo | Ele dá um conselho, que ajuda na floresta | Ele conta o que viu, contrariado, e pede segredo |
+| Ferramentas de ladrão | Baú de Téo | Abre sem a chave, e Ivo e Bento reagem | Bento percebe o risco. A chave continua valendo |
+| Percepção | Encruzilhada da floresta | Revela a clareira | O clima fica tenso. A placa ainda dá a pista |
+| Resistência de Constituição | Cogumelos-da-lua | Nada | Um sonho, que ajuda a ler a inscrição |
+| Atletismo | Baú da caverna | Oferendas inteiras | O baú quebra, e sobra pouco |
+| Acrobacia em grupo | Grade do santuário | Téo recebe bem o grupo | Todos chegam cobertos de poeira, e Téo reclama |
+| Religião | Inscrição do santuário | Libera o terceiro final | Cada um pode tentar uma vez. A clareira também o libera |
 
 ## Como testar
 

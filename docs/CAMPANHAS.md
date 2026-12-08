@@ -104,7 +104,12 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Conversa que muda com a história | `dialogues/helena.json` |
 | Resposta só para certos personagens | `dialogues/ivo.json` |
 | Decisão, com uma saída a mais para quem explorou | `dialogues/teo.json` |
-| Baú que pede uma chave, e outro que pede força ou jeito | `maps/smithy.json` e `alcove_chest`, em `maps/cave.json` |
+| Baú que abre com uma chave ou com ferramentas de ladrão | `teo_chest`, em `maps/smithy.json`, e `pick_teo_lock`, em `checks/story.json` |
+| Teste em que a falha também abre o baú, mas custa quase tudo | `force_alcove`, em `checks/story.json` |
+| Convencer alguém, com uma fala para cada resultado | `convince_ivo`, em `checks/story.json`, e `dialogues/ivo.json` |
+| Teste pedido pelo mestre, com dificuldade secreta, que quem tem Percepção passiva alta nem precisa fazer | `notice_glade`, em `checks/story.json`, e `glade_noticed`, em `narrations/story.json` |
+| Teste em grupo e teste de resistência | `falling_stones` e `mushroom_spores`, em `checks/story.json` |
+| Um teste que ajuda em outro | `read_tracks` dá vantagem em `convince_ivo`, que dá vantagem em `notice_glade` |
 | Enigma de alavancas | `maps/cave.json`, com as regras `grate_opens` e `grate_stuck`, em `narrations/story.json` |
 | NPC que muda de lugar | Téo, em `maps/cave.json`, `maps/village.json` e `maps/house.json` |
 | Objeto que só existe durante uma missão | `lost_crate`, em `maps/forest.json` |
@@ -220,7 +225,8 @@ Sem nenhum dos dois, a conversa termina. Para ninguém ficar preso, o último co
 ao menos uma opção de cada fala não pode ter `if` nem `check`.
 
 `check` pede um [teste](#checks), e a conversa continua conforme o resultado. Ele tem **`id`**, o teste, e
-`success` e `failure`, as falas seguintes. A opção só aparece para quem pode tentar.
+`success` e `failure`, as falas seguintes. A opção só aparece para quem pode tentar. É bom o texto dizer o
+que será testado, como em `"Segredo nenhum vale a vida dele. (Persuasão)"`.
 
 ### `quests`
 

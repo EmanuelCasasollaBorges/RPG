@@ -379,7 +379,8 @@ func test_demo_conversations_follow_the_story() -> void:
 
 	# Ivo oferece uma resposta a mais ao guerreiro.
 	await _talk(world, 1, "Guarda Ivo")
-	check(box.get_node("%Options").get_child_count() == 1, "mago")
+	check(box.get_node("%Options").get_child_count() == 2, "mago: convencer ou insistir")
+	await press(1, JOY_BUTTON_DPAD_DOWN)
 	while box.visible:
 		await press(1, JOY_BUTTON_A)
 	check(story.is_objective_done("missing_teo", "ask_guard"), "objetivo concluído")

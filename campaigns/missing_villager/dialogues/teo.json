@@ -5,12 +5,18 @@
     {"node": "plaza_take", "if": [{"decision": "silver_heart", "is": "take"}]},
     {"node": "plaza", "if": [{"objective": "choose", "of": "wolf_stone"}]},
     {"node": "choice", "if": [{"objective": "find_teo", "of": "wolf_stone"}]},
+    {"node": "found_dusty", "if": [{"check": "falling_stones", "is": "failed"}]},
     {"node": "found"}
   ],
   "nodes": [
     {
       "id": "found",
       "text": "Vocês não são lobos! A grade caiu atrás de mim, e a chama se apagou. Comi a última maçã ontem. Achei que ninguém viria.",
+      "next": "explain"
+    },
+    {
+      "id": "found_dusty",
+      "text": "Cof! Vocês não são lobos. Lobos fariam menos barulho! A grade caiu atrás de mim, e a chama se apagou. Achei que ninguém viria.",
       "next": "explain"
     },
     {

@@ -5,8 +5,17 @@
       {"quest": "wolf_stone", "is": "completed"}, {"decision": "silver_heart", "is": "take"}
     ]},
     {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
+    {"node": "gate_open_quiet", "if": [
+      {"quest": "missing_teo", "is": "completed"}, {"check": "convince_ivo", "is": "failed"}
+    ]},
     {"node": "gate_open", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "reminder_open", "if": [
+      {"objective": "ask_guard", "of": "missing_teo"}, {"flag": "has_chest_key", "is": false}
+    ]},
     {"node": "reminder", "if": [{"objective": "ask_guard", "of": "missing_teo"}]},
+    {"node": "witness_open", "if": [
+      {"quest": "missing_teo", "is": "active"}, {"object": "teo_chest", "is": "open"}
+    ]},
     {"node": "witness", "if": [{"quest": "missing_teo", "is": "active"}]},
     {"node": "greeting"}
   ],
@@ -21,12 +30,27 @@
           "if": [{"any": [{"class": "warrior"}, {"attribute": "charisma", "min": 14}]}],
           "next": "respect"
         },
+        {
+          "text": "Segredo nenhum vale a vida dele. (Persuasão)",
+          "check": {"id": "convince_ivo", "success": "trust", "failure": "doubt"}
+        },
         {"text": "Ele pode estar em perigo.", "next": "secret"}
       ]
     },
     {
       "id": "respect",
       "text": "Palavra assim eu respeito. E, entre nós, já me arrependi da minha.",
+      "next": "secret"
+    },
+    {
+      "id": "trust",
+      "text": "Tem razão. E ouçam o conselho de quem vigia a mata há vinte anos: lá dentro, olhem para onde os lobos olham.",
+      "effects": [{"journal": "Conselho de Ivo: na mata, olhar para onde os lobos olham."}],
+      "next": "secret"
+    },
+    {
+      "id": "doubt",
+      "text": "Promessa é promessa. Só que... dois dias. Ele já devia ter voltado. Eu conto, mas vocês não ouviram isto de mim.",
       "next": "secret"
     },
     {
@@ -38,7 +62,28 @@
         {"journal": "Ivo viu Téo sair pelo portão leste, ao anoitecer, e entregou a chave do baú."}
       ]
     },
+    {
+      "id": "witness_open",
+      "text": "Téo? Prometi guardar segredo. Esperem... Esse mapa estava no baú dele. E a chave do baú está no meu bolso!",
+      "options": [
+        {"text": "A fechadura não resistiu ao nosso charme.", "next": "confession"},
+        {"text": "Então o segredo já não é segredo.", "next": "confession"}
+      ]
+    },
+    {
+      "id": "confession",
+      "text": "Ele passou ao anoitecer, com carvão nos bolsos. \"Se eu demorar, abra o baú\", disse. Eu não tive coragem. Vocês tiveram.",
+      "effects": [
+        {"complete_objective": "ask_guard", "of": "missing_teo"},
+        {"journal": "Ivo viu Téo sair pelo portão leste, ao anoitecer, e ficou com a chave do baú no bolso."}
+      ]
+    },
+    {"id": "reminder_open", "text": "Já contei o que sabia. E hoje mesmo vou pôr outra tranca no meu armário."},
     {"id": "reminder", "text": "Já contei o que sabia. O baú de Téo fica na ferraria, e a chave está com vocês."},
+    {
+      "id": "gate_open_quiet",
+      "text": "O portão é de vocês. E eu não contei segredo nenhum, certo? Quem volta da mata jura que os lobos só ficam olhando."
+    },
     {
       "id": "gate_open",
       "text": "O portão é de vocês. Quem volta da mata jura que os lobos só ficam olhando. Por enquanto."

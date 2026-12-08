@@ -33,7 +33,8 @@
       "action": "Examinar os restos de carvão",
       "spot": "gate_tracks",
       "pages": ["Pedaços de carvão de forja, ainda limpos. Alguém parou aqui para desenhar."],
-      "effects": [{"journal": "Alguém usou carvão de forja perto do portão leste."}]
+      "effects": [{"journal": "Alguém usou carvão de forja perto do portão leste."}],
+      "check": "read_tracks"
     },
     {
       "kind": "door",

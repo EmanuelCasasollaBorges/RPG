@@ -66,6 +66,24 @@ func test_conversation_pauses_for_the_check() -> void:
 	check(not box.visible and narration.visible, "a conversa acaba, e ela entra")
 
 
+func test_conversation_knows_the_success() -> void:
+	var world := await _open([0])
+	GameEvents.publish(
+		GameEvent.DIALOGUE_REQUESTED, {"dialogue": "ana", "npc": "ana", "player": 0}
+	)
+	await wait_frames(2)
+	await press(0, JOY_BUTTON_DPAD_DOWN, 2)
+	await press(0, JOY_BUTTON_A)
+	await wait_frames(_GUARD)
+	_dice.load_values([18])
+	await press(0, JOY_BUTTON_A)
+	await wait_frames(_ROLL + _GUARD)
+	await press(0, JOY_BUTTON_A)
+	var box: DialogueBox = world.get_node("AdventureUi/DialogueBox")
+	check(box.visible and box.get_node("%TextLabel").text == "Está bem.", "na fala do sucesso")
+	check(_get_story(world).has_flag("saw"), "com as consequências já aplicadas")
+
+
 func test_pause_and_trip_respect_the_check() -> void:
 	var world := await _open([InputDevice.KEYBOARD])
 	_get_story(world).request_check("tracks")

@@ -12,7 +12,8 @@
       "spot": "chest",
       "locked": {
         "if": [{"flag": "has_chest_key", "is": false}],
-        "text": "Está trancado. Alguém na vila deve saber da chave."
+        "text": "Está trancado. Alguém na vila deve saber da chave.",
+        "check": "pick_teo_lock"
       },
       "pages": [
         "Entre tenazes e luvas furadas, há um mapa antigo da floresta, com um lugar marcado a carvão.",

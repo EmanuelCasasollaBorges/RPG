@@ -55,8 +55,10 @@
           "reward": {"items": [{"id": "moon_mushrooms", "name": "Cogumelos-da-lua", "count": 5}]},
           "id": "mushroom_harvest"
         }
-      ]
+      ],
+      "check": "mushroom_spores"
     },
+    {"kind": "region", "spot": "crossroads", "id": "forest_crossroads", "radius": 110},
     {"kind": "region", "spot": "camp_fire", "id": "camp", "radius": 140},
     {
       "kind": "campfire",

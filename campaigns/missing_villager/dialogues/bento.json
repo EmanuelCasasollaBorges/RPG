@@ -3,7 +3,11 @@
   "starts": [
     {"node": "after", "if": [{"objective": "choose", "of": "wolf_stone"}]},
     {"node": "trail", "if": [{"quest": "missing_teo", "is": "completed"}]},
+    {"node": "picked", "if": [{"check": "pick_teo_lock", "is": "passed"}]},
     {"node": "map_found", "if": [{"object": "teo_chest", "is": "open"}]},
+    {"node": "scratched", "if": [
+      {"objective": "ask_smith", "of": "missing_teo"}, {"check": "pick_teo_lock", "is": "failed"}
+    ]},
     {"node": "told", "if": [{"objective": "ask_smith", "of": "missing_teo"}]},
     {"node": "worried", "if": [{"quest": "missing_teo", "is": "active"}]},
     {"node": "greeting"}
@@ -33,6 +37,8 @@
       "next": "charcoal"
     },
     {"id": "told", "text": "O baú é aquele ali. Perguntem ao Ivo pela chave: o rapaz confiava nele."},
+    {"id": "scratched", "text": "Riscaram a fechadura do menino? Ele vai notar. Perguntem ao Ivo pela chave, que dá menos trabalho."},
+    {"id": "picked", "text": "Abriram sem a chave? Aquela fechadura levou um mês para ficar pronta! Não contem ao rapaz. E mostrem esse mapa à prefeita, depressa."},
     {"id": "map_found", "text": "Um mapa? Então era isso que ele copiava com o meu carvão. Mostrem à prefeita, depressa."},
     {"id": "trail", "text": "Carvão de forja não some com a chuva. Se Téo marcou o caminho, as marcas ainda estão lá."},
     {"id": "after", "text": "Ele voltou! Vai varrer esta ferraria por um mês. E depois vou ensinar o que sei, antes que ele invente outra."}

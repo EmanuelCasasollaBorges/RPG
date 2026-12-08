@@ -1,16 +1,22 @@
 extends TestSuite
 ## Joga a campanha de demonstração do menu à narração final, só com os botões: os personagens andam
 ## de verdade, então um portão fechado ou um caminho bloqueado reprova o teste.
+##
+## Os dados são viciados: em cada partida, todos os testes passam ou todos falham.
 
 const _DEMO_DIRECTORY := "res://campaigns/missing_villager"
 ## Passo da busca por caminhos e folga em volta dos obstáculos, em pixels.
 const _STEP := 16
 const _BODY_RADIUS := 9.0
+const _ALWAYS_PASS := 20
+const _ALWAYS_FAIL := 1
 const _SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _world: World
 var _story: Story
 var _events: Array[GameEvent] = []
+## O que foi dito na última conversa, página por página.
+var _last_talk: Array[String] = []
 ## Quem age da próxima vez. Os jogadores se revezam.
 var _turn := 0
 
@@ -23,20 +29,28 @@ func _exit_tree() -> void:
 	World.campaign_directory = _DEMO_DIRECTORY
 
 
-## Um jogador, sem desvios, devolvendo o coração.
+## Um jogador, sem desvios, sem acertar nenhum teste, devolvendo o coração.
 func test_one_player_keeps_the_heart() -> void:
-	await _start([InputDevice.KEYBOARD])
+	await _start([InputDevice.KEYBOARD], _ALWAYS_FAIL)
+	await _use("gate_tracks")
 	await _solve_disappearance()
+	check(_story.get_check_state("convince_ivo") == CheckLog.FAILED, "Ivo não se convenceu")
+	await _talk("ivo")
+	check(_heard("segredo nenhum"), "e pede discrição")
 	await _follow_trail()
 	await _free_teo(["Devolva o coração à pedra."])
+	check(_heard("Cof!"), "Téo recebe o grupo na poeira")
 	check(_story.get_object_state("altar_flame") == "lit", "a chama voltou")
 	await _go_home_and_finish("keep")
 	check(_story.get_quest_state("marta_tea") == QuestLog.AVAILABLE, "não aceita, não fracassa")
+	_check_all_checks(CheckLog.FAILED, [
+		"read_tracks", "convince_ivo", "notice_glade", "falling_stones"
+	])
 
 
 ## Dois jogadores que aceitam tudo, mas deixam o chá para depois.
 func test_two_players_take_the_heart() -> void:
-	await _start([0, 1])
+	await _start([0, 1], _ALWAYS_PASS)
 	await _solve_disappearance()
 	await _accept_side_quests()
 	await _follow_trail()
@@ -50,9 +64,10 @@ func test_two_players_take_the_heart() -> void:
 	check(_story.get_quest_state("lino_crate") == QuestLog.ACTIVE, "a encomenda ainda espera")
 
 
-## Três jogadores que fazem tudo e, por terem achado a clareira, têm uma terceira saída.
+## Três jogadores que fazem tudo, passam em tudo e têm uma terceira saída.
 func test_three_players_do_everything() -> void:
-	await _start([0, 1, 2])
+	await _start([0, 1, 2], _ALWAYS_PASS)
+	await _use("gate_tracks")
 	await _use("notice_board")
 	await _visit("tavern")
 	await _talk("rosa")
@@ -71,7 +86,12 @@ func test_three_players_do_everything() -> void:
 	await _visit("cave")
 	await _use("keeper_book")
 	await _use("teo_bag")
+	await _use("alcove_chest")
+	check(_story.has_received("wolf_medal"), "as oferendas, inteiras")
+	await _open_grate()
+	await _use("wolf_inscription")
 	await _free_teo(["Devolva. E a vila inteira"])
+	check(_heard("Vocês não são lobos!"), "Téo recebe o grupo sem susto")
 	await _leave()
 	await _leave()
 	await _visit("house")
@@ -87,19 +107,93 @@ func test_three_players_do_everything() -> void:
 		check(_story.get_quest_state(quest_id) == QuestLog.COMPLETED, "%s concluída" % quest_id)
 		for objective: Dictionary in _story.campaign.find_quest(quest_id).objectives:
 			check(_story.is_objective_done(quest_id, objective.id), "%s feito" % objective.id)
+	_check_all_checks(CheckLog.PASSED, [
+		"read_tracks", "convince_ivo", "notice_glade", "mushroom_spores", "force_alcove",
+		"falling_stones", "read_inscription",
+	])
 
 
-func test_four_players_finish_together() -> void:
-	await _start([InputDevice.KEYBOARD, 1, 2, 3])
+## Quatro jogadores que tentam tudo e falham em tudo. Ainda assim, há saída, e até recompensa.
+func test_four_players_fail_every_check() -> void:
+	await _start([InputDevice.KEYBOARD, 1, 2, 3], _ALWAYS_FAIL, "rogue")
+	await _use("gate_tracks")
+	check(_story.get_check_history().size() == 1, "uma tentativa de cada vez")
+	for _time in 4:
+		await _use("gate_tracks")
+	check(_story.get_check_history().size() == 4, "cada um tenta uma vez, e ninguém repete")
+	await _talk("helena", ["Vamos encontrá-lo."])
+	await _visit("smithy")
+	await _talk("bento")
+	for _time in 5:
+		await _use("teo_chest")
+	check(_story.get_object_state("teo_chest") == "closed", "a fechadura resiste aos quatro")
+	await _talk("bento")
+	check(_heard("Riscaram a fechadura"), "e Bento percebe")
+	await _leave()
 	await _solve_disappearance()
+	await _accept_side_quests()
+	await _visit("forest")
+	await _use("moon_mushrooms")
 	await _follow_trail()
+	await _visit("cave")
+	await _use("alcove_chest")
+	check(_story.get_object_state("alcove_chest") == "open", "o baú abre, mas quebra")
+	check(not _story.has_received("wolf_medal"), "e a medalha se perde")
+	check(_get_gold() == 10, "sobra um pouco de ouro: %d" % _get_gold())
+	await _open_grate()
+	for _time in 5:
+		await _use("wolf_inscription")
+	check(not _story.has_flag("knows_pact"), "ninguém entende a inscrição")
 	await _free_teo(["Devolva o coração à pedra."])
 	await _go_home_and_finish("keep")
+	_check_all_checks(CheckLog.FAILED, _story.campaign.checks.keys())
+
+
+## Um ladino abre o baú antes de falar com Ivo. A história muda, mas continua.
+func test_rogue_opens_the_chest_without_the_key() -> void:
+	await _start([0, 1], _ALWAYS_PASS, "rogue")
+	await _visit("smithy")
+	await _use("teo_chest")
+	check(_story.get_check_history().is_empty(), "sem a missão, ninguém mexe no baú alheio")
+	await _leave()
+	await _talk("helena", ["Vamos encontrá-lo."])
+	await _visit("smithy")
+	await _talk("bento")
+	await _use("teo_chest")
+	check(_story.has_received("forest_map"), "o mapa, sem a chave")
+	await _talk("bento")
+	check(_heard("Abriram sem a chave?"), "Bento se espanta")
+	await _leave()
+	await _talk("ivo", ["A fechadura não resistiu"])
+	check(_story.is_objective_done("missing_teo", "ask_guard"), "Ivo conta o que viu")
+	check(_story.is_objective_done("missing_teo", "search_chest"), "e o baú já conta")
+	check(not _story.has_flag("has_chest_key"), "a chave fica com ele")
+	await _talk("ivo")
+	check(_heard("outra tranca"), "desconfiado")
+	await _visit("house")
+	await _talk("marta")
+	await _leave()
+	await _talk("helena", ["Ele seguiu este mapa"])
+	check(_story.get_quest_state("missing_teo") == QuestLog.COMPLETED, "capítulo 1")
+
+
+## Quem tem a Percepção passiva alta nota o caminho sem rolar.
+func test_sharp_eyes_need_no_dice() -> void:
+	await _start([0], _ALWAYS_FAIL, "cleric", "elf")
+	var test := D20Test.for_skill(_story.heroes[0], Skills.PERCEPTION)
+	check(test.get_passive_score() == 14, "atento: 10 + 2 + 2")
+	await _solve_disappearance()
+	await _follow_trail()
+	check(_story.has_told("glade_noticed"), "o mestre conta")
+	check(_story.get_check_state("notice_glade") == CheckLog.UNTRIED, "sem pedir teste")
+	check(_story.get_journal().any(
+		func(entry: String) -> bool: return entry.begins_with("A leste da encruzilhada")
+	), "e anota no diário")
 
 
 ## O que está fechado barra de verdade, e tentar antes da hora não estraga a história.
 func test_closed_ways_stay_closed_until_their_time() -> void:
-	await _start([0, 1])
+	await _start([0, 1], _ALWAYS_PASS)
 	check(not _can_walk_to("forest_path"), "o portão fecha a trilha")
 	await _use("forest_gate")
 	check(_story.get_object_state("forest_gate") == "closed", "trancado")
@@ -143,11 +237,17 @@ func test_everyone_appears_and_changes_with_the_story() -> void:
 		check(dialogue.starts.size() >= 4, "%s muda com a história" % npc_id)
 
 
-## Vai do menu à vila, com heróis salvos, um para cada jogador.
-func _start(devices: Array[int]) -> void:
+## Vai do menu à vila, com heróis salvos, um para cada jogador. Todo dado cai em `value`.
+func _start(
+	devices: Array[int], value: int, class_id := "warrior", race_id := "human"
+) -> void:
 	var names: Array[String] = ["Ana", "Bia", "Caio", "Davi"]
 	for index in devices.size():
-		CharacterStore.save(create_sheet(names[index]))
+		var sheet := create_sheet_as(class_id, race_id)
+		sheet.character_name = names[index]
+		sheet.apply_standard_set()
+		choose_skills(sheet)
+		CharacterStore.save(sheet)
 	_turn = 0
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
@@ -166,6 +266,7 @@ func _start(devices: Array[int]) -> void:
 	_world = current_screen() as World
 	check(_world != null, "aventura iniciada")
 	_story = _world.get_node("Story")
+	_story.dice.source = LoadedDice.new([value])
 	check(_get_window() == null, "a narração espera a tela clarear")
 	await _read()
 	check(_story.has_told("opening") and _story.get_journal().size() == 1, "abertura no diário")
@@ -173,12 +274,13 @@ func _start(devices: Array[int]) -> void:
 
 ## Capítulo 1: da prefeita ao mapa no baú, e de volta.
 func _solve_disappearance() -> void:
-	await _talk("helena", ["Quem é Téo?", "Vamos encontrá-lo."])
+	if _story.get_quest_state("missing_teo") == QuestLog.AVAILABLE:
+		await _talk("helena", ["Quem é Téo?", "Vamos encontrá-lo."])
 	check(_story.get_quest_state("missing_teo") == QuestLog.ACTIVE, "missão recebida")
 	await _visit("house")
 	await _talk("marta")
 	await _leave()
-	await _talk("ivo", ["Ele pode estar em perigo."])
+	await _talk("ivo", ["Segredo nenhum vale a vida dele."])
 	check(_story.has_flag("has_chest_key"), "chave do baú")
 	await _visit("smithy")
 	await _talk("bento")
@@ -215,12 +317,37 @@ func _follow_trail() -> void:
 ## Capítulo 3: as alavancas, Téo e a decisão.
 func _free_teo(answers: Array[String]) -> void:
 	await _visit("cave")
+	if _story.get_object_state("shrine_grate") == "closed":
+		await _open_grate()
+	await _talk("teo", answers)
+	check(_story.is_objective_done("wolf_stone", "find_teo"), "Téo encontrado")
+
+
+func _open_grate() -> void:
 	for lever: String in ["lever_west", "lever_middle", "lever_east"]:
 		await _use(lever)
 	check(_story.get_object_state("shrine_grate") == "open", "o mestre abre a grade")
+	check(_story.get_check_state("falling_stones") != CheckLog.UNTRIED, "e as pedras caem")
 	await wait_physics(60)
-	await _talk("teo", answers)
-	check(_story.is_objective_done("wolf_stone", "find_teo"), "Téo encontrado")
+
+
+## Confere que estes testes, e só eles, foram resolvidos, com este resultado.
+func _check_all_checks(state: String, check_ids: Array) -> void:
+	for check_id: String in _story.campaign.checks:
+		var expected := state if check_id in check_ids else CheckLog.UNTRIED
+		var found := _story.get_check_state(check_id)
+		check(found == expected, "teste %s: %s" % [check_id, found])
+
+
+## Verdadeiro se a última conversa passou por uma fala com esse texto.
+func _heard(text: String) -> bool:
+	return _last_talk.any(func(line: String) -> bool: return text in line)
+
+
+func _get_gold() -> int:
+	return _story.get_rewards().reduce(
+		func(sum: int, reward: Dictionary) -> int: return sum + reward.gold, 0
+	)
 
 
 func _go_home_and_finish(decision: String) -> void:
@@ -255,6 +382,7 @@ func _use(object_id: String) -> void:
 func _talk(npc_id: String, answers: Array[String] = []) -> void:
 	await _interact(npc_id)
 	check(_get_window() is DialogueBox, "conversa com %s" % npc_id)
+	_last_talk.clear()
 	var pending := answers.duplicate()
 	await _read(pending)
 	check(pending.is_empty(), "%s: faltou responder %s" % [npc_id, pending])
@@ -319,16 +447,29 @@ func _read(answers: Array[String] = []) -> void:
 		var window := _get_window()
 		if window == null:
 			break
+		if window is CheckWindow:
+			await _roll(window)
+			continue
 		var device := PlayerRoster.get_occupied_slots()[0].device_id
 		if window._slot != null:
 			device = window._slot.device_id
 		if window is DialogueBox:
+			_last_talk.append(window.get_node("%TextLabel").text)
 			await _choose(window, device, answers)
 		await confirm(device)
 		# Uma página nova da narração ignora os botões por um instante.
 		await wait_frames(26 if window is NarrationWindow else 1)
 	check(_get_window() == null, "todas as janelas fecham")
 	await wait_physics(2)
+
+
+## Todos apertam, cada um na sua vez: alguém assume, rola e fecha, ou o grupo inteiro rola.
+func _roll(window: CheckWindow) -> void:
+	await wait_frames(26)
+	for slot in PlayerRoster.get_occupied_slots():
+		if _get_window() != window:
+			return
+		await confirm(slot.device_id)
 
 
 ## Seleciona a próxima resposta pedida, se ela estiver na tela.

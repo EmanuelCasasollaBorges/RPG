@@ -1,0 +1,128 @@
+[
+  {
+    "id": "read_tracks",
+    "name": "Rastros no portão",
+    "text": "O carvão está no meio de uma confusão de pegadas. A chuva só levou metade delas.",
+    "skill": "investigation",
+    "difficulty": 12,
+    "retry": "each",
+    "advantage": [{"text": "Faro de rastreador", "if": [{"proficient": "survival"}]}],
+    "success_text": "Botas pequenas e, ao lado, patas enormes, no mesmo passo. Téo não fugia: saiu acompanhado.",
+    "failure_text": "Depois de muito cochicho, a conclusão é uma só: choveu.",
+    "on_success": [
+      {"journal": "Rastros no portão: botas pequenas e patas enormes, lado a lado. Téo saiu com um lobo."}
+    ]
+  },
+  {
+    "id": "convince_ivo",
+    "name": "A promessa de Ivo",
+    "text": "Ivo olha para o portão, para as botas, para qualquer lugar que não seja o seu rosto. Ele quer falar. Falta um bom motivo.",
+    "skill": "persuasion",
+    "difficulty": 13,
+    "who": "actor",
+    "advantage": [{"text": "Rastros do portão", "if": [{"check": "read_tracks", "is": "passed"}]}],
+    "success_text": "Ivo solta o ar, como quem larga um saco de pedras.",
+    "failure_text": "Ivo cruza os braços. Foi bonito, mas ele já ouviu discursos melhores."
+  },
+  {
+    "id": "pick_teo_lock",
+    "name": "A fechadura do baú",
+    "text": "É obra do próprio Téo: pequena, teimosa e cheia de orgulho. Sem a chave, só com ferramentas e paciência.",
+    "attribute": "dexterity",
+    "tool": "thieves_tools",
+    "difficulty": 15,
+    "if": [{"quest": "missing_teo", "is": "active"}],
+    "only": [{"proficient": "thieves_tools"}],
+    "retry": "each",
+    "success_text": "Um clique. A fechadura de Téo é boa. As suas mãos são melhores.",
+    "failure_text": "A gazua escorrega e deixa um risco no metal. Alguém na vila deve ter a chave.",
+    "on_failure": [{"journal": "A fechadura do baú de Téo resistiu. Alguém na vila deve ter a chave."}]
+  },
+  {
+    "id": "notice_glade",
+    "name": "Entre as árvores",
+    "text": "Na encruzilhada, a trilha sobe para o norte e desce até um acampamento. Para o leste, não há trilha nenhuma. Ou há?",
+    "skill": "perception",
+    "difficulty": 13,
+    "show_difficulty": false,
+    "when": {"event": "region_entered", "region": "forest_crossroads"},
+    "if": [
+      {"objective": "find_glade", "of": "charcoal_trail", "is": false},
+      {"not": {"passive": "perception", "min": 14}}
+    ],
+    "advantage": [
+      {"text": "Conselho de Ivo", "if": [{"check": "convince_ivo", "is": "passed"}]},
+      {"text": "Placa antiga", "if": [{"object": "old_signpost", "is": "read"}]}
+    ],
+    "success_text": "Dois lobos olham para o mesmo ponto. Ali, galhos dobrados abrem caminho até uma clareira.",
+    "failure_text": "Quanto mais vocês olham, mais árvores aparecem. Alguma coisa se mexe entre elas e vai embora.",
+    "on_success": [
+      {"reveal_objective": "find_glade", "of": "charcoal_trail"},
+      {"journal": "Na encruzilhada da floresta, um caminho escondido leva a uma clareira, a leste."}
+    ],
+    "on_failure": [
+      {"mood": "tense"},
+      {"journal": "Na encruzilhada da floresta, alguma coisa observava o grupo."}
+    ]
+  },
+  {
+    "id": "mushroom_spores",
+    "name": "Nuvem de esporos",
+    "text": "Ao fechar a cesta, uma nuvem prateada sobe dos cogumelos e envolve o seu rosto.",
+    "kind": "save",
+    "attribute": "constitution",
+    "against": "poison",
+    "difficulty": 12,
+    "who": "actor",
+    "success_text": "Você prende a respiração até a nuvem baixar. Na cesta, os cogumelos continuam a brilhar.",
+    "failure_text": "Por um instante, a mata inteira respira junto. Um lobo sem coração diz o seu nome, com a voz de um velho.",
+    "on_failure": [{"journal": "Os esporos trouxeram um sonho: um lobo sem coração, com a voz de um velho."}]
+  },
+  {
+    "id": "force_alcove",
+    "name": "A tampa emperrada",
+    "text": "A tampa cedeu um dedo e parou. Com força e jeito, ela abre. Com força demais, quebra.",
+    "attribute": "strength",
+    "skill": "athletics",
+    "difficulty": 13,
+    "advantage": [{"text": "Mãos de ladino", "if": [{"class": "rogue"}]}],
+    "success_text": "A tampa se solta inteira. As oferendas estão como foram deixadas.",
+    "failure_text": "A tampa estala e abre de uma vez. Quase todas as oferendas rolam por uma fenda no chão.",
+    "on_failure": [
+      {"set_object": "alcove_chest", "to": "open"},
+      {"reward": {"text": "O que não caiu na fenda", "gold": 10}, "id": "alcove_rest"}
+    ]
+  },
+  {
+    "id": "falling_stones",
+    "name": "O teto do santuário",
+    "text": "As correntes se lembram do que fazer, e a grade sobe com um estrondo. O teto responde: pedras soltas despencam sobre o salão!",
+    "skill": "acrobatics",
+    "difficulty": 11,
+    "when": {"event": "object_state_changed", "object": "shrine_grate", "state": "open"},
+    "who": "group",
+    "success_text": "Cada um salta para um lado, e as pedras só acertam o chão. Depois da grade, uma voz grita: \"Tem gente aí?\"",
+    "failure_text": "Ninguém se machuca de verdade, mas a poeira engole o salão, as tochas e a pose de todos. Depois da grade, alguém tosse.",
+    "on_failure": [
+      {"journal": "A grade derrubou parte do teto, e o grupo chegou ao santuário coberto de poeira."}
+    ]
+  },
+  {
+    "id": "read_inscription",
+    "name": "A língua da pedra",
+    "text": "As palavras são antigas e falam de uma promessa. Falta entender quem prometeu, e a quem.",
+    "skill": "religion",
+    "difficulty": 13,
+    "retry": "each",
+    "advantage": [
+      {"text": "Diário de Anselmo", "if": [{"object": "anselmo_diary", "is": "read"}]},
+      {"text": "Sonho dos esporos", "if": [{"check": "mushroom_spores", "is": "failed"}]}
+    ],
+    "success_text": "O lobo deu o coração à vila, e a vila prometeu manter a chama. Não um guardião: a vila inteira.",
+    "failure_text": "As letras se embaralham. Sobra uma palavra, solta no meio da pedra: \"juntos\".",
+    "on_success": [
+      {"set_flag": "knows_pact"},
+      {"journal": "No chão do santuário: a chama do lobo é uma promessa da vila inteira, não de um só."}
+    ]
+  }
+]

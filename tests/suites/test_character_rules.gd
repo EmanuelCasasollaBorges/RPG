@@ -44,6 +44,19 @@ func test_standard_set_is_a_legal_purchase() -> void:
 	check(sheet.has_standard_set(), "e o conjunto continua inteiro")
 
 
+## Nem o maior valor inicial com o maior bônus de raça passa do limite.
+func test_attributes_stay_within_the_limits() -> void:
+	for race in CharacterCatalog.RACES:
+		for attribute in Attributes.ALL:
+			var sheet := create_sheet_as("warrior", race.id, {attribute: Attributes.MAX_VALUE})
+			check(not sheet.raise_attribute(attribute), "15 é o maior valor inicial")
+			var value := sheet.get_attribute(attribute)
+			check(value <= Attributes.ADVENTURER_LIMIT, "%s, %s: %d" % [race.id, attribute, value])
+			while sheet.lower_attribute(attribute):
+				pass
+			check(sheet.get_base_attribute(attribute) == Attributes.MIN_VALUE, "8 é o menor")
+
+
 func test_hit_points_follow_class_race_and_constitution() -> void:
 	# Classe, raça, Constituição sem a raça, nível e vida esperada.
 	var cases: Array[Array] = [
