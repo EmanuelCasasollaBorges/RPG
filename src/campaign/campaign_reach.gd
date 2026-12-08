@@ -285,6 +285,15 @@ func _apply(effects: Array) -> void:
 			_finish_encounter(encounter, "avoided", encounter.on_avoid)
 		elif effect.has("rest"):
 			_add("rest", effect.id)
+		elif effect.has("open_shop"):
+			_visit_shop(_definition.shops[effect.open_shop])
+
+
+## Supõe que o grupo sempre junta o ouro.
+func _visit_shop(shop: Dictionary) -> void:
+	for good: Dictionary in shop.stock:
+		if _can_meet(good["if"]):
+			_add("item", good.item)
 
 
 func _receive(reward: Dictionary) -> void:
@@ -385,6 +394,12 @@ func _can_be_true(condition: Dictionary) -> bool:
 		return true
 	if condition.has("rested"):
 		return not condition["is"] or _facts.has("rest/%s" % condition.rested)
+	if condition.has("item"):
+		# Os itens comuns podem vir de qualquer lugar, como o equipamento inicial.
+		return (
+			not condition["is"] or not _definition.items.has(condition.item)
+			or _facts.has("item/%s" % condition.item)
+		)
 	if condition.has("encounter") and condition["is"] != "pending":
 		return _facts.has("encounter/%s/%s" % [condition.encounter, condition["is"]])
 	if condition.has("any"):
@@ -410,6 +425,11 @@ func _can_be_false(condition: Dictionary) -> bool:
 		return _can_resolve({"check": condition.check})
 	if condition.has("rested"):
 		return condition["is"] or _facts.has("rest/%s" % condition.rested)
+	if condition.has("item"):
+		return (
+			condition["is"] or not _definition.items.has(condition.item)
+			or _facts.has("item/%s" % condition.item)
+		)
 	if condition.has("encounter") and condition["is"] == "pending":
 		return _has_met(condition.encounter)
 	if condition.has("any"):

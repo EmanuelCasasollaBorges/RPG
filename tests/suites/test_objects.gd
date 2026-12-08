@@ -12,7 +12,7 @@ const _GATE := {
 const _BOX := {
 	"kind": "chest", "spot": "plaza_corner", "id": "box", "name": "Baú", "pages": ["Uma chave."],
 	"effects": [{"set_flag": "has_key"}],
-	"loot": {"gold": 10, "items": [{"id": "key", "name": "Chave"}]},
+	"loot": {"gold": 10, "items": [{"id": "key"}]},
 }
 
 var _story: Story
@@ -40,7 +40,7 @@ func test_chest_gives_its_content_once() -> void:
 	check(_count(GameEvent.OBJECT_USED) == 2, "os dois usos são contados")
 	check(_story.get_rewards() == [{
 		"source": "box", "text": "", "gold": 10, "experience": 0,
-		"items": [{"id": "key", "name": "Chave", "count": 1}],
+		"items": [{"id": "key", "count": 1}],
 	}], "recompensa: %s" % [_story.get_rewards()])
 	check(_count(GameEvent.REWARD_GRANTED) == 1, "recompensa uma só vez")
 

@@ -53,7 +53,7 @@ func create_session(check_id: String, player: int) -> CheckSession:
 	var check: Dictionary = _story.campaign.checks[check_id]
 	var tests: Dictionary[int, D20Test] = {}
 	for hero in _list_able(check):
-		tests[hero] = _create_test(check, _story.heroes[hero])
+		tests[hero] = _create_test(check, _story.get_hero(hero))
 		var conditions := _story.get_hero(hero).vitality.conditions
 		if check.kind == "save":
 			conditions.affect_save(tests[hero], check.attribute)
@@ -110,15 +110,20 @@ func _list_able(check: Dictionary) -> Array[int]:
 	return able
 
 
-func _create_test(check: Dictionary, sheet: CharacterSheet) -> D20Test:
+func _create_test(check: Dictionary, hero: Hero) -> D20Test:
 	var test: D20Test
+	var sheet := hero.sheet
 	if check.kind == "save":
 		test = D20Test.for_save(sheet, check.attribute, check.against)
+		if check.against in hero.vitality.wards:
+			test.add_advantage("Proteção")
 	else:
 		var attribute: String = check.attribute
 		if attribute.is_empty():
 			attribute = Skills.get_attribute(check.skill)
-		test = D20Test.for_ability(sheet, attribute, check.skill, check.tool)
+		# Saber usar uma ferramenta só ajuda quem está com ela.
+		var tool: String = check.tool if hero.has_tool(check.tool) else ""
+		test = D20Test.for_ability(sheet, attribute, check.skill, tool)
 	for reason: Dictionary in check.advantage:
 		if _story.is_met(reason["if"], sheet):
 			test.add_advantage(reason.text)

@@ -85,7 +85,7 @@
       },
       "pages": ["Oferendas antigas, dos tempos em que a vila ainda subia até aqui."],
       "empty_text": "Só restaram poeira e flores secas.",
-      "loot": {"gold": 30, "items": [{"id": "wolf_medal", "name": "Medalha do lobo"}]}
+      "loot": {"gold": 30, "items": [{"id": "wolf_medal"}]}
     },
     {"kind": "region", "spot": "altar", "id": "shrine", "radius": 150},
     {

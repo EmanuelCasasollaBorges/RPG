@@ -20,7 +20,7 @@
         "No verso, outra letra, trêmula: \"Para quando eu não puder mais subir. A.\""
       ],
       "empty_text": "Só restaram as ferramentas de Téo.",
-      "loot": {"items": [{"id": "forest_map", "name": "Mapa do velho Anselmo"}]},
+      "loot": {"items": [{"id": "forest_map"}]},
       "effects": [
         {"journal": "No baú de Téo havia um mapa antigo, com a Pedra do Lobo marcada a carvão."}
       ]

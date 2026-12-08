@@ -21,9 +21,12 @@
     "reward": {
       "text": "Uma noite de sono para Marta",
       "experience": 25,
-      "items": [{"id": "wool_scarf", "name": "Cachecol de lã"}]
+      "items": [{"id": "wool_scarf"}]
     },
-    "on_complete": [{"journal": "Marta tomou o chá e dormiu sem sonhar."}],
+    "on_complete": [
+      {"take_item": "moon_mushrooms", "count": 5},
+      {"journal": "Marta tomou o chá e dormiu sem sonhar."}
+    ],
     "on_fail": [{"journal": "O chá não chegou a tempo. Marta passou todas as noites em claro."}]
   },
   {

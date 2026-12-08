@@ -31,6 +31,12 @@ const MOOD_CHANGED := "mood_changed"
 const DICE_ROLLED := "dice_rolled"
 const CHECK_RESOLVED := "check_resolved"
 const HEROES_RESTED := "heroes_rested"
+const ITEM_GIVEN := "item_given"
+const ITEM_USED := "item_used"
+const ITEM_DISCARDED := "item_discarded"
+const ITEM_BOUGHT := "item_bought"
+const ITEM_SOLD := "item_sold"
+const EQUIPMENT_CHANGED := "equipment_changed"
 const ENCOUNTER_RESOLVED := "encounter_resolved"
 const CHECKPOINT_RESTORED := "checkpoint_restored"
 const BATTLE_STARTED := "battle_started"
@@ -51,6 +57,7 @@ const JOURNAL_REQUESTED := "journal_requested"
 const ENCOUNTER_REQUESTED := "encounter_requested"
 const REST_REQUESTED := "rest_requested"
 const CHECK_REQUESTED := "check_requested"
+const SHOP_REQUESTED := "shop_requested"
 
 ## Todos os tipos de evento e os dados obrigatórios de cada um. `player` é a posição da
 ## vaga do jogador, começando em 0.
@@ -98,8 +105,24 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	CHECK_RESOLVED: {
 		"check": TYPE_STRING, "passed": TYPE_BOOL, "player": TYPE_INT, "results": TYPE_ARRAY
 	},
-	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player` e `amount`. Vazia,
-	# ninguém precisava descansar, e o descanso ficou para depois.
+	# O que muda de mãos fora das lutas. `player` e `to` são vagas, ou -1 para a bolsa do grupo, e
+	# `price` está em peças de cobre.
+	ITEM_GIVEN: {"item": TYPE_STRING, "count": TYPE_INT, "player": TYPE_INT, "to": TYPE_INT},
+	ITEM_USED: {
+		"item": TYPE_STRING, "player": TYPE_INT, "to": TYPE_INT, "results": TYPE_ARRAY
+	},
+	ITEM_DISCARDED: {"item": TYPE_STRING, "count": TYPE_INT, "player": TYPE_INT},
+	ITEM_BOUGHT: {
+		"shop": TYPE_STRING, "item": TYPE_STRING, "count": TYPE_INT, "price": TYPE_INT,
+		"player": TYPE_INT,
+	},
+	ITEM_SOLD: {
+		"shop": TYPE_STRING, "item": TYPE_STRING, "count": TYPE_INT, "price": TYPE_INT,
+		"player": TYPE_INT,
+	},
+	EQUIPMENT_CHANGED: {"item": TYPE_STRING, "player": TYPE_INT},
+	# `kind` é um dos de `Hero.RESTS`, e `healed`, uma lista com `name`, `player`, `amount` e `food`,
+	# o que a pessoa comeu. Vazia, ninguém precisava descansar, e o descanso ficou para depois.
 	HEROES_RESTED: {"kind": TYPE_STRING, "source": TYPE_STRING, "healed": TYPE_ARRAY},
 	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
 	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
@@ -132,6 +155,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	REST_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
 	# `player` é quem provocou o teste, ou -1 se foi o mestre. `object` é o objeto usado, ou vazio.
 	CHECK_REQUESTED: {"check": TYPE_STRING, "object": TYPE_STRING, "player": TYPE_INT},
+	SHOP_REQUESTED: {"shop": TYPE_STRING, "player": TYPE_INT},
 }
 
 ## Chave que indica o tipo do evento em um padrão de `matches`.

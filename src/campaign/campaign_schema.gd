@@ -76,6 +76,7 @@ const ENCOUNTER_OUTCOMES: Array[String] = ["won", "avoided", "fled"]
 const PARTY_SIZES := 4
 ## Inimigos ao mesmo tempo. Com este limite, a ordem dos turnos cabe na tela.
 const MAX_ENEMIES := 8
+const MAX_GOODS := 40
 
 const _IDS := {"list_of": Type.ID}
 const _TEXTS := {"list_of": Type.TEXT}
@@ -91,12 +92,10 @@ const _LOCK := {
 	"optional": {"if": [_CONDITIONS, []], "check": [Type.ID, ""]},
 }
 
-const _ITEM := {
-	"required": {"id": Type.ID, "name": Type.NAME}, "optional": {"count": [Type.COUNT, 1]}
-}
+## Um item do jogo ou da campanha.
+const _ITEM := {"required": {"id": Type.ID}, "optional": {"count": [{"int": [1, 999]}, 1]}}
 
-## O que o grupo recebe. `text` é a parte narrativa, como a gratidão de alguém. O resto só
-## fica anotado, à espera do inventário e dos níveis.
+## O que o grupo recebe. `text` é a parte narrativa, como a gratidão de alguém.
 const _REWARD := {
 	"required": {},
 	"optional": {
@@ -124,7 +123,13 @@ const CAMPAIGN := {
 		"start": _PLACE,
 		"chapters": {"list_of": _CHAPTER},
 	},
-	"optional": {"show_difficulty": [Type.BOOL, true]},
+	"optional": {
+		"show_difficulty": [Type.BOOL, true],
+		# Peças de ouro que cada personagem traz para o grupo.
+		"gold": [{"int": [0, 10_000]}, 0],
+		# Conta o peso do que cada um carrega.
+		"carry_limit": [Type.BOOL, true],
+	},
 }
 
 const _MAP := {
@@ -332,6 +337,34 @@ const _NARRATION := {
 	},
 }
 
+## Algo à venda. Sem `count`, nunca acaba. `price`, em peças de cobre, troca o do catálogo.
+const _GOOD := {
+	"required": {"item": Type.ID},
+	"optional": {
+		"count": [{"int": [1, 999]}, 0],
+		"price": [{"int": [1, 1_000_000]}, 0],
+		"if": [_CONDITIONS, []],
+	},
+}
+
+## Desconto ou aumento, em porcentagem, e o motivo que aparece na loja.
+const _PRICE_RULE := {
+	"required": {"text": Type.REASON_TEXT, "percent": {"int": [-50, 100]}, "if": _CONDITIONS},
+	"optional": {},
+}
+
+const _SHOP := {
+	"required": {
+		"id": Type.ID, "name": Type.NAME, "npc": Type.ID,
+		"stock": {"list_of": _GOOD, "max": MAX_GOODS},
+	},
+	"optional": {
+		# Categorias que a loja também compra.
+		"buys": [{"list_of": {"choice": ItemSchema.CATEGORIES}}, []],
+		"prices": [{"list_of": _PRICE_RULE, "max": MAX_REASONS}, []],
+	},
+}
+
 ## Elementos da campanha. O nome é também o da pasta em que ficam os arquivos.
 const COLLECTIONS: Dictionary[String, Dictionary] = {
 	"maps": _MAP,
@@ -343,6 +376,7 @@ const COLLECTIONS: Dictionary[String, Dictionary] = {
 	"checks": _CHECK,
 	# Só os da própria campanha. Os do jogo já existem em todas.
 	"items": ItemSchema.ITEM,
+	"shops": _SHOP,
 }
 
 ## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.
@@ -382,6 +416,8 @@ static var ENTITIES: Dictionary[String, Dictionary] = {
 		"pages": [_TEXTS, []], "rest_text": [Type.TEXT, "O grupo se aquece junto ao fogo."],
 		# Descanso que este fogo permite, uma só vez. Sem ele, só o texto.
 		"rest": [{"choice": Hero.RESTS}, ""],
+		# Ninguém precisa gastar a própria comida.
+		"meal": [Type.BOOL, false],
 	}),
 	"exit": _create_object({"to": _PLACE}, {"pages": [_TEXTS, []]}),
 }
@@ -406,6 +442,13 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 	},
 	# O grupo já descansou no lugar ou no momento com esse identificador.
 	"rested": {"required": {"rested": Type.ID}, "optional": {"is": [Type.BOOL, true]}},
+	# Quem age leva o item, ou ele está na bolsa do grupo. Sem ninguém agindo, basta alguém ter.
+	"item": {
+		"required": {"item": Type.ID},
+		"optional": {"count": [{"int": [1, 999]}, 1], "is": [Type.BOOL, true]},
+	},
+	# O grupo tem ao menos tantas peças de ouro.
+	"gold": {"required": {"gold": {"int": [1, 10_000]}}, "optional": {}},
 	"any": {"required": {"any": _CONDITIONS}, "optional": {}},
 	"not": {"required": {"not": Type.CONDITION}, "optional": {}},
 }
@@ -436,7 +479,18 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"start_encounter": {"required": {"start_encounter": Type.ID}, "optional": {}},
 	"avoid_encounter": {"required": {"avoid_encounter": Type.ID}, "optional": {}},
 	# O grupo descansa uma só vez por `id`.
-	"rest": {"required": {"rest": {"choice": Hero.RESTS}, "id": Type.ID}, "optional": {}},
+	"rest": {
+		"required": {"rest": {"choice": Hero.RESTS}, "id": Type.ID},
+		"optional": {"meal": [Type.BOOL, false]},
+	},
+	"open_shop": {"required": {"open_shop": Type.ID}, "optional": {}},
+	"restock": {"required": {"restock": Type.ID}, "optional": {}},
+	# O grupo entrega itens, se os tiver.
+	"take_item": {
+		"required": {"take_item": Type.ID}, "optional": {"count": [{"int": [1, 999]}, 1]}
+	},
+	# Só em uma resposta que exija `gold`, para ninguém pagar o que não tem.
+	"pay": {"required": {"pay": {"int": [1, 10_000]}}, "optional": {}},
 }
 
 ## Metas dos objetivos, pelo campo que identifica cada uma.

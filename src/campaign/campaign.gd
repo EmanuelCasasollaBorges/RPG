@@ -49,6 +49,17 @@ var checks: Dictionary:
 var items: Dictionary:
 	get:
 		return _definition.items
+var shops: Dictionary:
+	get:
+		return _definition.shops
+## Peças de ouro que cada personagem traz.
+var gold: int:
+	get:
+		return _definition.gold
+## Conta o peso do que cada um carrega.
+var has_carry_limit: bool:
+	get:
+		return _definition.carry_limit
 
 var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}

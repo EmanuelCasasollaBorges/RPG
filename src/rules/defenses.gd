@@ -9,7 +9,10 @@ var immunities: Array[String] = []
 
 static func for_sheet(sheet: CharacterSheet) -> Defenses:
 	var defenses := Defenses.new()
-	defenses.resistances = sheet.race.damage_resistances.duplicate()
+	defenses.resistances = (
+		sheet.race.damage_resistances + sheet.equipment.list_all("resistances")
+	)
+	defenses.immunities = sheet.equipment.list_all("immunities")
 	return defenses
 
 

@@ -30,7 +30,8 @@ static func get_reward(reward: Dictionary) -> String:
 	if reward.experience > 0:
 		parts.append("%d de experiência" % reward.experience)
 	for item: Dictionary in reward.items:
-		parts.append(item.name if item.count == 1 else "%s (%d)" % [item.name, item.count])
+		var name := ItemCatalog.find(item.id).name
+		parts.append(name if item.count == 1 else "%s (%d)" % [name, item.count])
 	return ", ".join(parts)
 
 

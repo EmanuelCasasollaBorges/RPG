@@ -63,6 +63,8 @@ func find_problems(definition: Dictionary) -> Array[String]:
 		_check_encounter(definition.encounters[encounter_id], "encounters > %s" % encounter_id)
 	for narration_id: String in definition.narrations:
 		_check_narration(definition.narrations[narration_id], "narrations > %s" % narration_id)
+	for shop_id: String in definition.shops:
+		_check_shop(definition.shops[shop_id], "shops > %s" % shop_id)
 	for check_id: String in definition.checks:
 		_check_check(definition.checks[check_id], "checks > %s" % check_id)
 	_check_items()
@@ -129,6 +131,38 @@ func _collect_effect(effect: Dictionary) -> void:
 func _collect_items(reward: Dictionary) -> void:
 	for item: Dictionary in reward.items:
 		_items[item.id] = true
+
+
+func _check_shop(shop: Dictionary, path: String) -> void:
+	_check_reference("npcs", shop.npc, path)
+	var known: Dictionary[String, bool] = {}
+	for good: Dictionary in shop.stock:
+		if not _check_item(good.item, path):
+			continue
+		var item := _find_item(good.item)
+		if known.has(good.item):
+			_report(path, "'%s' aparece duas vezes" % good.item)
+		known[good.item] = true
+		if item.value == 0 and good.price == 0:
+			_report(path, "'%s' precisa de 'price'" % good.item)
+		if good["if"].any(_is_about_character):
+			_report(path, "'if' não pode citar um personagem: a loja atende o grupo")
+	for category: String in shop.buys:
+		if category in ItemSchema.ESSENTIAL:
+			_report(path, "ninguém vende itens do tipo '%s'" % category)
+	for rule: Dictionary in shop.prices:
+		if rule["if"].any(_is_about_character):
+			_report(path, "'prices' não pode citar um personagem: o preço é do grupo")
+
+
+## Pagar exige que a própria resposta confira o ouro. Os efeitos de outros lugares não têm como
+## recusar.
+func _check_payment(option: Dictionary, path: String) -> void:
+	for effect: Dictionary in option.effects:
+		if effect.has("pay") and not option["if"].any(
+			func(condition: Dictionary) -> bool: return condition.get("gold", 0) >= effect.pay
+		):
+			_report(path, "uma resposta que usa 'pay' precisa exigir 'gold' em 'if'")
 
 
 func _collect_objects(map_id: String) -> void:
@@ -235,6 +269,7 @@ func _check_dialogue(dialogue: Dictionary, path: String) -> void:
 		var has_way_out := false
 		for option: Dictionary in node.options:
 			has_way_out = has_way_out or (option["if"].is_empty() and option.check == null)
+			_check_payment(option, node_path)
 			if option.check != null:
 				_acted_checks[option.check.id] = true
 				_check_reference("checks", option.check.id, node_path)
@@ -477,6 +512,8 @@ func _check_rules(value: Variant, path: String) -> void:
 					_check_effect(effect, field_path)
 			elif field in _PATTERN_FIELDS:
 				_check_pattern(value[field], field_path)
+			elif field in _REWARD_FIELDS and value[field] != null:
+				_check_reward(value[field], field_path)
 			else:
 				_check_rules(value[field], field_path)
 
@@ -510,6 +547,10 @@ func _check_condition(condition: Dictionary, path: String) -> void:
 			_report(path, "nada permite o descanso '%s'" % condition.rested)
 	elif condition.has("encounter"):
 		_check_reference("encounters", condition.encounter, path)
+	elif condition.has("item"):
+		if _check_item(condition.item, path) and _definition.items.has(condition.item):
+			if not _items.has(condition.item) and not _is_sold(condition.item):
+				_report(path, "nada entrega o item '%s'" % condition.item)
 	elif condition.has("any"):
 		for inner: Dictionary in condition.any:
 			_check_condition(inner, path)
@@ -538,6 +579,29 @@ func _check_effect(effect: Dictionary, path: String) -> void:
 		_check_reference("encounters", effect.start_encounter, path)
 	elif effect.has("avoid_encounter"):
 		_check_reference("encounters", effect.avoid_encounter, path)
+	elif effect.has("open_shop"):
+		_check_reference("shops", effect.open_shop, path)
+	elif effect.has("restock"):
+		_check_reference("shops", effect.restock, path)
+	elif effect.has("take_item"):
+		_check_item(effect.take_item, path)
+	elif effect.has("pay"):
+		# O caminho de uma resposta é `dialogues > nome > nodes[0] > options[0] > effects`.
+		if "> options[" not in path:
+			_report(path, "'pay' só vale em uma resposta de diálogo")
+	elif effect.has("reward"):
+		_check_reward(effect.reward, path)
+
+
+func _check_reward(reward: Dictionary, path: String) -> void:
+	for item: Dictionary in reward.items:
+		_check_item(item.id, path)
+
+
+func _is_sold(item_id: String) -> bool:
+	return _definition.shops.values().any(func(shop: Dictionary) -> bool:
+		return shop.stock.any(func(good: Dictionary) -> bool: return good.item == item_id)
+	)
 
 
 func _check_pattern(pattern: Dictionary, path: String) -> void:
@@ -576,6 +640,10 @@ func _check_pattern(pattern: Dictionary, path: String) -> void:
 				_check_reference("checks", pattern.check, path)
 			"encounter":
 				_check_reference("encounters", pattern.encounter, path)
+			"item":
+				_check_item(pattern.item, path)
+			"shop":
+				_check_reference("shops", pattern.shop, path)
 			"outcome":
 				if pattern.outcome not in CampaignSchema.ENCOUNTER_OUTCOMES:
 					_report(path, "'outcome' deve ser %s" % ", ".join(CampaignSchema.ENCOUNTER_OUTCOMES))

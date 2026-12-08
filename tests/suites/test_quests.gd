@@ -221,7 +221,7 @@ func test_tracker_follows_the_last_change() -> void:
 
 func test_notices_show_every_change_in_order() -> void:
 	var world := await _open([0], {"first": {"reward": {"gold": 5, "items": [
-		{"id": "apple", "name": "Maçã", "count": 2}
+		{"id": "apple", "count": 2}
 	]}}, "second": {}})
 	_story.apply([{"start_quest": "first"}, {"start_quest": "second"}])
 	_finish("first")
@@ -373,7 +373,7 @@ func _create_files(quests: Dictionary, extra: Array) -> Dictionary:
 		{"kind": "npc", "spot": "plaza_center", "npc": "ana"},
 		{
 			"kind": "chest", "spot": "plaza_corner", "id": "box", "name": "Baú",
-			"pages": ["Uma chave."], "loot": {"items": [{"id": "key", "name": "Chave"}]},
+			"pages": ["Uma chave."], "loot": {"items": [{"id": "key"}]},
 		},
 		{"kind": "clue", "spot": "gate_tracks", "id": "note", "name": "Bilhete", "pages": ["Oi."]},
 		{"kind": "lever", "spot": "notice_board", "id": "lever", "name": "Alavanca"},

@@ -59,7 +59,7 @@ func start() -> void:
 func choose(index: int) -> void:
 	var option := _options[index]
 	_publish(GameEvent.DIALOGUE_OPTION_CHOSEN, {"text": option.text})
-	_story.apply(option.effects)
+	_story.apply(option.effects, _player)
 	if option.check == null:
 		_enter(option.next)
 		return
@@ -88,7 +88,7 @@ func _enter(node_id: String) -> void:
 		_publish(GameEvent.DIALOGUE_ENDED, {"npc": _npc_id})
 		return
 	_node = _dialogue.find_node(node_id)
-	_story.apply(_node.effects)
+	_story.apply(_node.effects, _player)
 	_options.assign(_node.options.filter(_is_available))
 
 

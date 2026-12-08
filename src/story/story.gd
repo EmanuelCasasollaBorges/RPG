@@ -6,10 +6,17 @@ extends Node
 ## Nasce e termina com a aventura. Só muda por `apply`, por `use_object`, pelo fim de um teste ou
 ## por eventos que concluem objetivos, e publica cada mudança. O conteúdo vem sempre da campanha.
 
-var campaign: Campaign
+var campaign: Campaign:
+	set(value):
+		campaign = value
+		ItemCatalog.open_campaign(value.items)
+		goods.counts_weight = value.has_carry_limit
 ## Ficha de cada personagem do grupo, pela vaga. É a desta partida: a gravada não muda.
 var heroes: Dictionary[int, CharacterSheet] = {}
 var dice := DiceRoller.new()
+## O que o grupo carrega e a única porta para mexer nisso fora das lutas.
+var goods := PartyGoods.new(get_party)
+var market := Market.new(self)
 ## Uma das `Difficulty.ALL`. Decide quantos inimigos há em cada encontro.
 var difficulty := Difficulty.ADVENTURE
 
@@ -27,7 +34,7 @@ var _announced_quests: Dictionary[String, bool] = {}
 ## Objetivos que a conversa atual conclui ao terminar, como pares de missão e objetivo.
 var _conversation_goals: Array[Array] = []
 var _objects := ObjectLog.new()
-## Tudo o que o grupo já recebeu, à espera do inventário e dos níveis.
+## Tudo o que o grupo já recebeu, para nada ser entregue duas vezes.
 var _rewards: Array[Dictionary] = []
 var _journal: Array[String] = []
 ## Narrações já contadas e regiões já alcançadas.
@@ -51,6 +58,15 @@ var _session_request: Dictionary = {}
 
 func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
+	goods.changed.connect(_on_goods_changed)
+
+
+## Todos os heróis do grupo, pela vaga.
+func get_party() -> Dictionary[int, Hero]:
+	var party: Dictionary[int, Hero] = {}
+	for player in heroes:
+		party[player] = get_hero(player)
+	return party
 
 
 ## Estado do personagem da vaga nesta partida.
@@ -207,6 +223,7 @@ func get_snapshot() -> Dictionary:
 		"difficulty": difficulty,
 		"rewards": get_rewards(),
 		"journal": get_journal(),
+		"gold": goods.purse.copper / float(Purse.COPPER_PER_GOLD),
 	}
 
 
@@ -232,6 +249,8 @@ func save() -> Dictionary:
 		"encounters": _encounters.duplicate(),
 		"rests": _rests.duplicate(),
 		"checks": _checks.to_dict(),
+		"goods": goods.to_dict(),
+		"market": market.to_dict(),
 		"heroes": saved_heroes,
 	}
 
@@ -254,6 +273,8 @@ func restore(saved: Dictionary) -> void:
 	_encounters.assign(saved.encounters)
 	_rests.assign(saved.rests)
 	_checks.load_dict(saved.checks)
+	goods.load_dict(saved.goods)
+	market.load_dict(saved.market)
 	for player: String in saved.heroes:
 		get_hero(int(player)).load_dict(saved.heroes[player])
 	_conversation_goals = []
@@ -268,10 +289,10 @@ func is_met(conditions: Array, sheet: CharacterSheet = null) -> bool:
 	return conditions.all(_is_true.bind(sheet))
 
 
-## Executa os efeitos, em ordem.
-func apply(effects: Array) -> void:
+## Executa os efeitos, em ordem. `player` é a vaga de quem os provocou.
+func apply(effects: Array, player := CheckSession.NOBODY) -> void:
 	for effect: Dictionary in effects:
-		_apply_effect(effect)
+		_apply_effect(effect, player)
 
 
 ## Conta uma narração: pede que seja exibida, anota o que for para anotar e aplica os efeitos.
@@ -410,7 +431,7 @@ func use_object(object_id: String, player: int, sheet: CharacterSheet) -> void:
 	if object.kind == "campfire" and not has_changed:
 		GameEvents.publish(GameEvent.REST_REQUESTED, {"object": object_id, "player": player})
 		if not object.rest.is_empty():
-			_rest(object.rest, object_id)
+			_rest(object.rest, object_id, object.meal)
 	_apply_use(object, is_new and (has_changed or object.kind != "chest"))
 	if not object.check.is_empty():
 		request_check(object.check, player, object_id)
@@ -449,6 +470,10 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 		return _rests.has(condition.rested) == condition["is"]
 	if condition.has("encounter"):
 		return is_encounter(condition.encounter, condition["is"])
+	if condition.has("item"):
+		return (_count_item(condition.item, sheet) >= condition.count) == condition["is"]
+	if condition.has("gold"):
+		return goods.purse.copper >= condition.gold * Purse.COPPER_PER_GOLD
 	if condition.has("passive"):
 		return _has_passive_score(condition.passive, condition.min, sheet)
 	if condition.has("any"):
@@ -466,6 +491,14 @@ func _is_true(condition: Dictionary, sheet: CharacterSheet) -> bool:
 	return sheet.get_attribute(condition.attribute) >= condition.min
 
 
+## Com alguém agindo, só conta o que ele leva e o que é do grupo.
+func _count_item(item_id: String, sheet: CharacterSheet) -> int:
+	var actor: Variant = heroes.find_key(sheet)
+	if actor == null:
+		return goods.count(item_id)
+	return get_hero(actor).count_item(item_id) + goods.get_bag(PartyGoods.GROUP).count(item_id)
+
+
 ## Sem ninguém agindo, basta que um do grupo alcance o valor.
 func _has_passive_score(skill: String, minimum: int, sheet: CharacterSheet) -> bool:
 	var sheets: Array = heroes.values() if sheet == null else [sheet]
@@ -474,7 +507,7 @@ func _has_passive_score(skill: String, minimum: int, sheet: CharacterSheet) -> b
 	)
 
 
-func _apply_effect(effect: Dictionary) -> void:
+func _apply_effect(effect: Dictionary, player: int) -> void:
 	if effect.has("set_flag"):
 		_change_flag(effect.set_flag, true)
 	elif effect.has("clear_flag"):
@@ -520,12 +553,23 @@ func _apply_effect(effect: Dictionary) -> void:
 	elif effect.has("avoid_encounter"):
 		_avoid_encounter(campaign.encounters[effect.avoid_encounter])
 	elif effect.has("rest"):
-		_rest(effect.rest, effect.id)
+		_rest(effect.rest, effect.id, effect.meal)
+	elif effect.has("open_shop"):
+		GameEvents.publish(GameEvent.SHOP_REQUESTED, {
+			"shop": effect.open_shop, "player": player
+		})
+	elif effect.has("restock"):
+		market.restock(effect.restock)
+	elif effect.has("take_item"):
+		goods.remove(effect.take_item, effect.count)
+	elif effect.has("pay"):
+		goods.purse.pay(effect.pay * Purse.COPPER_PER_GOLD)
 
 
 ## O grupo descansa, se ainda não tiver descansado aqui. Nada se recupera sem a campanha autorizar, e
-## um descanso de que ninguém precisa fica para depois.
-func _rest(kind: String, source: String) -> void:
+## um descanso de que ninguém precisa fica para depois. Em um descanso longo sem `has_meal`, cada um
+## come do que o grupo tiver.
+func _rest(kind: String, source: String, has_meal: bool) -> void:
 	if _rests.has(source):
 		return
 	var healed: Array = []
@@ -534,13 +578,16 @@ func _rest(kind: String, source: String) -> void:
 		if not hero.needs_rest(kind):
 			continue
 		_rests[source] = true
-		healed.append({
-			"name": hero.sheet.character_name, "player": player,
-			"amount": (
-				hero.take_long_rest() if kind == Hero.LONG_REST
-				else hero.take_short_rest(dice, "rest/%s" % source, player)
-			),
-		})
+		var rest := {
+			"name": hero.sheet.character_name, "player": player, "amount": 0, "food": ""
+		}
+		if kind == Hero.LONG_REST:
+			if not has_meal:
+				rest.food = goods.eat(player)
+			rest.amount = hero.take_long_rest(has_meal or not rest.food.is_empty())
+		else:
+			rest.amount = hero.take_short_rest(dice, "rest/%s" % source, player)
+		healed.append(rest)
 	GameEvents.publish(GameEvent.HEROES_RESTED, {"kind": kind, "source": source, "healed": healed})
 
 
@@ -627,7 +674,29 @@ func _apply_use(object: Dictionary, is_first: bool) -> void:
 func _grant(source: String, reward: Dictionary) -> void:
 	var granted := reward.merged({"source": source})
 	_rewards.append(granted)
+	goods.receive(granted)
 	GameEvents.publish(GameEvent.REWARD_GRANTED, granted)
+
+
+## O que muda de mãos também é um fato da história.
+func _on_goods_changed(fact: Dictionary) -> void:
+	match fact.what:
+		"given":
+			GameEvents.publish(GameEvent.ITEM_GIVEN, {
+				"item": fact.item, "count": fact.count, "player": fact.player, "to": fact.to
+			})
+		"used":
+			GameEvents.publish(GameEvent.ITEM_USED, {
+				"item": fact.item, "player": fact.player, "to": fact.to, "results": fact.results
+			})
+		"discarded":
+			GameEvents.publish(GameEvent.ITEM_DISCARDED, {
+				"item": fact.item, "count": fact.count, "player": fact.player
+			})
+		"equipped":
+			GameEvents.publish(GameEvent.EQUIPMENT_CHANGED, {
+				"item": fact.item, "player": fact.player
+			})
 
 
 ## Uma missão bloqueada não começa.
@@ -673,6 +742,8 @@ func _on_event_published(event: GameEvent) -> void:
 	if event.is_request():
 		return
 	match event.type:
+		GameEvent.ADVENTURE_STARTED:
+			goods.purse.add(campaign.gold * heroes.size() * Purse.COPPER_PER_GOLD)
 		GameEvent.MAP_ENTERED:
 			current_map = event.data.map
 			_change_mood(campaign.maps[current_map].mood)

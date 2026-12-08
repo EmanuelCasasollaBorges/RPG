@@ -1,0 +1,38 @@
+[
+  {
+    "id": "forest_map",
+    "name": "Mapa do velho Anselmo",
+    "description": "A floresta de antes da ponte, com um lobo desenhado onde hoje só há mato.",
+    "category": "quest", "icon": "map"
+  },
+  {
+    "id": "moon_mushrooms",
+    "name": "Cogumelos-da-lua",
+    "description": "Ainda brilham dentro da cesta. Dão um chá que faz dormir sem sonhos.",
+    "category": "quest", "icon": "mushroom", "stack": 5
+  },
+  {
+    "id": "silver_heart",
+    "name": "Coração de prata",
+    "description": "Frio, do tamanho de um punho. Encostado no ouvido, parece bater.",
+    "category": "quest", "icon": "heart"
+  },
+  {
+    "id": "silver_comb",
+    "name": "Pente de prata",
+    "description": "Tem uma letra gravada, gasta demais para dizer de quem foi.",
+    "category": "treasure", "icon": "silver_bar", "weight": 100, "value": 2500
+  },
+  {
+    "id": "wolf_medal",
+    "name": "Medalha do lobo",
+    "description": "Oferenda de quando a vila ainda subia até o santuário. Prata boa.",
+    "category": "treasure", "icon": "medal", "weight": 100, "value": 2500
+  },
+  {
+    "id": "wool_scarf",
+    "name": "Cachecol de lã",
+    "description": "Marta tricotou para Téo. Não para flecha nenhuma, mas esquenta.",
+    "category": "treasure", "icon": "scarf", "weight": 250, "value": 50, "wear": {"slot": "cloak"}
+  }
+]

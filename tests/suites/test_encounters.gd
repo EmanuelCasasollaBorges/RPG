@@ -96,7 +96,7 @@ func test_encounter_is_fought_where_the_party_is() -> void:
 
 func test_victory_pays_once() -> void:
 	_begin({
-		"reward": {"gold": 5, "experience": 10, "items": [{"id": "fang", "name": "Presa"}]},
+		"reward": {"gold": 5, "experience": 10, "items": [{"id": "fang"}]},
 		"on_victory": [{"journal": "Vencemos."}],
 	})
 	check(_story.is_encounter("wolves", "pending"), "ainda não aconteceu")
@@ -246,12 +246,12 @@ func test_rest_effect_happens_once() -> void:
 	for player in 2:
 		hurt(_story.get_hero(player).vitality, 2)
 	var saved := _story.save()
-	_story.apply([{"rest": "long", "id": "inn"}])
+	_story.apply([{"rest": "long", "id": "inn", "meal": true}])
 	for player in 2:
 		var vitality := _story.get_hero(player).vitality
 		check(vitality.hit_points == vitality.max_hit_points, "o grupo inteiro")
 		hurt(vitality, 2)
-	_story.apply([{"rest": "long", "id": "inn"}])
+	_story.apply([{"rest": "long", "id": "inn", "meal": true}])
 	check(_story.get_hero(0).vitality.hit_points == 2, "uma vez")
 	check(_count(GameEvent.HEROES_RESTED) == 1, "e um aviso")
 	_story.restore(saved)

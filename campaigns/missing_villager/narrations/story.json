@@ -115,7 +115,7 @@
     "record": true,
     "effects": [
       {
-        "reward": {"items": [{"id": "silver_heart", "name": "Coração de prata"}]},
+        "reward": {"items": [{"id": "silver_heart"}]},
         "id": "silver_heart_taken"
       }
     ]

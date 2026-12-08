@@ -52,7 +52,7 @@
       "pages": ["Na sombra mais funda, pequenos chapéus pálidos brilham sozinhos. Cabe um punhado na cesta."],
       "effects": [
         {
-          "reward": {"items": [{"id": "moon_mushrooms", "name": "Cogumelos-da-lua", "count": 5}]},
+          "reward": {"items": [{"id": "moon_mushrooms", "count": 5}]},
           "id": "mushroom_harvest"
         }
       ],
@@ -96,7 +96,7 @@
       },
       "pages": ["Moedas de muitos bolsos, um pente de prata e um saco de botões que Lino vai querer ver."],
       "empty_text": "Só sobrou uma tabuleta: \"Não aceitamos galinhas\".",
-      "loot": {"gold": 40, "items": [{"id": "silver_comb", "name": "Pente de prata"}]}
+      "loot": {"gold": 40, "items": [{"id": "silver_comb"}]}
     },
     {"kind": "region", "spot": "crossroads", "id": "forest_crossroads", "radius": 110},
     {"kind": "region", "spot": "camp_fire", "id": "camp", "radius": 140},

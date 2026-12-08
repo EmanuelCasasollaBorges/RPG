@@ -78,6 +78,18 @@ static func create_files() -> Dictionary:
 			"when": {"event": "object_used", "object": "gate"},
 			"enemies": [{"creature": "wolf", "count": [1, 2, 2, 3]}],
 		},
+		"items/all.json": [
+			_create_item("key", "Chave", "key", {"icon": "iron_key"}),
+			_create_item("apple", "Maçã", "food", {"icon": "bread", "stack": 10, "value": 5}),
+			_create_item("fang", "Presa", "treasure", {"icon": "fang", "value": 200}),
+		],
+		"shops/bazaar.json": {
+			"id": "bazaar", "name": "Bazar", "npc": "ana", "buys": ["weapon", "treasure", "food"],
+			"stock": [
+				{"item": "torch"}, {"item": "healing_potion", "count": 2},
+				{"item": "apple", "count": 5, "price": 10},
+			],
+		},
 		"narrations/all.json": [
 			{
 				"id": "opening", "text": "Era uma vez.",
@@ -89,6 +101,14 @@ static func create_files() -> Dictionary:
 			},
 		],
 	}
+
+
+static func _create_item(
+	id: String, name: String, category: String, extra: Dictionary
+) -> Dictionary:
+	return {
+		"id": id, "name": name, "description": "%s de teste." % name, "category": category
+	}.merged(extra)
 
 
 ## Grava e lê a campanha, antes alterada por `change`, se houver. Retorna `null` se a
