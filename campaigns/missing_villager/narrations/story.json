@@ -66,6 +66,13 @@
     "effects": [{"start_quest": "wolf_stone"}]
   },
   {
+    "id": "breath_before_the_cave",
+    "when": {"event": "quest_completed", "quest": "charcoal_trail"},
+    "after": ["cave_found"],
+    "text": "Téo parou aqui para respirar antes de entrar. Vocês também podem: há tempo para mais uma pausa junto ao fogo.",
+    "effects": [{"allow_rest": "short"}]
+  },
+  {
     "id": "cave_arrival",
     "when": {"event": "map_entered", "map": "cave"},
     "text": "O ar é frio e cheira a cinza. Em algum lugar, depois da grade, alguém bate na pedra: três vezes, e silêncio."

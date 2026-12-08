@@ -417,7 +417,7 @@ const _TALK := {
 	"optional": {"if": [_CONDITIONS, []], "effects": [_EFFECTS, []]},
 }
 
-## Algo que pode acontecer, uma só vez, em um descanso longo que passe pela noite.
+## Algo que pode acontecer, uma só vez, durante um descanso longo.
 const _NIGHT := {
 	"required": {"id": Type.ID, "text": Type.NARRATION_TEXT},
 	"optional": {
@@ -425,7 +425,7 @@ const _NIGHT := {
 		"if": [_CONDITIONS, []],
 		# Acorda o grupo no meio da noite, e o descanso não vale.
 		"interrupts": [Type.BOOL, false],
-		# Só acontece se o mestre pedir.
+		# Só acontece se o mestre pedir. O do jogo pede depois que as outras noites acabam.
 		"asked": [Type.BOOL, false],
 		"effects": [_EFFECTS, []],
 	},
@@ -598,6 +598,8 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"open_shop": {"required": {"open_shop": Type.ID}, "optional": {}},
 	"restock": {"required": {"restock": Type.ID}, "optional": {}},
 	"open_inn": {"required": {"open_inn": Type.ID}, "optional": {}},
+	# Um descanso além dos limites, no máximo um por dia.
+	"allow_rest": {"required": {"allow_rest": {"choice": Hero.RESTS}}, "optional": {}},
 	# O grupo entrega itens, se os tiver.
 	"take_item": {
 		"required": {"take_item": Type.ID}, "optional": {"count": [{"int": [1, 999]}, 1]}

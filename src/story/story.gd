@@ -780,6 +780,8 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		market.restock(effect.restock)
 	elif effect.has("open_inn"):
 		GameEvents.publish(GameEvent.INN_REQUESTED, {"inn": effect.open_inn, "player": player})
+	elif effect.has("allow_rest"):
+		resting.allow(effect.allow_rest)
 	elif effect.has("take_item"):
 		goods.remove(effect.take_item, effect.count)
 	elif effect.has("pay"):

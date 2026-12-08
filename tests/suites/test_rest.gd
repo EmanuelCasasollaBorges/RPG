@@ -353,6 +353,48 @@ func test_master_may_allow_one_more_rest() -> void:
 	check(not desk.find_rest_problem(Hero.LONG_REST).is_empty(), "e a licença acaba")
 
 
+## O mestre do jogo segue a campanha: as noites na ordem e, depois, as que só ele pode pedir.
+func test_scripted_master_runs_the_nights() -> void:
+	_begin(["warrior"], {"nights": [
+		{"id": "dream", "text": "Um sonho.", "asked": true}, {"id": "owl", "text": "Uma coruja."},
+	]})
+	_camp()
+	var master := ScriptedGameMaster.new()
+	master.setup(MasterDesk.new(_story))
+	var watch := func(event: GameEvent) -> void: master.observe(event)
+	GameEvents.published.connect(watch)
+	var nights: Array[String] = []
+	for day in 3:
+		_story.clock.now = day * Clock.DAY + 21 * _HOUR
+		var session := _accept(Hero.LONG_REST)
+		nights.append(session.night.get("id", ""))
+		if session.step == RestSession.Step.NIGHT:
+			session.wake_up()
+		_story.resting.close()
+	check(nights == ["owl", "dream", ""], "noites: %s" % [nights])
+	_story.resting.leave()
+	_events.clear()
+	_camp()
+	check(_count(GameEvent.SAVE_REQUESTED) == 1, "junto ao fogo, pede para salvar")
+	_story.resting.wait()
+	check(_count(GameEvent.SAVE_REQUESTED) == 2, "e quando o dia muda")
+	GameEvents.published.disconnect(watch)
+	master.free()
+
+
+func test_campaign_may_allow_one_more_rest() -> void:
+	_begin(["warrior"])
+	_camp()
+	for _time in 2:
+		hurt(_story.get_hero(0).vitality, 1)
+		_rest(Hero.SHORT_REST)
+	_spend(0)
+	check(not _story.resting.find_problem(Hero.SHORT_REST).is_empty(), "acabaram")
+	_story.apply([{"allow_rest": "short"}])
+	check(_story.resting.find_problem(Hero.SHORT_REST).is_empty(), "a história libera mais um")
+	check(MasterDesk.new(_story).act([{"allow_rest": "nap"}]).size() == 1, "só descansos de verdade")
+
+
 func test_master_reminds_a_tired_party() -> void:
 	_begin(["warrior"])
 	var master := ScriptedGameMaster.new()

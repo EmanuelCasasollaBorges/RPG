@@ -310,6 +310,19 @@ func _choose_night() -> Dictionary:
 	return {}
 
 
+## O que o mestre pode pedir para a noite que está começando: primeiro o que aconteceria de qualquer
+## jeito, depois o que só acontece a pedido. Vazio, fora dessa hora.
+func list_nights() -> Array[String]:
+	var nights: Array[String] = []
+	if not _is_night_open:
+		return nights
+	for is_asked: bool in [false, true]:
+		for night: Dictionary in _place.nights:
+			if night.asked == is_asked and _can_happen(night):
+				nights.append(night.id)
+	return nights
+
+
 func _can_happen(night: Dictionary) -> bool:
 	return not _nights.has(_get_key(night)) and _story.is_met(night["if"])
 

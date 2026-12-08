@@ -22,8 +22,12 @@ static func get_duration(story: Story, kind: String) -> String:
 static func get_cost(story: Story, kind: String) -> String:
 	var place := story.resting.get_place()
 	if kind == Hero.SHORT_REST:
-		var left := story.resting.get_short_rests_left()
-		return "É o último antes da próxima noite de sono." if left == 1 else ""
+		match story.resting.get_short_rests_left():
+			0:
+				return "É uma parada a mais."
+			1:
+				return "É o último antes da próxima noite de sono."
+		return ""
 	if story.resting.is_at_inn():
 		return get_price(story)
 	if place.get("meal", false):

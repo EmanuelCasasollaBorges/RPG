@@ -105,8 +105,7 @@ func _begin_search() -> void:
 func _lodge() -> void:
 	await _accept_side_quests()
 	await _visit("tavern")
-	_rests = [Hero.LONG_REST]
-	await _talk("rosa", ["Queremos camas"])
+	await _sleep_at_the_tavern()
 	check(_story.is_met([{"rested": "oak_tavern", "is": true}]), "a primeira noite na taverna")
 
 
@@ -121,7 +120,7 @@ func _camp_in_the_forest() -> void:
 	await _use("camp_fire")
 	await _use("wolf_signs")
 	# Da manhã na taverna até a noite, junto ao fogo.
-	_rests = [Hero.SHORT_REST, "wait", "wait", "wait", Hero.LONG_REST]
+	_rests = [Hero.SHORT_REST, _SLEEP]
 	await _use("camp_fire")
 	check(_story.is_met([{"rested": "teo_camp", "is": true}]), "uma noite no acampamento")
 	await _use("moon_mushrooms")

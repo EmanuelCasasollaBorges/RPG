@@ -9,7 +9,7 @@ extends RefCounted
 ## Efeitos que o mestre pode pedir por conta própria, além dos escritos nas narrações.
 const ALLOWED_EFFECTS: Array[String] = [
 	"narrate", "journal", "set_flag", "clear_flag", "start_quest", "reveal_objective",
-	"set_object", "mood", "travel", "check", "start_encounter",
+	"set_object", "mood", "travel", "check", "start_encounter", "allow_rest",
 ]
 
 ## Definição da campanha, somente leitura.
@@ -73,6 +73,11 @@ func advise_rest() -> bool:
 ## Libera um descanso além dos limites, no máximo um por dia. Retorna `false` se já liberou hoje.
 func allow_rest(kind: String) -> bool:
 	return _story.resting.allow(kind)
+
+
+## O que pode acontecer na noite que está começando. Só há algo em resposta a `rest_started`.
+func list_nights() -> Array[String]:
+	return _story.resting.list_nights()
 
 
 ## Escolhe o que acontece na noite que está começando, entre o que a campanha escreveu para o lugar. Só

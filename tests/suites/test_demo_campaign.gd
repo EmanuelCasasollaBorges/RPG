@@ -308,7 +308,7 @@ func test_tired_party_sleeps_at_the_tavern() -> void:
 	check(_is_everyone_fine(), "e quem não tem nada lava a louça")
 
 
-## Os ratos da trilha seguem o cheiro da comida até as barracas.
+## Os ratos que escaparam de dia seguem o cheiro da comida até as barracas.
 func test_rats_raid_the_camp_at_night() -> void:
 	await _start([0, 1], _ALWAYS_PASS)
 	await _solve_disappearance()
@@ -329,6 +329,27 @@ func test_rats_raid_the_camp_at_night() -> void:
 	_rests = [Hero.LONG_REST]
 	await _use("camp_fire")
 	check(_is_everyone_fine() and _story.goods.count_food() == food - 2, "e depois dormem em paz")
+
+
+## Antes da caverna, o mestre deixa o grupo parar além do limite do dia.
+func test_one_more_stop_before_the_cave() -> void:
+	await _start([0, 1], _ALWAYS_PASS)
+	await _solve_disappearance()
+	await _visit("forest")
+	await _use("camp_fire")
+	await _use("wolf_signs")
+	for _time in 2:
+		_story.get_hero(0).talent_uses.spend("second_wind")
+		_rests = [Hero.SHORT_REST]
+		await _use("camp_fire")
+		check(_story.get_hero(0).talent_uses.find_problem("second_wind").is_empty(), "voltou")
+	_story.get_hero(0).talent_uses.spend("second_wind")
+	check(_story.resting.find_limit(Hero.SHORT_REST).begins_with("O grupo já parou"), "chega por hoje")
+	await _follow_trail()
+	check(_story.has_told("breath_before_the_cave"), "o mestre libera")
+	_rests = [Hero.SHORT_REST]
+	await _use("camp_fire")
+	check(_story.get_hero(0).talent_uses.find_problem("second_wind").is_empty(), "mais uma pausa")
 
 
 func _hurt_everyone() -> void:
@@ -519,7 +540,7 @@ func _play_with_real_dice(party: Array) -> void:
 	var results := _story.campaign.checks.keys().map(_story.get_check_state)
 	check(results.has(CheckLog.PASSED) and results.has(CheckLog.FAILED), "sorte misturada")
 	for encounter_id: String in _story.campaign.encounters:
-		# Com a trilha livre, nenhum rato aparece à noite.
+		# Os ratos só vêm à noite se escaparam de dia e se nenhum lobo guarda o fogo.
 		if encounter_id != "night_rats":
 			check(_story.is_encounter(encounter_id, "over"), "%s superado" % encounter_id)
 	check(_get_experience() > 0, "com experiência")
@@ -565,7 +586,7 @@ func _count_possible_experience() -> int:
 	for quest_id in _story.campaign.get_quest_ids():
 		total += _story.campaign.find_quest(quest_id).reward.experience
 	for encounter_id: String in _story.campaign.encounters:
-		# Com a trilha livre, nenhum rato aparece à noite.
+		# Os ratos só vêm à noite se escaparam de dia e se nenhum lobo guarda o fogo.
 		if encounter_id != "night_rats":
 			total += _story.get_encounter_reward(encounter_id).experience
 	return total

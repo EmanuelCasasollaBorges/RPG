@@ -18,7 +18,7 @@ Registro para retomar o trabalho de onde ele parou. O projeto está em [SAVE_DES
 | 08.8 Acampamentos | Pronta: `CampSite`, `CampKeeper` e `CampWindow`, com barracas e heróis sentados |
 | 08.9 Hospedagem | Pronta: pasta `inns`, efeito `open_inn` e a mesma janela |
 | 08.10 Tempo | Pronta: `Clock`, `DayKeeper` e a luz dos mapas, com testes em `test_time` |
-| 08.11 Mestre | |
+| 08.11 Mestre | Pronta: lembra o descanso, escolhe as noites, libera uma pausa a mais e pede salvamentos |
 | 08.12 Campanha | Pronta: versão 0.7.0, com acampamento na floresta, quartos na taverna e relógio |
 | 08.13 Validação | |
 

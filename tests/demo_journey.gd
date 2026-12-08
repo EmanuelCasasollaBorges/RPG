@@ -11,6 +11,8 @@ const _ALWAYS_PASS := 20
 const _ALWAYS_FAIL := 1
 ## Dados de verdade também nos testes da história.
 const _REAL_DICE := 0
+## Pedido ao acampamento ou à taverna: dormir, esperando até dar.
+const _SLEEP := "sleep"
 const _SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _world: World
@@ -148,10 +150,20 @@ func _rest_if_needed() -> void:
 	if is_hurt:
 		await _leave()
 		await _visit("tavern")
-		_rests = [Hero.LONG_REST]
-		await _talk("rosa", ["Queremos camas"])
+		await _sleep_at_the_tavern()
 		await _leave()
 		await _visit("forest")
+
+
+## A primeira noite é de graça. Nas outras, o grupo paga ou lava a louça. Quem já dormiu hoje espera
+## pela noite.
+func _sleep_at_the_tavern() -> void:
+	var answers: Array[String] = ["Queremos camas"]
+	if _story.is_met([{"rested": "oak_tavern", "is": true}]):
+		var has_money := _story.goods.purse.copper >= 50 * _story.heroes.size()
+		answers = ["Outra noite aqui", "Combinado." if has_money else "Estamos sem moedas."]
+	_rests = [_SLEEP]
+	await _talk("rosa", answers)
 
 
 ## Capítulo 1: da prefeita ao mapa no baú, e de volta.
@@ -366,6 +378,11 @@ func _wait_travel() -> void:
 func _camp(window: CampWindow) -> void:
 	var device := PlayerRoster.get_present_slots()[0].device_id
 	var wanted: String = "leave" if _rests.is_empty() else _rests.pop_front()
+	if wanted == _SLEEP:
+		wanted = Hero.LONG_REST
+		if _story.resting.get_next_long() > _story.clock.now:
+			wanted = "wait"
+			_rests.push_front(_SLEEP)
 	await wait_frames(26)
 	for _row in window._options.size():
 		if window._options[window._cursor].id == wanted:

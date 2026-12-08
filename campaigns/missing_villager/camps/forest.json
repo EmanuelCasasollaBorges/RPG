@@ -44,7 +44,7 @@
     {
       "id": "pantry_raid",
       "title": "Alguém mastiga",
-      "if": [{"not": {"encounter": "basket_rats", "is": "over"}}],
+      "if": [{"not": {"encounter": "basket_rats", "is": "won"}}, {"not": {"check": "calm_wolves", "is": "passed"}}],
       "text": "No meio da noite, alguma coisa mastiga. Não é ninguém do grupo.\n\nDo outro lado das brasas, ratos do tamanho de cães escolhem o jantar dentro das mochilas. Um deles levanta o focinho, ofendido com a interrupção.",
       "interrupts": true,
       "effects": [{"start_encounter": "night_rats"}]

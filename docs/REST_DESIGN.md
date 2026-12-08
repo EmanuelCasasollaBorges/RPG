@@ -86,8 +86,8 @@ em curso.
 
 ### Noites agitadas
 
-Um acampamento pode ter `nights`: o que pode acontecer durante um descanso longo, cada coisa uma só vez e só com
-as condições dela. Se `interrupts` for verdadeiro, o descanso para no meio e o grupo volta ao mapa, para uma luta,
+Um acampamento pode ter `nights`: o que pode acontecer durante um descanso longo, cada coisa uma só vez, uma por
+noite e só com as condições dela. Se `interrupts` for verdadeiro, o descanso para no meio e o grupo volta ao mapa, para uma luta,
 por exemplo. Se não, é só uma história da noite. Sem `nights`, toda noite é tranquila. Não há sorteio.
 
 ## Hospedagem
@@ -106,12 +106,17 @@ A campanha define as hospedagens na pasta `inns`. Uma conversa abre a janela com
 | O mestre pode | Como |
 | --- | --- |
 | Saber se o grupo pode descansar | `desk.find_rest_problem(kind)` e o retrato da partida |
+| Lembrar o grupo cansado | `desk.advise_rest()`: diz onde dá para descansar neste mapa |
 | Narrar o acampamento | Narrações com `camp_started`, `rest_started`, `heroes_rested`, `camp_ended` |
-| Pedir um acontecimento da noite | `desk.request_night(id)`, só entre os da campanha e só naquela hora |
-| Liberar um descanso especial | `desk.allow_rest(kind)`: um a mais, no máximo um por dia |
+| Pedir um acontecimento da noite | `desk.list_nights()` e `desk.request_night(id)`, só entre os da campanha e só naquela hora |
+| Liberar um descanso especial | `desk.allow_rest(kind)` ou o efeito `allow_rest`: um a mais, no máximo um por dia |
 | Reagir ao tempo | `period_changed` |
 | Pedir um salvamento | `desk.request_save()`: grava quando for seguro |
 | Lembrar do que fazia | `save_state()` e `load_state()` |
+
+`ScriptedGameMaster` usa tudo isso. Ele escolhe as noites na ordem da campanha e, quando elas acabam, as que só
+acontecem a pedido (`asked`). Lembra o descanso uma vez por dia em cada mapa, depois de uma luta ou quando o
+período muda. Pede para salvar ao acampar e a cada período. Quem confere cada pedido é `Resting` ou `SaveKeeper`.
 
 ## Som, na Sprint 09
 
