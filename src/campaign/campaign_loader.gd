@@ -6,10 +6,6 @@ extends RefCounted
 ## arquivo dentro delas traz um elemento ou uma lista de elementos.
 
 const _MAIN_FILE := "campaign.json"
-## Nenhum texto razoável chega perto disso. Evita travar o jogo com um arquivo enorme.
-const _MAX_FILE_SIZE := 1024 * 1024
-## Listas e objetos dentro de outros. Além disso, a conferência esgotaria a pilha.
-const _MAX_DEPTH := 32
 
 ## O que impediu a última leitura, pronto para mostrar a quem escreve a campanha.
 var problems: Array[String] = []
@@ -98,28 +94,4 @@ func _read(data: Variant, spec: Dictionary, path: String) -> Variant:
 
 ## Conteúdo de um arquivo da campanha, ou `null` se não for possível lê-lo.
 func _parse_file(path: String) -> Variant:
-	var file := FileAccess.open(_directory.path_join(path), FileAccess.READ)
-	if file == null:
-		problems.append("%s: não foi possível abrir o arquivo." % path)
-		return null
-	if file.get_length() > _MAX_FILE_SIZE:
-		problems.append("%s: o arquivo é grande demais." % path)
-		return null
-	var json := JSON.new()
-	if json.parse(file.get_as_text()) != OK:
-		problems.append("%s: JSON inválido perto da linha %d." % [path, json.get_error_line() + 1])
-		return null
-	if json.data == null:
-		problems.append("%s: o arquivo não tem conteúdo." % path)
-		return null
-	if _is_deeper_than(json.data, _MAX_DEPTH):
-		problems.append("%s: há listas ou objetos demais, um dentro do outro." % path)
-		return null
-	return json.data
-
-
-func _is_deeper_than(value: Variant, depth: int) -> bool:
-	if value is not Array and value is not Dictionary:
-		return false
-	var items: Array = value.values() if value is Dictionary else value
-	return depth == 0 or items.any(_is_deeper_than.bind(depth - 1))
+	return JsonFile.read(_directory.path_join(path), path, problems)
