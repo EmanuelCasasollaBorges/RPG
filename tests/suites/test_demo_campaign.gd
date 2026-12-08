@@ -761,7 +761,7 @@ func _trade(window: ShopWindow, device: int) -> void:
 
 
 ## Desce até o item na lista ou na grade aberta.
-func _find_entry(window: GoodsWindow, device: int, item_id: String) -> void:
+func _find_entry(window: ShelfWindow, device: int, item_id: String) -> void:
 	var target := window._entries.find_custom(
 		func(entry: Dictionary) -> bool: return entry.item == item_id
 	)

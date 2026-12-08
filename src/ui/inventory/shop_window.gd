@@ -1,5 +1,5 @@
 class_name ShopWindow
-extends GoodsWindow
+extends ShelfWindow
 ## Balcão de uma loja: comprar com o ouro do grupo e vender o que é de quem negocia ou do grupo.
 
 enum Tab { BUY, SELL }
@@ -74,6 +74,12 @@ func _list_entries() -> Array[Dictionary]:
 	return entries
 
 
+func _show_entry(entry: Dictionary, is_short: bool) -> void:
+	(_details as ItemDetails).show_item(
+		ItemCatalog.find(entry.item), _get_hero(), entry.charges, is_short
+	)
+
+
 func _create_cell(entry: Dictionary) -> Control:
 	var row: MenuRow = _ROW_SCENE.instantiate()
 	row.ready.connect(_fill_row.bind(row, entry), CONNECT_ONE_SHOT)
@@ -92,8 +98,7 @@ func _fill_row(row: MenuRow, entry: Dictionary) -> void:
 		title += " (grupo)"
 	row.set_title(title)
 	row.set_total(Purse.describe(entry.price))
-	if _tab == Tab.BUY and entry.price > _story.goods.purse.copper:
-		row.modulate.a = 0.6
+	row.is_dim = _tab == Tab.BUY and entry.price > _story.goods.purse.copper
 
 
 func _refresh_side() -> void:
@@ -104,8 +109,8 @@ func _refresh_side() -> void:
 	_rules_label.text = "\n".join(rules)
 
 
-func _list_actions(entry: Dictionary) -> Array[ItemAction]:
-	var action := ItemAction.new(_TAB_NAMES[_tab])
+func _list_actions(entry: Dictionary) -> Array[ShelfAction]:
+	var action := ShelfAction.new(_TAB_NAMES[_tab])
 	for number in range(1, _get_limit(entry) + 1):
 		action.options.append("%d por %s" % [number, Purse.describe(entry.price * number)])
 	var market := _story.market

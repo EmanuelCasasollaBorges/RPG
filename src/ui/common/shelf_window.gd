@@ -1,10 +1,10 @@
-class_name GoodsWindow
+class_name ShelfWindow
 extends AdventureWindow
-## Base das janelas de itens: abas, um painel ao lado, os espaços no meio e, à direita, os detalhes e
-## o que fazer com o item.
+## Base das janelas de coleções, como a mochila, a loja e o grimório: abas, um painel ao lado, os
+## espaços no meio e, à direita, os detalhes e o que fazer com o que está escolhido.
 ##
-## A janela só mostra e pede. Quem confere e muda são `PartyGoods` e `Market`. Cada tipo de janela diz
-## o que lista e que ações oferece.
+## A janela só mostra e pede. Quem confere e muda são `PartyGoods`, `Market` e `PartyMagic`. Cada tipo
+## de janela diz o que lista e que ações oferece.
 
 enum Focus { TABS, SIDE, CELLS, ACTIONS }
 
@@ -16,11 +16,11 @@ const _ACTION_VALUE_WIDTH := 168.0
 var _story: Story
 var _focus := Focus.CELLS
 var _tab := 0
-## O que a aba mostra. Cada um tem ao menos `item`, `count`, `charges`, `owner` e `index`.
+## O que a aba mostra. Os campos de cada um são assunto de cada janela.
 var _entries: Array[Dictionary] = []
 var _cursor := 0
 var _first_row := 0
-var _actions: Array[ItemAction] = []
+var _actions: Array[ShelfAction] = []
 ## De onde as ações abriram, para voltar ao mesmo lugar.
 var _action_focus := Focus.CELLS
 var _action_cursor := 0
@@ -32,7 +32,7 @@ var _is_sure := false
 @onready var _cell_box: GridContainer = %Cells
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _page_label: Label = %PageLabel
-@onready var _details: ItemDetails = %Details
+@onready var _details: DetailsBox = %Details
 @onready var _action_box: VBoxContainer = %Actions
 @onready var _message_label: Label = %MessageLabel
 
@@ -52,6 +52,11 @@ func _list_entries() -> Array[Dictionary]:
 	return []
 
 
+## Mostra à direita o que está escolhido. `is_short` deixa espaço para as ações.
+func _show_entry(_entry: Dictionary, _is_short: bool) -> void:
+	pass
+
+
 ## Cria o controle do item, com `is_selected` e `clicked`.
 func _create_cell(_entry: Dictionary) -> Control:
 	return null
@@ -62,7 +67,7 @@ func _create_blank() -> Control:
 	return null
 
 
-func _list_actions(_entry: Dictionary) -> Array[ItemAction]:
+func _list_actions(_entry: Dictionary) -> Array[ShelfAction]:
 	return []
 
 
@@ -79,7 +84,7 @@ func _show_side_details() -> void:
 	pass
 
 
-func _list_side_actions() -> Array[ItemAction]:
+func _list_side_actions() -> Array[ShelfAction]:
 	return []
 
 
@@ -220,13 +225,13 @@ func _confirm() -> void:
 			_run_action()
 
 
-func _open_actions(actions: Array[ItemAction]) -> void:
+func _open_actions(actions: Array[ShelfAction]) -> void:
 	if actions.is_empty():
 		return
 	_actions = actions
 	# Começa na primeira que faz algo, e não na quantidade.
 	_action_cursor = maxi(_actions.find_custom(
-		func(action: ItemAction) -> bool: return action.run.is_valid()
+		func(action: ShelfAction) -> bool: return action.run.is_valid()
 	), 0)
 	_is_sure = false
 	_action_focus = _focus
@@ -294,10 +299,6 @@ func _refresh_selection() -> void:
 			if not _entries.is_empty():
 				_show_entry(_entries[_cursor], false)
 	_refresh_player()
-
-
-func _show_entry(entry: Dictionary, is_short: bool) -> void:
-	_details.show_item(ItemCatalog.find(entry.item), _get_hero(), entry.charges, is_short)
 
 
 func _show_tabs() -> void:

@@ -11,7 +11,7 @@
     "book": [6, 2, 2, 2, 2],
     "suggested_cantrips": ["fire_bolt", "light", "ray_of_frost", "mage_hand", "shocking_grasp"],
     "suggested_spells": [
-      "fireball", "misty_step", "scorching_ray", "shield", "magic_missile", "mage_armor", "sleep",
+      "fireball", "misty_step", "scorching_ray", "magic_missile", "shield", "mage_armor", "sleep",
       "lightning_bolt", "shatter", "burning_hands", "hold_person", "detect_magic", "thunderwave",
       "dispel_magic", "invisibility", "grease", "false_life", "blur", "knock"
     ]

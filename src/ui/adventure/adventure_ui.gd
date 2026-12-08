@@ -2,8 +2,8 @@ class_name AdventureUi
 extends CanvasLayer
 ## Interface da aventura: avisos, acompanhamento das missões e janelas, uma de cada vez.
 ##
-## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa, o diário e a
-## mochila, que só fazem sentido na hora em que o jogador os pede.
+## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa, o diário, a
+## mochila e o grimório, que só fazem sentido na hora em que o jogador os pede.
 
 ## Uma janela abriu e o grupo deve esperar.
 signal window_opened
@@ -27,6 +27,8 @@ var _window: AdventureWindow
 var _waiting: Array[GameEvent] = []
 ## Verdadeiro se há uma conversa à espera do teste aberto.
 var _is_dialogue_suspended := false
+## Recebe a vaga e o alcance em pés, e retorna os objetos que uma magia alcança.
+var _list_objects: Callable
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -43,9 +45,11 @@ var _is_dialogue_suspended := false
 @onready var _inventory_window: InventoryWindow = $InventoryWindow
 @onready var _shop_window: ShopWindow = $ShopWindow
 @onready var _loot_window: LootWindow = $LootWindow
+@onready var _grimoire_window: GrimoireWindow = $GrimoireWindow
+@onready var _growth_window: GrowthWindow = $GrowthWindow
 @onready var _windows: Array[AdventureWindow] = [
 	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window,
-	_inventory_window, _shop_window, _loot_window,
+	_inventory_window, _shop_window, _loot_window, _grimoire_window, _growth_window,
 ]
 
 
@@ -56,8 +60,9 @@ func _ready() -> void:
 	GameEvents.published.connect(_on_event_published)
 
 
-func setup(story: Story, party: Party) -> void:
+func setup(story: Story, party: Party, list_objects: Callable) -> void:
 	_story = story
+	_list_objects = list_objects
 	_prompts.setup(party)
 	_tracker.setup(story)
 	_notice.setup(story)
@@ -75,6 +80,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if slot != null:
 		get_viewport().set_input_as_handled()
 		GameEvents.publish(GameEvent.INVENTORY_REQUESTED, {"player": slot.index})
+		return
+	slot = _find_presser(event, Gamepad.GRIMOIRE_BUTTON, Keyboard.GRIMOIRE_KEYS)
+	if slot != null:
+		get_viewport().set_input_as_handled()
+		GameEvents.publish(GameEvent.GRIMOIRE_REQUESTED, {"player": slot.index})
 
 
 ## Quem apertou o botão ou uma das teclas, ou `null`. Só vale de quem está jogando: um controle livre
@@ -101,10 +111,11 @@ func _on_event_published(event: GameEvent) -> void:
 	match event.type:
 		GameEvent.MAP_ENTERED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
-		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED:
+		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED, \
+		GameEvent.GRIMOIRE_REQUESTED:
 			if not has_window() and not is_on_hold:
 				_open(event)
-		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED:
+		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED, GameEvent.GROWTH_REQUESTED:
 			_wait_turn(event)
 		GameEvent.REWARD_GRANTED:
 			if not LootWindow.list_shares(_story, event.data.items).is_empty():
@@ -150,6 +161,17 @@ func _open(request: GameEvent) -> void:
 		GameEvent.INVENTORY_REQUESTED:
 			_window = _inventory_window
 			_inventory_window.open(_story, _get_slot(request.data.player))
+		GameEvent.GRIMOIRE_REQUESTED:
+			_window = _grimoire_window
+			_grimoire_window.open(_story, _get_slot(request.data.player), _list_objects)
+		GameEvent.GROWTH_REQUESTED:
+			# O mesmo nível pode ter sido pedido por mais de uma recompensa.
+			if GrowthWindow.is_automatic:
+				_story.grow_alone()
+			if not _story.has_growth():
+				return
+			_window = _growth_window
+			_growth_window.open(_story)
 		GameEvent.SHOP_REQUESTED:
 			_window = _shop_window
 			_shop_window.open(_story, request.data.shop, _get_slot(request.data.player))
@@ -181,7 +203,9 @@ func _open(request: GameEvent) -> void:
 ## Com uma janela aberta, só fica o que ajuda a entendê-la.
 func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
-	var fills_screen := _window == _journal_window or _window is GoodsWindow
+	var fills_screen := (
+		_window == _journal_window or _window == _growth_window or _window is ShelfWindow
+	)
 	_tracker.visible = not fills_screen and not is_on_hold
 	_notices.visible = not fills_screen and _window != _loot_window
 	# Os avisos escondidos esperam, para ninguém perder nenhum.

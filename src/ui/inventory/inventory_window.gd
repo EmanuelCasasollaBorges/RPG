@@ -1,5 +1,5 @@
 class_name InventoryWindow
-extends GoodsWindow
+extends ShelfWindow
 ## Mochila de um herói: examinar, equipar, usar, dar, separar e jogar fora. A última aba é a bolsa do
 ## grupo.
 
@@ -68,6 +68,12 @@ func _list_entries() -> Array[Dictionary]:
 	return entries
 
 
+func _show_entry(entry: Dictionary, is_short: bool) -> void:
+	(_details as ItemDetails).show_item(
+		ItemCatalog.find(entry.item), _get_hero(), entry.charges, is_short
+	)
+
+
 func _create_cell(entry: Dictionary) -> Control:
 	var cell := ItemCell.new()
 	var item := ItemCatalog.find(entry.item)
@@ -117,7 +123,7 @@ func _show_side_details() -> void:
 	var equipment := _get_hero().sheet.equipment
 	var item := equipment.get_item(_gear_slot)
 	if item != null:
-		_details.show_item(item, null, equipment.peek(_gear_slot).charges)
+		(_details as ItemDetails).show_item(item, null, equipment.peek(_gear_slot).charges)
 		return
 	var held := equipment.get_item(Equipment.MAIN_HAND)
 	if _gear_slot == Equipment.OFF_HAND and held != null and held.takes_both_hands():
@@ -128,23 +134,23 @@ func _show_side_details() -> void:
 		_details.show_text(Equipment.SLOT_NAMES[_gear_slot], "Nada equipado aqui.")
 
 
-func _list_side_actions() -> Array[ItemAction]:
+func _list_side_actions() -> Array[ShelfAction]:
 	if _get_hero().sheet.equipment.get_item(_gear_slot) == null:
 		return []
-	return [ItemAction.new(
+	return [ShelfAction.new(
 		"Guardar na mochila",
 		func(_choice: int) -> String: return _story.goods.unequip(_slot.index, _gear_slot)
 	)]
 
 
-func _list_actions(entry: Dictionary) -> Array[ItemAction]:
+func _list_actions(entry: Dictionary) -> Array[ShelfAction]:
 	var item := ItemCatalog.find(entry.item)
-	var actions: Array[ItemAction] = []
+	var actions: Array[ShelfAction] = []
 	if item.is_essential():
 		_tell("É do grupo inteiro: fica guardado até a história pedir.")
 		return actions
 	var goods := _story.goods
-	var amount := ItemAction.new("Quantos")
+	var amount := ShelfAction.new("Quantos")
 	for number in range(1, entry.count + 1):
 		amount.options.append(str(number))
 	var ask := func(method: Callable, extra := []) -> Callable:
@@ -152,7 +158,7 @@ func _list_actions(entry: Dictionary) -> Array[ItemAction]:
 			return method.callv([entry.owner, entry.index, entry.item, amount.choice + 1] + extra)
 
 	if entry.owner == PartyGoods.GROUP:
-		actions.append(ItemAction.new(
+		actions.append(ShelfAction.new(
 			"Pegar", ask.call(goods.give, [_slot.index]),
 			ask.call(goods.find_give_problem, [_slot.index])
 		))
@@ -164,13 +170,13 @@ func _list_actions(entry: Dictionary) -> Array[ItemAction]:
 	_add_give_action(actions, entry, amount)
 	if entry.owner != PartyGoods.GROUP:
 		if _story.heroes.size() > 1:
-			actions.append(ItemAction.new(
+			actions.append(ShelfAction.new(
 				"Deixar com o grupo", ask.call(goods.give, [PartyGoods.GROUP]),
 				ask.call(goods.find_give_problem, [PartyGoods.GROUP])
 			))
 		if entry.count > 1:
-			actions.append(ItemAction.new("Separar", ask.call(goods.split)))
-	var discard := ItemAction.new(
+			actions.append(ShelfAction.new("Separar", ask.call(goods.split)))
+	var discard := ShelfAction.new(
 		"Jogar fora", ask.call(goods.discard), ask.call(goods.find_discard_problem)
 	)
 	discard.is_final = true
@@ -178,13 +184,13 @@ func _list_actions(entry: Dictionary) -> Array[ItemAction]:
 	return actions
 
 
-func _add_equip_actions(actions: Array[ItemAction], entry: Dictionary, item: Item) -> void:
+func _add_equip_actions(actions: Array[ShelfAction], entry: Dictionary, item: Item) -> void:
 	var slots := Equipment.list_slots(item)
 	for gear_slot in slots:
 		var title := "Equipar"
 		if slots.size() > 1:
 			title = "Equipar: %s" % _get_slot_name(gear_slot)
-		actions.append(ItemAction.new(
+		actions.append(ShelfAction.new(
 			title,
 			func(_choice: int) -> String:
 				return _story.goods.equip(entry.owner, entry.index, entry.item, gear_slot),
@@ -195,7 +201,9 @@ func _add_equip_actions(actions: Array[ItemAction], entry: Dictionary, item: Ite
 		))
 
 
-func _add_use_actions(actions: Array[ItemAction], entry: Dictionary, item: Item) -> void:
+func _add_use_actions(actions: Array[ShelfAction], entry: Dictionary, item: Item) -> void:
+	if item.light > 0:
+		actions.append(_create_use_action("Acender", entry, [_slot.index]))
 	if item.use.is_empty():
 		return
 	actions.append(_create_use_action(item.use.verb, entry, [_slot.index]))
@@ -204,8 +212,8 @@ func _add_use_actions(actions: Array[ItemAction], entry: Dictionary, item: Item)
 		actions.append(_create_use_action("Usar em", entry, others))
 
 
-func _create_use_action(title: String, entry: Dictionary, targets: Array[int]) -> ItemAction:
-	var action := ItemAction.new(
+func _create_use_action(title: String, entry: Dictionary, targets: Array[int]) -> ShelfAction:
+	var action := ShelfAction.new(
 		title,
 		func(choice: int) -> String:
 			return _story.goods.use(
@@ -222,12 +230,12 @@ func _create_use_action(title: String, entry: Dictionary, targets: Array[int]) -
 
 
 func _add_give_action(
-	actions: Array[ItemAction], entry: Dictionary, amount: ItemAction
+	actions: Array[ShelfAction], entry: Dictionary, amount: ShelfAction
 ) -> void:
 	var others := _list_others()
 	if others.is_empty():
 		return
-	actions.append(ItemAction.new(
+	actions.append(ShelfAction.new(
 		"Dar a",
 		func(choice: int) -> String:
 			return _story.goods.give(
@@ -248,7 +256,8 @@ func _get_owner() -> int:
 func _get_tab_of(item: Item) -> Tab:
 	if item.is_equipment():
 		return Tab.GEAR
-	if not item.use.is_empty() or not item.splash.is_empty() or item.category == ItemSchema.FOOD:
+	var is_usable := not item.use.is_empty() or not item.splash.is_empty() or item.light > 0
+	if is_usable or item.category == ItemSchema.FOOD:
 		return Tab.USABLE
 	return Tab.OTHER
 

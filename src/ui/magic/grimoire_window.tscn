@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/common/shelf_window.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/ui/magic/grimoire_window.gd" id="2_window"]
+[ext_resource type="Script" path="res://src/ui/magic/magic_details.gd" id="3_details"]
+
+[node name="GrimoireWindow" instance=ExtResource("1_base")]
+script = ExtResource("2_window")
+
+[node name="Details" parent="Content/Columns/Right" index="0"]
+script = ExtResource("3_details")

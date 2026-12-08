@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/inventory/goods_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://src/ui/common/shelf_window.gd" id="1_window"]
 [ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
 [ext_resource type="Script" path="res://src/ui/inventory/item_details.gd" id="3_details"]
 
-[node name="GoodsWindow" type="PanelContainer"]
+[node name="ShelfWindow" type="PanelContainer"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5

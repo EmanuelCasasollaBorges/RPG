@@ -58,7 +58,7 @@ func _ready() -> void:
 	_group_exit.setup(_party)
 	_group_exit.gathered.connect(_travel)
 	_group_exit.missing_changed.connect(_ui.show_missing)
-	_ui.setup(_story, _party)
+	_ui.setup(_story, _party, _list_objects_near)
 	_ui.window_opened.connect(_update_freeze)
 	_ui.window_closed.connect(_on_window_closed)
 	_ui.pause_requested.connect(_pause_menu.open)
@@ -147,6 +147,18 @@ func _add_entity(index: int) -> void:
 	parent.add_child(entity)
 	_map.light_up(entity)
 	_entities[index] = entity
+
+
+## Objetos que uma magia do jogador alcança, pela distância em pés.
+func _list_objects_near(player: int, feet: int) -> Array[Dictionary]:
+	var objects: Array[MapObject] = []
+	for entity: MapEntity in _entities.values():
+		if entity is MapObject:
+			objects.append(entity)
+	for character in _party.get_characters():
+		if character.slot.index == player:
+			return SpellReach.list_objects(character, objects, feet)
+	return []
 
 
 func _get_entity_definitions() -> Array:

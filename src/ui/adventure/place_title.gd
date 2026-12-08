@@ -24,10 +24,11 @@ func announce(place_name: String) -> void:
 		width = width / ceilf(width / _MAX_WIDTH) * 1.15
 	_label.custom_minimum_size.x = minf(ceilf(width) + 1.0, _MAX_WIDTH)
 	_label.size.x = _label.custom_minimum_size.x
-	# Ajusta a fita ao nome e a centraliza de novo.
-	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, _MARGIN)
 	modulate.a = 0.0
 	show()
+	_fit()
+	# A altura de um nome em várias linhas só é conhecida depois de ele ter a largura certa.
+	_fit.call_deferred()
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
@@ -35,3 +36,8 @@ func announce(place_name: String) -> void:
 	_tween.tween_interval(_READING_TIME)
 	_tween.tween_property(self, "modulate:a", 0.0, _FADE_DURATION)
 	_tween.tween_callback(hide)
+
+
+## Ajusta a fita ao nome e a centraliza de novo.
+func _fit() -> void:
+	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, _MARGIN)

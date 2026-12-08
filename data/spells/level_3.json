@@ -65,7 +65,7 @@
   },
   {
     "id": "spirit_guardians", "name": "Guardiões Espirituais", "srd": "Spirit Guardians",
-    "description": "Espíritos giram a até 4,5 metros de você e o acompanham. Os inimigos andam mais devagar ali e se ferem ao entrar ou ao começar o turno.",
+    "description": "Espíritos giram em volta de você. Ali, os inimigos andam mais devagar e se ferem ao entrar ou ao começar o turno.",
     "higher_text": "+1d8 de dano por nível de espaço.",
     "school": "conjuration", "level": 3, "classes": ["cleric"],
     "components": "VSM", "material": "um símbolo sagrado", "range": 0,

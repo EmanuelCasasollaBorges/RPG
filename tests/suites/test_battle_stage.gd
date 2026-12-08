@@ -152,7 +152,7 @@ func test_player_moves_and_attacks_with_the_buttons() -> void:
 	await _choose("attack")
 	await _choose("attack_thrown")
 	check(_hud._aim is TargetAim, "a machadinha pede um alvo")
-	_dice.load_values([15])
+	_dice.load_values([15, 1])
 	await press(0, JOY_BUTTON_A)
 	check(not hero.has_action, "o ataque gasta a ação")
 	check(battle.get_all()[0].vitality.hit_points < 11, "e fere o lobo")

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/ui/inventory/goods_window.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://src/ui/common/shelf_window.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/ui/inventory/shop_window.gd" id="2_window"]
 
 [node name="ShopWindow" instance=ExtResource("1_base")]

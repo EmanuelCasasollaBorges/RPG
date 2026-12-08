@@ -10,6 +10,8 @@ extends Node
 const _HANDY: Array[String] = ["door", "chest", "lever"]
 ## Guarda que a aura de um objeto já foi sentida, no lugar de uma magia.
 const _AURA := "aura"
+## Recusa de uma magia lançada em um objeto que ela não afeta.
+const NO_REACTION := "Não faria efeito nisso."
 
 var campaign: Campaign:
 	set(value):
@@ -394,6 +396,13 @@ func grow(player: int, plan: LevelPlan) -> String:
 	return problem
 
 
+## Todos recebem os níveis que esperam, com as sugestões.
+func grow_alone() -> void:
+	for player in heroes:
+		while get_hero(player).get_next_level() > 0:
+			grow(player, get_hero(player).plan_level())
+
+
 ## Desiste do encontro em andamento sem resolvê-lo, como ao voltar para antes dele.
 func cancel_encounter() -> void:
 	_current_encounter = ""
@@ -493,7 +502,7 @@ func find_object_cast_problem(
 		return "Não se conjura em um objeto."
 	var problem := magic.find_cast_problem(player, spell, slot)
 	if problem.is_empty() and _find_reaction(campaign.find_object(object_id), spell, player).is_empty():
-		return "Não faria efeito nisso."
+		return NO_REACTION
 	return problem
 
 
@@ -825,7 +834,7 @@ func _on_magic_changed(fact: Dictionary) -> void:
 		GameEvents.publish(GameEvent.TALENT_USED, {
 			"talent": fact.talent, "player": fact.player, "results": fact.results
 		})
-	else:
+	elif fact.what == "cast":
 		GameEvents.publish(GameEvent.SPELL_CAST, {
 			"spell": fact.spell, "player": fact.player, "slot": fact.slot, "object": "",
 			"results": fact.results,

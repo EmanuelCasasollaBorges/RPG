@@ -12,6 +12,7 @@ const ENTER_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER]
 const CONFIRM_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 const JOURNAL_KEYS: Array[Key] = [KEY_J, KEY_TAB]
 const INVENTORY_KEYS: Array[Key] = [KEY_I]
+const GRIMOIRE_KEYS: Array[Key] = [KEY_Q]
 const PREVIOUS_KEYS: Array[Key] = [KEY_Q]
 const NEXT_KEYS: Array[Key] = [KEY_E]
 

@@ -63,7 +63,7 @@ func show_hero(slot: PlayerSlot, hero: Hero, goods: PartyGoods) -> void:
 	_class_label.text = "%s, nível %d" % [sheet.character_class.display_name, sheet.level]
 	var vitality := hero.vitality
 	_defense_label.text = "CA %d · Vida %d/%d" % [
-		sheet.get_armor_class(), vitality.hit_points, vitality.max_hit_points
+		hero.get_armor_class(), vitality.hit_points, vitality.max_hit_points
 	]
 	_health.show_points(
 		vitality.hit_points, vitality.max_hit_points, vitality.temporary_hit_points, true

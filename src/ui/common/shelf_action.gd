@@ -1,4 +1,4 @@
-class_name ItemAction
+class_name ShelfAction
 extends RefCounted
 ## Uma linha do menu de um item. Pode ter um valor entre setas, como a quantidade ou quem recebe.
 

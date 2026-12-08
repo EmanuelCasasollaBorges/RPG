@@ -5,11 +5,20 @@ extends PanelContainer
 signal clicked
 signal adjusted(step: int)
 
+const _DIM_ALPHA := 0.55
+
 var is_selected := false:
 	set(value):
 		is_selected = value
 		_refresh_style()
 
+## Apagada, se não serve agora ou se a lista continua depois dela.
+var is_dim := false:
+	set(value):
+		is_dim = value
+		_refresh_style()
+
+@onready var _content: Control = $Content
 @onready var _marker: Label = %Marker
 @onready var _icon: TextureRect = %Icon
 @onready var _title_label: Label = %TitleLabel
@@ -75,3 +84,4 @@ func _refresh_style() -> void:
 		return
 	theme_type_variation = &"SelectedRowPanel" if is_selected else &"RowPanel"
 	_marker.text = "›" if is_selected else ""
+	_content.modulate.a = _DIM_ALPHA if is_dim and not is_selected else 1.0

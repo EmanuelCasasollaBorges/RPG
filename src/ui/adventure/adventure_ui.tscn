@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/inventory/inventory_window.tscn" id="13_inventory"]
 [ext_resource type="PackedScene" path="res://src/ui/inventory/shop_window.tscn" id="14_shop"]
 [ext_resource type="PackedScene" path="res://src/ui/inventory/loot_window.tscn" id="15_loot"]
+[ext_resource type="PackedScene" path="res://src/ui/magic/grimoire_window.tscn" id="16_grimoire"]
+[ext_resource type="PackedScene" path="res://src/ui/magic/growth_window.tscn" id="17_growth"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -67,4 +69,10 @@ visible = false
 visible = false
 
 [node name="LootWindow" parent="." instance=ExtResource("15_loot")]
+visible = false
+
+[node name="GrimoireWindow" parent="." instance=ExtResource("16_grimoire")]
+visible = false
+
+[node name="GrowthWindow" parent="." instance=ExtResource("17_growth")]
 visible = false

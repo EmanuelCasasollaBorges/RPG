@@ -72,6 +72,26 @@ static func to_meters(feet: int) -> String:
 	return ("%.1f" % (feet * 0.3)).trim_suffix(".0").replace(".", ",")
 
 
+## O que uma magia fez fora da luta. `results` tem `player` e `amount`, e `names`, o nome de cada um
+## pela vaga.
+static func describe_results(spell: Spell, results: Array, names: Dictionary) -> String:
+	if spell.has_effect("sense"):
+		return "Você passa a sentir a magia por perto."
+	var parts := PackedStringArray()
+	for result: Dictionary in results:
+		var text: String = names[result.player]
+		if spell.has_effect("heal"):
+			text += " recupera %d de vida" % result.amount
+		elif spell.has_effect("temporary"):
+			text += " ganha %d pontos temporários" % result.amount
+		parts.append(text)
+	if spell.has_effect("light"):
+		return "Uma luz forte acompanha %s." % ", ".join(parts)
+	if spell.has_effect("heal") or spell.has_effect("temporary"):
+		return "%s." % ", ".join(parts)
+	return "%s em %s." % [spell.name, ", ".join(parts)]
+
+
 static func lower_first(text: String) -> String:
 	return text.left(1).to_lower() + text.substr(1)
 

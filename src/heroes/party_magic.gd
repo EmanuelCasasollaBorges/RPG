@@ -230,6 +230,19 @@ func use_talent(player: int, talent_id: String, roller: DiceRoller) -> String:
 	return ""
 
 
+## Deixa a magia pronta, ou a tira das prontas. Só muda depois de um descanso longo, mas um lugar livre
+## pode ser preenchido sempre.
+func toggle_prepared(player: int, spell_id: String) -> String:
+	var magic := _get_hero(player).magic
+	var is_ready := spell_id in magic.prepared
+	var problem := magic.forget(spell_id) if is_ready else magic.prepare(spell_id)
+	if problem.is_empty():
+		changed.emit({
+			"what": "prepared", "spell": spell_id, "player": player, "is_ready": not is_ready
+		})
+	return problem
+
+
 ## Só o que é do grupo. O de cada um está no `Hero`.
 func to_dict() -> Dictionary:
 	return {"cast_count": _cast_count}

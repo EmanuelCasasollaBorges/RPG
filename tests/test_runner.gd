@@ -26,6 +26,8 @@ func _ready() -> void:
 	# Os testes gravam à parte, sem tocar nos personagens e preferências do jogador.
 	CharacterStore.directory = _DATA_DIRECTORY.path_join("characters")
 	DisplaySettings.file_path = _DATA_DIRECTORY.path_join("settings.cfg")
+	# Só os testes da janela de evolução escolhem à mão.
+	GrowthWindow.is_automatic = true
 
 	var errors := ErrorCounter.new()
 	OS.add_logger(errors)

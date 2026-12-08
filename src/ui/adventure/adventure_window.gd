@@ -21,7 +21,7 @@ var _slot: PlayerSlot
 func _ready() -> void:
 	_menu_input.command_issued.connect(_on_command_issued)
 	_menu_input.set_active(false)
-	PlayerRoster.slots_changed.connect(_refresh_player)
+	PlayerRoster.slots_changed.connect(_on_slots_changed)
 
 
 ## Executa um comando de quem pode comandar a janela.
@@ -84,6 +84,11 @@ func _get_button_names(command: MenuInput.Command) -> String:
 	if _slot == null:
 		return PlayerRoster.get_button_names(command)
 	return InputDevice.get_button_name(_slot.device_id, command)
+
+
+func _on_slots_changed() -> void:
+	if visible:
+		_refresh_player()
 
 
 func _on_command_issued(device_id: int, command: MenuInput.Command) -> void:

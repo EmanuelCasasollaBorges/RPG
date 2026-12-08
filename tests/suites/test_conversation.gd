@@ -37,7 +37,7 @@ func test_adventure_start_is_published() -> void:
 	GameEvents.published.disconnect(observer)
 	var expected: Array[String] = [
 		GameEvent.ADVENTURE_STARTED, GameEvent.GROWTH_REQUESTED, GameEvent.NARRATION_REQUESTED,
-		GameEvent.MAP_ENTERED, GameEvent.NARRATION_STARTED,
+		GameEvent.MAP_ENTERED, GameEvent.NARRATION_STARTED, GameEvent.LEVEL_GAINED,
 	]
 	check(types == expected, "eventos: %s" % [types])
 

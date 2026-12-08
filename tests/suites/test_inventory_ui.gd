@@ -38,15 +38,15 @@ func test_everything_works_without_the_shoulder_buttons() -> void:
 	await press(0, JOY_BUTTON_X)
 	var window := _get_inventory()
 	await press(0, JOY_BUTTON_DPAD_UP)
-	check(window._focus == GoodsWindow.Focus.TABS, "acima da grade ficam as abas")
+	check(window._focus == ShelfWindow.Focus.TABS, "acima da grade ficam as abas")
 	await press(0, JOY_BUTTON_DPAD_RIGHT, 4)
 	check(window._tab == InventoryWindow.Tab.GROUP, "passa pelas cinco")
 	await press(0, JOY_BUTTON_DPAD_RIGHT)
 	await press(0, JOY_BUTTON_DPAD_DOWN)
 	await press(0, JOY_BUTTON_DPAD_LEFT)
-	check(window._focus == GoodsWindow.Focus.SIDE, "à esquerda, o equipamento")
+	check(window._focus == ShelfWindow.Focus.SIDE, "à esquerda, o equipamento")
 	await press(0, JOY_BUTTON_DPAD_RIGHT, 3)
-	check(window._focus == GoodsWindow.Focus.CELLS, "e de volta")
+	check(window._focus == ShelfWindow.Focus.CELLS, "e de volta")
 	await press(0, JOY_BUTTON_LEFT_SHOULDER)
 	check(window._tab == InventoryWindow.Tab.GROUP, "os botões de cima são um atalho")
 
@@ -118,7 +118,7 @@ func test_group_bag_protects_the_story() -> void:
 	var window := _get_inventory()
 	check(window._entries.size() == 1 and window._entries[0].item == "key", "na bolsa do grupo")
 	await press(0, JOY_BUTTON_A)
-	check(window._focus == GoodsWindow.Focus.CELLS, "sem ações")
+	check(window._focus == ShelfWindow.Focus.CELLS, "sem ações")
 	check(_find_text(window, "É do grupo inteiro: fica guardado até a história pedir."), "e explica")
 
 
@@ -233,7 +233,7 @@ func test_mouse_works_for_player_one() -> void:
 	await click(cells.get_child(1))
 	check(window._cursor == 1, "um clique escolhe")
 	await click(cells.get_child(1))
-	check(window._focus == GoodsWindow.Focus.ACTIONS, "outro abre as ações")
+	check(window._focus == ShelfWindow.Focus.ACTIONS, "outro abre as ações")
 	await click(window.get_node("%Tabs").get_child(4))
 	check(window._tab == InventoryWindow.Tab.GROUP, "as abas também")
 
@@ -254,7 +254,7 @@ func test_every_item_fits_the_window() -> void:
 		var normal := window.get_global_rect()
 		check(_SAFE_AREA.encloses(normal), "janela: %s" % normal)
 		for index in window._entries.size():
-			window._focus = GoodsWindow.Focus.CELLS
+			window._focus = ShelfWindow.Focus.CELLS
 			window._cursor = index
 			window._refresh_selection()
 			await wait_frames(1)
@@ -264,7 +264,7 @@ func test_every_item_fits_the_window() -> void:
 			_check_size(window, normal, window._entries[index].item + ", ações")
 
 
-func _check_size(window: GoodsWindow, normal: Rect2, what: String) -> void:
+func _check_size(window: ShelfWindow, normal: Rect2, what: String) -> void:
 	var needed := window.get_combined_minimum_size()
 	check(needed.y <= normal.size.y and needed.x <= normal.size.x, "%s: %s" % [what, needed])
 
