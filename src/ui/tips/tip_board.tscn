@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/tips/tip_board.gd" id="1_board"]
 
 [node name="TipBoard" type="CanvasLayer"]
+process_mode = 3
 layer = 4
 script = ExtResource("1_board")
 

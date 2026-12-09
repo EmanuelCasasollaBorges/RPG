@@ -115,6 +115,12 @@ func test_the_card_shows_a_tip_without_stopping_anyone() -> void:
 	await wait_frames(2)
 	var journal: JournalWindow = world.get_node("AdventureUi/JournalWindow")
 	check(journal.visible, "os botões continuam valendo")
+	var card: Control = board.get_node("%Card")
+	check(not card.visible, "a dica não cobre o diário")
+	await press_key(KEY_J)
+	check(card.visible, "a leitura continua ao fechar o diário")
+	await press_key(KEY_ESCAPE)
+	check(not card.visible, "a dica não cobre a pausa")
 
 
 func test_too_many_tips_wait_for_the_next_time() -> void:

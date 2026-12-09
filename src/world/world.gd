@@ -115,7 +115,9 @@ func _connect_parts() -> void:
 	_saves.setup(_story, _master, find_save_problem, _describe_party)
 	_saves.finished.connect(_ui.show_save_result)
 	_pause_menu.setup(_story, _saves.find_problem, _saves.save, _saves.get_minutes_since)
-	_tips.setup(_story, func() -> bool: return not _is_travelling and not _ui.is_presenting())
+	_tips.setup(_story, func() -> bool:
+		return not _is_travelling and not _ui.has_window() and not _pause_menu.visible
+	)
 
 
 func _begin() -> void:

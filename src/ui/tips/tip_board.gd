@@ -67,7 +67,16 @@ func list_waiting() -> Array[String]:
 
 
 func _process(_delta: float) -> void:
-	if _shown.is_empty() and not _waiting.is_empty() and _can_show.call():
+	if not _can_show.call():
+		if _card.visible:
+			_card.hide()
+			_tween.pause()
+			_stop_voice()
+		return
+	if not _shown.is_empty() and not _card.visible:
+		_card.show()
+		_tween.play()
+	elif _shown.is_empty() and not _waiting.is_empty():
 		_show_next()
 
 

@@ -173,6 +173,9 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
   a 720p, com perfil de QA separado.
 - Oito faixas importantes geradas com Piper e `pt_BR-cadu-medium`. O verificador de voz aprovou
   as oito faixas. Escuta humana continua pendente.
+- A revisão das capturas mostrou que o cartão podia cobrir o Guia. A leitura agora é suspensa
+  enquanto há uma janela da aventura ou pausa em primeiro plano, e o cartão reaparece ao fechar.
+  Nove testes e captura automatizada passaram em cada resolução, 1280×720 e 1920×1080.
 
 ## 11.6 Votação e perigos da exploração
 
@@ -189,4 +192,20 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - No resumo final, cada jogador pode usar Q ou L1 para guardar uma nova ficha com nível,
   experiência, talentos e magias aprendidas. Inventário, ferimentos e recursos gastos são da
   campanha concluída. A ficha original permanece disponível.
+
+## 11.11 Documentação
+
+- [Arquitetura de campanhas](CAMPAIGN_ARCHITECTURE.md) cobre carregamento, validação e persistência.
+- [Guia de criação](CAMPAIGN_CREATION_GUIDE.md) descreve mapas, progressão, decisões e recursos
+  de um pacote local.
+
+## 11.12 Verificação independente da campanha
+
+- A matriz de simulações percorre as 10 duplas possíveis na demonstração, inclusive classes
+  repetidas. A suíte existente cobre grupos de 1 a 4, partidas em várias sessões e troca de
+  controles simulados.
+- Uma amostra de 120 quadros da vila de teste com dois heróis registrou cerca de 121 FPS e
+  116 MiB de memória estática do Godot em 720p, e 121 FPS e 119 MiB em 1080p. É uma amostra
+  curta de exploração em janela. A distância real de leitura, o áudio ouvido e a TV com
+  controles PlayStation físicos continuam pendentes.
 
