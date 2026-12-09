@@ -17,7 +17,7 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | 11.9 Voz e cenas da campanha | Depende de 11.8 |
 | 11.10 Balanceamento e simulações da campanha | Depende de 11.8 |
 | 11.11 Documentação de campanhas | Arquitetura e guia escritos |
-| 11.12 Validação | Verificação do motor em andamento. Tag depende da conclusão da sprint |
+| 11.12 Validação | Motor verificado. Campanha completa e avaliação com equipamento físico pendentes |
 
 ## 11.0 Preparação e reconhecimento
 
@@ -73,10 +73,12 @@ O objetivo da etapa 11.8 é a versão integral de Lost Mine of Phandelver do Sta
 para uso pessoal e local. A opção de campanha original descrita no plano anterior foi retirada
 do escopo. O PDF fica em Downloads, separado do repositório.
 
-O art. 29, III e IV, da Lei 9.610/1998 prevê autorização prévia e expressa para adaptação e
-tradução. O art. 46, II, trata da reprodução privada de pequenos trechos. A licença CC BY 4.0
-aplica-se ao SRD 5.1. A política de fãs consultada trata de conteúdo compartilhado e não
-forneceu autorização específica para converter a aventura completa em um jogo privado.
+O art. 29, III a V, da Lei 9.610/1998 prevê autorização prévia e expressa para adaptação,
+tradução e inclusão em fonograma ou produção audiovisual. O art. 46, II, trata da reprodução
+privada de pequenos trechos. A licença CC BY 4.0 aplica-se ao SRD 5.1. O item 4 da política
+de fãs da Wizards exclui o uso da propriedade intelectual da empresa em outros jogos,
+inclusive gratuitos. A resposta sobre grupos privados na mesma política trata de jogar
+campanhas online com login.
 Uma permissão do titular precisaria cobrir adaptação digital integral e tradução/narração
 em português, incluindo qualquer texto, mapa ou ilustração oficial que fosse reproduzido.
 [Lei 9.610/1998](https://planalto.gov.br/ccivil_03/leis/l9610.htm) ·
@@ -204,6 +206,14 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - A matriz de simulações percorre as 10 duplas possíveis na demonstração, inclusive classes
   repetidas. A suíte existente cobre grupos de 1 a 4, partidas em várias sessões e troca de
   controles simulados.
+- A demonstração tem 7 mapas, 9 NPCs, 6 missões, 5 encontros e 53 falas gravadas. As 53
+  faixas passaram pela consulta de estado sem regeneração. Os 19 testes Python da ferramenta
+  de voz passaram.
+- O clone limpo, sem Piper nem modelos, foi importado e executou 852 testes com zero falhas
+  e zero erros durante a suíte. O processo rodou com acesso à rede bloqueado. O Godot ainda
+  registrou avisos e erros de limpeza de recursos ao encerrar a suíte.
+- Após a correção visual do cartão, os 57 testes selecionados de tutorial, diário, diálogo
+  e história passaram novamente no clone, com a rede bloqueada.
 - Uma amostra de 120 quadros da vila de teste com dois heróis registrou cerca de 121 FPS e
   116 MiB de memória estática do Godot em 720p, e 121 FPS e 119 MiB em 1080p. É uma amostra
   curta de exploração em janela. A distância real de leitura, o áudio ouvido e a TV com
