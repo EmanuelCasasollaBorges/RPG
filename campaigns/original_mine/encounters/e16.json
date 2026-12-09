@@ -17,21 +17,36 @@
         1,
         2,
         2,
-        3
+        2
       ]
     },
     {
-      "creature": "cultist",
+      "creature": "zombie",
       "count": [
         0,
+        2,
+        2,
+        2
+      ],
+      "story": [
         0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "cult_fanatic",
+      "count": [
+        0,
+        1,
         1,
         2
       ],
       "story": [
+        0,
+        0,
         1,
-        0,
-        0,
         1
       ]
     }

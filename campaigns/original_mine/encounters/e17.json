@@ -9,30 +9,45 @@
       "creature": "hobgoblin",
       "count": [
         1,
-        2,
-        2,
-        2
+        3,
+        3,
+        3
       ],
       "story": [
         1,
-        1,
-        1,
-        1
+        2,
+        2,
+        2
       ]
     },
     {
       "creature": "bandit",
       "count": [
         1,
-        1,
+        2,
         2,
         3
       ],
       "story": [
         1,
-        0,
+        1,
         1,
         2
+      ]
+    },
+    {
+      "creature": "scout",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
       ]
     }
   ],

@@ -6,6 +6,21 @@
   "description": "Os bancos perdem o equilíbrio. Uma voz curta ordena que ninguém passe pelo corredor de lado.",
   "enemies": [
     {
+      "creature": "cultist",
+      "count": [
+        2,
+        3,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    {
       "creature": "acolyte",
       "count": [
         1,
@@ -21,18 +36,18 @@
       ]
     },
     {
-      "creature": "cultist",
+      "creature": "cult_fanatic",
       "count": [
-        1,
-        2,
-        2,
-        3
-      ],
-      "story": [
-        1,
+        0,
         1,
         1,
         2
+      ],
+      "story": [
+        0,
+        1,
+        1,
+        1
       ]
     }
   ],

@@ -53,7 +53,7 @@ func _play(group: Array, route: int) -> void:
 		check(_story.request_encounter("e01"), "o encontro aceita nova tentativa")
 		_story.close_encounter("fled")
 		check(_story.request_encounter("e01"), "o encontro aceita retorno depois da retirada")
-		_story.close_encounter("won")
+		await _win_for_real("e01")
 	else:
 		_roll("t01", 20 if route == 0 else 1)
 		first.resume()
@@ -127,7 +127,7 @@ func _play(group: Array, route: int) -> void:
 	var fourth := _talk("n05")
 	fourth.choose(0 if route != 2 else 1)
 	if route == 2:
-		_story.close_encounter("won")
+		await _win_for_real("e04")
 	else:
 		_roll("t04", 20 if route == 0 else 1)
 		fourth.resume()
@@ -161,7 +161,7 @@ func _play(group: Array, route: int) -> void:
 	fifth.advance()
 	fifth.choose(0 if route != 1 else 1)
 	if route == 2:
-		_story.close_encounter("won")
+		await _win_for_real("e05")
 	_finish(fifth)
 	_use("o12")
 	var final_choice := _talk("n07")
@@ -299,10 +299,76 @@ func test_combat_matrix_uses_the_campaign_arenas() -> void:
 	print("Matriz tática: %d vitórias em %d simulações" % [victories, groups.size() * levels.size()])
 
 
+## Nível esperado do grupo em cada encontro, seguindo a ordem dos capítulos.
+const _BALANCE_LEVELS: Dictionary[String, int] = {
+	"e01": 1, "e06": 1, "e07": 1, "e15": 1, "e18": 1, "e08": 2, "e12": 2, "e19": 2, "e20": 2,
+	"e09": 3, "e24": 3, "e10": 3, "e21": 3, "e11": 4, "e25": 4, "e27": 4, "e04": 4, "e22": 4,
+	"e13": 4, "e26": 5, "e14": 5, "e16": 5, "e17": 5, "e23": 5, "e05": 5,
+}
+const _BALANCE_SEEDS := 1
+
+
+## Duplas de iniciantes: cada encontro precisa ser vencível pela maioria das duplas, e o clímax
+## precisa custar alguma coisa. As lutas são reais, com dados sorteados e o mesmo cérebro tático.
+func test_balance_for_two_players() -> void:
+	var duos: Array = []
+	for first in _CLASSES.size():
+		for second in range(first, _CLASSES.size()):
+			duos.append([_CLASSES[first], _CLASSES[second]])
+	for encounter: String in _BALANCE_LEVELS:
+		var wins := 0
+		var rounds := 0
+		var health := 0.0
+		var fights := 0
+		for index in duos.size():
+			for seed in _BALANCE_SEEDS:
+				_open(duos[index], false)
+				_story.dice = DiceRoller.new(DiceSource.from_seed(4100 + index * 31 + seed * 7))
+				var result := await _fight(encounter, _BALANCE_LEVELS[encounter])
+				_close()
+				fights += 1
+				rounds += result.rounds
+				if result.outcome == Battle.VICTORY:
+					wins += 1
+					health += result.health
+		var rate := float(wins) / fights
+		var left := health / maxf(wins, 1)
+		print("Equilíbrio|%s|L%d|vitórias %d/%d|rodadas %.1f|vida restante %.0f%%" % [
+			encounter, _BALANCE_LEVELS[encounter], wins, fights, float(rounds) / fights, left * 100.0
+		])
+		check(rate >= 0.6, "%s é vencível pela maioria das duplas (%d/%d)" % [encounter, wins, fights])
+		if encounter == "e05":
+			check(left <= 0.85 or rate <= 0.9, "o clímax cobra o seu preço (%.0f%%)" % (left * 100.0))
+
+
+## Luta de verdade, no nível em que o grupo chegou; só fecha o encontro com uma vitória real.
+func _win_for_real(encounter_id: String) -> void:
+	var dice := _story.dice
+	var won := false
+	for attempt in 4:
+		_story.dice = DiceRoller.new(DiceSource.from_seed(7700 + attempt))
+		if (await _fight(encounter_id, 0)).outcome == Battle.VICTORY:
+			won = true
+			break
+	_story.dice = dice
+	if not won:
+		var classes := []
+		for hero: Hero in _story.get_party().values():
+			classes.append("%s L%d" % [hero.sheet.character_class.id, hero.sheet.level])
+		print("Derrota real em %s: %s" % [encounter_id, classes])
+	check(won, "o grupo venceu %s lutando" % encounter_id)
+	_story.close_encounter("won")
+
+
 func _run_encounter(encounter_id: String, level: int) -> String:
+	return (await _fight(encounter_id, level)).outcome
+
+
+func _fight(encounter_id: String, level: int) -> Dictionary:
 	for hero: Hero in _story.get_party().values():
-		hero.sheet.experience = Progression.get_experience_for(level)
-		hero.grow_alone()
+		if level > 0:
+			hero.sheet.experience = Progression.get_experience_for(level)
+			hero.grow_alone()
 	var encounter: Dictionary = _story.campaign.encounters[encounter_id]
 	var map := MapBuilder.create_map(_story.campaign, encounter.map)
 	add_child(map)
@@ -328,10 +394,16 @@ func _run_encounter(encounter_id: String, level: int) -> String:
 			var problem := battle.execute(brain.choose(battle))
 			if not problem.is_empty():
 				battle.execute({"do": "death_save" if battle.get_current().vitality.is_dying else "end_turn"})
-	var outcome := battle.outcome
+	var health := 0.0
+	var heroes := 0
+	for combatant: Combatant in battle.get_all():
+		if combatant.player != Combatant.NO_PLAYER:
+			heroes += 1
+			health += float(maxi(combatant.vitality.hit_points, 0)) / combatant.vitality.max_hit_points
+	var result := {"outcome": battle.outcome, "rounds": battle.round_number, "health": health / maxi(heroes, 1)}
 	map.free()
 	party.free()
-	return outcome
+	return result
 
 
 func test_opens_in_world_and_saves_with_two_players() -> void:
