@@ -56,7 +56,7 @@ func choose(battle: Battle) -> Dictionary:
 func _decide() -> Dictionary:
 	if _actor.conditions.has(Conditions.PRONE) and _can({"do": "stand_up"}):
 		return {"do": "stand_up"}
-	if not BattleTalents.list_turners(_battle, _actor).is_empty():
+	if _actor.vitality.boons.is_any("turned"):
 		return _flee_from_turner()
 	if not _actor.is_hero() and _battle.is_routed():
 		return _run_away()
@@ -94,9 +94,12 @@ func _get_behavior() -> String:
 	return "ranged" if is_frail else _actor.behavior
 
 
-## O mais longe possível de quem o expulsou.
+## O mais longe possível de quem o expulsou. Se essa pessoa já caiu ou saiu, só se protege.
 func _flee_from_turner() -> Dictionary:
-	var turner := BattleTalents.list_turners(_battle, _actor)[0]
+	var turners := BattleTalents.list_turners(_battle, _actor)
+	if turners.is_empty():
+		return {"do": "dodge"} if _actor.has_action else _END
+	var turner := turners[0]
 	var reach := BattleMoves.find_reach(_battle, _actor)
 	var best := _actor.cell
 	var farthest := _battle.get_distance(_actor, turner)

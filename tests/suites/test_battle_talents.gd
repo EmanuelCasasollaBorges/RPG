@@ -186,6 +186,26 @@ func test_undead_run_from_the_cleric() -> void:
 	check(not skeleton.vitality.boons.has("turn_undead"), "o dano quebra o encanto")
 
 
+## O encanto dura mais do que quem o fez. Sem ninguém de quem fugir, o expulso ainda não ataca.
+func test_turned_undead_without_the_cleric() -> void:
+	var fixture := _create(["cleric", "warrior"], ["......", "12s...", "......"], 2)
+	var skeleton := fixture.find("skeleton_1")
+	check(fixture.play({"do": "talent", "talent": "turn_undead"}, [2]) == "", "expulsa")
+	fixture.battle.execute({"do": "end_turn"})
+	fixture.battle.execute({"do": "end_turn"})
+	check(fixture.battle.get_current() == skeleton, "a vez do esqueleto")
+	fixture.find("hero_0").has_left = true
+	check(BattleTalents.list_turners(fixture.battle, skeleton).is_empty(), "o clérigo se foi")
+	check(skeleton.vitality.boons.is_any("turned"), "o encanto, não")
+	var brain := BattleBrain.new()
+	for _command in 3:
+		if fixture.battle.get_current() != skeleton:
+			break
+		var command := brain.choose(fixture.battle)
+		check(fixture.battle.execute(command) == "", "aceito: %s" % command.do)
+	check(not fixture.has("attacked"), "e ninguém é atacado")
+
+
 func test_weak_undead_are_destroyed_at_the_fifth_level() -> void:
 	var fixture := _create(["cleric"], ["......", "1.s..x", "......"], 5)
 	fixture.play({"do": "talent", "talent": "turn_undead"}, [2])

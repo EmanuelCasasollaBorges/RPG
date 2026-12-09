@@ -594,6 +594,18 @@ São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo
 Guarde as janelas e as cenas para o que importa: aberturas, descobertas, decisões e finais. Para o resto, a faixa conta
 sem parar ninguém.
 
+| Momento | `when` |
+| --- | --- |
+| Abertura | `adventure_started` |
+| Capítulo | `quest_completed`, da última missão do anterior |
+| Lugar ou região | `map_entered` ou `region_entered` |
+| Objeto misterioso ou enigma | `object_used` ou `object_state_changed` |
+| Teste importante | `check_resolved`, com `passed` |
+| Antes e depois de uma luta | A `description` do encontro, e `encounter_resolved` |
+| Acampamento e noite | `camp_started`, `heroes_rested`, `period_changed`, e os `nights` |
+| Decisão e consequência | `decision_made`, com `choice` |
+| Final | `quest_completed` ou `flag_changed` |
+
 #### Cenas
 
 Uma cena mostra até 12 tomadas em tela cheia, com ilustrações, títulos, legendas e música. Cada item de `shots` precisa de
