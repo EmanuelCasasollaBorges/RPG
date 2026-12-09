@@ -51,6 +51,8 @@ var _tween: Tween
 @onready var _back: ShotPicture = %Back
 @onready var _front: ShotPicture = %Front
 @onready var _card: Control = %Card
+## Escurece a imagem atrás do letreiro.
+@onready var _card_shade: Control = %CardShade
 @onready var _card_title: Label = %CardTitle
 @onready var _card_subtitle: Label = %CardSubtitle
 @onready var _curtain: ColorRect = %Curtain
@@ -71,6 +73,7 @@ func open(campaign: Campaign, narration_id: String, is_dark := false, is_replay 
 	_votes.clear()
 	_scene.hide()
 	_card.hide()
+	_card_shade.modulate.a = 0.0
 	_subtitles.speech = null
 	_curtain.modulate.a = 1.0 if is_dark else 0.0
 	music = _narration.music
@@ -255,17 +258,17 @@ func _show_shot(index: int) -> void:
 
 func _show_card(shot: Dictionary, tween: Tween) -> void:
 	var title: String = shot.title
-	var subtitle: String = shot.subtitle
 	for chapter: Dictionary in _campaign.chapters:
 		if chapter.id == shot.chapter:
 			title = chapter.name
-			subtitle = chapter.description
 	_card.visible = not title.is_empty()
 	_card_title.text = title
-	_card_subtitle.text = subtitle
-	_card_subtitle.visible = not subtitle.is_empty()
+	_card_subtitle.text = shot.subtitle
+	_card_subtitle.visible = not shot.subtitle.is_empty()
 	_card.modulate.a = 0.0
 	tween.tween_property(_card, "modulate:a", 1.0, _TITLE_TIME).set_delay(_LEAD_TIME / 2.0)
+	var shade := 1.0 if _card.visible else 0.0
+	tween.tween_property(_card_shade, "modulate:a", shade, _TITLE_TIME)
 
 
 ## Retorna a imagem, ou `null` se ela faltar: a cena segue no escuro, com o texto.

@@ -78,15 +78,27 @@ mouse_filter = 2
 texture = SubResource("vignette")
 expand_mode = 1
 
+[node name="CardShade" type="ColorRect" parent="Scene"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.051, 0.047, 0.086, 0.5)
+
 [node name="Card" type="VBoxContainer" parent="Scene"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 120.0
+offset_left = 60.0
 offset_top = 60.0
-offset_right = -120.0
+offset_right = -60.0
 offset_bottom = -150.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -99,7 +111,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 62
 horizontal_alignment = 1
 autowrap_mode = 3
 

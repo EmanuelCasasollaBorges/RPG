@@ -6,6 +6,7 @@ extends PanelContainer
 
 const _MAX_LINES := 2
 const _MAX_WIDTH := 1080.0
+const _WIDTH_STEP := 20.0
 const _BACKGROUND := Color(0.02, 0.02, 0.05, 0.78)
 const _TEXT_COLOR := Color(1.0, 0.97, 0.88)
 const _OUTLINE_COLOR := Color(0.02, 0.02, 0.05)
@@ -67,6 +68,8 @@ func _refresh() -> void:
 		_phrase = phrase
 		_label.custom_minimum_size.x = _MAX_WIDTH
 		_parts = TextPages.split(speech.get_phrase_text(phrase), _label, _MAX_LINES)
+		# A medida usou a largura toda: a faixa é ajustada de novo, mesmo com as palavras de antes.
+		_label.text = ""
 	_show(_parts[_find_part()])
 
 
@@ -90,15 +93,25 @@ func _find_part() -> int:
 	return _parts.size() - 1
 
 
-## A faixa fica da largura do texto.
+## A faixa fica da largura do texto. Em duas linhas, elas ficam parecidas: nenhuma palavra sobra
+## sozinha embaixo.
 func _show(text: String) -> void:
 	if _label.text == text:
 		return
 	_label.text = text
-	var width := _label.get_theme_font("font").get_string_size(
-		text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.get_theme_font_size("font_size")
-	).x
+	var width := _measure(text, -1.0).x
+	if width > _MAX_WIDTH:
+		var height := _measure(text, _MAX_WIDTH).y
+		width = _MAX_WIDTH
+		while _measure(text, width - _WIDTH_STEP).y <= height:
+			width -= _WIDTH_STEP
 	_label.custom_minimum_size.x = minf(ceilf(width) + 2.0, _MAX_WIDTH)
+
+
+func _measure(text: String, width: float) -> Vector2:
+	return _label.get_theme_font("font").get_multiline_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, width, _label.get_theme_font_size("font_size")
+	)
 
 
 func _resize() -> void:

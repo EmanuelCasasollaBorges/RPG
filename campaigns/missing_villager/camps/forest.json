@@ -43,6 +43,7 @@
   "nights": [
     {
       "id": "pantry_raid",
+      "voice": {"style": "suspense"},
       "title": "Alguém mastiga",
       "if": [{"not": {"encounter": "basket_rats", "is": "won"}}, {"not": {"check": "calm_wolves", "is": "passed"}}],
       "text": "No meio da noite, alguma coisa mastiga. Não é ninguém do grupo.\n\nDo outro lado das brasas, ratos do tamanho de cães escolhem o jantar dentro das mochilas. Um deles levanta o focinho, ofendido com a interrupção.",
@@ -51,6 +52,7 @@
     },
     {
       "id": "wolf_guard",
+      "voice": {"style": "mystery"},
       "title": "Um lugar junto ao fogo",
       "if": [{"check": "calm_wolves", "is": "passed"}],
       "text": "Na hora mais escura, alguém acorda sem saber por quê. Do outro lado das brasas, o maior dos lobos está sentado, como um convidado que chegou tarde.\n\nDe manhã, há pegadas em volta de todas as barracas. Uma volta completa, e depois outra. Ele ficou de guarda.",
@@ -58,6 +60,7 @@
     },
     {
       "id": "far_howls",
+      "voice": {"style": "suspense"},
       "title": "Os que correram",
       "if": [{"not": {"check": "calm_wolves", "is": "passed"}}],
       "text": "Os uivos dão a volta na clareira a noite inteira, cada vez de um lado. Ninguém aparece.\n\nDe manhã, há uma pata marcada na terra, ao lado dos papéis de Téo. Só uma, funda, como uma assinatura."

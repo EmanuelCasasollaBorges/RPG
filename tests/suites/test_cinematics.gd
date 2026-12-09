@@ -15,6 +15,18 @@ func test_campaign_accepts_a_scene() -> void:
 	check(scene.shots[1].voice.duck == "deep" and scene.shots[0].voice.style == "calm", "vozes")
 
 
+## Um parágrafo pode passar por várias imagens e continuar inteiro no diário.
+func test_paragraph_may_cross_shots() -> void:
+	var campaign := CampaignFixture.load_changed(func(files: Dictionary) -> void:
+		_add_scene(files)
+		files["narrations/all.json"][-1].shots[1].continues = true
+	)
+	check(campaign != null, "campanha aceita")
+	if campaign != null:
+		var expected := "%s %s\n\n%s" % _TEXTS
+		check(campaign.narrations.scene.text == expected, campaign.narrations.scene.text)
+
+
 func test_campaign_explains_its_mistakes() -> void:
 	for mistake: Array in [
 		[{"text": "Texto."}, "o texto fica em cada tomada"],
@@ -403,6 +415,57 @@ func test_banner_follows_the_voice_and_waits() -> void:
 	await press(0, JOY_BUTTON_Y)
 	check(banner.visible and NarrationManager.is_speaking(), "e continua")
 	_clear_voices()
+
+
+## A descrição de um encontro é dita uma vez, sobre a batalha, e não volta em uma nova tentativa.
+func test_encounter_is_described_once() -> void:
+	BattleStage.is_instant = false
+	var world := await open_fixture([0], func(files: Dictionary) -> void:
+		files["encounters/wolves.json"].description = _TEXTS[0]
+	)
+	VoiceFixture.write(CampaignFixture.DIRECTORY, {_TEXTS[0]: 1.5})
+	NarrationManager.open(CampaignFixture.DIRECTORY, VoiceFixture.LANGUAGE)
+	var keeper: EncounterKeeper = world.get_node("EncounterKeeper")
+	var hud := keeper.get_stage().get_hud()
+	var box: SubtitleBox = hud.get_node("%SubtitleBox")
+	check((world.get_node("Story") as Story).request_encounter("wolves"), "o encontro começa")
+	await _wait_until(func() -> bool: return box.get_text() == _TEXTS[0])
+	check(NarrationManager.is_speaking(), "com a voz do mestre")
+	check(_get_voice_duck() < 0.0, "e a música baixa")
+	await _wait_until(func() -> bool: return box.speech == null)
+	check(not box.visible and _get_voice_duck() == 0.0, "depois, tudo volta")
+	check(keeper.get_stage()._described.has("wolves"), "e fica anotado")
+	await _wait_until(func() -> bool: return hud.is_asking() or not keeper.is_fighting)
+	SceneRouter.go_to_main_menu()
+	await wait_frames(3)
+	check(not NarrationManager.is_speaking(), "ao sair, silêncio")
+	_clear_voices()
+	BattleStage.is_instant = true
+
+
+func test_long_subtitles_are_balanced() -> void:
+	var row := HBoxContainer.new()
+	var box := SubtitleBox.new()
+	row.add_child(box)
+	add_child(row)
+	var text := "Os moradores cochicham um nome, Téo, e olham para o portão leste, trancado há dias."
+	for size in NarrationSettings.SIZES.size():
+		NarrationManager.set_setting(NarrationSettings.SIZE, size)
+		box.speech = NarrationManager.say(text, NarrationSchema.DEFAULT_VOICE)
+		await wait_frames(3)
+		check(box.size.x <= 1184.0, "dentro da área segura")
+		var label: Label = box._label
+		check(label.get_line_count() <= 2, "no máximo duas linhas")
+		var lines := TextParagraph.new()
+		lines.width = label.size.x
+		lines.add_string(
+			label.text, label.get_theme_font("font"), label.get_theme_font_size("font_size")
+		)
+		if lines.get_line_count() > 1:
+			var share := lines.get_line_width(1) / lines.get_line_width(0)
+			check(share > 0.6, "linhas parecidas na letra %d: %.2f" % [size, share])
+		NarrationManager.stop(box.speech)
+	row.queue_free()
 
 
 func test_settings_from_both_menus() -> void:

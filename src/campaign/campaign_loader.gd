@@ -51,11 +51,11 @@ func _join_shots(narration: Dictionary) -> void:
 	var path := "narrations > %s" % narration.id
 	if not narration.text.is_empty():
 		problems.append("%s: com 'shots', o texto fica em cada tomada." % path)
-	var texts := PackedStringArray()
+		return
 	for shot: Dictionary in narration.shots:
-		if not shot.text.is_empty():
-			texts.append(shot.text)
-	narration.text = "\n\n".join(texts)
+		if not shot.text.is_empty() and not narration.text.is_empty():
+			narration.text += " " if shot.continues else "\n\n"
+		narration.text += shot.text
 	narration.wait = true
 	if narration.text.length() > CampaignSchema.MAX_NARRATION_LENGTH:
 		problems.append("%s: as tomadas somam %d letras; o máximo é %d." % [

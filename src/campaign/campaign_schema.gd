@@ -408,8 +408,10 @@ static var _SHOT := {
 	"optional": {
 		"image": [{"file": ContentFiles.IMAGES}, ""],
 		"text": [Type.TEXT, ""],
+		# O texto continua o parágrafo da tomada anterior, em vez de começar outro.
+		"continues": [Type.BOOL, false],
 		"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
-		# Letreiro no meio da tela. `chapter` usa o nome e a descrição de um capítulo.
+		# Letreiro no meio da tela. `chapter` usa o nome de um capítulo.
 		"title": [Type.NAME, ""],
 		"subtitle": [{"line": MAX_SUBTITLE_LENGTH}, ""],
 		"chapter": [Type.ID, ""],

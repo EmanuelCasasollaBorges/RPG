@@ -306,10 +306,13 @@ func test_raid_interrupts_the_night() -> void:
 	await confirm(1)
 	await _sleep()
 	check(_ui.get_node("RestWindow").get_node("%NightBox").visible, "alguém conta o que houve")
+	var speech: Speech = _ui.get_node("RestWindow")._speech
+	check(speech != null and speech.text == "Passos.", "com a voz do mestre")
 	check(_story.get_hero(0).vitality.hit_points == 1 and _story.goods.count_food() == _MEALS, "nada feito")
 	await _wait_guard()
 	await confirm(1)
 	check(_ui._window == null and not _story.resting.is_camping(), "fora da cama")
+	check(speech.state == Speech.State.ENDED, "e a voz não fica para trás")
 	var encounters: EncounterKeeper = _world.get_node("EncounterKeeper")
 	for _frame in 300:
 		await wait_frames(1)

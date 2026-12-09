@@ -502,7 +502,7 @@ func _check_shot(shot: Dictionary, path: String) -> void:
 	if shot.image.is_empty() and shot.text.is_empty() and shot.title.is_empty() and shot.chapter.is_empty():
 		_report(path, "precisa de 'image', 'text', 'title' ou 'chapter'")
 	if not shot.chapter.is_empty():
-		if not shot.title.is_empty() or not shot.subtitle.is_empty():
+		if not shot.title.is_empty():
 			_report(path, "'chapter' já traz o título")
 		if not _definition.chapters.any(func(chapter: Dictionary) -> bool: return chapter.id == shot.chapter):
 			_report(path, "o capítulo '%s' não existe" % shot.chapter)

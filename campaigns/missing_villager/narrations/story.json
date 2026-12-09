@@ -3,16 +3,42 @@
     "id": "opening",
     "when": {"event": "adventure_started"},
     "title": "O sino fora de hora",
-    "text": "O sino da praça toca fora de hora. Na Vila do Carvalho, isso só acontece quando falta alguém.\n\nVocês chegam com a poeira da estrada nas botas. Os moradores cochicham um nome, Téo, e olham para o portão leste, trancado. No meio da praça, a prefeita Helena espera por quem tenha coragem de perguntar.",
-    "wait": true,
-    "record": true,
-    "effects": [{"sound": "bell"}]
+    "music": "menu",
+    "shots": [
+      {
+        "image": "images/village_morning.png", "title": "O sumiço de Téo", "from": {"x": 50, "y": 30, "zoom": 100},
+        "to": {"x": 50, "y": 30, "zoom": 118}, "time": 6000, "fade": "black"
+      },
+      {
+        "image": "images/plaza_bell.png",
+        "text": "O sino da praça toca fora de hora. Na Vila do Carvalho, isso só acontece quando falta alguém.",
+        "voice": {"style": "mystery"}, "from": {"x": 35, "y": 50, "zoom": 135}, "to": {"x": 62, "y": 55, "zoom": 135},
+        "sound": "bell"
+      },
+      {
+        "image": "images/road_in.png", "text": "Vocês chegam com a poeira da estrada nas botas.",
+        "from": {"x": 50, "y": 90, "zoom": 130}, "to": {"x": 50, "y": 30, "zoom": 130}
+      },
+      {
+        "image": "images/gate_closed.png",
+        "text": "Os moradores cochicham um nome, Téo, e olham para o portão leste, trancado.", "continues": true,
+        "voice": {"style": "mystery"}, "from": {"x": 45, "y": 50, "zoom": 100}, "to": {"x": 85, "y": 60, "zoom": 135}
+      },
+      {
+        "image": "images/helena_waits.png",
+        "text": "No meio da praça, a prefeita Helena espera por quem tenha coragem de perguntar.", "continues": true,
+        "from": {"x": 50, "y": 50, "zoom": 100}, "to": {"x": 50, "y": 75, "zoom": 140}
+      },
+      {"chapter": "disappearance", "fade": "black", "time": 3600}
+    ],
+    "record": true
   },
   {
     "id": "first_howl",
     "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
     "if": [{"time": "night", "is": false}],
     "text": "Para os lados do portão leste, um lobo uiva em pleno dia. Bento para o martelo no ar.",
+    "voice": {"style": "suspense"},
     "effects": [{"sound": "wolf_howl"}]
   },
   {
@@ -20,21 +46,35 @@
     "when": {"event": "object_state_changed", "object": "teo_chest", "state": "open"},
     "if": [{"time": "night"}],
     "text": "Para os lados do portão leste, um lobo uiva, mais perto do que nas outras noites. Bento para o martelo no ar.",
+    "voice": {"style": "suspense"},
     "effects": [{"sound": "wolf_howl"}]
   },
   {
     "id": "gate_opens",
     "when": {"event": "quest_completed", "quest": "missing_teo"},
     "title": "O portão leste",
-    "text": "A ordem da prefeita corre mais depressa que vocês. No portão leste, Ivo solta a tranca, que geme como se não quisesse.\n\nDo outro lado, a trilha entra na mata e some. Na primeira árvore, alguém riscou uma seta a carvão.",
-    "wait": true,
+    "shots": [
+      {
+        "image": "images/gate_open.png",
+        "text": "A ordem da prefeita corre mais depressa que vocês. No portão leste, Ivo solta a tranca, que geme como se não quisesse.",
+        "voice": {"style": "discovery"}, "from": {"x": 60, "y": 60, "zoom": 100},
+        "to": {"x": 90, "y": 50, "zoom": 135}, "fade": "black"
+      },
+      {
+        "image": "images/forest_trail.png",
+        "text": "Do outro lado, a trilha entra na mata e some. Na primeira árvore, alguém riscou uma seta a carvão.",
+        "voice": {"style": "mystery"}, "from": {"x": 20, "y": 60, "zoom": 125}, "to": {"x": 80, "y": 45, "zoom": 125}
+      },
+      {"chapter": "forest", "fade": "black", "time": 3600}
+    ],
     "record": true,
     "effects": [{"start_quest": "charcoal_trail"}]
   },
   {
     "id": "forest_arrival",
     "when": {"event": "map_entered", "map": "forest"},
-    "text": "A vila fica para trás, e com ela quase todo o barulho. Entre os pinheiros, só o rio fala."
+    "text": "A vila fica para trás, e com ela quase todo o barulho. Entre os pinheiros, só o rio fala.",
+    "voice": {"style": "mystery"}
   },
   {
     "id": "glade_noticed",
@@ -44,6 +84,7 @@
       {"passive": "perception", "min": 14}
     ],
     "text": "Bons olhos nem precisam procurar: a leste da encruzilhada, galhos dobrados à mão marcam um caminho que não é trilha.",
+    "voice": {"style": "discovery"},
     "effects": [
       {"reveal_objective": "find_glade", "of": "charcoal_trail"},
       {"journal": "A leste da encruzilhada da floresta, um caminho escondido leva a uma clareira."}
@@ -52,19 +93,35 @@
   {
     "id": "camp_found",
     "when": {"event": "region_entered", "region": "camp"},
-    "text": "Um acampamento para uma pessoa só. A oeste da fogueira, junto a uns papéis, olhos amarelos observam o grupo e não piscam."
+    "text": "Um acampamento para uma pessoa só. A oeste da fogueira, junto a uns papéis, olhos amarelos observam o grupo e não piscam.",
+    "voice": {"style": "suspense"}
   },
   {
     "id": "glade_found",
     "when": {"event": "region_entered", "region": "glade"},
-    "text": "Fora da trilha, a mata se abre de repente. Até o vento passa por aqui na ponta dos pés."
+    "text": "Fora da trilha, a mata se abre de repente. Até o vento passa por aqui na ponta dos pés.",
+    "voice": {"style": "mystery"}
   },
   {
     "id": "cave_found",
     "when": {"event": "quest_completed", "quest": "charcoal_trail"},
     "title": "A boca da serra",
-    "text": "Diante da caverna, as pegadas de Téo são fáceis de ler: entram, e não saem.\n\nHá uma última marca de carvão na pedra. Não é uma seta. É um lobo, de peito vazio.",
-    "wait": true,
+    "music": "mystery",
+    "shots": [
+      {
+        "image": "images/cave_mouth.png",
+        "text": "Diante da caverna, as pegadas de Téo são fáceis de ler: entram, e não saem.",
+        "voice": {"style": "suspense"}, "from": {"x": 50, "y": 90, "zoom": 115}, "to": {"x": 50, "y": 15, "zoom": 125},
+        "fade": "black"
+      },
+      {
+        "image": "images/cave_mark.png",
+        "text": "Há uma última marca de carvão na pedra. Não é uma seta. É um lobo, de peito vazio.",
+        "voice": {"style": "suspense", "duck": "deep"}, "from": {"x": 50, "y": 50, "zoom": 100},
+        "to": {"x": 50, "y": 40, "zoom": 150}
+      },
+      {"chapter": "stone", "fade": "black", "time": 3600}
+    ],
     "record": true,
     "effects": [{"start_quest": "wolf_stone"}]
   },
@@ -78,12 +135,14 @@
   {
     "id": "cave_arrival",
     "when": {"event": "map_entered", "map": "cave"},
-    "text": "O ar é frio e cheira a cinza. Em algum lugar, depois da grade, alguém bate na pedra: três vezes, e silêncio."
+    "text": "O ar é frio e cheira a cinza. Em algum lugar, depois da grade, alguém bate na pedra: três vezes, e silêncio.",
+    "voice": {"style": "suspense"}
   },
   {
     "id": "camp_free",
     "when": {"event": "encounter_resolved", "encounter": "camp_wolves", "outcome": "avoided"},
     "text": "O maior dos lobos olha para o leste, onde não há trilha, e depois para vocês. Só então some entre as árvores.",
+    "voice": {"style": "discovery"},
     "effects": [
       {"reveal_objective": "find_glade", "of": "charcoal_trail"},
       {"journal": "Os lobos do acampamento abriram caminho. Olhavam para o leste, fora da trilha."}
@@ -104,14 +163,27 @@
     "when": {"event": "object_used", "kind": "lever", "map": "cave"},
     "if": [{"object": "shrine_grate", "is": "closed"}],
     "text": "Uma corrente corre dentro da parede, mas a grade não se mexe.",
+    "voice": {"off": true},
     "repeat": true
   },
   {
     "id": "shrine_found",
     "when": {"event": "region_entered", "region": "shrine"},
     "title": "A Pedra do Lobo",
-    "text": "O santuário é menor do que as histórias. Um lobo de pedra olha para a entrada, com uma bacia de cinzas aos pés e um vazio no peito.\n\nAo lado, um rapaz ruivo, preto de carvão, segura alguma coisa que brilha.",
-    "wait": true,
+    "shots": [
+      {
+        "image": "images/shrine.png",
+        "text": "O santuário é menor do que as histórias. Um lobo de pedra olha para a entrada, com uma bacia de cinzas aos pés e um vazio no peito.",
+        "voice": {"style": "mystery"}, "from": {"x": 50, "y": 80, "zoom": 115}, "to": {"x": 50, "y": 15, "zoom": 145},
+        "fade": "black"
+      },
+      {
+        "image": "images/shrine_teo.png",
+        "text": "Ao lado, um rapaz ruivo, preto de carvão, segura alguma coisa que brilha.",
+        "voice": {"style": "discovery"}, "from": {"x": 40, "y": 30, "zoom": 100},
+        "to": {"x": 65, "y": 40, "zoom": 145}
+      }
+    ],
     "record": true,
     "effects": [{"music": "mystery", "transition": "slow"}]
   },
@@ -119,8 +191,24 @@
     "id": "decision_keep",
     "when": {"event": "decision_made", "decision": "silver_heart", "choice": "keep"},
     "title": "A chama",
-    "text": "Téo encaixa o coração no peito do lobo. Por um instante, nada. Então as cinzas se acendem sozinhas, em uma chama alta e calma, e lá fora os uivos se calam, um a um.\n\nO rapaz ri, com os olhos molhados, e sai correndo para contar à avó.",
-    "wait": true,
+    "shots": [
+      {
+        "image": "images/shrine_teo.png", "text": "Téo encaixa o coração no peito do lobo. Por um instante, nada.",
+        "voice": {"style": "suspense", "duck": "deep"}, "from": {"x": 65, "y": 40, "zoom": 140},
+        "to": {"x": 40, "y": 20, "zoom": 140}, "fade": "black"
+      },
+      {
+        "image": "images/shrine_flame.png",
+        "text": "Então as cinzas se acendem sozinhas, em uma chama alta e calma, e lá fora os uivos se calam, um a um.",
+        "continues": true, "voice": {"style": "discovery"}, "from": {"x": 50, "y": 30, "zoom": 150},
+        "to": {"x": 50, "y": 40, "zoom": 100}
+      },
+      {
+        "image": "images/teo_runs.png", "text": "O rapaz ri, com os olhos molhados, e sai correndo para contar à avó.",
+        "voice": {"style": "victory"}, "from": {"x": 50, "y": 20, "zoom": 120}, "to": {"x": 50, "y": 75, "zoom": 120}
+      }
+    ],
+    "then": "everyone",
     "record": true,
     "effects": [{"music": "sorrow", "transition": "slow"}, {"set_object": "altar_flame", "to": "lit"}, {"mood": "calm"}]
   },
@@ -128,23 +216,53 @@
     "id": "decision_take",
     "when": {"event": "decision_made", "decision": "silver_heart", "choice": "take"},
     "title": "O coração de prata",
-    "text": "O coração pesa mais do que parece. Quando ele passa pela grade, as tochas tremem todas juntas. Lá fora, um uivo responde. Depois outro.\n\nTéo não diz nada. Só aperta o passo, sozinho, para casa.",
-    "wait": true,
+    "shots": [
+      {
+        "image": "images/grate_torches.png",
+        "text": "O coração pesa mais do que parece. Quando ele passa pela grade, as tochas tremem todas juntas. Lá fora, um uivo responde. Depois outro.",
+        "voice": {"style": "tragedy"}, "from": {"x": 50, "y": 30, "zoom": 140}, "to": {"x": 50, "y": 60, "zoom": 100},
+        "fade": "black", "sound": "wolf_howl"
+      },
+      {
+        "image": "images/teo_alone.png", "text": "Téo não diz nada. Só aperta o passo, sozinho, para casa.",
+        "voice": {"style": "tragedy"}, "from": {"x": 70, "y": 55, "zoom": 130}, "to": {"x": 40, "y": 55, "zoom": 130}
+      }
+    ],
+    "then": "everyone",
     "record": true,
     "effects": [
-      {"sound": "wolf_howl"}, {"music": "silence", "transition": "slow"},
-      {
-        "reward": {"items": [{"id": "silver_heart"}]},
-        "id": "silver_heart_taken"
-      }
+      {"music": "silence", "transition": "slow"},
+      {"reward": {"items": [{"id": "silver_heart"}]}, "id": "silver_heart_taken"}
     ]
   },
   {
     "id": "decision_share",
     "when": {"event": "decision_made", "decision": "silver_heart", "choice": "share"},
     "title": "A promessa",
-    "text": "Téo encaixa o coração no peito do lobo e repete as palavras, meio sem jeito: uma luz que nunca acenda um só.\n\nAs cinzas se erguem em uma chama alta e calma. Lá fora, os lobos uivam juntos, uma única vez, e não parece ameaça. O rapaz já saiu correndo, para convencer a vila inteira.",
-    "wait": true,
+    "shots": [
+      {
+        "image": "images/shrine_teo.png",
+        "text": "Téo encaixa o coração no peito do lobo e repete as palavras, meio sem jeito: uma luz que nunca acenda um só.",
+        "from": {"x": 65, "y": 40, "zoom": 140}, "to": {"x": 40, "y": 20, "zoom": 140}, "fade": "black"
+      },
+      {
+        "image": "images/shrine_flame.png", "text": "As cinzas se erguem em uma chama alta e calma.",
+        "voice": {"style": "discovery"}, "from": {"x": 50, "y": 30, "zoom": 150},
+        "to": {"x": 50, "y": 40, "zoom": 115}
+      },
+      {
+        "image": "images/wolves_together.png",
+        "text": "Lá fora, os lobos uivam juntos, uma única vez, e não parece ameaça.", "continues": true,
+        "voice": {"style": "mystery"}, "from": {"x": 50, "y": 60, "zoom": 100}, "to": {"x": 50, "y": 45, "zoom": 125},
+        "sound": "wolf_howl"
+      },
+      {
+        "image": "images/teo_runs.png", "text": "O rapaz já saiu correndo, para convencer a vila inteira.",
+        "continues": true, "voice": {"style": "victory"}, "from": {"x": 50, "y": 20, "zoom": 120},
+        "to": {"x": 50, "y": 75, "zoom": 120}
+      }
+    ],
+    "then": "everyone",
     "record": true,
     "effects": [{"music": "scene", "transition": "slow"}, {"set_object": "altar_flame", "to": "lit"}, {"mood": "triumphant"}]
   },
@@ -153,6 +271,7 @@
     "when": {"event": "map_entered", "map": "village"},
     "if": [{"objective": "choose", "of": "wolf_stone"}],
     "text": "O sino da praça toca de novo, desta vez de alegria. Téo chegou primeiro, e todos querem tocar nele para ter certeza.",
+    "voice": {"style": "victory"},
     "effects": [{"sound": "bell"}, {"mood": "cheerful"}, {"restock": "potions"}]
   },
   {
@@ -166,8 +285,25 @@
     "when": {"event": "quest_completed", "quest": "wolf_stone"},
     "if": [{"decision": "silver_heart", "is": "keep"}],
     "title": "A luz na serra",
-    "text": "Naquela noite, a Vila do Carvalho deixa as janelas abertas pela primeira vez em muito tempo. Da casa de Marta vem cheiro de sopa, e a voz de Téo, que não para de falar.\n\nO inverno vai ser magro. Mas, no alto da serra, uma luz pequena pisca entre as árvores, e ninguém mais ri das histórias do velho Anselmo.",
-    "wait": true,
+    "music": "triumph",
+    "shots": [
+      {
+        "image": "images/village_night.png",
+        "text": "Naquela noite, a Vila do Carvalho deixa as janelas abertas pela primeira vez em muito tempo.",
+        "voice": {"style": "ending"}, "from": {"x": 80, "y": 60, "zoom": 115}, "to": {"x": 30, "y": 30, "zoom": 115},
+        "fade": "black"
+      },
+      {
+        "image": "images/village_night.png",
+        "text": "Da casa de Marta vem cheiro de sopa, e a voz de Téo, que não para de falar.", "continues": true,
+        "voice": {"style": "ending"}, "from": {"x": 48, "y": 20, "zoom": 170}, "to": {"x": 50, "y": 25, "zoom": 210}
+      },
+      {
+        "image": "images/light_on_hill.png",
+        "text": "O inverno vai ser magro. Mas, no alto da serra, uma luz pequena pisca entre as árvores, e ninguém mais ri das histórias do velho Anselmo.",
+        "voice": {"style": "ending"}, "from": {"x": 50, "y": 90, "zoom": 140}, "to": {"x": 50, "y": 10, "zoom": 120}
+      }
+    ],
     "record": true,
     "effects": [{"mood": "triumphant"}, {"set_flag": "story_over"}]
   },
@@ -176,20 +312,47 @@
     "when": {"event": "quest_completed", "quest": "wolf_stone"},
     "if": [{"decision": "silver_heart", "is": "take"}],
     "title": "O preço da prata",
-    "text": "O coração de prata vira farinha, lã e sal. A vila agradece e come bem, como não comia há anos.\n\nMas toda noite os uivos chegam um pouco mais perto, e Ivo passa a dormir de armadura. Téo olha para a serra, escura, e não diz o que pensa. Há contas que demoram a chegar.",
-    "wait": true,
+    "music": "sorrow",
+    "shots": [
+      {
+        "image": "images/market_day.png",
+        "text": "O coração de prata vira farinha, lã e sal. A vila agradece e come bem, como não comia há anos.",
+        "from": {"x": 35, "y": 40, "zoom": 120}, "to": {"x": 70, "y": 65, "zoom": 120}, "fade": "black"
+      },
+      {
+        "image": "images/gate_night.png",
+        "text": "Mas toda noite os uivos chegam um pouco mais perto, e Ivo passa a dormir de armadura.",
+        "voice": {"style": "tragedy"}, "from": {"x": 40, "y": 50, "zoom": 100}, "to": {"x": 80, "y": 50, "zoom": 135}
+      },
+      {
+        "image": "images/hill_dark.png",
+        "text": "Téo olha para a serra, escura, e não diz o que pensa. Há contas que demoram a chegar.",
+        "continues": true, "voice": {"style": "tragedy"}, "from": {"x": 50, "y": 90, "zoom": 125},
+        "to": {"x": 50, "y": 20, "zoom": 125}
+      }
+    ],
     "record": true,
-    "effects": [
-      {"reward": {"gold": 50}, "id": "silver_heart_share"}, {"mood": "sad"}, {"set_flag": "story_over"}
-    ]
+    "effects": [{"reward": {"gold": 50}, "id": "silver_heart_share"}, {"mood": "sad"}, {"set_flag": "story_over"}]
   },
   {
     "id": "ending_share",
     "when": {"event": "quest_completed", "quest": "wolf_stone"},
     "if": [{"decision": "silver_heart", "is": "share"}],
     "title": "A vigília",
-    "text": "Na lua cheia seguinte, a vila inteira sobe a trilha, com lanternas, crianças no colo e uma panela de sopa. Helena acende a chama. Téo conta a história, e só exagera um pouco.\n\nNa beira da mata, sentados como cães velhos, os lobos escutam até o fim.",
-    "wait": true,
+    "music": "triumph",
+    "shots": [
+      {
+        "image": "images/vigil.png",
+        "text": "Na lua cheia seguinte, a vila inteira sobe a trilha, com lanternas, crianças no colo e uma panela de sopa. Helena acende a chama. Téo conta a história, e só exagera um pouco.",
+        "voice": {"style": "ending"}, "from": {"x": 50, "y": 90, "zoom": 130}, "to": {"x": 50, "y": 25, "zoom": 115},
+        "fade": "black"
+      },
+      {
+        "image": "images/wolves_listen.png",
+        "text": "Na beira da mata, sentados como cães velhos, os lobos escutam até o fim.",
+        "voice": {"style": "ending"}, "from": {"x": 30, "y": 40, "zoom": 115}, "to": {"x": 60, "y": 40, "zoom": 140}
+      }
+    ],
     "record": true,
     "effects": [{"mood": "triumphant"}, {"set_flag": "story_over"}]
   },
@@ -197,8 +360,37 @@
     "id": "epilogue",
     "when": {"event": "flag_changed", "flag": "story_over", "value": true},
     "title": "Fim",
-    "text": "Assim termina O sumiço de Téo, que a Vila do Carvalho vai contar por muitos invernos, com o nome de vocês no meio.\n\nA vila continua aberta: conversem com os moradores ou voltem ao menu quando quiserem.",
-    "wait": true
+    "music": "menu",
+    "shots": [
+      {
+        "image": "images/village_dusk.png",
+        "text": "Assim termina O sumiço de Téo, que a Vila do Carvalho vai contar por muitos invernos, com o nome de vocês no meio.",
+        "voice": {"style": "ending"}, "from": {"x": 50, "y": 50, "zoom": 130}, "to": {"x": 50, "y": 50, "zoom": 100},
+        "fade": "black"
+      },
+      {
+        "image": "images/village_dusk.png",
+        "text": "A vila continua aberta: conversem com os moradores ou voltem ao menu quando quiserem.",
+        "from": {"x": 50, "y": 50, "zoom": 100}, "to": {"x": 50, "y": 45, "zoom": 108}
+      }
+    ],
+    "closing": {
+      "title": "Fim",
+      "consequences": [
+        {"if": [{"decision": "silver_heart", "is": "keep"}], "text": "O coração de prata voltou ao peito do lobo de pedra, e a chama do santuário arde de novo."},
+        {"if": [{"decision": "silver_heart", "is": "take"}], "text": "O coração de prata alimentou a vila. No santuário, as cinzas continuam frias."},
+        {"if": [{"decision": "silver_heart", "is": "share"}], "text": "O coração voltou ao lobo de pedra, e a vigília agora é da vila inteira."},
+        {"if": [{"check": "calm_wolves", "is": "passed"}], "text": "Os lobos do acampamento abriram caminho sem luta, e não esqueceram quem passou."},
+        {"if": [{"quest": "marta_tea", "is": "completed"}], "text": "Com o chá de cogumelos-da-lua, Marta voltou a dormir."},
+        {"if": [{"quest": "lino_crate", "is": "completed"}], "text": "A encomenda de Lino chegou à loja."},
+        {"if": [{"quest": "forest_toll", "is": "completed"}], "text": "Ninguém mais cobra pedágio na margem sul do rio."}
+      ],
+      "credits": [
+        "O sumiço de Téo é uma história original deste jogo.",
+        "Ilustrações montadas com a arte do jogo: Tiny Swords, de Pixel Frog, e Liberated Pixel Cup.",
+        "Os nomes de todos os artistas e músicos estão em Créditos, no menu principal."
+      ]
+    }
   },
   {
     "id": "first_dusk",
@@ -210,6 +402,7 @@
     "when": {"event": "period_changed", "period": "night"},
     "if": [{"objective": "choose", "of": "wolf_stone", "is": false}],
     "text": "Cai a noite. Da serra vem um uivo comprido, que termina como uma pergunta.",
+    "voice": {"style": "suspense"},
     "effects": [{"sound": "wolf_howl"}]
   },
   {
@@ -225,7 +418,8 @@
     "id": "camp_at_night",
     "when": {"event": "camp_started", "camp": "teo_camp"},
     "if": [{"time": "night"}],
-    "text": "Longe do fogo, a floresta é uma parede. Perto dele, é quase uma casa."
+    "text": "Longe do fogo, a floresta é uma parede. Perto dele, é quase uma casa.",
+    "voice": {"style": "mystery"}
   },
   {
     "id": "camp_morning",

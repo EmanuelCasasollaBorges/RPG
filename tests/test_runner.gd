@@ -73,7 +73,7 @@ func _ready() -> void:
 	get_tree().quit(0 if is_success else 1)
 
 
-## Isola o teste do anterior: sem tela aberta, sem jogadores, sem música e sem dados gravados.
+## Isola o teste do anterior: sem tela aberta, sem jogadores, sem sons e sem dados gravados.
 func _prepare() -> void:
 	if get_tree().current_scene != null:
 		get_tree().unload_current_scene()
@@ -84,6 +84,9 @@ func _prepare() -> void:
 	PlayerRoster.reset()
 	AudioManager.set_screen("")
 	AudioManager.reload_settings()
+	# Um aviso longo do teste anterior ainda estaria abaixando a música.
+	for voice: Object in AudioManager.sounds._voices.duplicate():
+		AudioManager.sounds.stop(voice.id)
 
 
 func _clear_data() -> void:

@@ -94,7 +94,7 @@ func _start(
 	check(_world != null, "aventura iniciada")
 	_story = _world.get_node("Story")
 	_load_dice()
-	check(_get_window() == null, "a narração espera a tela clarear")
+	check(_get_window() is CinematicWindow, "a cena de abertura vem antes do mapa")
 	await _read()
 	check(_story.has_told("opening") and _story.get_journal().size() == 1, "abertura no diário")
 
@@ -337,6 +337,9 @@ func _read(answers: Array[String] = []) -> void:
 		if window is RestWindow:
 			await _rest(window)
 			continue
+		if window is CinematicWindow or window is EndingWindow:
+			await _watch(window)
+			continue
 		if window is CheckWindow:
 			await _roll(window)
 			continue
@@ -365,6 +368,21 @@ func _read(answers: Array[String] = []) -> void:
 		await wait_frames(26 if window is NarrationWindow else 1)
 	check(_get_window() == null, "todas as janelas fecham")
 	await wait_physics(2)
+
+
+## Com dados de verdade, o grupo vê cada tomada e confirma junto. Nas outras viagens, todos pedem para
+## pular a cena.
+func _watch(window: AdventureWindow) -> void:
+	var slots := PlayerRoster.get_present_slots()
+	var is_skipping := window is CinematicWindow and _value != _REAL_DICE
+	for slot in slots + (slots if is_skipping and slots.size() == 1 else []):
+		if not is_skipping:
+			await confirm(slot.device_id)
+		elif slot.device_id == InputDevice.KEYBOARD:
+			await press_key(KEY_J)
+		else:
+			await press(slot.device_id, JOY_BUTTON_Y)
+	await wait_frames(40)
 
 
 func _wait_travel() -> void:
