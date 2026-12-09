@@ -1,27 +1,29 @@
 class_name JournalWindow
 extends AdventureWindow
-## Diário do grupo: as missões, com os objetivos, as anotações, os testes e o que o mestre já narrou.
-## Qualquer um folheia.
+## Diário do grupo: as missões, com os objetivos, as anotações, os testes, o que o mestre já narrou e o
+## guia, com as dicas do jogo. Qualquer um folheia.
 ##
 ## Um item com muito texto ocupa várias páginas, e descer passa por todas antes do próximo.
 
 ## O grupo quer ver e ouvir de novo uma narração.
 signal replay_requested(narration_id: String)
 
-enum Tab { QUESTS, NOTES, CHECKS, TALES }
+enum Tab { QUESTS, NOTES, CHECKS, TALES, GUIDE }
 
 const _ROW_SCENE := preload("res://src/ui/common/menu_row.tscn")
 const _TAB_NAMES: Dictionary[Tab, String] = {
-	Tab.QUESTS: "Missões", Tab.NOTES: "Anotações", Tab.CHECKS: "Testes", Tab.TALES: "Narrações"
+	Tab.QUESTS: "Missões", Tab.NOTES: "Anotações", Tab.CHECKS: "Testes", Tab.TALES: "Narrações",
+	Tab.GUIDE: "Guia",
 }
 const _EMPTY_TEXTS: Dictionary[Tab, String] = {
 	Tab.QUESTS: "O grupo ainda não aceitou nenhuma missão.",
 	Tab.NOTES: "Nada anotado ainda.",
 	Tab.CHECKS: "Ninguém rolou os dados ainda.",
 	Tab.TALES: "O mestre ainda não contou nada.",
+	Tab.GUIDE: "Nenhuma dica disponível.",
 }
 ## As abas com uma lista ao lado. As outras são só texto.
-const _LIST_TABS: Array[Tab] = [Tab.QUESTS, Tab.TALES]
+const _LIST_TABS: Array[Tab] = [Tab.QUESTS, Tab.TALES, Tab.GUIDE]
 ## Letras do começo de uma narração sem título, na lista.
 const _MAX_TITLE_LENGTH := 44
 const _SELECTED_TAB_COLOR := Color(0.75, 0.29, 0.29)
@@ -55,7 +57,8 @@ var _cursors: Dictionary[Tab, int] = {}
 @onready var _quests_page: Control = %QuestsPage
 @onready var _notes_page: Control = %NotesPage
 @onready var _tab_ribbons: Dictionary[Tab, PanelContainer] = {
-	Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab, Tab.CHECKS: %ChecksTab, Tab.TALES: %TalesTab
+	Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab, Tab.CHECKS: %ChecksTab, Tab.TALES: %TalesTab,
+	Tab.GUIDE: %GuideTab,
 }
 @onready var _row_box: VBoxContainer = %Rows
 @onready var _name_label: Label = %NameLabel
@@ -75,7 +78,10 @@ func _ready() -> void:
 
 func open(story: Story) -> void:
 	_story = story
-	_entries = {Tab.QUESTS: _sort_quests(story.get_started_quests()), Tab.TALES: story.get_told()}
+	_entries = {
+		Tab.QUESTS: _sort_quests(story.get_started_quests()), Tab.TALES: story.get_told(),
+		Tab.GUIDE: TipCatalog.get_ids(),
+	}
 	_entries[Tab.TALES].reverse()
 	var quest_pages: Array[Page] = []
 	for quest_id: String in _entries[Tab.QUESTS]:
@@ -87,6 +93,10 @@ func open(story: Story) -> void:
 		for paragraph: String in story.campaign.narrations[narration_id].text.split("\n\n"):
 			lines.append([paragraph, _NOTE_STYLE])
 		tale_pages.append_array(_split(lines, _detail_box, narration_id))
+	var guide_pages: Array[Page] = []
+	for tip_id: String in _entries[Tab.GUIDE]:
+		var tip_lines: Array[Array] = [[TipCatalog.get_text(tip_id), _NOTE_STYLE]]
+		guide_pages.append_array(_split(tip_lines, _detail_box, tip_id))
 	var notes: Array[Array] = []
 	for note in story.get_journal():
 		notes.push_front([note, _NOTE_STYLE])
@@ -95,8 +105,9 @@ func open(story: Story) -> void:
 		Tab.NOTES: _split(notes, _note_box),
 		Tab.CHECKS: _split(_list_check_lines(), _note_box),
 		Tab.TALES: tale_pages,
+		Tab.GUIDE: guide_pages,
 	}
-	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0, Tab.TALES: 0}
+	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0, Tab.TALES: 0, Tab.GUIDE: 0}
 	_time_label.text = "" if story.campaign.clock == null else TimeTexts.get_moment(story.clock)
 	_show_tab(Tab.QUESTS)
 	_show_for(null)
@@ -176,6 +187,10 @@ func _show_page(index: int) -> void:
 		var narration: Dictionary = _story.campaign.narrations[page.entry_id]
 		_name_label.text = "O Mestre" if narration.title.is_empty() else narration.title
 		_state_label.text = "Narração" if narration.shots.is_empty() else "Cena"
+	elif _tab == Tab.GUIDE:
+		var tip := TipCatalog.find(page.entry_id)
+		_name_label.text = tip.title
+		_state_label.text = "Regras do RPG" if tip.level == "rules" else "Como se joga"
 	if _tab in _LIST_TABS:
 		_show_rows(page.entry_id)
 	TextPages.show_lines(page.lines, _detail_box if _tab in _LIST_TABS else _note_box)
@@ -203,6 +218,8 @@ func _show_rows(selected_id: String) -> void:
 func _get_entry_name(entry_id: String) -> String:
 	if _tab == Tab.QUESTS:
 		return _story.campaign.find_quest(entry_id).name
+	if _tab == Tab.GUIDE:
+		return TipCatalog.find(entry_id).title
 	var narration: Dictionary = _story.campaign.narrations[entry_id]
 	if not narration.title.is_empty():
 		return narration.title

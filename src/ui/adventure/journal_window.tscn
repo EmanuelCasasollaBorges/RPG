@@ -2,10 +2,25 @@
 
 [ext_resource type="Script" path="res://src/ui/adventure/journal_window.gd" id="1_window"]
 [ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
+[ext_resource type="Texture2D" path="res://assets/ui/ribbon_neutral.png" id="3_ribbon"]
+
+[sub_resource type="StyleBoxTexture" id="journal_ribbon"]
+content_margin_left = 34.0
+content_margin_top = 7.0
+content_margin_right = 34.0
+content_margin_bottom = 21.0
+texture = ExtResource("3_ribbon")
+texture_margin_left = 61.0
+texture_margin_top = 20.0
+texture_margin_right = 61.0
+texture_margin_bottom = 31.0
+axis_stretch_horizontal = 1
 
 [sub_resource type="Theme" id="theme"]
 InkLabel/font_sizes/font_size = 21
 InkStrongLabel/font_sizes/font_size = 21
+TintedRibbonPanel/base_type = &"PanelContainer"
+TintedRibbonPanel/styles/panel = SubResource("journal_ribbon")
 
 [node name="JournalWindow" type="PanelContainer"]
 anchors_preset = 5
@@ -145,10 +160,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_top = -62.0
+offset_top = -54.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="QuestsTab" type="PanelContainer" parent="Overlay/Tabs"]
 unique_name_in_owner = true
@@ -156,7 +171,7 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/QuestsTab"]
-custom_minimum_size = Vector2(172, 0)
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24
@@ -168,7 +183,7 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/NotesTab"]
-custom_minimum_size = Vector2(172, 0)
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24
@@ -180,7 +195,7 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/ChecksTab"]
-custom_minimum_size = Vector2(172, 0)
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24
@@ -192,7 +207,19 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/TalesTab"]
-custom_minimum_size = Vector2(172, 0)
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="GuideTab" type="PanelContainer" parent="Overlay/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="Label" type="Label" parent="Overlay/Tabs/GuideTab"]
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24

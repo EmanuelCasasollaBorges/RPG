@@ -25,6 +25,25 @@ func test_flags_change_once() -> void:
 	])
 
 
+func test_exploration_damage_applies_once_after_saving() -> void:
+	_begin()
+	_story.heroes[0] = create_hero_sheet("warrior")
+	_story.heroes[1] = create_hero_sheet("mage")
+	var effects := [{"damage": 100, "type": "piercing", "id": "test_hazard"}]
+	_story.apply(effects)
+	check(_story.get_hero(0).vitality.hit_points == 1, "o efeito deixa o primeiro herói de pé")
+	check(_story.get_hero(1).vitality.hit_points == 1, "o efeito atinge o grupo")
+	var saved := _story.save()
+	var reader := SchemaReader.new()
+	reader.read(saved, SaveFormat._STORY, "story")
+	check(reader.problems.is_empty(), "o perigo pode ser salvo")
+	_story.restore(saved)
+	var vitality := _story.get_hero(0).vitality
+	vitality.heal(3)
+	_story.apply(effects)
+	check(vitality.hit_points == 4, "o perigo resolvido não se repete depois de carregar")
+
+
 func test_quest_goes_from_start_to_end() -> void:
 	_begin()
 	check(_story.get_quest_state("rescue") == QuestLog.AVAILABLE, "disponível")

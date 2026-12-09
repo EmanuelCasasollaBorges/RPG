@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/common/confirm_box.tscn" id="4_confirm"]
 [ext_resource type="PackedScene" path="res://src/ui/settings/narration_menu.tscn" id="9_narration"]
 [ext_resource type="PackedScene" path="res://src/ui/settings/sound_menu.tscn" id="5_sound"]
+[ext_resource type="PackedScene" path="res://src/ui/tips/tips_menu.tscn" id="10_tips"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -92,8 +93,16 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 26
 text = "Narração"
 
+[node name="TipsButton" type="Button" parent="Center/Panel/Margin/Options/DeviceOptions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Dicas"
+
 [node name="FullscreenToggle" type="Button" parent="Center/Panel/Margin/Options/DeviceOptions"]
-custom_minimum_size = Vector2(330, 56)
+custom_minimum_size = Vector2(250, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Tela cheia"
@@ -151,3 +160,5 @@ horizontal_alignment = 1
 [node name="SoundMenu" parent="." instance=ExtResource("5_sound")]
 
 [node name="NarrationMenu" parent="." instance=ExtResource("9_narration")]
+
+[node name="TipsMenu" parent="." instance=ExtResource("10_tips")]

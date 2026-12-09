@@ -32,6 +32,8 @@ var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
 ## Mapa da região: lugares conhecidos, estradas e viagens.
 var atlas := Atlas.new(self)
+## As dicas de cada jogador.
+var tutorial := Tutorial.new()
 var clock := Clock.new()
 var resting := Resting.new(self)
 var soundscape := Soundscape.new(self)
@@ -68,6 +70,8 @@ var _encounters: Dictionary[String, String] = {}
 var _surrendered: Dictionary[String, bool] = {}
 ## Lugares e momentos em que o grupo já descansou.
 var _rests: Dictionary[String, bool] = {}
+## Dano de exploração que já foi aplicado.
+var _hazards: Dictionary[String, bool] = {}
 ## Encontro pedido e ainda não resolvido, ou vazio. Só há um de cada vez.
 var _current_encounter := ""
 ## Estado de cada personagem do grupo, criado quando alguém precisa dele.
@@ -311,6 +315,7 @@ func save() -> Dictionary:
 		"encounters": _encounters.duplicate(),
 		"surrendered": _surrendered.duplicate(),
 		"rests": _rests.duplicate(),
+		"hazards": _hazards.duplicate(),
 		"resting": resting.to_dict(),
 		"soundscape": soundscape.to_dict(),
 		"checks": _checks.to_dict(),
@@ -318,6 +323,7 @@ func save() -> Dictionary:
 		"magic": magic.to_dict(),
 		"market": market.to_dict(),
 		"atlas": atlas.to_dict(),
+		"tutorial": tutorial.to_dict(),
 		"heroes": saved_heroes,
 	}
 
@@ -358,6 +364,7 @@ func restore(saved: Dictionary) -> void:
 	_encounters.assign(saved.encounters)
 	_surrendered.assign(saved.get("surrendered", {}))
 	_rests.assign(saved.rests)
+	_hazards.assign(saved.get("hazards", {}))
 	resting.load_dict(saved.resting)
 	soundscape.load_dict(saved.soundscape)
 	_checks.load_dict(saved.checks)
@@ -366,6 +373,7 @@ func restore(saved: Dictionary) -> void:
 	market.load_dict(saved.market)
 	# Um retrato de antes do mapa da região conhece pelo menos o lugar onde o grupo está.
 	atlas.load_dict(saved.get("atlas", {}))
+	tutorial.load_dict(saved.get("tutorial", {}))
 	atlas.note_map(current_map)
 	for player: String in saved.heroes:
 		get_hero(int(player)).load_dict(saved.heroes[player])
@@ -828,6 +836,8 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		GameEvents.publish(GameEvent.TRAVEL_REQUESTED, effect.travel)
 	elif effect.has("check"):
 		request_check(effect.check)
+	elif effect.has("damage"):
+		_hurt_party(effect)
 	elif effect.has("start_encounter"):
 		request_encounter(effect.start_encounter)
 	elif effect.has("avoid_encounter"):
@@ -850,6 +860,23 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		goods.purse.pay(effect.pay * Purse.COPPER_PER_GOLD)
 	elif effect.has("cast"):
 		magic.spend(player, effect["cast"])
+
+
+## Sem turnos de combate, o perigo da exploração deixa quem está de pé com ao menos 1 PV.
+func _hurt_party(effect: Dictionary) -> void:
+	if _hazards.has(effect.id):
+		return
+	_hazards[effect.id] = true
+	var target_damage := Damage.new(effect.damage, effect.type)
+	var results: Array[Dictionary] = []
+	for player in heroes:
+		var hero := get_hero(player)
+		if hero.vitality.hit_points <= 0:
+			continue
+		var amount := hero.vitality.take([target_damage], true)
+		if amount > 0:
+			results.append({"player": player, "amount": amount})
+	GameEvents.publish(GameEvent.PARTY_DAMAGED, {"source": effect.id, "results": results})
 
 
 ## O grupo descansa, se ainda não tiver descansado aqui. Nada se recupera sem a campanha autorizar, e

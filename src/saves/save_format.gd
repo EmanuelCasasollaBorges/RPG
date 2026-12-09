@@ -181,10 +181,19 @@ const _STORY := {
 		"soundscape": [{"map_of": _STRING, "keys": CampaignSchema.SOUND_KINDS}, {}],
 		"ending": [_STRING, ""],
 		"surrendered": [_MARKS, {}],
+		"hazards": [_MARKS, {}],
 		"atlas": [{
 			"required": {"visited": _MARKS, "happened": _MARKS, "trips": {"map_of": _COUNT}},
 			"optional": {},
 		}, {"visited": {}, "happened": {}, "trips": {}}],
+		# Por vaga, como texto: o nível de ajuda e as dicas vistas.
+		"tutorial": [{
+			"required": {},
+			"optional": {
+				"levels": [{"map_of": {"choice": Tutorial.LEVELS}}, {}],
+				"seen": [{"map_of": _MARKS}, {}],
+			},
+		}, {"levels": {}, "seen": {}}],
 	},
 }
 

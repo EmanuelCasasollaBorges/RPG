@@ -495,13 +495,14 @@ func _bring_reinforcements(fact: Dictionary) -> void:
 	await _wait(1.2)
 
 
-## O que a música, os sons e o mestre podem querer saber, quando aparece na tela.
+## O que a música, os sons, o mestre e as dicas podem querer saber, quando aparece na tela.
 func _publish(fact: Dictionary) -> void:
 	var name := ""
 	var player := Combatant.NO_PLAYER
 	if fact.has("combatant"):
 		name = _battle.find(fact.combatant).name
 		player = _battle.find(fact.combatant).player
+	_publish_moment(fact, player)
 	match fact.what:
 		"turn_started":
 			GameEvents.publish(GameEvent.BATTLE_TURN_STARTED, {
@@ -530,6 +531,32 @@ func _publish(fact: Dictionary) -> void:
 			GameEvents.publish(GameEvent.BATTLE_FALLEN, {
 				"name": name, "player": player, "is_dead": fact.what == "died"
 			})
+
+
+## Os fatos que as dicas explicam.
+func _publish_moment(fact: Dictionary, player: int) -> void:
+	var detail := ""
+	var target_player := Combatant.NO_PLAYER
+	match fact.what:
+		"attacked":
+			target_player = _battle.find(fact.target).player
+			if fact.is_critical:
+				detail = "critical"
+			elif fact.cover != BattleGrid.Cover.NONE:
+				detail = "cover"
+		"acted":
+			detail = fact.action
+		"cast":
+			detail = fact.spell
+		"item_used":
+			detail = fact.item
+		"damaged", "fell", "reaction_offered":
+			pass
+		_:
+			return
+	GameEvents.publish(GameEvent.BATTLE_MOMENT, {
+		"what": fact.what, "player": player, "target_player": target_player, "detail": detail
+	})
 
 
 func _wait(seconds: float) -> void:

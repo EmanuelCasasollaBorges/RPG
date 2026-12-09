@@ -19,6 +19,9 @@ var options: Array[String]:
 var has_next: bool:
 	get:
 		return not _node.next.is_empty()
+var needs_vote: bool:
+	get:
+		return _node.get("group_vote", false) and _options.size() > 1
 var is_finished := false
 ## Verdadeiro enquanto a conversa espera o fim do teste que a resposta pediu.
 var is_waiting: bool:

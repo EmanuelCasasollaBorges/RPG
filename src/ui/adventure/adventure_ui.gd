@@ -133,6 +133,11 @@ func _find_presser(event: InputEvent, button: JoyButton, keys: Array[Key]) -> Pl
 	return null if slot == null or slot.is_missing_controller() else slot
 
 
+## Verdadeiro se uma cena, uma narração ou o encerramento ocupam a tela, e nada deve passar na frente.
+func is_presenting() -> bool:
+	return _window in [_cinematic_window, _narration_window, _ending_window]
+
+
 func has_window() -> bool:
 	return _window != null
 

@@ -82,6 +82,25 @@ func test_every_step_is_published() -> void:
 	check(received == expected, "eventos: %s" % [received])
 
 
+func test_group_vote_waits_for_all_and_reopens_on_a_tie() -> void:
+	var world := await open_fixture([0, 1], func(files: Dictionary) -> void:
+		files["dialogues/ana.json"].nodes[0].group_vote = true
+	)
+	var story: Story = world.get_node("Story")
+	GameEvents.publish(GameEvent.DIALOGUE_REQUESTED, {"npc": "ana", "dialogue": "ana", "player": 0})
+	await wait_frames(2)
+	await press(0, JOY_BUTTON_A)
+	check(story.get_quest_state("rescue") == QuestLog.AVAILABLE, "ainda falta um voto")
+	await press(1, JOY_BUTTON_DPAD_DOWN)
+	await press(1, JOY_BUTTON_A)
+	check(story.get_quest_state("rescue") == QuestLog.AVAILABLE, "o empate não executa efeitos")
+	await press(1, JOY_BUTTON_DPAD_UP)
+	await press(1, JOY_BUTTON_A)
+	check(story.get_quest_state("rescue") == QuestLog.AVAILABLE, "cada um vota novamente")
+	await press(0, JOY_BUTTON_A)
+	check(story.get_quest_state("rescue") == QuestLog.ACTIVE, "os jogadores decidiram juntos")
+
+
 func _begin(change := Callable()) -> void:
 	if is_instance_valid(_story):
 		_story.free()

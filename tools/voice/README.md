@@ -16,6 +16,9 @@ python3 narrator.py sample      # amostras dos oito estilos, em três graves, pa
 Sem dizer a campanha, vale para todas as de `campaigns`. Para uma só, ou de outra pasta:
 `python3 narrator.py status /caminho/da/campanha`.
 
+Para as dicas importantes do tutorial, use `python3 narrator.py generate ../../data/tips` e depois
+`python3 narrator.py check ../../data/tips`, a partir desta pasta.
+
 ## Instalar a voz
 
 O Piper e a voz ficam dentro desta pasta, em `.venv` e `models`, fora do Git. Apagar as duas desinstala tudo.

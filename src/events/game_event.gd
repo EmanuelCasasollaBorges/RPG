@@ -40,6 +40,7 @@ const CAMP_ENDED := "camp_ended"
 const REST_STARTED := "rest_started"
 const NIGHT_DISTURBED := "night_disturbed"
 const HEROES_RESTED := "heroes_rested"
+const PARTY_DAMAGED := "party_damaged"
 const REST_ADVISED := "rest_advised"
 const ITEM_GIVEN := "item_given"
 const ITEM_USED := "item_used"
@@ -61,6 +62,7 @@ const BATTLE_CAST := "battle_cast"
 const BATTLE_TALENT_USED := "battle_talent_used"
 const BATTLE_FALLEN := "battle_fallen"
 const BATTLE_ENDED := "battle_ended"
+const BATTLE_MOMENT := "battle_moment"
 const JOURNEY_STARTED := "journey_started"
 const ROAD_EVENT_HAPPENED := "road_event_happened"
 
@@ -184,6 +186,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	# o que a pessoa comeu, e `has_power`, se recuperou magias ou talentos. Vazia, ninguém precisava
 	# descansar, e o descanso ficou para depois.
 	HEROES_RESTED: {"kind": TYPE_STRING, "source": TYPE_STRING, "healed": TYPE_ARRAY},
+	PARTY_DAMAGED: {"source": TYPE_STRING, "results": TYPE_ARRAY},
 	# `outcome` é um dos de `CampaignSchema.ENCOUNTER_OUTCOMES`.
 	ENCOUNTER_RESOLVED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING},
 	# A história voltou para antes de um encontro: o que se sabia dela precisa ser lido de novo.
@@ -203,6 +206,12 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	BATTLE_FALLEN: {"name": TYPE_STRING, "player": TYPE_INT, "is_dead": TYPE_BOOL},
 	# `outcome` é um dos de `Battle`: `victory`, `defeat` ou `retreat`.
 	BATTLE_ENDED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING, "rounds": TYPE_INT},
+	# Um fato da luta que ensina uma regra, para as dicas: `what` é o nome do fato em `Battle`,
+	# `player` e `target_player` são vagas ou -1, e `detail`, o que o fato tem de especial, como
+	# `critical`, `cover`, a ação, a magia ou o item.
+	BATTLE_MOMENT: {
+		"what": TYPE_STRING, "player": TYPE_INT, "target_player": TYPE_INT, "detail": TYPE_STRING
+	},
 	# O grupo parte pelo mapa da região, de um lugar para outro.
 	JOURNEY_STARTED: {"from": TYPE_STRING, "to": TYPE_STRING, "hours": TYPE_INT},
 	ROAD_EVENT_HAPPENED: {"road": TYPE_STRING, "road_event": TYPE_STRING},

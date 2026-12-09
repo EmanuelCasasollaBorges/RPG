@@ -14,6 +14,8 @@ var _pages: Array[String] = []
 var _page := 0
 var _rows: Array[MenuRow] = []
 var _cursor := 0
+var _ballots: Dictionary[int, int] = {}
+var _is_tied := false
 
 @onready var _stage: Control = %Stage
 @onready var _visual: CharacterVisual = %CharacterVisual
@@ -40,6 +42,8 @@ func open(runner: DialogueRunner, npc_sheet: CharacterSheet, slot: PlayerSlot) -
 
 
 func _show_node() -> void:
+	_ballots.clear()
+	_is_tied = false
 	_pages = TextPages.split(_runner.text, _text_label, _LINES_PER_PAGE)
 	_show_page(0)
 
@@ -54,6 +58,7 @@ func _show_page(page: int) -> void:
 		_show_rows(["Continuar" if _runner.has_next else "Encerrar"])
 	else:
 		_show_rows(_runner.options)
+	_refresh_player()
 
 
 func _is_last_page() -> bool:
@@ -86,6 +91,12 @@ func _execute(command: MenuInput.Command) -> void:
 
 
 func _on_row_clicked(index: int) -> void:
+	if _is_voting():
+		var slot := PlayerRoster.find_commanded_by(InputDevice.KEYBOARD)
+		if slot in GroupVote.list_voters():
+			_select(index)
+			_vote(slot)
+		return
 	if _accepts_mouse():
 		_select(index)
 		_confirm()
@@ -109,6 +120,59 @@ func _confirm() -> void:
 		_show_progress()
 
 
+func _is_voting() -> bool:
+	return _is_last_page() and _runner.needs_vote
+
+
+func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
+	if not _is_voting():
+		super(slot, command)
+	elif slot in GroupVote.list_voters():
+		if command == MenuInput.Command.CONFIRM:
+			_vote(slot)
+		else:
+			_execute(command)
+
+
+func _vote(slot: PlayerSlot) -> void:
+	_ballots[slot.index] = _cursor
+	_is_tied = false
+	_count_ballots()
+
+
+func _count_ballots() -> void:
+	var voters := GroupVote.list_voters()
+	var counts: Dictionary[int, int] = {}
+	for voter in voters:
+		if not _ballots.has(voter.index):
+			_refresh_player()
+			return
+		var option := _ballots[voter.index]
+		counts[option] = counts.get(option, 0) + 1
+	if counts.is_empty():
+		return
+	var highest: int = counts.values().max()
+	var winners := counts.keys().filter(func(option: int) -> bool: return counts[option] == highest)
+	_ballots.clear()
+	if winners.size() == 1:
+		_select(winners[0])
+		_confirm()
+	else:
+		_is_tied = true
+		_refresh_player()
+
+
+func _on_slots_changed() -> void:
+	if visible and _runner != null and _is_voting():
+		var voters := GroupVote.list_voters()
+		for player in _ballots.keys():
+			if not voters.any(func(slot: PlayerSlot) -> bool: return slot.index == player):
+				_ballots.erase(player)
+		if not _ballots.is_empty():
+			_count_ballots()
+	super()
+
+
 ## Retoma a conversa depois do teste que ela pediu.
 func resume() -> void:
 	_runner.resume()
@@ -129,6 +193,13 @@ func _show_progress() -> void:
 
 
 func _get_hint(confirm: String) -> String:
+	if _is_voting():
+		if _is_tied:
+			return "Empate · conversem e votem novamente"
+		return "%s: votar · %d/%d" % [
+			PlayerRoster.get_button_names(MenuInput.Command.CONFIRM),
+			_ballots.size(), GroupVote.list_voters().size(),
+		]
 	return "%s: confirmar" % confirm
 
 
@@ -137,6 +208,11 @@ func _refresh_player() -> void:
 	if _slot == null:
 		return
 	super()
+	if _is_voting():
+		_hint_label.text = _get_hint("")
+		_player_banner.self_modulate = Color.WHITE
+		_player_label.text = "Decisão do grupo"
+		return
 	_player_banner.self_modulate = _slot.get_color()
 	_player_label.text = "%s responde: %s" % [_slot.get_label(), _slot.sheet.character_name]
 

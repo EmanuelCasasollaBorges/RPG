@@ -43,6 +43,7 @@ var _entities: Dictionary[int, MapEntity] = {}
 @onready var _day: DayKeeper = $DayKeeper
 @onready var _fade: ScreenFade = $ScreenFade
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _tips: TipBoard = $TipBoard
 
 
 func _ready() -> void:
@@ -114,6 +115,7 @@ func _connect_parts() -> void:
 	_saves.setup(_story, _master, find_save_problem, _describe_party)
 	_saves.finished.connect(_ui.show_save_result)
 	_pause_menu.setup(_story, _saves.find_problem, _saves.save, _saves.get_minutes_since)
+	_tips.setup(_story, func() -> bool: return not _is_travelling and not _ui.is_presenting())
 
 
 func _begin() -> void:

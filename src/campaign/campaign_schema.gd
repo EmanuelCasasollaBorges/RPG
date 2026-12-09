@@ -310,6 +310,7 @@ const _DIALOGUE_NODE := {
 	"optional": {
 		"effects": [_EFFECTS, []],
 		"options": [{"list_of": _DIALOGUE_OPTION, "max": MAX_OPTIONS}, []],
+		"group_vote": [Type.BOOL, false],
 		"next": [Type.ID, ""],
 	},
 }
@@ -758,6 +759,10 @@ static var EFFECTS: Dictionary[String, Dictionary] = {
 	"sound": {"required": {"sound": Type.ID}, "optional": {}},
 	"travel": {"required": {"travel": _PLACE}, "optional": {}},
 	"check": {"required": {"check": Type.ID}, "optional": {}},
+	"damage": {
+		"required": {"damage": {"int": [1, 100]}, "type": {"choice": Damage.ALL}, "id": Type.ID},
+		"optional": {},
+	},
 	"start_encounter": {"required": {"start_encounter": Type.ID}, "optional": {}},
 	"avoid_encounter": {"required": {"avoid_encounter": Type.ID}, "optional": {}},
 	# O grupo descansa uma só vez por `id`.

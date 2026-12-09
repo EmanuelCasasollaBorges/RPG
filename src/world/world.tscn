@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://src/world/map_magic.gd" id="12_magic"]
 [ext_resource type="Script" path="res://src/world/save_keeper.gd" id="13_saves"]
 [ext_resource type="Script" path="res://src/world/sound/world_sounds.gd" id="14_sounds"]
+[ext_resource type="PackedScene" path="res://src/ui/tips/tip_board.tscn" id="15_tips"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -68,6 +69,8 @@ script = ExtResource("day_keeper")
 script = ExtResource("13_saves")
 
 [node name="AdventureUi" parent="." instance=ExtResource("7_ui")]
+
+[node name="TipBoard" parent="." instance=ExtResource("15_tips")]
 
 [node name="ScreenFade" parent="." instance=ExtResource("9_fade")]
 

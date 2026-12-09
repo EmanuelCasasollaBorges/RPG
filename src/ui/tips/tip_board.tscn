@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tips/tip_board.gd" id="1_board"]
+
+[node name="TipBoard" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1_board")
+
+[node name="Card" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -424.0
+offset_top = 168.0
+offset_right = -24.0
+offset_bottom = 168.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"TitledPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="Card/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="TextLabel" type="Label" parent="Card/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="ReadersLabel" type="Label" parent="Card/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+
+[node name="Overlay" type="Control" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Ribbon" type="PanelContainer" parent="Card/Overlay"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -56.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+self_modulate = Color(0.32, 0.47, 0.66, 1)
+
+[node name="HeadingLabel" type="Label" parent="Card/Overlay/Ribbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1

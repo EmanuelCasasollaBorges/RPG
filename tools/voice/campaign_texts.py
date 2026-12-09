@@ -28,6 +28,13 @@ class Line:
 
 def read_campaign(directory):
     """Retorna as falas, na ordem dos arquivos, e os avisos. Um texto repetido é uma fala só."""
+    tips_path = os.path.join(directory, "tips.json")
+    if not os.path.isfile(os.path.join(directory, "campaign.json")) and os.path.isfile(tips_path):
+        collector = _Collector(DEFAULT_LANGUAGE)
+        for tip in _read_json(tips_path):
+            if tip.get("important"):
+                collector.add("tips/" + tip["id"], tip["text"], None)
+        return collector.lines, collector.notices
     main = _read_json(os.path.join(directory, "campaign.json"))
     if not isinstance(main, dict):
         raise CampaignError("campaign.json: deve ser um objeto.")

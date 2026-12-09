@@ -20,6 +20,7 @@ var _story: Story
 @onready var _confirm_box: ConfirmBox = $ConfirmBox
 @onready var _sound_menu: SoundMenu = $SoundMenu
 @onready var _narration_menu: NarrationMenu = $NarrationMenu
+@onready var _tips_menu: TipsMenu = $TipsMenu
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_main_menu_button.pressed.connect(_leave)
 	%SoundButton.pressed.connect(_sound_menu.open)
 	%NarrationButton.pressed.connect(_narration_menu.open)
+	%TipsButton.pressed.connect(func() -> void: _tips_menu.open(_story))
 	MenuSounds.watch($Center, [_resume_button])
 	hide()
 
@@ -43,7 +45,7 @@ func setup(
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _confirm_box.visible or _sound_menu.visible or _narration_menu.visible:
+	if _confirm_box.visible or _sound_menu.visible or _narration_menu.visible or _tips_menu.visible:
 		return
 	if _is_toggle_press(event):
 		get_viewport().set_input_as_handled()

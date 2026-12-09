@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "voice": "piper pt_BR-cadu-medium",
+  "lines": {
+    "1fcc54ccb72e8ca278cb65ef985f60f43b8f66eaf6e98d209c5f2f5cd922f1f3": {"id": "tips/ability_checks", "file": "tips_ability_checks_1fcc54cc.wav", "duration": 11375, "marks": [[0, 0], [7367, 104]], "style": "calm", "recipe": "6ffc108e1d583d4d", "sum": "6eeae45a2cb6edcb"},
+    "5908be65ba177da6d5fdc6ffdc595bdb901ea9d145292fce6da1b4a0b5820548": {"id": "tips/advantage", "file": "tips_advantage_5908be65.wav", "duration": 10001, "marks": [[0, 0], [4062, 48], [6910, 79]], "style": "calm", "recipe": "c075601607215dfb", "sum": "83cec9e4d76ac4c6"},
+    "ea75b24c90d81b6ae7bf30295aa668a4e1576954493f0d65614b138cc5d134a2": {"id": "tips/attack_roll", "file": "tips_attack_roll_ea75b24c.wav", "duration": 10964, "marks": [[0, 0], [3956, 52]], "style": "calm", "recipe": "e1088398bce280e9", "sum": "9a9dcb07fcf61d68"},
+    "5502581d366e417423e02470279560cf74f046527bda3eeeb7fe298dc79bc67a": {"id": "tips/battle_controls", "file": "tips_battle_controls_5502581d.wav", "duration": 9787, "marks": [[0, 0], [3371, 40]], "style": "calm", "recipe": "2eea93b1bae7e768", "sum": "aeffc38381042702"},
+    "db789f1b1b898053968117bf19509257053035db36e5a63ddd6eac1a1aafa0c3": {"id": "tips/death_saves", "file": "tips_death_saves_db789f1b.wav", "duration": 11769, "marks": [[0, 0], [5355, 66], [9846, 115]], "style": "calm", "recipe": "51b4dbe5680ab08c", "sum": "5c2530680d9b5e21"},
+    "94178366fbddda5f593fc898112912776811f1cf71c0b4404f8bb725b1fe56c5": {"id": "tips/rests", "file": "tips_rests_94178366.wav", "duration": 12221, "marks": [[0, 0], [4023, 60], [8950, 126]], "style": "calm", "recipe": "2491f5ddf8610855", "sum": "560637f0c4ac9c98"},
+    "e2935de13c54e4118d51fc611c7c48fc9b3bad5b5d388a7f2308e97c47bd1ef4": {"id": "tips/spells", "file": "tips_spells_e2935de1.wav", "duration": 11558, "marks": [[0, 0], [2167, 25], [8071, 108]], "style": "calm", "recipe": "e991a7540a6a2050", "sum": "4d87443ba9185ef3"},
+    "1508fe5f7c1d295c0569966aadf32f41aaf5c432d868034c7b425a2cce1b0b3f": {"id": "tips/turn", "file": "tips_turn_1508fe5f.wav", "duration": 14557, "marks": [[0, 0], [9657, 132]], "style": "calm", "recipe": "d3417ccd93980a95", "sum": "f83919b8b12f927c"}
+  }
+}

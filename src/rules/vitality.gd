@@ -88,7 +88,7 @@ static func for_sheet(sheet: CharacterSheet) -> Vitality:
 
 
 ## Sofre um só golpe, que pode ter danos de vários tipos. Retorna quanto passou pelas defesas.
-func take(parts: Array[Damage]) -> int:
+func take(parts: Array[Damage], leaves_standing := false) -> int:
 	if is_dead:
 		return 0
 	var total := 0
@@ -99,9 +99,11 @@ func take(parts: Array[Damage]) -> int:
 	var absorbed := mini(total, _temporary_hit_points)
 	_temporary_hit_points -= absorbed
 	var left := total - absorbed
+	if leaves_standing:
+		left = mini(left, maxi(_hit_points - 1, 0))
 	if left > 0:
 		_lose(left, is_critical)
-	return total
+	return absorbed + left
 
 
 ## Quem cai morto de uma vez volta com 1 ponto, como na Fortitude Morta-Viva (SRD, Zumbi).

@@ -82,7 +82,7 @@ func stop_all() -> void:
 
 
 ## Diz um texto, ou espera a vez. `voice` tem os campos de `NarrationSchema.VOICE`, e todos podem
-## faltar. Pedir de novo um texto que ainda não acabou retorna a mesma fala.
+## faltar. `book` é outra pasta onde procurar a voz, fora da campanha. Pedir de novo um texto que ainda não acabou retorna a mesma fala.
 func say(text: String, voice: Dictionary = {}) -> Speech:
 	var speech := _find(text)
 	if speech == null:
@@ -183,14 +183,17 @@ func _apply_settings() -> void:
 
 
 ## Abre a voz do texto: a gravação que a campanha indicou ou a do índice. Retorna `null` sem nenhuma.
+## Em `book`, outra pasta com vozes, como a das dicas do jogo.
 func _open(text: String, options: Dictionary) -> Speech:
-	if options.off or _directory.is_empty():
+	var directory: String = options.get("book", _directory)
+	if options.off or directory.is_empty():
 		return null
 	if options.file.is_empty():
 		var language: String = _language if options.language.is_empty() else options.language
-		if not _books.has(language):
-			_books[language] = VoiceBook.new(_directory, language)
-		return _books[language].open(text)
+		var key := "%s|%s" % [directory, language]
+		if not _books.has(key):
+			_books[key] = VoiceBook.new(directory, language)
+		return _books[key].open(text)
 	var stream := ContentFiles.open_sound(_directory, options.file)
 	if stream == null:
 		push_warning("Voz indisponível: %s" % options.file)

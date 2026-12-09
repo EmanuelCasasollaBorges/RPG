@@ -25,7 +25,7 @@ static func get_display_name(device_id: int) -> String:
 static func get_button_name(device_id: int, command: MenuInput.Command) -> String:
 	if device_id == KEYBOARD:
 		match command:
-			MenuInput.Command.BACK:
+			MenuInput.Command.BACK, MenuInput.Command.START:
 				return "Esc"
 			MenuInput.Command.JOURNAL:
 				return "J"
