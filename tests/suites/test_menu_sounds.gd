@@ -188,5 +188,7 @@ func test_volume_bar_follows_the_mouse() -> void:
 	menu.close()
 
 
+## Os pássaros e o vento cantam quando querem, e não são sons de menu.
 func _on_played(id: String) -> void:
-	_played.append(id)
+	if AudioLibrary.find_sound(id).channel != AudioSettings.AMBIENCE:
+		_played.append(id)
