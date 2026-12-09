@@ -56,6 +56,10 @@
         {
           "text": "Quem cuida do arquivo além da senhora?",
           "next": "i1"
+        },
+        {
+          "text": "Posso perguntar sobre o arquivo?",
+          "next": "q"
         }
       ]
     },
@@ -99,6 +103,67 @@
     {
       "id": "i2",
       "text": "Pediu para ver o mesmo recibo que vocês, um dia antes. Saiu sorrindo. Desde então o livro da cheia tem uma página que range quando abre, como se tivesse sido costurada de novo."
+    },
+    {
+      "id": "q",
+      "text": "O arquivo responde a quem pergunta com cuidado. Eu também.",
+      "options": [
+        {
+          "text": "Quem fundou o Arquivo da Régua?",
+          "next": "q1"
+        },
+        {
+          "text": "Por que a régua é guardada aqui?",
+          "next": "q2"
+        },
+        {
+          "text": "O que é a Balança?",
+          "next": "q3"
+        },
+        {
+          "text": "Obrigado, irmã."
+        },
+        {
+          "text": "Anselmo esteve aqui hoje?",
+          "if": [
+            {
+              "flag": "anselmo_suspect",
+              "is": true
+            }
+          ],
+          "next": "q4"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "As três vilas, depois da primeira grande cheia. Cada uma mandou um escrivão, e os três escreviam juntos. Se um mentisse, os outros dois viam. Hoje só há um escrivão que entra quando quer.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Porque a régua mede a água e a água decide quem deve a quem. Quem guarda a régua guarda a conta. Por isso ela devia mudar de praça a cada estação. Faz dez anos que não sai daqui.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Começou como uma caixa comum para consertar as comportas. Depois virou uma mesa. Depois um carimbo. Agora é uma guarda armada que cobra juros de uma cheia que ninguém pediu.",
+      "next": "q3b"
+    },
+    {
+      "id": "q4",
+      "text": "Esteve, e pediu a chave do armário da régua. Eu disse que a chave estava com a irmã Nara. Não está. Mas eu precisava de tempo, e ele precisava acreditar. Às vezes uma mentira pequena protege uma verdade grande.",
+      "next": "q"
+    },
+    {
+      "id": "q3b",
+      "text": "Eu assinei o primeiro carimbo da Balança. Achei que uma caixa comum faria bem a todos. Quando percebi que a caixa tinha uma só chave, já era tarde. É por isso que guardo os livros com tanto cuidado: são a minha penitência.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "O último dos três escrivães antigos morreu na cheia, junto com os mineiros. Ele tinha descido para registrar a retirada. Desde então, ninguém foi nomeado para o lugar dele. Anselmo chegou e simplesmente sentou na cadeira vazia.",
+      "next": "q"
     }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "id": "a72",
+  "when": {
+    "event": "flag_changed",
+    "flag": "word_found",
+    "value": true
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "As três sílabas brilham úmidas na pedra, gravadas lado a lado pela mesma mão. Pela primeira vez em quatrocentos invernos, a voz da serra está inteira num só lugar.",
+      "voice": {
+        "style": "discovery"
+      },
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 110,
+        "x": 50,
+        "y": 50
+      },
+      "to": {
+        "zoom": 120,
+        "x": 50,
+        "y": 46
+      }
+    },
+    {
+      "text": "E qualquer boca que a pronunciar será obedecida.",
+      "voice": {
+        "style": "danger"
+      },
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 120,
+        "x": 50,
+        "y": 46
+      },
+      "to": {
+        "zoom": 128,
+        "x": 50,
+        "y": 44
+      }
+    }
+  ]
+}

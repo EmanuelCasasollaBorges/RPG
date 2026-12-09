@@ -1,0 +1,12 @@
+{
+  "id": "a71",
+  "when": {
+    "event": "flag_changed",
+    "flag": "anselmo_suspect",
+    "value": true
+  },
+  "text": "O escrivão volta à sua cópia como se nada tivesse acontecido. Mas a pena treme, só um pouco, na hora de fazer a curva de uma letra.",
+  "voice": {
+    "style": "mystery"
+  }
+}

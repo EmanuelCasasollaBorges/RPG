@@ -35,6 +35,10 @@
         {
           "text": "Por que a casa foi dividida ao meio?",
           "next": "w1"
+        },
+        {
+          "text": "Como começou essa briga?",
+          "next": "q"
         }
       ]
     },
@@ -85,6 +89,47 @@
       "id": "w1",
       "text": "Dois irmãos herdaram a casa e a mesma dívida. A Balança cobrou cada um como se a dívida fosse inteira dos dois. Agora eles brigam pela pedra da escada porque não podem brigar com a Balança.",
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Como toda briga: com uma dívida e um papel. Perguntem.",
+      "options": [
+        {
+          "text": "Quem são os dois irmãos?",
+          "next": "q1"
+        },
+        {
+          "text": "Alguém pode resolver a dívida?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Madalena."
+        },
+        {
+          "text": "Os irmãos ainda conversam?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Tomé e Teresa. Um planta, a outra tece. Herdaram a casa juntos e a dívida em dobro. Antes da Balança, dividiam o pão. Agora dividem só a parede.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Só quem provar que a dívida é falsa. E para isso precisa do recibo original, guardado no arquivo do Vau. O escrivão diz que foi perdido na cheia. Papel perdido costuma reaparecer na hora certa.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Só pela escada. Ela deixa um pão no degrau de cima, ele deixa lã no de baixo. Nenhum dos dois admite. A escada é a única coisa que ainda é dos dois, por isso brigam por ela.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Tomé guarda as sementes da mãe em potes enfileirados no peitoril. Teresa guarda os novelos da mãe na mesma ordem, do outro lado da parede. Os dois pensam igual e não sabem. Eu sei, porque varro as duas casas.",
+      "next": "q"
     }
   ]
 }

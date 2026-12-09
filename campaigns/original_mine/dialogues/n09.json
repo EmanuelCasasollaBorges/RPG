@@ -34,6 +34,10 @@
         {
           "text": "Conte do sino que caiu.",
           "next": "k1"
+        },
+        {
+          "text": "Você conhece bem a capela velha?",
+          "next": "q"
         }
       ]
     },
@@ -63,6 +67,53 @@
     {
       "id": "k2",
       "text": "Minha avó jurava que as andorinhas fogem antes de qualquer desgraça. Este ano elas voltaram. Quero acreditar que é um bom sinal."
+    },
+    {
+      "id": "q",
+      "text": "Conheço cada degrau, cada ninho e cada telha solta. Perguntem.",
+      "options": [
+        {
+          "text": "Por que a capela foi abandonada?",
+          "next": "q1"
+        },
+        {
+          "text": "As andorinhas sempre fizeram ninho no sino?",
+          "next": "q2"
+        },
+        {
+          "text": "Obrigado, Ada."
+        },
+        {
+          "text": "O sino voltou a tocar?",
+          "if": [
+            {
+              "quest": "s02",
+              "is": "completed"
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Depois da cheia, o padre foi para a Várzea e levou os bancos. Ficou o sino. Diziam que ele tocava sozinho quando a água subia. Agora não toca nem quando a gente puxa.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Só desde que a serra ficou calada. Minha avó dizia que andorinha procura o lugar mais alto quando o eco some. Como se tivessem medo de ficar sozinhas lá embaixo.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Tocou ontem, sozinho, ao meio-dia. As andorinhas nem se mexeram. Minha avó diria que é bom sinal. Eu digo que alguém lá em cima está voltando a ouvir.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Às vezes subo no campanário e puxo a corda vazia só para ouvir o vento passar pelo badalo. Faz um som de quem quer falar e não lembra a palavra. Igual a mim quando tento explicar por que gosto daqui.",
+      "next": "q"
     }
   ]
 }

@@ -44,11 +44,23 @@
     },
     {
       "id": "b",
-      "text": "Vai haver uma mesa sob o freixo para quem quiser reclamar."
+      "text": "Vai haver uma mesa sob o freixo para quem quiser reclamar.",
+      "options": [
+        {
+          "text": "Posso perguntar outra coisa?",
+          "next": "q"
+        }
+      ]
     },
     {
       "id": "c",
-      "text": "Façam a última paz com a placa. Quando ela sair, vai sobrar madeira boa para um banco."
+      "text": "Façam a última paz com a placa. Quando ela sair, vai sobrar madeira boa para um banco.",
+      "options": [
+        {
+          "text": "Posso perguntar outra coisa?",
+          "next": "q"
+        }
+      ]
     },
     {
       "id": "f0",
@@ -59,6 +71,47 @@
         }
       ],
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Pergunte, que a ponte tem tempo.",
+      "options": [
+        {
+          "text": "Por que a ponte tem nome de andorinha?",
+          "next": "q1"
+        },
+        {
+          "text": "Você viu o dono do eco passar por aqui?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Firmino."
+        },
+        {
+          "text": "E a sua filha?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Porque as andorinhas vivem debaixo dela, entre as cordas velhas. Quando o vento passa, as cordas assobiam três notas e as andorinhas respondem. A minha filha diz que é a ponte cantando.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Vi uma sombra subir o desfiladeiro numa noite sem lua. As cordas pararam de assobiar. Na manhã seguinte, havia uma escama de cobre presa na viga. A Balança levou para o arquivo.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Ela atravessa a ponte cantando, a mesma canção que a pequena Lia canta no Vau. Diz que as andorinhas aprenderam a responder. Eu digo que é imaginação dela. Mas ontem ouvi as andorinhas responderem também.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Quando a serra estava falando, as notas das cordas voltavam do alto, mais graves, como se alguém lá em cima cantasse a segunda voz. Desde o inverno, as cordas cantam sozinhas. Está faltando a segunda voz.",
+      "next": "q"
     }
   ]
 }

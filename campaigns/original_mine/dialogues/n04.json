@@ -99,6 +99,10 @@
         {
           "text": "Quem usa a sua voz?",
           "next": "o2"
+        },
+        {
+          "text": "Fale-nos de você, Orun.",
+          "next": "q"
         }
       ]
     },
@@ -217,7 +221,8 @@
     },
     {
       "id": "sc",
-      "text": "Escamas. Minhas. Cada uma caiu numa noite em que uma ordem me puxou para o vale contra a minha vontade. Vocês as juntaram como quem junta provas."
+      "text": "Escamas. Minhas. Cada uma caiu numa noite em que uma ordem me puxou para o vale contra a minha vontade. Vocês as juntaram como quem junta provas.",
+      "next": "sc2"
     },
     {
       "id": "p4",
@@ -226,7 +231,8 @@
         {
           "start_quest": "s34"
         }
-      ]
+      ],
+      "next": "p4b"
     },
     {
       "id": "p5",
@@ -289,11 +295,109 @@
     },
     {
       "id": "p7",
-      "text": "Agora estou livre. Se o vale me chamar, talvez eu venha. Talvez não. É estranho e bom não saber."
+      "text": "Agora estou livre. Se o vale me chamar, talvez eu venha. Talvez não. É estranho e bom não saber.",
+      "next": "p7b"
     },
     {
       "id": "p8",
-      "text": "Cada vila guarda uma sílaba. Eu guardo o vale. Ninguém mais escreve meu nome sozinho."
+      "text": "Cada vila guarda uma sílaba. Eu guardo o vale. Ninguém mais escreve meu nome sozinho.",
+      "next": "p8b"
+    },
+    {
+      "id": "q",
+      "text": "Perguntem. Faz muito tempo que ninguém me pergunta nada. Só me mandam.",
+      "options": [
+        {
+          "text": "Quantos anos você tem?",
+          "next": "q1"
+        },
+        {
+          "text": "Por que você guarda este vale?",
+          "next": "q2"
+        },
+        {
+          "text": "O que acontece quando uma ordem chama você?",
+          "next": "q3"
+        },
+        {
+          "text": "Você tem medo de alguma coisa?",
+          "next": "q4"
+        },
+        {
+          "text": "Basta por agora."
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Vi a serra antes de ter esse nome. Vi o rio escolher o leito, e as três vilas nascerem nas margens. Para mim, a primeira grande cheia foi ontem. E ontem foi há quatrocentos invernos.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Porque fizeram um acordo comigo quando eu ainda era jovem. Eu guardaria as águas, e eles guardariam minha voz repartida, para que ninguém me usasse como arma. Eu cumpri a minha parte.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Sinto um gancho preso no peito e sou puxado como um barco pela corda. Voo para onde mandam, faço o que mandam, e depois volto com escamas a menos e vergonha a mais.",
+      "next": "q3b"
+    },
+    {
+      "id": "q4",
+      "text": "De uma boca só. Um dragão que obedece a três vilas é guardião. Um dragão que obedece a um homem é uma arma. E armas não escolhem contra quem são usadas.",
+      "next": "q4b"
+    },
+    {
+      "id": "sc2",
+      "text": "A primeira caiu sobre Vilar, na noite em que a água parou. Uma ordem me fez fechar a garganta do rio com o corpo. Doeu como engolir uma montanha. A segunda caiu nas galerias, quando me mandaram calar os poços.",
+      "next": "sc3"
+    },
+    {
+      "id": "sc3",
+      "text": "A terceira ficou presa no gelo da escarpa, numa noite em que tentei desobedecer. Não consegui. Mas deixei uma marca de garra para quem soubesse ler. Vocês souberam.",
+      "next": "sc4"
+    },
+    {
+      "id": "sc4",
+      "text": "Guardem as escamas. Quando eu tiver a voz de volta, elas vão esfriar e virar só cobre. Até lá, enquanto estiverem mornas, saibam que eu ainda estou lutando contra a corda."
+    },
+    {
+      "id": "q1b",
+      "text": "As vilas cresceram como musgo na pedra, devagar e teimosas. Eu as via de cima e achava graça: brigavam por um palmo de margem e, na cheia, carregavam juntas as crianças umas das outras. Foi por isso que aceitei guardá-las.",
+      "next": "q"
+    },
+    {
+      "id": "q3b",
+      "text": "O pior não é obedecer. É sentir que a ordem tem gosto de tinta. Quem me chama não me conhece. Escreve meu nome como se escreve uma dívida, e cobra de mim o que deve ao vale.",
+      "next": "q"
+    },
+    {
+      "id": "p4b",
+      "text": "O escrivão quer gravar a palavra numa pedra nova, com o nome dele no lugar das três vilas. Se conseguir, nunca mais haverá cheia sem o consentimento dele, nem colheita sem a sua taxa.",
+      "next": "p4c"
+    },
+    {
+      "id": "p4c",
+      "text": "Ele está aqui embaixo, ao lado da roda, contando os minutos. Não posso tocá-lo enquanto a tábua existir. Vocês podem. Sejam rápidos, e sejam mais teimosos que ele."
+    },
+    {
+      "id": "p7b",
+      "text": "Talvez eu durma cem anos numa escarpa. Talvez eu desça amanhã para ver as eiras de perto. Se me virem no céu, acenem. É bom ser visto por quem não quer nada de nós."
+    },
+    {
+      "id": "p8b",
+      "text": "Quando as três chamarem, venho. E se um dia uma vila chamar sozinha, por medo, vou pousar na praça dela e esperar as outras duas. Às vezes a resposta certa é esperar junto."
+    },
+    {
+      "id": "q2b",
+      "text": "Cada vila levou uma sílaba para casa e a escondeu num lugar diferente: uma na pedra que canta, outra nas cordas de uma ponte, a terceira na cisterna. Para me chamar, as três tinham de cantar juntas. Era lento. Era justo.",
+      "next": "q"
+    },
+    {
+      "id": "q4b",
+      "text": "E tenho medo de vocês também, um pouco. Quem junta escamas e pedras acaba descobrindo a palavra. Quando isso acontecer, vou estar nas mãos de vocês. Espero que sejam mãos abertas.",
+      "next": "q"
     }
   ]
 }

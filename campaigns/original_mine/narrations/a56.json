@@ -1,0 +1,11 @@
+{
+  "id": "a56",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s22"
+  },
+  "text": "No Vau, Murilo abre o saco de farinha e cheira como quem lê uma carta. Vilar voltou a moer. A feira inteira fica sabendo antes do meio-dia.",
+  "voice": {
+    "style": "calm"
+  }
+}

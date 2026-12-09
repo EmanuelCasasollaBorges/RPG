@@ -1,0 +1,28 @@
+{
+  "id": "a70",
+  "when": {
+    "event": "flag_changed",
+    "flag": "phase_d",
+    "value": true
+  },
+  "then": "anyone",
+  "shots": [
+    {
+      "text": "O aviso desce pela serra de pedra em pedra. Nas três vilas, as janelas se acendem. Lá no alto, a sombra larga gira devagar sobre a alfândega, como quem procura um nome.",
+      "voice": {
+        "style": "suspense"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 106,
+        "x": 50,
+        "y": 50
+      },
+      "to": {
+        "zoom": 114,
+        "x": 52,
+        "y": 46
+      }
+    }
+  ]
+}

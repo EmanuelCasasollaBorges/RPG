@@ -30,6 +30,10 @@
         {
           "text": "O que havia na caixa da comunidade?",
           "next": "v1"
+        },
+        {
+          "text": "Como estão os jardins depois da cheia?",
+          "next": "q"
         }
       ]
     },
@@ -40,6 +44,53 @@
     {
       "id": "v1",
       "text": "Sementes, um manto bordado pelas três vilas e o primeiro acordo das águas, escrito em pano. Se o pano ainda existe, ninguém pode dizer que a água sempre teve dono."
+    },
+    {
+      "id": "q",
+      "text": "Vivos, graças à teimosia de quem planta. Perguntem.",
+      "options": [
+        {
+          "text": "O que a capela guarda além dos bancos?",
+          "next": "q1"
+        },
+        {
+          "text": "Os jardins sempre foram da comunidade?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Estevão."
+        },
+        {
+          "text": "O acordo de pano ainda existe?",
+          "if": [
+            {
+              "quest": "s06",
+              "is": "completed"
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Uma tábua com sete nomes. Os mineiros da câmara baixa. Ninguém pediu para gravá-la. Uma viúva trouxe a madeira, outra trouxe a faca, e uma criança pediu para gravar o último nome.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Desde sempre. Cada família cuida de um canteiro e todos comem da colheita. Agora a Balança diz que a terra garante a dívida. Terra não assina nada. Mas parece que paga.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Está aqui, dobrado no manto. As três vilas bordaram cada uma uma faixa, e no meio, um desenho de asas. Ninguém lembra por quê. Eu acho que lembravam quem guardava o acordo junto com eles.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Todo ano, no dia da cheia, as famílias deixam uma vela acesa na frente da tábua. Este ano alguém deixou oito. Não sei quem acendeu a oitava. Talvez alguém que ainda se sinta lá embaixo.",
+      "next": "q"
     }
   ]
 }

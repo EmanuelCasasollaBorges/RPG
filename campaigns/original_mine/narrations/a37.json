@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m22"
   },
-  "text": "[suspense] O túnel da vigília é comprido e estreito. Quem guardou este lugar aprendeu a ouvir passos antes de ver luz.",
+  "text": "O túnel da vigília é comprido e estreito. Quem guardou este lugar aprendeu a ouvir passos antes de ver luz.",
   "voice": {
-    "style": "calm"
+    "style": "suspense"
   }
 }

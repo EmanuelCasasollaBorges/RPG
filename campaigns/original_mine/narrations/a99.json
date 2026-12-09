@@ -241,6 +241,78 @@
             "is": true
           }
         ]
+      },
+      {
+        "text": "No Vau, a medida voltou a ficar junto do rio, onde qualquer um pode conferir.",
+        "if": [
+          {
+            "decision": "d03",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "Ao meio-dia, a sombra do marco do Vau mede para todos a mesma coisa, sem dono nem chave.",
+        "if": [
+          {
+            "decision": "d03",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "A estação das comportas voltou a ter maquinistas das três vilas. A cheia seguinte passou sem molhar uma soleira.",
+        "if": [
+          {
+            "decision": "d06",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "As tendas da clareira resistiram ao inverno. Tomás vende carvão sem dever nada a ninguém.",
+        "if": [
+          {
+            "flag": "s03_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "A prensa da pedreira imprime os acordos das três vilas, em três cópias iguais.",
+        "if": [
+          {
+            "flag": "s04_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "O forno de Helena voltou a forjar ferramentas, e nenhuma grade.",
+        "if": [
+          {
+            "flag": "s14_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "A estrada da serra ficou com uma só cancela, aberta de dia e de noite.",
+        "if": [
+          {
+            "flag": "s18_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "As duas vias do recibo da cheia foram lidas lado a lado. A dívida das três vilas acabou ali.",
+        "if": [
+          {
+            "flag": "receipt_match",
+            "is": true
+          }
+        ]
       }
     ],
     "credits": [

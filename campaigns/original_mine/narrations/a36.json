@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m12"
   },
-  "text": "[danger] A antiga alfândega ainda cobra. Lanças no pátio, carimbos na mesa e uma bandeira nova com a marca da Balança.",
+  "text": "A antiga alfândega ainda cobra. Lanças no pátio, carimbos na mesa e uma bandeira nova com a marca da Balança.",
   "voice": {
-    "style": "calm"
+    "style": "danger"
   }
 }

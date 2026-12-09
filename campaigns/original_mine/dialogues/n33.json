@@ -59,6 +59,10 @@
         },
         {
           "text": "Vamos passar de qualquer jeito."
+        },
+        {
+          "text": "Há quanto tempo serve à Balança?",
+          "next": "a2"
         }
       ]
     },
@@ -74,7 +78,7 @@
           "of": "s32"
         }
       ],
-      "next": "a"
+      "next": "a1b"
     },
     {
       "id": "b",
@@ -119,7 +123,8 @@
           "decide": "d09",
           "as": "a"
         }
-      ]
+      ],
+      "next": "c2"
     },
     {
       "id": "d",
@@ -139,7 +144,31 @@
     },
     {
       "id": "e",
-      "text": "Minha guarda baixou as lanças. Quando a câmara se abrir, ninguém da Balança vai erguer a mão contra vocês por ordem minha."
+      "text": "Minha guarda baixou as lanças. Quando a câmara se abrir, ninguém da Balança vai erguer a mão contra vocês por ordem minha.",
+      "options": [
+        {
+          "text": "O que você vai fazer depois disso?",
+          "next": "e1"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "text": "Doze anos. Entrei para proteger as comportas. Fui promovido para proteger os recibos. Não sei bem quando a missão mudou. Sei que ninguém me avisou.",
+      "next": "a"
+    },
+    {
+      "id": "e1",
+      "text": "Devolver o soldo, se me deixarem. E pedir para guardar as comportas de novo, como no começo. Desta vez, quero que as ordens cheguem em três letras diferentes."
+    },
+    {
+      "id": "c2",
+      "text": "Nunca contei isto a ninguém. No primeiro ano, um velho do Vau não pagou a tarifa e eu levei a vaca dele. Ele me olhou e disse: um dia você vai ver para quem trabalha. Hoje eu vi."
+    },
+    {
+      "id": "a1b",
+      "text": "Ele passa as noites lá, escrevendo ordens para o dia seguinte. Às vezes ouço quando lê em voz alta, sozinho. Repete três palavras estranhas, devagar, como quem treina uma canção. Os cachorros da guarda uivam toda vez.",
+      "next": "a"
     }
   ]
 }

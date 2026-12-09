@@ -61,11 +61,63 @@
     },
     {
       "id": "d",
-      "text": "Ainda há gente junto da roda. Quando conseguirem libertar a passagem, eu guardarei a decisão."
+      "text": "Ainda há gente junto da roda. Quando conseguirem libertar a passagem, eu guardarei a decisão.",
+      "options": [
+        {
+          "text": "Quem é você, afinal?",
+          "next": "q"
+        }
+      ]
     },
     {
       "id": "e",
       "text": "A água está a caminho. Guardem a história onde alguém possa encontrá-la."
+    },
+    {
+      "id": "q",
+      "text": "Rosa de Alvação, filha de mineiro e neta de mineiro. Perguntem o que quiserem. Aqui embaixo, falar ajuda a ouvir a água.",
+      "options": [
+        {
+          "text": "Como a roda funciona?",
+          "next": "q1"
+        },
+        {
+          "text": "Por que a decisão é sua?",
+          "next": "q2"
+        },
+        {
+          "text": "Até já, Rosa."
+        },
+        {
+          "text": "Você conheceu Duarte antes da cheia?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "A roda segura o rio como um braço segura uma porta. Se ela girar para um lado, a água volta ao leito velho. Para o outro, enche a reserva das casas altas. Não existe giro que agrade a todos.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Não é minha. Eu só guardo a manivela até alguém ter coragem de escolher em voz alta. Quem escolhe calado sempre escolhe pelos outros.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Era o capataz mais risonho da serra. Contava piada para cada turno que descia. Depois da cheia, nunca mais riu. Passou a contar outra coisa. Contar, contar, contar. Como se a soma devolvesse alguém.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Meu avô ajudou a construir esta roda. Dizia que ela foi feita com uma escama de dragão no eixo, para girar sem ranger. Eu achava que era bobagem. Ontem toquei no eixo. Estava morno.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Quando eu era pequena, a roda girava uma vez por ano, na festa da água, com as três vilas olhando. Uma criança de cada vila empurrava a manivela junto. Eu fui uma delas. Minhas mãos ainda lembram o peso.",
+      "next": "q"
     }
   ]
 }

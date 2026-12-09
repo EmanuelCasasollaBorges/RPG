@@ -4,7 +4,7 @@
     "event": "map_entered",
     "map": "m16"
   },
-  "text": "[calm] Nos Jardins da Várzea, as hortas descem em faixas até a lagoa de rega. Espantalhos vestem casacos velhos, e um deles veste farda.",
+  "text": "Nos Jardins da Várzea, as hortas descem em faixas até a lagoa de rega. Espantalhos vestem casacos velhos, e um deles veste farda.",
   "voice": {
     "style": "calm"
   }

@@ -1,0 +1,12 @@
+{
+  "id": "a74",
+  "when": {
+    "event": "flag_changed",
+    "flag": "bras_witness",
+    "value": true
+  },
+  "text": "O capitão Brás tira o carimbo da Balança do cinto e o deixa sobre a mesa. Os soldados olham, entendem e, um a um, encostam as lanças na parede.",
+  "voice": {
+    "style": "victory"
+  }
+}

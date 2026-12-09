@@ -1,0 +1,11 @@
+{
+  "id": "t15",
+  "name": "Ler o escrivão",
+  "text": "Perceber o que Anselmo esconde atrás da gentileza.",
+  "success_text": "Os olhos dele vão para a gaveta antes de cada resposta. Ele mente bem, mas mente.",
+  "failure_text": "Ele sorri, e o sorriso não deixa nada passar.",
+  "on_success": [],
+  "on_failure": [],
+  "skill": "insight",
+  "difficulty": 13
+}

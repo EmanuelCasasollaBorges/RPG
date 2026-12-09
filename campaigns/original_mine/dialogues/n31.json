@@ -38,6 +38,10 @@
         },
         {
           "text": "Boa sorte, pastor."
+        },
+        {
+          "text": "Por que três cajados?",
+          "next": "a3"
         }
       ]
     },
@@ -48,12 +52,13 @@
         {
           "start_quest": "s27"
         }
-      ]
+      ],
+      "next": "a1b"
     },
     {
       "id": "a2",
       "text": "Desde que o eco da serra mudou de voz. Antes, quando um lobo uivava, a montanha devolvia o uivo e ele fugia do próprio medo. Agora a montanha fica calada, e os lobos perderam o medo.",
-      "next": "a"
+      "next": "a2b"
     },
     {
       "id": "b",
@@ -63,11 +68,49 @@
           "complete_objective": "b",
           "of": "s27"
         }
-      ]
+      ],
+      "next": "b2"
     },
     {
       "id": "c",
-      "text": "As ovelhas dormem e eu também. Se encontrarem quem calou a montanha, digam que um pastor quer o eco de volta."
+      "text": "As ovelhas dormem e eu também. Se encontrarem quem calou a montanha, digam que um pastor quer o eco de volta.",
+      "options": [
+        {
+          "text": "O eco voltou à serra?",
+          "if": [
+            {
+              "flag": "phase_e",
+              "is": true
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "text": "Até mais, Gaspar."
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "text": "Um para andar, um para espantar lobo e um para dar a quem precisar. O terceiro está sempre emprestado. Hoje está com um guia da torre das hortelãs que torceu o pé.",
+      "next": "a"
+    },
+    {
+      "id": "c1",
+      "text": "Ontem gritei o nome de uma ovelha perdida e a montanha devolveu três vezes, de três escarpas. A ovelha veio correndo. Eu chorei um pouco. Não contem para ninguém."
+    },
+    {
+      "id": "b2",
+      "text": "Sabem o que mais? Os lobos olhavam para cima antes de atacar, como quem espera ordem. E quando vocês os espantaram, olharam para cima de novo, como quem pede desculpas. Esta serra está esquisita."
+    },
+    {
+      "id": "a2b",
+      "text": "Os velhos dizem que a montanha é a garganta do dono do eco. Quando ele está bem, ela canta com qualquer grito. Quando ele está preso, ela engasga. Eu só sei que as ovelhas param de comer quando o eco some.",
+      "next": "a"
+    },
+    {
+      "id": "a1b",
+      "text": "E levem um pedaço de lã de ovelha no bolso. Lobo sente o cheiro e pensa duas vezes. Não sei se funciona com os lobos novos, mas funcionou com o meu avô por oitenta anos."
     }
   ]
 }

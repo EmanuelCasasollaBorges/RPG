@@ -30,6 +30,10 @@
         {
           "text": "Perguntar onde renovar o fôlego.",
           "next": "b"
+        },
+        {
+          "text": "O que se ouve na feira?",
+          "next": "q"
         }
       ]
     },
@@ -70,6 +74,53 @@
         }
       ],
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Tudo e mais um pouco. Feira é o ouvido do vale. Perguntem.",
+      "options": [
+        {
+          "text": "Quem compra mais desde que a água parou?",
+          "next": "q1"
+        },
+        {
+          "text": "O que você sabe de Bartolomeu?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Murilo."
+        },
+        {
+          "text": "Bartolomeu voltou a remar?",
+          "if": [
+            {
+              "flag": "s24_done",
+              "is": true
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "A Balança. Compra corda, lanterna e óleo, sempre em quantidade, sempre com papel em vez de prata. Para que tanta lanterna se ninguém desce à mina? Alguém desce.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Que o pai dele levava gente de graça na cheia e o avô também. Agora os homens da cancela afundaram o bote. Na feira, todo mundo sabe quem mandou. Ninguém diz em voz alta.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Está serrando o bote novo do lado da feira, e todo mundo leva um prego de presente. Os homens da cancela passam longe. Na feira, quando uma história muda de lado, o vale inteiro muda junto.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "E tem mais: compram cal, muita cal. Cal serve para duas coisas, construir e esconder cheiro. Na mina não se constrói nada há dez anos. Façam as contas.",
+      "next": "q"
     }
   ]
 }

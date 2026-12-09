@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m25"
   },
-  "text": "[suspense] A escada dos faróis sobe pela encosta em degraus de pedra solta. Cada braseiro apagado é um aviso que ninguém deu.",
+  "text": "A escada dos faróis sobe pela encosta em degraus de pedra solta. Cada braseiro apagado é um aviso que ninguém deu.",
   "voice": {
-    "style": "calm"
+    "style": "suspense"
   }
 }

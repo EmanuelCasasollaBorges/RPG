@@ -46,6 +46,10 @@
         },
         {
           "text": "Sinto muito."
+        },
+        {
+          "text": "Como era a mina antes de fechar?",
+          "next": "a3"
         }
       ]
     },
@@ -56,12 +60,13 @@
         {
           "start_quest": "s30"
         }
-      ]
+      ],
+      "next": "a1b"
     },
     {
       "id": "a2",
       "text": "O relatório da Balança. Escrito numa letra bonita, inclinada, de quem nunca desceu uma escada de mina. Eu guardei uma cópia. A tinta já desbotou, a mentira não.",
-      "next": "a"
+      "next": "a2b"
     },
     {
       "id": "b",
@@ -77,7 +82,8 @@
             "style": "tragedy"
           }
         }
-      ]
+      ],
+      "next": "b2"
     },
     {
       "id": "c",
@@ -97,6 +103,10 @@
         },
         {
           "text": "Descanse, Teodora."
+        },
+        {
+          "text": "O que você vai fazer agora?",
+          "next": "c2"
         }
       ]
     },
@@ -108,6 +118,33 @@
           "start_quest": "s33"
         }
       ]
+    },
+    {
+      "id": "a3",
+      "text": "Barulhenta e viva. Cantavam nas galerias para saber onde cada um estava. Quando o canto parava, alguém corria para ver. No dia da cheia, o canto parou de uma vez.",
+      "next": "a"
+    },
+    {
+      "id": "c2",
+      "text": "Descer todo ano no dia da cheia, acender três velas e cantar alto nas galerias. Se alguém ainda estiver escutando lá embaixo, vai saber onde a gente está."
+    },
+    {
+      "id": "b2",
+      "text": "Meu marido descia cantando a mesma moda todo dia, para eu ouvir da entrada. No dia da cheia, a moda parou no meio do verso. Passei anos tentando lembrar como ela terminava. Hoje lembrei.",
+      "next": "b3"
+    },
+    {
+      "id": "b3",
+      "text": "Terminava assim: quem fica lá embaixo segura o chão para quem sobe. Ele sabia. Os três sabiam. Obrigada por trazerem as fichas. Agora eles saíram, do único jeito que ainda podiam."
+    },
+    {
+      "id": "a2b",
+      "text": "Quando li o relatório, dizia: nenhuma vítima. Pensei que fosse engano. Depois entendi: vítima custa indenização. Os sete viraram zero numa linha de tinta, e a Balança economizou sete pensões.",
+      "next": "a"
+    },
+    {
+      "id": "a1b",
+      "text": "E levem luz de reserva. As galerias baixas engolem lanterna como quem engole sopa. Meu marido dizia que a mina tem fome de três coisas: luz, corda e gente. Não deem a terceira."
     }
   ]
 }

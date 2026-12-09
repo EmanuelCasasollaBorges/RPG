@@ -1,0 +1,11 @@
+{
+  "id": "a62",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s03"
+  },
+  "text": "As estacas novas seguram as tendas firmes contra o vento. Na clareira, alguém começa uma cantiga de carvoeiro.",
+  "voice": {
+    "style": "victory"
+  }
+}

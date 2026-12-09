@@ -63,6 +63,10 @@
             }
           ],
           "next": "g1"
+        },
+        {
+          "text": "Como funciona o farol?",
+          "next": "q"
         }
       ]
     },
@@ -116,6 +120,47 @@
     {
       "id": "g3",
       "text": "O Davi agora sobe a escada cantando. Diz que é para avisar os lobos. Eu acho que é para avisar a si mesmo que voltou."
+    },
+    {
+      "id": "q",
+      "text": "Pergunte. Faroleiro gosta de explicar luz.",
+      "options": [
+        {
+          "text": "Por que os braseiros estão apagados?",
+          "next": "q1"
+        },
+        {
+          "text": "O farol já salvou alguém?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Mira."
+        },
+        {
+          "text": "Quem é o Davi?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Porque a Balança cortou o óleo. Disse que os guias deviam pagar pela luz. Os guias não pagaram, e a escada ficou escura. Na escuridão, quem sobe nunca sabe quem desce.",
+      "next": "q"
+    },
+    {
+      "id": "q2",
+      "text": "Na grande cheia, o farol chamou as três vilas para as partes altas. Duzentas pessoas subiram a tempo. Sete não, porque estavam embaixo da terra, onde a luz não chega.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Meu aprendiz, sobrinho de uma das sete da cheia. Subiu a serra porque quer ser faroleiro e acender a luz que faltou para a tia. Tem medo de altura e sobe assim mesmo. É desses que a gente protege.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Desde então, cada faroleiro acende uma vela a mais na noite da cheia, embaixo do farol, onde a luz não alcança. Para os sete. Eu acendo a minha e conto até sete antes de subir.",
+      "next": "q"
     }
   ]
 }

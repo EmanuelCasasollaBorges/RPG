@@ -41,5 +41,11 @@
     "event": "region_entered",
     "region": "r09"
   },
-  "flee_at": 20
+  "flee_at": 20,
+  "surprised_if": [
+    {
+      "flag": "b_trap_safe",
+      "is": true
+    }
+  ]
 }

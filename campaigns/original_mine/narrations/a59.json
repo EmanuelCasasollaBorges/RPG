@@ -1,0 +1,11 @@
+{
+  "id": "a59",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s30"
+  },
+  "text": "Catorze, nove e vinte e dois. Três fichas de latão voltam ao quadro da entrada. O relatório dizia que todos saíram. Agora o quadro diz a verdade.",
+  "voice": {
+    "style": "tragedy"
+  }
+}

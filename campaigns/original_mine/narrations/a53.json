@@ -1,0 +1,11 @@
+{
+  "id": "a53",
+  "when": {
+    "event": "map_entered",
+    "map": "m26"
+  },
+  "text": "Na estação das comportas, engrenagens do tamanho de rodas de carroça descansam no escuro. A tinta nova na parede ainda cheira forte.",
+  "voice": {
+    "style": "mystery"
+  }
+}

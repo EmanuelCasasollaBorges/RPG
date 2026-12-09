@@ -1,0 +1,11 @@
+{
+  "id": "a58",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s29"
+  },
+  "text": "No alto da escada, o terceiro braseiro arde de novo. Lá embaixo, outros dois respondem, e a serra inteira fica um pouco menos escura.",
+  "voice": {
+    "style": "victory"
+  }
+}

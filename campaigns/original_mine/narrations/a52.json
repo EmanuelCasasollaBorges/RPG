@@ -1,0 +1,11 @@
+{
+  "id": "a52",
+  "when": {
+    "event": "map_entered",
+    "map": "m24"
+  },
+  "text": "O caminho da cobrada sobe entre árvores mortas. Duas cancelas, uma atrás da outra, e nenhuma delas quer ver o grupo passar de graça.",
+  "voice": {
+    "style": "danger"
+  }
+}

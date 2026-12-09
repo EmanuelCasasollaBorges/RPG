@@ -13,6 +13,10 @@
         {
           "text": "Aceitar o caderno completo.",
           "next": "b"
+        },
+        {
+          "text": "Por que a chamam de Velho-Sino?",
+          "next": "q"
         }
       ]
     },
@@ -24,6 +28,52 @@
           "set_flag": "s09_done"
         }
       ]
+    },
+    {
+      "id": "q",
+      "text": "Porque eu tocava o sino das pesagens. Perguntem o que quiserem saber da Balança.",
+      "options": [
+        {
+          "text": "Como era a pesagem antes?",
+          "next": "q1"
+        },
+        {
+          "text": "O que você viu que a fez desconfiar?",
+          "next": "q2"
+        },
+        {
+          "text": "Obrigado, Ema."
+        },
+        {
+          "text": "A balança antiga ainda existe?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Três pessoas, uma de cada vila, olhavam o mesmo prato ao mesmo tempo. Se uma piscasse, a pesagem recomeçava. Era lento e bom. Agora uma pessoa pesa, outra carimba e ninguém olha.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Um saco que pesou o dobro no papel e a metade na mão. Pesei de novo na água fria, como meu pai ensinou. A água não mente. O papel tinha a letra do escrivão de passagem.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Está no fundo da nave, coberta de pano. É de cobre, com três pratos em vez de dois. Um para cada vila. A Balança de hoje usa só dois. O terceiro prato, dizem, ficou pequeno demais para a ambição deles.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Fui à mesa da Balança mostrar o saco. Disseram que a água estava fria demais e que a minha balança estava velha. No dia seguinte, minha banca na feira recebeu uma multa. Aprendi a falar mais baixo, não a calar.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Quando eu era menina, ganhei de presente o direito de tocar o sino da última pesagem do ano. Toquei tão forte que o badalo voou. Ficou o apelido. Velho-Sino, aos oito anos. Hoje combina melhor.",
+      "next": "q"
     }
   ]
 }

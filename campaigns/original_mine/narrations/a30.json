@@ -4,8 +4,8 @@
     "event": "quest_completed",
     "quest": "s25"
   },
-  "text": "[mystery] Os recibos raspados não mentem melhor que os outros. Só mentem com mais cuidado. E todo cuidado deixa rastro.",
+  "text": "Os recibos raspados não mentem melhor que os outros. Só mentem com mais cuidado. E todo cuidado deixa rastro.",
   "voice": {
-    "style": "calm"
+    "style": "mystery"
   }
 }

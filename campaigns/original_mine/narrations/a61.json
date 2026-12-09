@@ -1,0 +1,11 @@
+{
+  "id": "a61",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s02"
+  },
+  "text": "O sino da capela velha toca de novo, rouco e feliz. As andorinhas nem se mexem do ninho. Parece que também gostam do som.",
+  "voice": {
+    "style": "calm"
+  }
+}

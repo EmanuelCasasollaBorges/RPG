@@ -1,0 +1,11 @@
+{
+  "id": "a48",
+  "when": {
+    "event": "map_entered",
+    "map": "m17"
+  },
+  "text": "A capela é pequena e fria. Ninguém reza aqui há muito tempo. Mas alguém vem toda semana trocar as velas diante de uma tábua de carvalho.",
+  "voice": {
+    "style": "tragedy"
+  }
+}

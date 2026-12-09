@@ -1,0 +1,11 @@
+{
+  "id": "a49",
+  "when": {
+    "event": "map_entered",
+    "map": "m19"
+  },
+  "text": "A ponte das andorinhas balança de leve sobre o desfiladeiro. Lá embaixo, o rio fala alto. Debaixo das tábuas, centenas de ninhos.",
+  "voice": {
+    "style": "calm"
+  }
+}

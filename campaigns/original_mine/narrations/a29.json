@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m18"
   },
-  "text": "[discovery] A pedreira foi cortada em degraus, como uma escada para gigantes. Lá do alto, o vale inteiro parece pequeno o bastante para caber num recibo.",
+  "text": "A pedreira foi cortada em degraus, como uma escada para gigantes. Lá do alto, o vale inteiro parece pequeno o bastante para caber num recibo.",
   "voice": {
-    "style": "calm"
+    "style": "discovery"
   }
 }

@@ -30,6 +30,10 @@
         {
           "text": "Abrir o caminho em confronto direto.",
           "next": "c"
+        },
+        {
+          "text": "Quem cobra nesta estrada?",
+          "next": "q"
         }
       ]
     },
@@ -54,6 +58,53 @@
     {
       "id": "d",
       "text": "Esse caminho fica aberto até alguém provar publicamente que tem o direito de trancá-lo."
+    },
+    {
+      "id": "q",
+      "text": "Gente que nunca pisou nela antes de cobrar. Perguntem.",
+      "options": [
+        {
+          "text": "Por que a cobrança é dobrada?",
+          "next": "q1"
+        },
+        {
+          "text": "Para onde vai o dinheiro?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Miguel."
+        },
+        {
+          "text": "Como está a estrada agora?",
+          "if": [
+            {
+              "flag": "s18_done",
+              "is": true
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Uma cancela para a Balança, outra para quem cuida da cancela. O cobrador da segunda guarda o dinheiro num cofre ao fim da estrada. Diz que é para manutenção. Nunca vi ninguém consertar nada.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Metade desce para a alfândega, metade sobe para o bolso de quem cobra. E uma parte pequena, dizem, vai para o escrivão, por cada recibo que ele assina. Ele assina muitos.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Com uma cancela só, e ela fica aberta. Os carroceiros voltaram a subir de noite, cantando para espantar o medo. O cobrador da segunda cancela sumiu com o cofre vazio. Alguém chegou antes dele.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Quem quer passar sem pagar a segunda sobe pela fenda, a pé, carregando a carga nas costas. Já perdemos uma mula e quase um menino nessa fenda. Uma cobrança dobrada sempre acaba cobrando em outra moeda.",
+      "next": "q"
     }
   ]
 }

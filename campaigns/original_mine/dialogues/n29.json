@@ -38,13 +38,17 @@
         },
         {
           "text": "Boa sorte, barqueiro."
+        },
+        {
+          "text": "Como era o vau no tempo do seu pai?",
+          "next": "a3"
         }
       ]
     },
     {
       "id": "a1",
       "text": "Porque a tarifa não é do vau. O vau é de quem atravessa. Meu pai levava gente de graça na cheia, e o pai dele também. Desde quando a água tem dono?",
-      "next": "a"
+      "next": "a1b"
     },
     {
       "id": "b",
@@ -64,11 +68,36 @@
     },
     {
       "id": "c",
-      "text": "Seguraram a pedra! Ouvi o sino e vi as costas deles. Agora eu posso cortar madeira em paz. Um barco leva três dias, mas um barqueiro leva uma vida."
+      "text": "Seguraram a pedra! Ouvi o sino e vi as costas deles. Agora eu posso cortar madeira em paz. Um barco leva três dias, mas um barqueiro leva uma vida.",
+      "next": "c2"
     },
     {
       "id": "d",
-      "text": "O bote novo cheira a resina. Quando quiserem atravessar, é só assobiar. Para vocês, a tarifa é uma história bem contada."
+      "text": "O bote novo cheira a resina. Quando quiserem atravessar, é só assobiar. Para vocês, a tarifa é uma história bem contada.",
+      "options": [
+        {
+          "text": "Pode nos levar até a outra margem?",
+          "next": "d1"
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "text": "Cheio de gente atravessando e ninguém pagando. Meu pai dizia: o rio é estrada de todos, e quem cobra estrada que não fez é ladrão de caminho. Os homens da cancela não gostavam dele também.",
+      "next": "a"
+    },
+    {
+      "id": "d1",
+      "text": "Sempre. Sentem no meio, mãos dentro do barco, e se o rio cantar, cantem junto. O rio gosta de companhia. Já me disse isso várias vezes, à moda dele."
+    },
+    {
+      "id": "c2",
+      "text": "O remo velho do meu pai vai ficar pendurado na pedra de baixo. Não serve mais para remar, mas serve para lembrar. Quando alguém disser que a água tem dono, apontem o remo e contem esta tarde."
+    },
+    {
+      "id": "a1b",
+      "text": "O rio não sabe ler tarifa. Ele só sabe levar. Leva barco, leva ponte, leva gente, e às vezes devolve. Quem tenta cobrar do rio acaba devendo para ele.",
+      "next": "a"
     }
   ]
 }

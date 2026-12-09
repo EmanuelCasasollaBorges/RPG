@@ -41,5 +41,11 @@
     "event": "region_entered",
     "region": "r14"
   },
-  "flee_at": 20
+  "flee_at": 20,
+  "surprised_if": [
+    {
+      "flag": "s11_seen",
+      "is": true
+    }
+  ]
 }

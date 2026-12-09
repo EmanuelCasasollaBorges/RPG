@@ -22,6 +22,10 @@
         {
           "text": "Perguntar por um abrigo antes de avançar.",
           "next": "b"
+        },
+        {
+          "text": "O que tem lá em cima, além das trilhas?",
+          "next": "q"
         }
       ]
     },
@@ -37,6 +41,59 @@
     {
       "id": "c",
       "text": "Vi a marca lá de cima. Amanhã ninguém precisa esperar na beira do caminho por mim."
+    },
+    {
+      "id": "q",
+      "text": "Vento, pedra e as coisas que o vento traz. Perguntem.",
+      "options": [
+        {
+          "text": "Você já viu o dono do eco?",
+          "next": "q1"
+        },
+        {
+          "text": "O que significam os marcos da escarpa?",
+          "if": [
+            {
+              "flag": "c_mark",
+              "is": true
+            }
+          ],
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Raquel."
+        },
+        {
+          "text": "A trilha alta ficou firme?",
+          "if": [
+            {
+              "quest": "s07",
+              "is": "completed"
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Vi a sombra, uma vez, quando eu tinha dez anos. Passou por cima de mim e o vento parou. Não senti medo. Senti que alguém estava olhando o caminho por mim. Este ano, a sombra passa à noite, baixa e com pressa.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Cada risco é uma vila, cada traço é um ano de cheia. Os riscos sempre foram três. Alguém acrescentou um quarto, fino e inclinado, que não pertence a nenhuma vila. Pertence a uma pessoa.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Firme como pedra. Dei às estacas novas o nome de vocês, se não se importam. Daqui a cem anos, algum guia vai perguntar quem eram vocês, e alguém vai ter de contar.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Meu pai dizia que a sombra é o dono do eco medindo a serra, para saber se ainda cabe nela. Se agora ele voa à noite e baixo, é porque alguém está fazendo ele caber num lugar pequeno demais.",
+      "next": "q"
     }
   ]
 }

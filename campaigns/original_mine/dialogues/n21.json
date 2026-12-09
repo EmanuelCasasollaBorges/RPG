@@ -30,6 +30,10 @@
         {
           "text": "Abrir espaço no corredor pela força.",
           "next": "c"
+        },
+        {
+          "text": "Quanto tempo você está em vigília?",
+          "next": "q"
         }
       ]
     },
@@ -54,6 +58,52 @@
     {
       "id": "d",
       "text": "Finalmente posso entregar a vigia a alguém que venha por decisão própria."
+    },
+    {
+      "id": "q",
+      "text": "Tempo demais para contar. Perguntem.",
+      "options": [
+        {
+          "text": "O que você vigia, exatamente?",
+          "next": "q1"
+        },
+        {
+          "text": "Quem colocou você aqui?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Salomé."
+        },
+        {
+          "text": "As caixas que tilintam, o que há nelas?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "A troca dos turnos. Quando a luz muda, os homens da Balança levam caixas para dentro da mina. Caixas pesadas, que tilintam. E voltam vazias.",
+      "next": "q"
+    },
+    {
+      "id": "q2",
+      "text": "O capitão Brás, por ordem escrita. Disse que era só uma semana. Já passaram três estações. A ordem seguinte nunca chegou, e eu não sei sair sem ordem.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Abri uma, numa noite em que o guarda dormiu. Moedas novas do Vau, ainda sem desgaste, e uma folha com três palavras que eu não consegui ler. A letra escorregava para a esquerda.",
+      "next": "q3b"
+    },
+    {
+      "id": "q3b",
+      "text": "Fechei a caixa e fingi que não vi. É isso que a vigília ensina: ver e não fazer nada. Por favor, me ajudem a desaprender.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Toda manhã, conto as pedras do túnel para não esquecer quantas são. Quatrocentas e doze. Se vocês me tirarem daqui, vou sentir falta delas. Que coisa triste de se dizer.",
+      "next": "q"
     }
   ]
 }

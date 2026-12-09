@@ -38,6 +38,10 @@
         {
           "text": "Por que vocês marcaram as estacas?",
           "next": "t1"
+        },
+        {
+          "text": "Como é a vida na clareira?",
+          "next": "q"
         }
       ]
     },
@@ -63,6 +67,53 @@
     {
       "id": "t3",
       "text": "Fazer o que sempre fizemos: queimar a lenha morta, vender o carvão e não dever nada a ninguém. Se precisarem de abrigo na clareira, a fogueira é de quem chegar."
+    },
+    {
+      "id": "q",
+      "text": "Simples. Lenha, carvão e conversa ao pé do fogo. Perguntem o que quiserem.",
+      "options": [
+        {
+          "text": "O que queimou estas árvores?",
+          "next": "q1"
+        },
+        {
+          "text": "Alguém de fora tem passado por aqui?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Tomás."
+        },
+        {
+          "text": "As tendas aguentaram?",
+          "if": [
+            {
+              "flag": "s03_done",
+              "is": true
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Um raio no verão passado, dizem. Eu estava aqui e não choveu. O fogo começou de cima para baixo, como se alguém tivesse soprado brasa no topo das copas. Não conheço raio que sopre.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Um escrivão de capa cinzenta, com dois guardas. Mediu a clareira com corda e disse que a lenha morta agora pertence à Balança. Lenha morta! Logo vão cobrar pelo vento que a derruba.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Aguentaram a ventania de anteontem sem soltar uma estaca. Os rapazes queriam fazer uma festa. Eu disse que a festa é não precisar de festa. Mas fizemos assim mesmo.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Achei uma escama de cobre no meio das cinzas, do tamanho de uma frigideira. Morna, mesmo de manhã. Vendi para um escrivão de capa cinzenta por dois vinténs. Agora acho que vendi barato demais uma coisa que não era minha.",
+      "next": "q"
     }
   ]
 }

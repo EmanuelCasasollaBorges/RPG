@@ -1,0 +1,11 @@
+{
+  "id": "a65",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s14"
+  },
+  "text": "O forno volta a respirar fundo. Helena enxuga a testa, olha para o fogo e diz, baixinho, que dessa vez ele vai forjar só ferramenta.",
+  "voice": {
+    "style": "victory"
+  }
+}

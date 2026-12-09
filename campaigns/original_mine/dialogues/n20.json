@@ -13,6 +13,10 @@
         {
           "text": "Preparar a manivela e a bandeira.",
           "next": "b"
+        },
+        {
+          "text": "Por que bandeiras, e não sinos?",
+          "next": "q"
         }
       ]
     },
@@ -24,6 +28,52 @@
           "set_flag": "s15_ready"
         }
       ]
+    },
+    {
+      "id": "q",
+      "text": "Porque o vento da serra engole sino. Perguntem.",
+      "options": [
+        {
+          "text": "Como funcionam os sinais?",
+          "next": "q1"
+        },
+        {
+          "text": "Desde quando a serra está calada?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Afonso."
+        },
+        {
+          "text": "O que acontece se a serra voltar a falar?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Pano vermelho é perigo, pano branco é passagem livre, pano azul é chamado. Antes, a montanha devolvia o grito de quem estivesse em perigo e todo mundo ouvia. Agora só sobra o pano.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Desde a última lua cheia. Antes, se eu gritasse daqui, a resposta voltava das três escarpas. Agora volta só de uma, e com a voz errada. Como se alguém tivesse ensinado a montanha a mentir.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Então eu guardo os panos no baú e passo a gritar outra vez, como meu pai. A montanha devolve, e os guias sabem onde estou. Pano é bom. Eco é melhor. Eco é a serra cuidando da gente.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Minha irmã costurou cada pano à mão. O vermelho foi tingido com raiz de garança, o branco é linho velho do enxoval dela, e o azul ela tingiu com flor do campo. Cada bandeira é uma carta que não precisa de palavras.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Há duas noites, a montanha respondeu ao meu grito com uma palavra que eu não disse. Uma palavra só, comprida, em língua nenhuma. Todos os cavalos da torre empinaram ao mesmo tempo.",
+      "next": "q"
     }
   ]
 }

@@ -34,6 +34,16 @@
         {
           "text": "Quem é o escrivão sentado na praça?",
           "next": "m2"
+        },
+        {
+          "text": "Que notícias chegaram a Vilar?",
+          "if": [
+            {
+              "flag": "phase_c",
+              "is": true
+            }
+          ],
+          "next": "r1"
         }
       ]
     },
@@ -105,6 +115,20 @@
         },
         {
           "text": "Vamos seguir a água."
+        },
+        {
+          "text": "Quem é essa mão esquerda de que todos falam?",
+          "if": [
+            {
+              "flag": "clue_left_hand",
+              "is": true
+            }
+          ],
+          "next": "m7"
+        },
+        {
+          "text": "A senhora já ouviu falar do dono do eco?",
+          "next": "m8"
         }
       ]
     },
@@ -167,6 +191,31 @@
           "start_quest": "s22"
         }
       ]
+    },
+    {
+      "id": "m7",
+      "text": "Uma mão que escreve inclinada, como quem empurra as letras contra o vento. Vi essa letra no recibo da comporta e no caderno do moinho. Quem assina assim não tem pressa. Tem método.",
+      "next": "m7b"
+    },
+    {
+      "id": "m8",
+      "text": "Minha mãe dizia que, nas noites de cheia, uma sombra larga passava sobre as eiras e a água obedecia. Eu achava que era história para criança dormir. Este ano a água parou de obedecer. E a sombra não passou.",
+      "next": "m8b"
+    },
+    {
+      "id": "r1",
+      "text": "Dizem que a serra voltou a responder, mas com voz de outro. Os pastores juram que viram a sombra do dono do eco voando baixo sobre o Vau, como quem procura alguém. E o moleiro voltou do Vau com medo de falar alto.",
+      "next": "a"
+    },
+    {
+      "id": "m8b",
+      "text": "Tem uma cantiga também. Três para subir, duas para descer, uma que é dele, ninguém vai dizer. As crianças cantam sem saber o que é. Os velhos cantam baixinho, como quem reza.",
+      "next": "h"
+    },
+    {
+      "id": "m7b",
+      "text": "O moleiro jurou que o caderno do moinho foi assinado por esse escrivão, na semana em que a água parou. Quem assina o caderno de um moinho que nem é dele? Alguém que quer saber quando a roda vai parar.",
+      "next": "h"
     }
   ]
 }

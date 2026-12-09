@@ -4,7 +4,7 @@
     "event": "quest_completed",
     "quest": "s21"
   },
-  "text": "[calm] Nara rompe o lacre de argila e lê em silêncio. Depois guarda a carta no peito. Algumas notícias só chegam inteiras quando alguém arrisca a pele por elas.",
+  "text": "Nara rompe o lacre de argila e lê em silêncio. Depois guarda a carta no peito. Algumas notícias só chegam inteiras quando alguém arrisca a pele por elas.",
   "voice": {
     "style": "calm"
   }

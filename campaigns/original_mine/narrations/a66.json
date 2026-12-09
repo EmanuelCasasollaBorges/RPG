@@ -1,0 +1,11 @@
+{
+  "id": "a66",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s16"
+  },
+  "text": "Salomé deixa o posto pela primeira vez em três estações. Na saída do túnel, ela fecha os olhos e respira o vento como quem bebe água.",
+  "voice": {
+    "style": "calm"
+  }
+}

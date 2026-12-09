@@ -17,7 +17,13 @@
   "nodes": [
     {
       "id": "a",
-      "text": "Se virar a manivela sem ler a regra, o primeiro retorno arranca o piso. Escrevi a nova conta depois de ouvir o braço da roda."
+      "text": "Se virar a manivela sem ler a regra, o primeiro retorno arranca o piso. Escrevi a nova conta depois de ouvir o braço da roda.",
+      "options": [
+        {
+          "text": "Como funciona a estação?",
+          "next": "q"
+        }
+      ]
     },
     {
       "id": "b",
@@ -46,6 +52,47 @@
     {
       "id": "d",
       "text": "Subam de volta ao pórtico. A escada mais alta pode ser vista de ambas as margens."
+    },
+    {
+      "id": "q",
+      "text": "Engrenagem, contrapeso e paciência. Perguntem.",
+      "options": [
+        {
+          "text": "Para que servem as manivelas?",
+          "next": "q1"
+        },
+        {
+          "text": "Quem trabalhava aqui antes?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Raul."
+        },
+        {
+          "text": "Dá para restaurar a ordem certa?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Cada manivela abre uma comporta da serra. Viradas na ordem certa, levam a cheia para longe das casas. Na ordem errada, fazem o rio subir onde ninguém espera. A Balança mudou a ordem escrita na parede.",
+      "next": "q"
+    },
+    {
+      "id": "q2",
+      "text": "Doze maquinistas, quatro de cada vila. Hoje sou eu e um gato. Os outros foram dispensados quando a Balança disse que as máquinas eram dela. As máquinas não sabem disso.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "A ordem antiga está gravada no ferro, debaixo da tinta nova. Quem raspar a parede encontra. Mas raspar a parede da Balança é declarar guerra a quem pintou. Eu sou maquinista, não soldado.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "O gato chama-se Contrapeso. Senta-se sempre na manivela que está errada. Riam, mas foi ele que me mostrou a primeira. Desde então, sigo o gato e confiro a parede.",
+      "next": "q"
     }
   ]
 }

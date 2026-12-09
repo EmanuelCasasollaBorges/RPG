@@ -26,6 +26,10 @@
         {
           "text": "A senhora conhece o barqueiro do vau?",
           "next": "j1"
+        },
+        {
+          "text": "Como é viver entre as duas margens?",
+          "next": "q"
         }
       ]
     },
@@ -46,6 +50,53 @@
       "id": "j1",
       "text": "Bartolomeu? Teimoso como mula e honesto como pedra. Se ele parar de remar, metade da margem baixa fica ilhada na próxima cheia.",
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Com um ouvido em cada lado. Perguntem.",
+      "options": [
+        {
+          "text": "Por que as margens brigam?",
+          "next": "q1"
+        },
+        {
+          "text": "A ponte sempre foi assim?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Jurema."
+        },
+        {
+          "text": "As margens fizeram as pazes?",
+          "if": [
+            {
+              "quest": "s13",
+              "is": "completed"
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Porque cada uma acha que pagou a ponte duas vezes. E pagou mesmo. Alguém cobrou a viga de um lado e a água do outro, e deixou que uma margem culpasse a outra.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Era de corda e tábua, consertada todo verão por quem passava. Agora tem placa, cancela e dono. Ficou mais forte e mais cara. Ninguém mais conserta o que não é seu.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Fizeram as pazes do jeito delas: agora brigam por quem conserta a ponte primeiro. Ontem os dois lados apareceram com martelo ao mesmo tempo e acabaram almoçando juntos na viga do meio.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Eu era moça quando as margens dividiam a mesma festa no verão, metade em cada lado, com a ponte enfeitada no meio. Agora cada lado faz a sua, no mesmo dia e na mesma hora, de costas um para o outro.",
+      "next": "q"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "a63",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s06"
+  },
+  "text": "O manto das três vilas sai da caixa ainda úmido. No centro do bordado, um par de asas abertas que ninguém mais sabe explicar.",
+  "voice": {
+    "style": "discovery"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a67",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s18"
+  },
+  "text": "A segunda cancela cai. Os carroceiros sobem a estrada assobiando, e o cofre do cobrador fica para trás, aberto e vazio.",
+  "voice": {
+    "style": "victory"
+  }
+}

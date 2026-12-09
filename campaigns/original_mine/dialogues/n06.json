@@ -46,6 +46,10 @@
             }
           ],
           "next": "x2"
+        },
+        {
+          "text": "Por que você ficou aqui embaixo?",
+          "next": "q"
         }
       ]
     },
@@ -127,6 +131,61 @@
       "id": "x2",
       "text": "Sete. Eu os contei descendo e não os contei subindo. Depois disso, contar virou a única coisa que eu sabia fazer. Contei cada pedra, cada mão, cada dívida. Menos a minha.",
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Porque alguém precisa contar. Perguntem antes que eu perca a conta.",
+      "options": [
+        {
+          "text": "O que aconteceu na grande cheia?",
+          "next": "q1"
+        },
+        {
+          "text": "Como Anselmo chegou até você?",
+          "next": "q2"
+        },
+        {
+          "text": "Você ainda pode desfazer isso?",
+          "next": "q3"
+        },
+        {
+          "text": "Até depois, Duarte."
+        },
+        {
+          "text": "Quem eram os sete?",
+          "next": "q4"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "A comporta da serra cedeu de madrugada. Mandei sete para a câmara baixa segurarem a água enquanto o resto subia. A água chegou antes da escada. Desde então, conto tudo, para nunca mais errar uma conta.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Trouxe um papel que dizia que a culpa da cheia era minha e que a dívida das três vilas podia ser paga com trabalho. Assinei para que não cobrassem as viúvas. Ele cobrou mesmo assim.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Posso baixar as armas. Posso dar os turnos. Não posso devolver sete pessoas. Mas posso parar de fingir que a conta fecha.",
+      "next": "q"
+    },
+    {
+      "id": "q4",
+      "text": "Afonsina, que cantava. Guilherme e o irmão, Benedito. Maria Pedra, a mais forte. O velho Isidro. A moça nova, Clara, do Vau. E Joaquim, que tinha medo de escuro e desceu primeiro. Pronto. Agora vocês também sabem contar.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Quando a água baixou, desci com uma lanterna e uma corda. Encontrei as ferramentas penduradas, os sapatos alinhados e as fichas no quadro. Eles tinham se preparado para voltar. Não voltaram.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Pensei que estava protegendo as viúvas. Ele me mostrou que eu só estava protegendo a mim mesmo do pior: ouvir meu nome dito em voz alta ao lado do deles. Covardia também tem letra bonita.",
+      "next": "q"
     }
   ]
 }

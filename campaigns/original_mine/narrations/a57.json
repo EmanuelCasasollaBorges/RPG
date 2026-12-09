@@ -1,0 +1,11 @@
+{
+  "id": "a57",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s23"
+  },
+  "text": "Três notas, duas para descer, e a de ninguém. A canção que as crianças cantavam sem entender era um mapa. E o mapa leva até uma voz.",
+  "voice": {
+    "style": "discovery"
+  }
+}

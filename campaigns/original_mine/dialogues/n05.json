@@ -39,6 +39,10 @@
         {
           "text": "Reivindicar a passagem no pátio.",
           "next": "d"
+        },
+        {
+          "text": "Como é trabalhar para a Balança?",
+          "next": "q"
         }
       ]
     },
@@ -87,6 +91,62 @@
           "next": "d"
         }
       ]
+    },
+    {
+      "id": "q",
+      "text": "Bel Vintém, a seu dispor. Vintém para todo mundo, menos para mim.",
+      "options": [
+        {
+          "text": "Desde quando você guarda o portão?",
+          "next": "q1"
+        },
+        {
+          "text": "O que tem no quartel?",
+          "next": "q2"
+        },
+        {
+          "text": "Você confia no capitão Brás?",
+          "next": "q3"
+        },
+        {
+          "text": "Até mais, Bel."
+        },
+        {
+          "text": "Você ajudaria contra o escrivão?",
+          "if": [
+            {
+              "flag": "anselmo_proof",
+              "is": true
+            }
+          ],
+          "next": "q4"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Desde que o meu avô parou de fazer lacres de argila. A Balança trocou tudo por cera e carimbo. Argila qualquer criança abre com água. Cera, só quem tem o sinete. Entendem a diferença?",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Beliches, uma cozinha ruim e uma escrivaninha onde ninguém toca. O escrivão guarda a chave no pescoço e dorme de lado, para que ninguém a puxe. Eu reparo nessas coisas.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Brás é honesto do jeito que uma porta é honesta: fecha quando mandam e abre quando mandam. Se alguém mostrar que a ordem é falsa, ele vai sofrer mais do que qualquer um aqui.",
+      "next": "q"
+    },
+    {
+      "id": "q4",
+      "text": "Contra o escrivão, com prazer. Contra a guarda, nunca. São meus vizinhos com farda. Se vocês tiverem a carta, mostrem ao capitão antes de mostrar a espada. Brás é teimoso, mas não é surdo.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "O meu avô dizia que um bom lacre protege quem confia, não quem desconfia. O lacre de cera protege o dono do sinete contra todo mundo. Desde que trocaram, ninguém mais confia em nada que esteja fechado.",
+      "next": "q"
     }
   ]
 }

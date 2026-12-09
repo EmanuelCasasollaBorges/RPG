@@ -71,6 +71,10 @@
         {
           "text": "Por que a senhora tem dois registros?",
           "next": "l1"
+        },
+        {
+          "text": "Conte-nos mais sobre o Vau.",
+          "next": "q"
         }
       ]
     },
@@ -81,8 +85,7 @@
         {
           "set_flag": "s21_told"
         }
-      ],
-      "next": "a"
+      ]
     },
     {
       "id": "l1",
@@ -92,6 +95,63 @@
           "set_flag": "nara_trust"
         }
       ]
+    },
+    {
+      "id": "q",
+      "text": "O Vau tem três pedras e mil histórias. Escolham.",
+      "options": [
+        {
+          "text": "Por que três pedras?",
+          "next": "q1"
+        },
+        {
+          "text": "O que mudou desde a cheia?",
+          "next": "q2"
+        },
+        {
+          "text": "Até mais, Nara."
+        },
+        {
+          "text": "Os recibos raspados vieram do porão.",
+          "if": [
+            {
+              "flag": "s25_done",
+              "is": true
+            }
+          ],
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Uma para cada vila. Quem atravessava parava em cada pedra e dizia o nome de uma delas. Era assim que se pagava antes: com memória. Hoje se paga com moeda, e ninguém lembra de mais nada.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "A medida. Antes, cada vila guardava uma parte da régua. Depois da cheia, a Balança juntou as três partes num só armário, para proteger, disseram. Desde então, a régua só mede a favor de quem tem a chave.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Então temos as duas vias: a raspada e a minha cópia sem selo. Juntas, mostram a data verdadeira da dívida. Guardem isso. Na hora certa, uma cópia sem valor vale mais que um carimbo.",
+      "effects": [
+        {
+          "set_flag": "receipt_match"
+        }
+      ],
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Minha mãe guardava a parte da régua do Vau numa caixa de cedro, debaixo da cama. Quando os guardas vieram buscá-la, ela entregou chorando. Eu tinha oito anos. Comecei os dois registros naquele mesmo dia.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Eu ainda paro nas três pedras e digo os nomes, baixinho, quando atravesso. Os guardas acham graça. Uma vez um deles parou do meu lado e disse os nomes também. No dia seguinte, foi transferido para a serra.",
+      "next": "q"
     }
   ]
 }

@@ -34,6 +34,10 @@
         {
           "text": "Quem compra o seu ferro?",
           "next": "g1"
+        },
+        {
+          "text": "Como uma maga acabou ferreira?",
+          "next": "q"
         }
       ]
     },
@@ -63,6 +67,52 @@
       "id": "g1",
       "text": "Comprava a mina, antes de fechar. Agora só a Balança, e paga com papel. Diz que um dia o papel vira prata. Eu digo que o forno não esquenta com promessa.",
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Fogo é fogo, com feitiço ou com fole. Perguntem.",
+      "options": [
+        {
+          "text": "O que você forja aqui?",
+          "next": "q1"
+        },
+        {
+          "text": "O que você sabe da mina?",
+          "next": "q2"
+        },
+        {
+          "text": "Obrigado, Helena."
+        },
+        {
+          "text": "Alguém mais compra no seu forno?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Ferramenta para quem trabalha e grade para quem cobra. A Balança encomendou trinta grades de ferro para a câmara da mina. Grade não segura água. Grade segura gente.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Que fechou de um dia para o outro e que a Balança comprou todo o ferro que sobrou. Quem compra ferro de uma mina fechada está planejando abrir outra coisa lá dentro.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Um escrivão de mão torta encomendou um sinete de bronze, gravado ao contrário, para carimbar com a esquerda. Paguei o bronze do meu bolso e ele nunca pagou o meu. Disse que eu podia cobrar da Balança.",
+      "next": "q3b"
+    },
+    {
+      "id": "q3b",
+      "text": "Mas guardei o molde. Bronze ao contrário é mais fácil de ler no espelho. Se alguém precisar provar que aquele sinete saiu deste forno, eu tenho o molde, a conta e uma memória muito boa para dívidas.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Recusei a última encomenda. Disse que o forno estava doente. A Balança mandou um guarda para ver. O guarda olhou o fogo, olhou para mim e disse que o forno estava muito doente mesmo. Às vezes a guarda também está cansada.",
+      "next": "q"
     }
   ]
 }

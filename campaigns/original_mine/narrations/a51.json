@@ -1,0 +1,11 @@
+{
+  "id": "a51",
+  "when": {
+    "event": "map_entered",
+    "map": "m23"
+  },
+  "text": "A casa dos contrários tem duas metades e uma escada no meio. De um lado, linho dobrado. Do outro, sementes em potes. Ninguém fala alto.",
+  "voice": {
+    "style": "calm"
+  }
+}

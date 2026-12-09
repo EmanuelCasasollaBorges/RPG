@@ -1,0 +1,11 @@
+{
+  "id": "a60",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s31"
+  },
+  "text": "Na alfândega, a guarda da Balança escolheu um lado. O escrivão ainda não sabe. Mas logo vai sentir a falta das lanças.",
+  "voice": {
+    "style": "suspense"
+  }
+}

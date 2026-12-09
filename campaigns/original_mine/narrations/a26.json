@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m07"
   },
-  "text": "[mystery] O arquivo cheira a cera e papel úmido. Cada estante guarda uma dívida, e cada dívida guarda o nome de alguém que já não pode responder.",
+  "text": "O arquivo cheira a cera e papel úmido. Cada estante guarda uma dívida, e cada dívida guarda o nome de alguém que já não pode responder.",
   "voice": {
-    "style": "calm"
+    "style": "mystery"
   }
 }

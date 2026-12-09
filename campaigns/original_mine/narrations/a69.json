@@ -1,0 +1,28 @@
+{
+  "id": "a69",
+  "when": {
+    "event": "flag_changed",
+    "flag": "c_word",
+    "value": true
+  },
+  "then": "anyone",
+  "shots": [
+    {
+      "text": "Quando a última palavra ecoa na cisterna, a água dos anéis estremece. Longe, muito acima, algo enorme se vira no sono e escuta.",
+      "voice": {
+        "style": "danger"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 110,
+        "x": 50,
+        "y": 45
+      },
+      "to": {
+        "zoom": 120,
+        "x": 50,
+        "y": 48
+      }
+    }
+  ]
+}

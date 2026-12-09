@@ -79,6 +79,30 @@
         },
         {
           "text": "Só a sopa, obrigado."
+        },
+        {
+          "text": "Que tal uma história da estalagem?",
+          "next": "j5"
+        },
+        {
+          "text": "O que se fala de Anselmo na cozinha?",
+          "if": [
+            {
+              "flag": "met_anselmo",
+              "is": true
+            }
+          ],
+          "next": "j6"
+        },
+        {
+          "text": "E o mensageiro Tibúrcio?",
+          "if": [
+            {
+              "flag": "s21_done",
+              "is": true
+            }
+          ],
+          "next": "j7"
         }
       ]
     },
@@ -90,6 +114,31 @@
           "start_quest": "s21"
         }
       ]
+    },
+    {
+      "id": "j5",
+      "text": "Meu bisavô construiu esta casa com pedra do rio. Na parede da lareira tem uma marca da primeira cheia, à altura do meu ombro. Quando alguém reclama da sopa, eu mostro a marca. Reclamam menos.",
+      "next": "j5b"
+    },
+    {
+      "id": "j6",
+      "text": "Que paga em moeda nova, come pouco e escreve à mesa até a vela acabar. Que assina com a mão esquerda e segura a colher com a direita. E que pergunta demais sobre as cantigas das crianças.",
+      "next": "j6b"
+    },
+    {
+      "id": "j7",
+      "text": "Voltou ontem à noite, magro como vara, com a perna enfaixada e uma história de lobos que aumenta a cada caneca. Disse que vocês salvaram a carta e a vida dele. A primeira sopa da semana é de vocês, sempre.",
+      "next": "j3"
+    },
+    {
+      "id": "j5b",
+      "text": "Na segunda cheia, a água parou no degrau da porta, um palmo antes de entrar. Meu avô jurava que viu uma asa enorme sobre o telhado, segurando a chuva. A gente ri dessa história. Mas ninguém tira a ferradura da porta.",
+      "next": "j3"
+    },
+    {
+      "id": "j6b",
+      "text": "Uma noite ele pediu que eu cantasse a cantiga do eco. Eu não sei cantar, mas cantei. Ele anotou cada nota num papel e me deu uma moeda a mais. Nunca uma moeda me pesou tanto no avental.",
+      "next": "j3"
     }
   ]
 }

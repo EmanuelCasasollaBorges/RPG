@@ -1,0 +1,12 @@
+{
+  "id": "a73",
+  "when": {
+    "event": "flag_changed",
+    "flag": "receipt_match",
+    "value": true
+  },
+  "text": "Lado a lado, a cópia sem selo e o recibo raspado contam a mesma história com duas datas diferentes. A mentira tinha uma costura. Agora ela aparece.",
+  "voice": {
+    "style": "discovery"
+  }
+}

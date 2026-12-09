@@ -1,0 +1,11 @@
+{
+  "id": "a64",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s13"
+  },
+  "text": "As duas margens comparam os selos e descobrem que pagaram a mesma viga duas vezes. Pela primeira vez em anos, riem da mesma coisa.",
+  "voice": {
+    "style": "calm"
+  }
+}

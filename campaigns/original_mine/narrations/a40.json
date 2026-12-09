@@ -4,8 +4,8 @@
     "event": "quest_completed",
     "quest": "s27"
   },
-  "text": "[victory] Na escarpa, a matilha corre para a neve, e pela primeira vez em semanas um uivo volta da montanha como eco.",
+  "text": "Na escarpa, a matilha corre para a neve, e pela primeira vez em semanas um uivo volta da montanha como eco.",
   "voice": {
-    "style": "calm"
+    "style": "victory"
   }
 }

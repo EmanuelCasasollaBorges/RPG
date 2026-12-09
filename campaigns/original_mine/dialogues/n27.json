@@ -2,6 +2,19 @@
   "id": "n27",
   "starts": [
     {
+      "node": "v",
+      "if": [
+        {
+          "flag": "phase_b",
+          "is": true
+        },
+        {
+          "flag": "phase_c",
+          "is": false
+        }
+      ]
+    },
+    {
       "node": "z",
       "if": [
         {
@@ -33,6 +46,10 @@
         },
         {
           "text": "Até logo."
+        },
+        {
+          "text": "Para quem você escreve, afinal?",
+          "next": "z2"
         }
       ]
     },
@@ -114,6 +131,91 @@
     {
       "id": "z1",
       "text": "Conheço todos os recibos do vale. Isso não quer dizer que tenha escrito todos. Agora, se me dão licença, a Balança paga por hora, e eu já perdi três."
+    },
+    {
+      "id": "z2",
+      "text": "Para quem lê, naturalmente. Um bom registro não tem dono, só leitores. E os melhores leitores são os que pagam pela cópia.",
+      "next": "a"
+    },
+    {
+      "id": "v",
+      "text": "Ora, os viajantes de Vilar. Bem-vindos ao arquivo. Aqui cada folha tem dono e cada dono tem dívida. Eu só ajudo a manter a ordem das coisas. Em que posso ser útil?",
+      "options": [
+        {
+          "text": "O que você copia aqui?",
+          "next": "v1"
+        },
+        {
+          "text": "Por que o livro das cheias foi costurado?",
+          "if": [
+            {
+              "flag": "read_floods",
+              "is": true
+            }
+          ],
+          "next": "v2"
+        },
+        {
+          "text": "Os recibos do porão têm a sua letra.",
+          "if": [
+            {
+              "flag": "receipt_copy",
+              "is": true
+            }
+          ],
+          "next": "v3"
+        },
+        {
+          "text": "Observar o escrivão com atenção.",
+          "check": {
+            "id": "t15",
+            "success": "v4",
+            "failure": "v5"
+          }
+        },
+        {
+          "text": "Nada, obrigado."
+        }
+      ]
+    },
+    {
+      "id": "v1",
+      "text": "Tudo que pode ser esquecido. As vilas esquecem, sabe? Esquecem quanto devem, a quem devem, por que devem. Eu não esqueço. Meu ofício é lembrar pelos outros, e cobrar uma pequena taxa pela lembrança.",
+      "next": "v1b"
+    },
+    {
+      "id": "v2",
+      "text": "Papel velho se desfaz. Eu restauro. Se algumas páginas mudaram de lugar no processo, é porque estavam no lugar errado. A verdade às vezes precisa de uma boa costura.",
+      "next": "v2b"
+    },
+    {
+      "id": "v3",
+      "text": "Minha letra está em metade dos papéis do vale. Sou o único escrivão que sobrou, afinal. Se vocês encontram minha letra num recibo, encontram apenas prova do meu trabalho. Com licença, tenho cópias a fazer."
+    },
+    {
+      "id": "v4",
+      "text": "Vocês notam a tinta fresca nos dedos da mão esquerda e o modo como ele protege a gaveta com o corpo. Quando fala de dívida, a voz fica mais macia, como quem fala de algo que ama.",
+      "effects": [
+        {
+          "set_flag": "anselmo_suspect"
+        }
+      ],
+      "next": "v"
+    },
+    {
+      "id": "v5",
+      "text": "Ele é cortês, paciente, impossível de ler. Parece um funcionário cansado e nada mais. Talvez seja exatamente isso que ele quer parecer.",
+      "next": "v"
+    },
+    {
+      "id": "v1b",
+      "text": "Vocês sabiam que as três vilas tinham três escrivães? Ineficiente. Cada um escrevia uma coisa, e os três discutiam até concordar. Eu escrevo uma vez, e todos concordam. Chamam isso de tirania. Eu chamo de caligrafia.",
+      "next": "v"
+    },
+    {
+      "id": "v2b",
+      "text": "Ele toca a capa do livro com a ponta dos dedos, com um carinho que não tem para pessoa alguma. Depois sorri. Leiam com atenção, viajantes. Às vezes a página que falta diz mais que a página que ficou.",
+      "next": "v"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "a47",
+  "when": {
+    "event": "map_entered",
+    "map": "m14"
+  },
+  "text": "Na nave das contravozes, os bancos estão virados para a parede, como se alguém tivesse proibido os fiéis de olhar para o púlpito.",
+  "voice": {
+    "style": "suspense"
+  }
+}

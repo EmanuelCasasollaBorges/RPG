@@ -1,0 +1,11 @@
+{
+  "id": "a50",
+  "when": {
+    "event": "map_entered",
+    "map": "m20"
+  },
+  "text": "O forno de escória ronca como um bicho velho. O calor bate no rosto, e o cheiro de ferro quente gruda na roupa.",
+  "voice": {
+    "style": "calm"
+  }
+}

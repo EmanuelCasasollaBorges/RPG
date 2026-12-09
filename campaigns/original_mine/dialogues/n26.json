@@ -44,6 +44,10 @@
         {
           "text": "Assumir o risco e usar o alívio manual.",
           "next": "c"
+        },
+        {
+          "text": "Quem são os que esperam aqui?",
+          "next": "q"
         }
       ]
     },
@@ -82,6 +86,52 @@
     {
       "id": "e",
       "text": "Agora que sabem da passagem, ninguém vai precisar pedir licença para voltar a usá-la."
+    },
+    {
+      "id": "q",
+      "text": "Gente que entrou e não pode provar. Perguntem.",
+      "options": [
+        {
+          "text": "Por que precisam provar que entraram?",
+          "next": "q1"
+        },
+        {
+          "text": "O que você faz por eles?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Celina."
+        },
+        {
+          "text": "Alguém do lado de fora sabe de vocês?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Porque a Balança só deixa sair quem tem ficha de entrada. Quem perdeu a ficha na água, perdeu o direito de sair. É uma regra tão boba que só podia ter sido escrita com muito cuidado.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Pão, cobertor e escuta. Abro a mão para quem chega e não pergunto de onde vem. O resto, só uma passagem segura resolve.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Uma moça do Vau, Lia, que canta na ponte. Ela sobe a encosta e canta, e a gente responde daqui de dentro. É a única notícia que chega. Se a serra voltar a falar, talvez a gente possa ir para casa.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Uma senhora perdeu a ficha tentando salvar o neto da água. O neto saiu com a ficha dele e ela ficou. Ele vem toda semana até a porta e chora do lado de fora. Ela canta do lado de dentro para ele ir embora tranquilo.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Aprendi a abrir a mão com a minha mãe, que dava pão a quem batia na porta e nunca perguntava o nome. Dizia que o nome a pessoa conta quando quer. Aqui embaixo, quase todos contam no terceiro dia.",
+      "next": "q"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "a46",
+  "when": {
+    "event": "map_entered",
+    "map": "m02"
+  },
+  "text": "A estalagem cheira a sopa, lenha e lã molhada. Joana conhece cada viajante pelo jeito de bater a porta.",
+  "voice": {
+    "style": "calm"
+  }
+}

@@ -13,12 +13,57 @@
         {
           "text": "Pegar o recibo e prometer testemunho.",
           "next": "b"
+        },
+        {
+          "text": "Quem eram os do último turno?",
+          "next": "q"
         }
       ]
     },
     {
       "id": "b",
       "text": "Mantenham o papel dobrado até chegar à luz. A tinta é feita para durar um turno inteiro, inclusive do lado de fora."
+    },
+    {
+      "id": "q",
+      "text": "Gente que ficou para trás. Perguntem baixo.",
+      "options": [
+        {
+          "text": "Você conheceu os sete da cheia?",
+          "next": "q1"
+        },
+        {
+          "text": "Por que guardou o registro tanto tempo?",
+          "next": "q2"
+        },
+        {
+          "text": "Até logo, Bento."
+        },
+        {
+          "text": "O que você faria com o registro agora?",
+          "next": "q3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Eu era o oitavo. Mandaram-me buscar corda, e quando voltei a água já tinha fechado a câmara. Vivo do lado de cá de uma corda que demorei demais para buscar.",
+      "next": "q1b"
+    },
+    {
+      "id": "q2",
+      "text": "Porque o relatório diz que todos saíram. Se eu jogar fora o meu registro, a mentira vira a única história. Papel fraco ainda é papel, e papel guardado ainda é testemunha.",
+      "next": "q"
+    },
+    {
+      "id": "q3",
+      "text": "Leria em voz alta na praça do Vau, nome por nome, e depois pediria que alguém lesse o relatório da Balança logo em seguida. As pessoas não precisam de discurso. Precisam ouvir as duas versões juntas.",
+      "next": "q"
+    },
+    {
+      "id": "q1b",
+      "text": "Passei vinte anos pensando que, se eu tivesse corrido mais, a corda teria chegado. Depois Duarte me mostrou a marca da água na escada: ela fechou a câmara antes de eu chegar ao primeiro degrau. Corda nenhuma chegaria a tempo.",
+      "next": "q"
     }
   ]
 }

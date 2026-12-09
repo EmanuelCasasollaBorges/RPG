@@ -1,0 +1,11 @@
+{
+  "id": "a54",
+  "when": {
+    "event": "map_entered",
+    "map": "m28"
+  },
+  "text": "O posto da mão aberta é pobre e limpo. Há sempre uma panela no fogo e uma cadeira vazia esperando quem chegar.",
+  "voice": {
+    "style": "calm"
+  }
+}

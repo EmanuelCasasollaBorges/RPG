@@ -1,0 +1,61 @@
+{
+  "id": "a68",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q02"
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "Duas datas no mesmo papel, e uma só mão escrevendo as duas. O grupo deixa o Vau com mais perguntas do que trouxe.",
+      "voice": {
+        "style": "mystery"
+      },
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 50
+      },
+      "to": {
+        "zoom": 112,
+        "x": 52,
+        "y": 48
+      }
+    },
+    {
+      "text": "Naquela noite, uma sombra larga cruza a lua sobre as três pedras. Os cães do Vau se calam todos ao mesmo tempo.",
+      "voice": {
+        "style": "suspense"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 108,
+        "x": 50,
+        "y": 40
+      },
+      "to": {
+        "zoom": 118,
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "text": "Lá em cima, nas escarpas de Candeia, alguém espera há muito tempo por quem saiba fazer a pergunta certa.",
+      "voice": {
+        "style": "discovery"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 118,
+        "x": 50,
+        "y": 50
+      },
+      "to": {
+        "zoom": 124,
+        "x": 48,
+        "y": 46
+      }
+    }
+  ]
+}

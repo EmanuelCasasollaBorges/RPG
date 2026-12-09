@@ -4,8 +4,8 @@
     "event": "map_entered",
     "map": "m08"
   },
-  "text": "[suspense] As galerias levavam a cheia para longe das casas. Agora a água corre parada, e o eco devolve os passos um pouco tarde demais.",
+  "text": "As galerias levavam a cheia para longe das casas. Agora a água corre parada, e o eco devolve os passos um pouco tarde demais.",
   "voice": {
-    "style": "calm"
+    "style": "suspense"
   }
 }

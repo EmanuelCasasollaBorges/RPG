@@ -4,8 +4,8 @@
     "event": "quest_completed",
     "quest": "s32"
   },
-  "text": "[danger] A carta pesa mais que o ouro da gaveta. Agora o escrivão tem nome, letra e plano. Falta só encontrá-lo antes que a conta feche.",
+  "text": "A carta pesa mais que o ouro da gaveta. Agora o escrivão tem nome, letra e plano. Falta só encontrá-lo antes que a conta feche.",
   "voice": {
-    "style": "calm"
+    "style": "danger"
   }
 }

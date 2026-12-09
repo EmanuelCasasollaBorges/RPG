@@ -42,6 +42,10 @@
         },
         {
           "text": "Agora não, Lia."
+        },
+        {
+          "text": "Você conhece o barqueiro?",
+          "next": "a3"
         }
       ]
     },
@@ -57,7 +61,7 @@
     {
       "id": "a2",
       "text": "Um bicho grande que mora em cima das nuvens e repete tudo que a gente grita. Mamãe diz que é mentira. Mas quando eu grito do alto da ponte, às vezes a resposta vem com outra voz.",
-      "next": "a"
+      "next": "a2b"
     },
     {
       "id": "b",
@@ -73,11 +77,36 @@
           "complete_objective": "c",
           "of": "s23"
         }
-      ]
+      ],
+      "next": "b2"
     },
     {
       "id": "c",
-      "text": "A serra agora responde quando eu canto. Mamãe parou de dizer que é mentira. Ela só fica olhando para cima."
+      "text": "A serra agora responde quando eu canto. Mamãe parou de dizer que é mentira. Ela só fica olhando para cima.",
+      "options": [
+        {
+          "text": "O que mais a serra responde?",
+          "next": "c1"
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "text": "O Remo-Curto! Ele me levou de graça quando eu era pequena e chorei no meio do rio. Disse que o rio só leva a sério quem canta. Desde então eu canto.",
+      "next": "a"
+    },
+    {
+      "id": "c1",
+      "text": "Ontem perguntei se ela estava triste, e a resposta veio comprida e baixa, como um gato ronronando do tamanho do mundo. Mamãe ficou branca. Eu acho que foi um sim. Ou um obrigado."
+    },
+    {
+      "id": "b2",
+      "text": "Lia fica parada, de boca aberta, e depois ri como quem ganhou o mundo. Vou contar para a minha avó! Ela está no cemitério, mas eu conto assim mesmo. Ela sempre disse que a serra tinha voz. Agora todo mundo sabe."
+    },
+    {
+      "id": "a2b",
+      "text": "Ontem gritei Lia do alto da ponte e a resposta veio: Anselmo. Assim, com a minha voz, mas outro nome. Fiquei com tanto medo que corri para casa. Quem é Anselmo? É o moço da pena torta?",
+      "next": "a"
     }
   ]
 }

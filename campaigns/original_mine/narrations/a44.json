@@ -4,8 +4,8 @@
     "event": "quest_completed",
     "quest": "s34"
   },
-  "text": "[ending] Muito acima da mina, nuvens se abrem sobre a serra. Quem olhar para cima verá uma sombra larga girando devagar, como quem experimenta o próprio céu.",
+  "text": "Muito acima da mina, nuvens se abrem sobre a serra. Quem olhar para cima verá uma sombra larga girando devagar, como quem experimenta o próprio céu.",
   "voice": {
-    "style": "calm"
+    "style": "ending"
   }
 }

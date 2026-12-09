@@ -1,0 +1,11 @@
+{
+  "id": "a55",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s20"
+  },
+  "text": "A roda do moinho estala, hesita e gira. A farinha volta a cair no saco, branca como a primeira neve, e as crianças de Vilar correm para ver.",
+  "voice": {
+    "style": "victory"
+  }
+}

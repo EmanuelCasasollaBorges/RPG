@@ -49,6 +49,10 @@
             }
           ],
           "next": "s1"
+        },
+        {
+          "text": "Antes, uma pergunta.",
+          "next": "q"
         }
       ]
     },
@@ -97,6 +101,62 @@
       "id": "s1",
       "text": "Pagou? Hum. Eu vi o chefe deles mordendo uma moeda de prata nova. Goblin não ganha prata de presente. Se acharem quem paga, vão achar quem quer a comporta fechada.",
       "next": "a"
+    },
+    {
+      "id": "q",
+      "text": "Pergunte rápido. Goblin não tem paciência, e eu tenho menos ainda.",
+      "options": [
+        {
+          "text": "Quem chefia esse bando?",
+          "next": "q1"
+        },
+        {
+          "text": "Como você foi parar dentro do fecho?",
+          "next": "q2"
+        },
+        {
+          "text": "O que eles querem com a comporta?",
+          "next": "q3"
+        },
+        {
+          "text": "Já basta."
+        },
+        {
+          "text": "Para onde vai o bando agora?",
+          "if": [
+            {
+              "encounter": "e01",
+              "is": "over"
+            }
+          ],
+          "next": "q4"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "text": "Um tal de Rabo-Torto, que usa um colar de recibos como se fosse joia. Não sabe ler, mas guarda cada papel que recebe. Alguém lhe ensinou que papel é poder. Ensinou bem.",
+      "next": "q"
+    },
+    {
+      "id": "q2",
+      "text": "Vim consertar a dobradiça a pedido de Vilar. O bando chegou pela margem errada, a que ninguém vigia, e me trancou aqui dentro. Eles não atravessaram o rio. Alguém mostrou outro caminho.",
+      "next": "q2b"
+    },
+    {
+      "id": "q3",
+      "text": "Fechar quando mandarem e abrir quando pagarem. Um goblin não inventa cobrança sozinho. Isso é coisa de gente que conta moeda sentada.",
+      "next": "q"
+    },
+    {
+      "id": "q4",
+      "text": "Para longe, se tiverem juízo. Rabo-Torto deixou o colar de recibos na margem. Peguei um. Tem a mesma letra torta que vocês procuram, e uma promessa: prata para cada dia de comporta fechada.",
+      "next": "q"
+    },
+    {
+      "id": "q2b",
+      "text": "Fiquei três dias aqui dentro, ouvindo os goblins discutirem quem ficaria com a minha barba. Ganhou o mais baixo. Ainda bem que vocês chegaram antes do barbeiro.",
+      "next": "q"
     }
   ]
 }
