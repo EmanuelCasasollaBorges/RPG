@@ -1,0 +1,24 @@
+{
+  "voices": {
+    "pt_BR": {
+      "engine": "piper",
+      "model": "pt_BR-cadu-medium",
+      "tone": 0.94,
+      "loudness": -19.0,
+      "defaults": {
+        "speed": 0.94, "variation": 0.6, "rhythm": 0.75, "tone": 1.0,
+        "sentence_pause": 480, "paragraph_pause": 900, "end_pause": 250
+      },
+      "styles": {
+        "calm": {},
+        "mystery": {"speed": 0.88, "sentence_pause": 650, "paragraph_pause": 1100},
+        "suspense": {"speed": 0.84, "variation": 0.45, "sentence_pause": 850, "paragraph_pause": 1300},
+        "danger": {"speed": 1.06, "variation": 0.75, "sentence_pause": 260, "paragraph_pause": 550},
+        "discovery": {"variation": 0.75, "sentence_pause": 520},
+        "victory": {"speed": 1.0, "variation": 0.8, "sentence_pause": 400, "tone": 1.02},
+        "tragedy": {"speed": 0.82, "variation": 0.5, "tone": 0.97, "sentence_pause": 800, "paragraph_pause": 1300},
+        "ending": {"speed": 0.88, "sentence_pause": 700, "paragraph_pause": 1300, "end_pause": 500}
+      }
+    }
+  }
+}

@@ -31,3 +31,9 @@ app_userdata/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Gerador de voz: o programa e as vozes são baixados à parte
+/tools/voice/.venv/
+/tools/voice/models/
+/tools/voice/samples/
+__pycache__/
