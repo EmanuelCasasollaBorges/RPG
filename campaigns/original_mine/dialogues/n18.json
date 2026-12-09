@@ -2,6 +2,15 @@
   "id": "n18",
   "starts": [
     {
+      "node": "f0",
+      "if": [
+        {
+          "flag": "f1_heard",
+          "is": false
+        }
+      ]
+    },
+    {
       "node": "a"
     }
   ],
@@ -40,6 +49,16 @@
     {
       "id": "c",
       "text": "Façam a última paz com a placa. Quando ela sair, vai sobrar madeira boa para um banco."
+    },
+    {
+      "id": "f0",
+      "text": "Vieram pela ponte? Então pagaram, mesmo sem ver cobrador. A ponte foi registrada como estrada da Balança no ano passado. O escrivão veio, mediu, escreveu e foi embora. Só voltou para cobrar.",
+      "effects": [
+        {
+          "set_flag": "f1_heard"
+        }
+      ],
+      "next": "a"
     }
   ]
 }

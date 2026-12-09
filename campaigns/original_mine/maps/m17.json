@@ -11,7 +11,7 @@
       "name": "Jardins da Várzea",
       "to": {
         "map": "m16",
-        "entry": "start"
+        "entry": "chapel"
       },
       "id": "to_m17_m16"
     },
@@ -41,6 +41,43 @@
         "O fundo é de cortiça. Entre as sementes ainda secas, há um pano selado com cera de abelha."
       ],
       "id": "o20"
+    },
+    {
+      "kind": "book",
+      "spot": "o79",
+      "id": "o79",
+      "name": "Os sete nomes",
+      "pages": [
+        "Sete nomes gravados numa tábua de carvalho, com a data da grande cheia. Embaixo, à faca: 'Duarte contou as mãos. Ninguém contou as dele.'"
+      ],
+      "effects": [
+        {
+          "set_flag": "seven_names"
+        },
+        {
+          "narrate": "A tábua não tem enfeite nem oração. Só os nomes, e o cuidado de quem os gravou um por um.",
+          "voice": {
+            "style": "tragedy"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o80",
+      "id": "o80",
+      "name": "Caixa das velas",
+      "pages": [
+        "Velas de sebo, um frasco de água benta e moedas deixadas como promessa."
+      ],
+      "loot": {
+        "gold": 7,
+        "items": [
+          {
+            "id": "holy_water"
+          }
+        ]
+      }
     }
   ]
 }

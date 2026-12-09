@@ -1,0 +1,47 @@
+{
+  "id": "e19",
+  "map": "m06",
+  "spot": "e_e19",
+  "name": "A pedra de baixo",
+  "description": "Cinco homens descem pela margem com porretes e uma ordem dobrada no bolso. Querem o barqueiro, não briga. Mas aceitam briga.",
+  "voice": {
+    "style": "danger"
+  },
+  "enemies": [
+    {
+      "creature": "bandit",
+      "count": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "thug",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "visible": true,
+  "goal": {
+    "survive": 4
+  },
+  "victory_text": "O sino da tarde toca. Os homens da cancela recuam, resmungando ordens que ninguém mais obedece."
+}

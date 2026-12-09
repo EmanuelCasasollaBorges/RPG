@@ -7,6 +7,30 @@
         {
           "flag": "c_high_inspected",
           "is": true
+        },
+        {
+          "not": {
+            "quest": "q06",
+            "is": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "node": "g3",
+      "if": [
+        {
+          "quest": "s29",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "g2",
+      "if": [
+        {
+          "encounter": "e27",
+          "is": "over"
         }
       ]
     },
@@ -17,7 +41,30 @@
   "nodes": [
     {
       "id": "a",
-      "text": "O farol foi desenhado como ordem de evacuação. Do lado de fora, as casas o usam para saber quando mandar visitantes de volta. Leiam a marca antes de acendê-lo."
+      "text": "O farol foi desenhado como ordem de evacuação. Do lado de fora, as casas o usam para saber quando mandar visitantes de volta. Leiam a marca antes de acendê-lo.",
+      "options": [
+        {
+          "text": "Até logo, Mira."
+        },
+        {
+          "text": "Algum guia se perdeu por aqui?",
+          "if": [
+            {
+              "not": {
+                "quest": "s29",
+                "is": "active"
+              }
+            },
+            {
+              "not": {
+                "quest": "s29",
+                "is": "completed"
+              }
+            }
+          ],
+          "next": "g1"
+        }
+      ]
     },
     {
       "id": "b",
@@ -46,6 +93,29 @@
     {
       "id": "d",
       "text": "A estação tem um sino que nunca precisou chamar a serra inteira. A segunda porta fica depois do círculo de água."
+    },
+    {
+      "id": "g1",
+      "text": "O Davi, meu aprendiz. Subiu a escada com óleo para o terceiro braseiro e não voltou. Se o braseiro acender, os vigias lá de baixo sabem que a escada está segura.",
+      "effects": [
+        {
+          "start_quest": "s29"
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Os homens que perseguiram o Davi fugiram quando a luz acendeu. Ele estava escondido na torre, com frio e vergonha. Vergonha nenhuma. Quem acende a luz depois do medo merece dois mantos.",
+      "effects": [
+        {
+          "complete_objective": "d",
+          "of": "s29"
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "O Davi agora sobe a escada cantando. Diz que é para avisar os lobos. Eu acho que é para avisar a si mesmo que voltou."
     }
   ]
 }

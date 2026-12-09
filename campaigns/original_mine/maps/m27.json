@@ -47,6 +47,49 @@
         "A tinta branca foi feita no turno de cima. Atrás da seta alguém pintou a direção contrária com a tinta que só aparece depois de molhada."
       ],
       "id": "o41"
+    },
+    {
+      "kind": "clue",
+      "spot": "o98",
+      "id": "o98",
+      "name": "Ficha de mineiro",
+      "pages": [
+        "Do outro lado da água, presa numa raiz, a ficha número 9. Quem a deixou aqui atravessou nadando."
+      ],
+      "effects": [
+        {
+          "set_flag": "token2"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r20",
+      "id": "r20",
+      "radius": 100,
+      "if": [
+        {
+          "flag": "phase_d",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o106",
+      "id": "o106",
+      "name": "Cofre afogado",
+      "pages": [
+        "Um cofre que a água trouxe de algum lugar mais acima. Dentro, prata em barra."
+      ],
+      "loot": {
+        "gold": 10,
+        "items": [
+          {
+            "id": "silver_bar"
+          }
+        ]
+      }
     }
   ]
 }

@@ -151,6 +151,96 @@
             "is": "a"
           }
         ]
+      },
+      {
+        "text": "A tábua da palavra foi quebrada. Orun voa sobre a serra quando quer, e às vezes, quando ninguém pede, vem.",
+        "if": [
+          {
+            "decision": "d08",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "Cada vila guarda uma sílaba da voz da serra. Orun atende quando as três chamam juntas.",
+        "if": [
+          {
+            "decision": "d08",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "As cartas de Anselmo foram lidas em voz alta na praça do Vau. A Balança foi desfeita no mesmo dia.",
+        "if": [
+          {
+            "flag": "anselmo_proof",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "O capitão Brás testemunhou diante das três vilas e devolveu o soldo de doze anos.",
+        "if": [
+          {
+            "flag": "bras_witness",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "Os jardins guardaram a lista dos juros como prova. Nenhuma horta pagou a segunda metade.",
+        "if": [
+          {
+            "decision": "d07",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "O celeiro da capela alimentou os jardins durante todo o inverno.",
+        "if": [
+          {
+            "decision": "d07",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "Três fichas voltaram ao quadro da mina. Teodora acende uma vela para cada uma no dia da cheia.",
+        "if": [
+          {
+            "flag": "s30_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "O moinho de Vilar mói farinha para as três vilas, e Murilo vende pão de verdade no Vau.",
+        "if": [
+          {
+            "flag": "s22_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "Bartolomeu atravessa o vau de graça, como o pai e o avô. Ninguém mais cobra a água de quem passa.",
+        "if": [
+          {
+            "flag": "s24_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "Lia canta a canção do eco na ponte, e a serra responde com outra voz.",
+        "if": [
+          {
+            "flag": "s23_done",
+            "is": true
+          }
+        ]
       }
     ],
     "credits": [

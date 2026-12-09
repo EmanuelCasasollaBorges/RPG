@@ -52,6 +52,10 @@
         {
           "text": "Pedir uma cópia na feira.",
           "next": "c"
+        },
+        {
+          "text": "Quem cuida do arquivo além da senhora?",
+          "next": "i1"
         }
       ]
     },
@@ -75,7 +79,26 @@
     },
     {
       "id": "d",
-      "text": "Os vencimentos do recibo não são anuais. Os juros começam sempre na mesma cheia. Digam isso em voz alta quando chegarem às escarpas."
+      "text": "Os vencimentos do recibo não são anuais. Os juros começam sempre na mesma cheia. Digam isso em voz alta quando chegarem às escarpas.",
+      "options": [
+        {
+          "text": "E o escrivão Anselmo?",
+          "next": "i2"
+        }
+      ]
+    },
+    {
+      "id": "i1",
+      "text": "Eu cuido dos livros. A Balança cuida das cobranças. E um escrivão de passagem, Anselmo, tem andado por aqui com permissão de copiar o que quiser. Permissão assinada por ele mesmo, se querem saber.",
+      "effects": [
+        {
+          "set_flag": "ines_doubt"
+        }
+      ]
+    },
+    {
+      "id": "i2",
+      "text": "Pediu para ver o mesmo recibo que vocês, um dia antes. Saiu sorrindo. Desde então o livro da cheia tem uma página que range quando abre, como se tivesse sido costurada de novo."
     }
   ]
 }

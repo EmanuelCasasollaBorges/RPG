@@ -134,6 +134,68 @@
         "Siga as fitas limpas. São as que ventam para baixo quando o resto do caminho aponta para cima."
       ],
       "id": "o34"
+    },
+    {
+      "kind": "npc",
+      "spot": "n31",
+      "npc": "n31"
+    },
+    {
+      "kind": "clue",
+      "spot": "o62",
+      "id": "o62",
+      "name": "Escama no gelo",
+      "pages": [
+        "Presa no gelo de uma fenda, uma escama de cobre maior que as outras. O gelo em volta derreteu em forma de garra."
+      ],
+      "effects": [
+        {
+          "reward": {
+            "items": [
+              {
+                "id": "copper_scale"
+              }
+            ]
+          },
+          "id": "r_scale3"
+        },
+        {
+          "complete_objective": "b",
+          "of": "s19"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r21",
+      "id": "r21",
+      "radius": 100,
+      "if": [
+        {
+          "quest": "s27",
+          "is": "active"
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o91",
+      "id": "o91",
+      "name": "Abrigo de pastor",
+      "pages": [
+        "Um nicho na pedra com mantas, queijo duro e uma bolsa de moedas para tempos ruins."
+      ],
+      "loot": {
+        "gold": 14,
+        "items": [
+          {
+            "id": "cheese"
+          },
+          {
+            "id": "healing_potion"
+          }
+        ]
+      }
     }
   ]
 }

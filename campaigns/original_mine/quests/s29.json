@@ -1,0 +1,58 @@
+{
+  "id": "s29",
+  "name": "O guia perdido",
+  "description": "Encontre o aprendiz de Mira e acenda o terceiro braseiro da escada.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure sinais do guia na escada.",
+      "goal": {
+        "investigate": "o109"
+      },
+      "place": "p10"
+    },
+    {
+      "id": "b",
+      "text": "Acenda o terceiro braseiro.",
+      "goal": {
+        "activate": "o110"
+      },
+      "place": "p10",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Enfrente quem perseguia o guia.",
+      "goal": {
+        "overcome": "e27"
+      },
+      "place": "p10",
+      "after": [
+        "b"
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Volte a falar com Mira.",
+      "goal": {
+        "talk": "n24"
+      },
+      "place": "p10",
+      "after": [
+        "c"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 500,
+    "gold": 25
+  },
+  "on_complete": [
+    {
+      "set_flag": "s29_done"
+    }
+  ]
+}

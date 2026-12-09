@@ -93,6 +93,68 @@
       "kind": "npc",
       "spot": "n16",
       "npc": "n16"
+    },
+    {
+      "kind": "npc",
+      "spot": "n28",
+      "npc": "n28"
+    },
+    {
+      "kind": "npc",
+      "spot": "n29",
+      "npc": "n29"
+    },
+    {
+      "kind": "chest",
+      "spot": "o68",
+      "id": "o68",
+      "name": "Caixote sob a banca",
+      "pages": [
+        "Um feirante escondeu aqui o troco do dia e esqueceu. A poeira diz que faz semanas."
+      ],
+      "loot": {
+        "gold": 16,
+        "items": [
+          {
+            "id": "cheese"
+          },
+          {
+            "id": "healing_potion"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "chest",
+      "spot": "o69",
+      "id": "o69",
+      "name": "Caixa da cobrança",
+      "check": "t12",
+      "pages": [
+        "A caixa da cancela guarda moedas, recibos em branco e um carimbo com a marca da Balança."
+      ],
+      "loot": {
+        "gold": 22,
+        "items": [
+          {
+            "id": "silver_ring"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "set_flag": "toll_stamp"
+        }
+      ]
+    },
+    {
+      "kind": "sign",
+      "spot": "o70",
+      "id": "o70",
+      "name": "Tábua das tarifas",
+      "pages": [
+        "Passagem a pé: dois cobres. Com carga: cinco. Logo abaixo, com tinta mais nova: 'valores dobrados até a próxima cheia, por ordem da Balança'."
+      ]
     }
   ]
 }

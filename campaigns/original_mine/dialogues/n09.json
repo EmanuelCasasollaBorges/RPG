@@ -30,6 +30,10 @@
         {
           "text": "Esperar a fêmea sair para beber.",
           "next": "b"
+        },
+        {
+          "text": "Conte do sino que caiu.",
+          "next": "k1"
         }
       ]
     },
@@ -50,6 +54,15 @@
           "set_flag": "s02_safe"
         }
       ]
+    },
+    {
+      "id": "k1",
+      "text": "O sino da capela velha ficou sem correia na ventania. As andorinhas fizeram ninho no badalo. Eu podia arrancar tudo, mas a gente aqui aprende cedo que quem expulsa um ninho espanta a sorte do ano inteiro.",
+      "next": "k2"
+    },
+    {
+      "id": "k2",
+      "text": "Minha avó jurava que as andorinhas fogem antes de qualquer desgraça. Este ano elas voltaram. Quero acreditar que é um bom sinal."
     }
   ]
 }

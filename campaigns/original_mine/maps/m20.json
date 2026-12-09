@@ -11,7 +11,7 @@
       "name": "Pedreira do Meio-Dia",
       "to": {
         "map": "m18",
-        "entry": "east"
+        "entry": "forge"
       },
       "id": "to_m20_m18"
     },
@@ -37,6 +37,22 @@
         "Com a placa segura, o som volta a ser de lenha queimando. O calor fica onde podem usá-lo."
       ],
       "id": "o33"
+    },
+    {
+      "kind": "chest",
+      "spot": "o84",
+      "id": "o84",
+      "name": "Gaveta de ferragens",
+      "pages": [
+        "Pregos, cravos e uma lâmina curta de bom aço, guardada para quem merecer."
+      ],
+      "loot": {
+        "items": [
+          {
+            "id": "shortsword_1"
+          }
+        ]
+      }
     }
   ]
 }

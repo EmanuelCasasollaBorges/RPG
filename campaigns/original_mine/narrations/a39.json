@@ -1,0 +1,44 @@
+{
+  "id": "a39",
+  "when": {
+    "event": "map_entered",
+    "map": "m15"
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "A câmara da vazante é grande o bastante para guardar uma igreja. No meio, a roda espera, presa por correntes e por um acordo que ninguém leu inteiro.",
+      "voice": {
+        "style": "suspense"
+      },
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 55
+      },
+      "to": {
+        "zoom": 118,
+        "x": 50,
+        "y": 48
+      }
+    },
+    {
+      "text": "Do outro lado da água, uma voz conhecida conta em voz alta, sem pressa. Quem escreve com a mão esquerda chegou primeiro.",
+      "voice": {
+        "style": "danger"
+      },
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 118,
+        "x": 50,
+        "y": 48
+      },
+      "to": {
+        "zoom": 126,
+        "x": 52,
+        "y": 46
+      }
+    }
+  ]
+}

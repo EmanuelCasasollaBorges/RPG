@@ -22,6 +22,10 @@
         {
           "text": "Aceitar examinar os selos com Jurema.",
           "next": "b"
+        },
+        {
+          "text": "A senhora conhece o barqueiro do vau?",
+          "next": "j1"
         }
       ]
     },
@@ -37,6 +41,11 @@
     {
       "id": "c",
       "text": "Uma marca é o número da viga. A outra é o número da água. Se devíamos duas vezes é porque alguém copiou uma coluna inteira."
+    },
+    {
+      "id": "j1",
+      "text": "Bartolomeu? Teimoso como mula e honesto como pedra. Se ele parar de remar, metade da margem baixa fica ilhada na próxima cheia.",
+      "next": "a"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "a41",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s28"
+  },
+  "text": "[discovery] Três vilas, três sílabas, uma só mão para juntá-las. Agora o grupo sabe o que procurar: não um monstro, mas uma letra.",
+  "voice": {
+    "style": "calm"
+  }
+}

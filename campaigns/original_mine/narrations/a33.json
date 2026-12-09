@@ -1,0 +1,11 @@
+{
+  "id": "a33",
+  "when": {
+    "event": "map_entered",
+    "map": "m11"
+  },
+  "text": "[mystery] A cisterna guarda a água em anéis, como um olho que nunca fecha. Nas pedras do contorno, nomes antigos foram gravados para não serem esquecidos.",
+  "voice": {
+    "style": "calm"
+  }
+}

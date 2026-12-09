@@ -1,0 +1,58 @@
+{
+  "id": "e24",
+  "map": "m16",
+  "spot": "e_e24",
+  "name": "Recado da Balança",
+  "description": "Dois homens de capa cinzenta saem do pomar. Um deles diz o nome de vocês como quem lê um recibo vencido.",
+  "voice": {
+    "style": "danger"
+  },
+  "enemies": [
+    {
+      "creature": "thug",
+      "count": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "bandit",
+      "count": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "story": [
+        0,
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r18"
+  },
+  "visible": false,
+  "ambush": true,
+  "flee_at": 30,
+  "victory_text": "Os capangas fogem pelos canteiros. No chão, um deles deixou cair um papel com a letra torta do escrivão.",
+  "on_victory": [
+    {
+      "set_flag": "thug_note"
+    },
+    {
+      "journal": "Capangas pagos pela Balança tentaram assustar o grupo nos jardins. O bilhete tinha a letra de Anselmo."
+    }
+  ]
+}

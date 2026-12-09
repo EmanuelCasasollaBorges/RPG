@@ -1,0 +1,24 @@
+{
+  "id": "s31",
+  "name": "A guarda da Balança",
+  "description": "Decida o que fazer com o capitão que guarda o pátio da alfândega.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Decida o que fazer com o capitão Brás.",
+      "goal": {
+        "decide": "d09"
+      },
+      "place": "p12"
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 400
+  },
+  "on_complete": [
+    {
+      "set_flag": "s31_done"
+    }
+  ]
+}

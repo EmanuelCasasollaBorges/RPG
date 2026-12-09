@@ -26,20 +26,147 @@
         {
           "text": "Por que ninguém foi atrás?",
           "next": "c"
+        },
+        {
+          "text": "Por que o moinho está parado?",
+          "next": "m1"
+        },
+        {
+          "text": "Quem é o escrivão sentado na praça?",
+          "next": "m2"
         }
       ]
     },
     {
       "id": "b",
-      "text": "Leiam a marca que deixei na praça. Desçam pelo bosque e avancem com os pés secos. Nos diques, alguém já tentou esconder o que viu."
+      "text": "Leiam a marca que deixei na praça. Desçam pelo bosque e avancem com os pés secos. Nos diques, alguém já tentou esconder o que viu.",
+      "options": [
+        {
+          "text": "Mais uma pergunta.",
+          "next": "h"
+        }
+      ]
     },
     {
       "id": "c",
-      "text": "Foram três pessoas. Uma voltou com as botas secas e febre. Outra insiste que ouviu o próprio nome vindo do fundo. A terceira está fingindo que nada aconteceu."
+      "text": "Foram três pessoas. Uma voltou com as botas secas e febre. Outra insiste que ouviu o próprio nome vindo do fundo. A terceira está fingindo que nada aconteceu.",
+      "options": [
+        {
+          "text": "Mais uma pergunta.",
+          "next": "h"
+        }
+      ]
     },
     {
       "id": "d",
-      "text": "Se o Vau pedir pagamento, mostrem a segunda marca da comporta. Ela diz quem já pagou antes de nós."
+      "text": "Se o Vau pedir pagamento, mostrem a segunda marca da comporta. Ela diz quem já pagou antes de nós.",
+      "options": [
+        {
+          "text": "E o moinho?",
+          "if": [
+            {
+              "quest": "s20",
+              "is": "completed"
+            }
+          ],
+          "next": "m5"
+        },
+        {
+          "text": "Até logo, Lídia."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "text": "Sem água no canal, a roda secou. A comporta do moinho emperrou e o moleiro foi atrás de trabalho no Vau. O caderno dele ficou na casa. Se alguém souber ler a ordem certa, a vila volta a ter farinha.",
+      "effects": [
+        {
+          "start_quest": "s20"
+        }
+      ],
+      "next": "h"
+    },
+    {
+      "id": "m2",
+      "text": "Anselmo. Apareceu dois dias antes da água parar, com tinta e boa conversa. Registra tudo, cobra pouco. Nunca vi um escrivão tão interessado numa vila que não tem nada para registrar.",
+      "next": "h"
+    },
+    {
+      "id": "h",
+      "text": "Mais alguma coisa? A eira não se varre sozinha.",
+      "options": [
+        {
+          "text": "Como era a vila antes da água parar?",
+          "next": "m3"
+        },
+        {
+          "text": "O que a senhora acha que aconteceu?",
+          "next": "m4"
+        },
+        {
+          "text": "Vamos seguir a água."
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "text": "Cada casa tinha a sua hora de rega, marcada na régua da praça. Ninguém roubava água porque todo mundo via a régua. Meu avô dizia que uma régua à vista vale mais que cem guardas.",
+      "next": "h"
+    },
+    {
+      "id": "m4",
+      "text": "Acho que alguém lá em cima mexeu numa coisa que não devia. E acho que alguém aqui embaixo sabe disso e prefere medir a sombra a olhar para a serra.",
+      "next": "h"
+    },
+    {
+      "id": "m5",
+      "text": "Farinha de novo, graças a vocês. Levem esse pão quente. Se o Vau tentar cobrar a passagem, lembrem que aqui ninguém esquece quem ajudou.",
+      "effects": [
+        {
+          "reward": {
+            "gold": 5,
+            "items": [
+              {
+                "id": "bread",
+                "count": 2
+              }
+            ]
+          },
+          "id": "r_lidia"
+        }
+      ],
+      "options": [
+        {
+          "text": "Obrigado pelo pão."
+        },
+        {
+          "text": "Podemos levar farinha para o Vau.",
+          "if": [
+            {
+              "not": {
+                "quest": "s22",
+                "is": "active"
+              }
+            },
+            {
+              "not": {
+                "quest": "s22",
+                "is": "completed"
+              }
+            }
+          ],
+          "next": "m6"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "text": "Levem um saco para o Murilo, na feira do Vau. Ele vai entender o recado: Vilar voltou a moer e não esquece quem compra dela.",
+      "effects": [
+        {
+          "start_quest": "s22"
+        }
+      ]
     }
   ]
 }

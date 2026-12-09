@@ -1,0 +1,11 @@
+{
+  "id": "a25",
+  "when": {
+    "event": "map_entered",
+    "map": "m06"
+  },
+  "text": "[calm] O Vau das Três Pedras vive de atravessar. Três pedras largas cortam o rio, e em cada uma alguém cobra, reza ou vende.",
+  "voice": {
+    "style": "calm"
+  }
+}

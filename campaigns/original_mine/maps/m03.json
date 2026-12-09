@@ -154,6 +154,56 @@
       "kind": "npc",
       "spot": "n17",
       "npc": "n17"
+    },
+    {
+      "kind": "clue",
+      "spot": "o57",
+      "id": "o57",
+      "name": "Bolsa rasgada",
+      "pages": [
+        "Uma bolsa de mensageiro presa num galho, rasgada por dentes. A carta ainda está seca, lacrada com argila."
+      ],
+      "effects": [
+        {
+          "complete_objective": "a",
+          "of": "s21"
+        },
+        {
+          "set_flag": "s21_bag"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r16",
+      "id": "r16",
+      "radius": 110,
+      "if": [
+        {
+          "flag": "s21_bag",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o59",
+      "id": "o59",
+      "name": "Oco do carvalho",
+      "pages": [
+        "No oco de um carvalho velho, alguém guardou um embrulho de pano encerado."
+      ],
+      "loot": {
+        "gold": 8,
+        "items": [
+          {
+            "id": "healing_potion"
+          },
+          {
+            "id": "antitoxin"
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "id": "t13",
+  "name": "Gaveta do escrivão",
+  "text": "Uma fechadura fina, feita para quem tem paciência.",
+  "success_text": "A gaveta desliza aberta.",
+  "failure_text": "A gazua escorrega no latão. Mais uma tentativa, com calma.",
+  "on_success": [],
+  "on_failure": [],
+  "skill": "sleight_of_hand",
+  "difficulty": 14,
+  "retry": "each"
+}

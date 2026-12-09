@@ -1,0 +1,83 @@
+{
+  "id": "n28",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "quest": "s23",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "song_stone1",
+          "is": true
+        },
+        {
+          "flag": "song_stone2",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Vocês sabem a canção do dono do eco? Três notas para subir, duas para descer, e uma que ninguém canta porque é dele. Minha avó dizia que as notas moram em pedras pelo vale. Eu só achei pedras mudas.",
+      "options": [
+        {
+          "text": "Onde ficam essas pedras?",
+          "next": "a1"
+        },
+        {
+          "text": "Quem é o dono do eco?",
+          "next": "a2"
+        },
+        {
+          "text": "Agora não, Lia."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Uma nos jardins, onde a água descansa. Outra onde as andorinhas dormem. Se vocês ouvirem as duas, voltem e me digam se cantam igual à minha avó.",
+      "effects": [
+        {
+          "start_quest": "s23"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "text": "Um bicho grande que mora em cima das nuvens e repete tudo que a gente grita. Mamãe diz que é mentira. Mas quando eu grito do alto da ponte, às vezes a resposta vem com outra voz.",
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "Vocês acharam as duas? Cantem! Não, esperem, eu canto. Três para subir, duas para descer... e agora a de ninguém. Ouviram? A serra respondeu!",
+      "effects": [
+        {
+          "narrate": "Das escarpas, muito longe, chega uma nota grave que nenhum de vocês cantou. O vento a carrega até o vau e a deixa cair na água.",
+          "voice": {
+            "style": "discovery"
+          }
+        },
+        {
+          "complete_objective": "c",
+          "of": "s23"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "A serra agora responde quando eu canto. Mamãe parou de dizer que é mentira. Ela só fica olhando para cima."
+    }
+  ]
+}

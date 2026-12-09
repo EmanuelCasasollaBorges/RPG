@@ -1,0 +1,38 @@
+{
+  "id": "s32",
+  "name": "A mesa do escrivão",
+  "description": "Descubra o que o escrivão guarda na escrivaninha do quartel.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Descubra onde o escrivão trabalha.",
+      "goal": {
+        "talk": "n33"
+      },
+      "place": "p12"
+    },
+    {
+      "id": "b",
+      "text": "Abra a escrivaninha trancada.",
+      "goal": {
+        "open": "o100"
+      },
+      "place": "p12",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 500
+  },
+  "on_complete": [
+    {
+      "set_flag": "s32_done"
+    },
+    {
+      "journal": "O escrivão Anselmo pretende falar sozinho pela serra. A carta está com o grupo."
+    }
+  ]
+}

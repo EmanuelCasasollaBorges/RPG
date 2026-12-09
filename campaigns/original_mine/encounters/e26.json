@@ -1,0 +1,49 @@
+{
+  "id": "e26",
+  "map": "m13",
+  "spot": "e_e26",
+  "name": "Os que seguraram a água",
+  "description": "Corpos inchados de água saem da escuridão do poço. Usam ainda as fichas dos turnos no pescoço.",
+  "voice": {
+    "style": "tragedy"
+  },
+  "enemies": [
+    {
+      "creature": "zombie",
+      "count": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "story": [
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "creature": "skeleton",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r24"
+  },
+  "visible": false,
+  "ambush": true,
+  "victory_text": "Os mortos da mina caem na água rasa. Quem os mandou levantar não estava aqui para vê-los cair."
+}

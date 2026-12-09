@@ -1,0 +1,9 @@
+{
+  "id": "copper_scale",
+  "name": "Escama de cobre",
+  "description": "Morna ao toque, mesmo na neve. Do tamanho de uma mão aberta.",
+  "category": "treasure",
+  "icon": "medal",
+  "value": 0,
+  "weight": 20
+}

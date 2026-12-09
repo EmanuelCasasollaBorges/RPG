@@ -63,6 +63,42 @@
       "spot": "r15",
       "radius": 75,
       "id": "r15"
+    },
+    {
+      "kind": "chest",
+      "spot": "o64",
+      "id": "o64",
+      "name": "Cofre do guarda-dique",
+      "check": "t11",
+      "pages": [
+        "Dentro do cofre, a féria da semana e uma lanterna de vidro verde."
+      ],
+      "loot": {
+        "gold": 18,
+        "items": [
+          {
+            "id": "torch",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clue",
+      "spot": "o65",
+      "id": "o65",
+      "name": "Selo de argila",
+      "pages": [
+        "Entre as cinzas da fogueira, um selo de argila partido. Alguém pagou o bando com moedas embrulhadas neste lacre. A marca é de uma mão espalmada, a esquerda."
+      ],
+      "effects": [
+        {
+          "set_flag": "clue_left_hand"
+        },
+        {
+          "journal": "Os goblins dos diques foram pagos com moedas lacradas por uma mão esquerda."
+        }
+      ]
     }
   ]
 }

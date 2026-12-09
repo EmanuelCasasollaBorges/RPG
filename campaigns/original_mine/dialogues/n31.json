@@ -1,0 +1,73 @@
+{
+  "id": "n31",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "quest": "s27",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "encounter": "e21",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Contei as ovelhas três vezes e sempre falta uma. À noite, os lobos grandes descem da neve e rondam o cercado. Já não são lobos comuns. Andam como se alguém lhes tivesse ensinado a caçar gente.",
+      "options": [
+        {
+          "text": "Vamos vigiar o rebanho com você.",
+          "next": "a1"
+        },
+        {
+          "text": "Desde quando eles descem assim?",
+          "next": "a2"
+        },
+        {
+          "text": "Boa sorte, pastor."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Então fiquem perto do cercado de cima quando o sol baixar. Eles vêm pelo lado da pedra do lobo. Se espantarem a matilha, eu juro que o queijo desta serra nunca mais lhes custa um cobre.",
+      "effects": [
+        {
+          "start_quest": "s27"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "text": "Desde que o eco da serra mudou de voz. Antes, quando um lobo uivava, a montanha devolvia o uivo e ele fugia do próprio medo. Agora a montanha fica calada, e os lobos perderam o medo.",
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "Ouvi tudo daqui de baixo. Nenhuma ovelha perdida, e a matilha correu para a neve. Levem este queijo e esta faca de pastor. Na serra, faca boa vale mais que conselho.",
+      "effects": [
+        {
+          "complete_objective": "b",
+          "of": "s27"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "As ovelhas dormem e eu também. Se encontrarem quem calou a montanha, digam que um pastor quer o eco de volta."
+    }
+  ]
+}

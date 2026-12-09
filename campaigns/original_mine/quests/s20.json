@@ -1,0 +1,47 @@
+{
+  "id": "s20",
+  "name": "O moinho calado",
+  "description": "Devolva a água, a pedra e o vento ao moinho de Vilar, na ordem certa.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Abra a comporta do moinho.",
+      "goal": {
+        "activate": "o50"
+      },
+      "place": "p01"
+    },
+    {
+      "id": "b",
+      "text": "Solte a pedra de moer.",
+      "goal": {
+        "activate": "o51"
+      },
+      "place": "p01",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Abra o postigo do vento.",
+      "goal": {
+        "activate": "o52"
+      },
+      "place": "p01",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 150,
+    "gold": 20
+  },
+  "on_complete": [
+    {
+      "set_flag": "s20_done"
+    }
+  ]
+}

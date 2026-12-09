@@ -59,6 +59,26 @@
         "Uma aprendiz pediu ajuda para descobrir por que a oficina perde temperatura. A entrada do forno ainda está aberta."
       ],
       "id": "start_s14"
+    },
+    {
+      "kind": "chest",
+      "spot": "o81",
+      "id": "o81",
+      "name": "Caixote de pólvora seca",
+      "pages": [
+        "Cunhas, um martelo bom e um frasco de ácido para soltar pedra."
+      ],
+      "loot": {
+        "gold": 12,
+        "items": [
+          {
+            "id": "acid"
+          },
+          {
+            "id": "light_hammer"
+          }
+        ]
+      }
     }
   ]
 }

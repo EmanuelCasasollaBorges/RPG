@@ -131,6 +131,67 @@
         "O mapa de serviço passa pela última estaca, por baixo do risco que disseram ser uma fronteira."
       ],
       "id": "o38"
+    },
+    {
+      "kind": "npc",
+      "spot": "n33",
+      "npc": "n33"
+    },
+    {
+      "kind": "chest",
+      "spot": "o100",
+      "id": "o100",
+      "name": "Escrivaninha trancada",
+      "check": "t13",
+      "pages": [
+        "Gavetas de recibos em branco, um sinete de mão esquerda e uma carta: 'Quando a serra falar só pela minha boca, as três vilas pagarão o que eu disser. A.'"
+      ],
+      "loot": {
+        "gold": 30
+      },
+      "effects": [
+        {
+          "set_flag": "anselmo_proof"
+        },
+        {
+          "narrate": "A carta não tem pressa nem raiva. É a letra de quem já contou cada passo e só espera a conta fechar.",
+          "voice": {
+            "style": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r23",
+      "id": "r23",
+      "radius": 80,
+      "if": [
+        {
+          "flag": "bras_refused",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o101",
+      "id": "o101",
+      "name": "Depósito da alfândega",
+      "pages": [
+        "Mercadoria apreendida sem recibo: flechas, um escudo e frascos de cura."
+      ],
+      "loot": {
+        "items": [
+          {
+            "id": "shield"
+          },
+          {
+            "id": "healing_potion",
+            "count": 2
+          }
+        ]
+      }
     }
   ]
 }

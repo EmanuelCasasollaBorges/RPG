@@ -152,5 +152,8 @@ static func get_entry_offsets(style: String, spread: String) -> Array[Vector2]:
 	return offsets
 
 
-static func is_blocking(terrain: String) -> bool:
+## Em interiores, "stone" é piso de pedra; só ao ar livre ele é uma pedra no caminho.
+static func is_blocking(terrain: String, style := "") -> bool:
+	if style == "interior" and terrain == "stone":
+		return false
 	return terrain in BLOCKING

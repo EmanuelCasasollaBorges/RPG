@@ -1,0 +1,44 @@
+{
+  "id": "a45",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q03"
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "A resposta da cisterna desce a serra como água nova. Nas escarpas, os pastores levantam a cabeça ao mesmo tempo.",
+      "voice": {
+        "style": "discovery"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 50
+      },
+      "to": {
+        "zoom": 112,
+        "x": 50,
+        "y": 48
+      }
+    },
+    {
+      "text": "Mas a voz que comanda o eco ainda está solta. E toda voz solta acaba procurando uma boca.",
+      "voice": {
+        "style": "mystery"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 112,
+        "x": 50,
+        "y": 48
+      },
+      "to": {
+        "zoom": 118,
+        "x": 48,
+        "y": 46
+      }
+    }
+  ]
+}

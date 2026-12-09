@@ -1,0 +1,53 @@
+{
+  "id": "s26",
+  "name": "A colheita dividida",
+  "description": "Ajude Custódia a entender a dívida que leva metade das hortas.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Converse com Custódia.",
+      "goal": {
+        "talk": "n30"
+      },
+      "place": "p16"
+    },
+    {
+      "id": "b",
+      "text": "Examine o espantalho do canteiro de baixo.",
+      "goal": {
+        "investigate": "o76"
+      },
+      "place": "p16",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Decida com Custódia o destino da colheita.",
+      "goal": {
+        "decide": "d07"
+      },
+      "place": "p16",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 250,
+    "gold": 12,
+    "items": [
+      {
+        "id": "healing_potion",
+        "count": 2
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s26_done"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
     {
       "kind": "door",
       "spot": "to_m28_m27",
-      "name": "Mina Perdida · Galeria Baixa",
+      "name": "Galeria Baixa",
       "to": {
         "map": "m27",
         "entry": "east"
@@ -37,6 +37,28 @@
         "A última pessoa passa com a luz abaixo da cintura. O grupo consegue ver a outra ponte livre."
       ],
       "id": "o42"
+    },
+    {
+      "kind": "chest",
+      "spot": "o107",
+      "id": "o107",
+      "name": "Despensa da retirada",
+      "pages": [
+        "Provisões para quem espera atravessar: pão, queijo e um frasco que alguém guardou para o pior dia."
+      ],
+      "loot": {
+        "items": [
+          {
+            "id": "bread"
+          },
+          {
+            "id": "cheese"
+          },
+          {
+            "id": "superior_healing_potion"
+          }
+        ]
+      }
     }
   ]
 }

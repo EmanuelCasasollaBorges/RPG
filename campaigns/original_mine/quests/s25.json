@@ -1,0 +1,61 @@
+{
+  "id": "s25",
+  "name": "O porão do arquivo",
+  "description": "Descubra o que se esconde sob o Arquivo da Régua.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia o livro das cheias.",
+      "goal": {
+        "investigate": "o73"
+      },
+      "place": "p06"
+    },
+    {
+      "id": "b",
+      "text": "Abra o alçapão do porão.",
+      "goal": {
+        "activate": "o71"
+      },
+      "place": "p06",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Limpe o porão.",
+      "goal": {
+        "overcome": "e20"
+      },
+      "place": "p06",
+      "after": [
+        "b"
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Abra a arca dos recibos antigos.",
+      "goal": {
+        "open": "o72"
+      },
+      "place": "p06",
+      "after": [
+        "c"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 350,
+    "gold": 15
+  },
+  "on_complete": [
+    {
+      "set_flag": "s25_done"
+    },
+    {
+      "journal": "No porão do arquivo, os recibos da cheia foram raspados e reescritos pela mesma mão esquerda."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "n32",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "quest": "s30",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "token1",
+          "is": true
+        },
+        {
+          "flag": "token2",
+          "is": true
+        },
+        {
+          "flag": "token3",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Meu marido era o número catorze. Quando a mina fechou, disseram que todos saíram. Mas três fichas nunca voltaram ao quadro: a dele, a de um rapaz e a de uma moça que cantava nas galerias. Ninguém quis procurar.",
+      "options": [
+        {
+          "text": "Vamos procurar as fichas.",
+          "next": "a1"
+        },
+        {
+          "text": "Quem disse que todos saíram?",
+          "next": "a2"
+        },
+        {
+          "text": "Sinto muito."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Procurem nas galerias baixas e no túnel da vigília. E nesta sala, onde a água sobe. Se as fichas estiverem lá, então eles não saíram pela porta. Saíram por outro caminho, ou não saíram.",
+      "effects": [
+        {
+          "start_quest": "s30"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "text": "O relatório da Balança. Escrito numa letra bonita, inclinada, de quem nunca desceu uma escada de mina. Eu guardei uma cópia. A tinta já desbotou, a mentira não.",
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "As três. Catorze, nove e vinte e dois. Então eles ficaram aqui embaixo segurando a água enquanto os outros saíam. E alguém escreveu que todos saíram para não ter de pagar a ninguém.",
+      "effects": [
+        {
+          "complete_objective": "d",
+          "of": "s30"
+        },
+        {
+          "narrate": "Teodora pendura as três fichas de volta no quadro, uma ao lado da outra. Ninguém diz nada. Na mina, o silêncio também é uma forma de chamar pelo nome.",
+          "voice": {
+            "style": "tragedy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Pendurei as fichas no quadro da entrada. Quem passar vai perguntar por que três ficaram. E alguém vai ter de responder.",
+      "options": [
+        {
+          "text": "Ouvimos vozes na galeria baixa.",
+          "if": [
+            {
+              "not": {
+                "quest": "s33",
+                "is": "completed"
+              }
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "text": "Descanse, Teodora."
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "text": "Vozes de mortos, dizem. Eu digo que são mortos sem nome. Os ossos de quem ninguém enterrou andam pela galeria baixa. Se puderem dar descanso a eles, eu enterro o que sobrar.",
+      "effects": [
+        {
+          "start_quest": "s33"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "e21",
+  "map": "m09",
+  "spot": "e_e21",
+  "name": "A matilha da neve",
+  "description": "Os lobos grandes descem pela pedra do lobo, em silêncio, como se alguém tivesse ensinado cada passo.",
+  "voice": {
+    "style": "danger"
+  },
+  "enemies": [
+    {
+      "creature": "worg",
+      "count": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "wolf",
+      "count": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "story": [
+        0,
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r21"
+  },
+  "visible": false,
+  "music": "battle_important",
+  "victory_text": "A matilha recua para a neve. O rebanho de Gaspar dorme inteiro."
+}

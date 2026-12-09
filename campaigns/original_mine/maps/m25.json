@@ -33,6 +33,72 @@
       "kind": "npc",
       "spot": "n24",
       "npc": "n24"
+    },
+    {
+      "kind": "clue",
+      "spot": "o109",
+      "id": "o109",
+      "name": "Lanterna caída",
+      "pages": [
+        "A lanterna de um guia, amassada, ainda com óleo. Ao lado, marcas de botas que subiram correndo e não desceram."
+      ],
+      "effects": [
+        {
+          "set_flag": "guide_lantern"
+        }
+      ]
+    },
+    {
+      "kind": "lever",
+      "spot": "o110",
+      "id": "o110",
+      "name": "Braseiro do terceiro degrau",
+      "locked": {
+        "if": [
+          {
+            "flag": "guide_lantern",
+            "is": false
+          }
+        ],
+        "text": "O braseiro está frio. Falta óleo."
+      },
+      "pages": [
+        "O óleo da lanterna pega fogo de primeira. Lá embaixo, uma luz pequena responde do meio da encosta."
+      ],
+      "effects": [
+        {
+          "set_flag": "brazier_lit"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r22",
+      "id": "r22",
+      "radius": 90,
+      "if": [
+        {
+          "flag": "brazier_lit",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o95",
+      "id": "o95",
+      "name": "Caixa do faroleiro",
+      "pages": [
+        "Óleo, pavios e um manto grosso que cheira a fumaça."
+      ],
+      "loot": {
+        "gold": 12,
+        "items": [
+          {
+            "id": "cloak_of_lichen"
+          }
+        ]
+      }
     }
   ]
 }

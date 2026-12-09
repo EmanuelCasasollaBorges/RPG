@@ -1,0 +1,25 @@
+{
+  "id": "s22",
+  "name": "Farinha para o Vau",
+  "description": "Leve a farinha do moinho de Vilar para Murilo, na feira do Vau.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Entregue a farinha a Murilo.",
+      "goal": {
+        "talk": "n16"
+      },
+      "place": "p06"
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 120,
+    "gold": 10
+  },
+  "on_complete": [
+    {
+      "set_flag": "s22_done"
+    }
+  ]
+}

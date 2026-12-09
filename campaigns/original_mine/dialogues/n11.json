@@ -2,6 +2,20 @@
   "id": "n11",
   "starts": [
     {
+      "node": "sl",
+      "if": [
+        {
+          "objective": "b",
+          "of": "s21",
+          "is": true
+        },
+        {
+          "flag": "s21_told",
+          "is": false
+        }
+      ]
+    },
+    {
       "node": "d",
       "if": [
         {
@@ -52,7 +66,32 @@
     },
     {
       "id": "d",
-      "text": "Já passei a nova medida às duas casas. Se alguém vier discutir com vocês, mandem falar comigo."
+      "text": "Já passei a nova medida às duas casas. Se alguém vier discutir com vocês, mandem falar comigo.",
+      "options": [
+        {
+          "text": "Por que a senhora tem dois registros?",
+          "next": "l1"
+        }
+      ]
+    },
+    {
+      "id": "sl",
+      "text": "Uma carta de Vilar? Lacrada com argila de rio. Então Joana ainda confia nos velhos selos. Obrigada. O mensageiro? Que a mata o devolva inteiro.",
+      "effects": [
+        {
+          "set_flag": "s21_told"
+        }
+      ],
+      "next": "a"
+    },
+    {
+      "id": "l1",
+      "text": "Porque um é o que a Balança manda escrever, e o outro é o que realmente aconteceu. Guardo os dois na mesma banca. Um dia alguém vai comparar. Talvez sejam vocês.",
+      "effects": [
+        {
+          "set_flag": "nara_trust"
+        }
+      ]
     }
   ]
 }

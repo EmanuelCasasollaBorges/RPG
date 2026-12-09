@@ -1,0 +1,33 @@
+{
+  "id": "e20",
+  "map": "m07",
+  "spot": "e_e20",
+  "name": "Raízes no porão",
+  "description": "No escuro do porão, os recibos se mexem. Ratos do tamanho de cães fizeram ninho nas dívidas do vale.",
+  "voice": {
+    "style": "suspense"
+  },
+  "enemies": [
+    {
+      "creature": "giant_rat",
+      "count": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "story": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r17"
+  },
+  "visible": false,
+  "victory_text": "O porão fica quieto. Entre os ninhos roídos, uma arca de recibos espera."
+}

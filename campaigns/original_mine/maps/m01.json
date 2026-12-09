@@ -52,6 +52,141 @@
         "O sino das aves caiu no caminho. Ada paga pela correia e pede silêncio perto do ninho."
       ],
       "id": "start_s02"
+    },
+    {
+      "kind": "npc",
+      "spot": "n27",
+      "npc": "n27",
+      "if": [
+        {
+          "flag": "phase_b",
+          "is": false
+        }
+      ]
+    },
+    {
+      "kind": "lever",
+      "spot": "o50",
+      "id": "o50",
+      "name": "Comporta do moinho",
+      "pages": [
+        "A tranca da comporta range e cede. A água encontra o primeiro degrau da roda."
+      ],
+      "effects": [
+        {
+          "set_flag": "mill_water"
+        }
+      ]
+    },
+    {
+      "kind": "lever",
+      "spot": "o51",
+      "id": "o51",
+      "name": "Pedra de moer",
+      "locked": {
+        "if": [
+          {
+            "flag": "mill_water",
+            "is": false
+          }
+        ],
+        "text": "Sem água na roda, a pedra não sai do lugar."
+      },
+      "pages": [
+        "A mó desce sobre o eixo com um baque fundo. Falta só deixar o ar correr."
+      ],
+      "effects": [
+        {
+          "set_flag": "mill_stone"
+        }
+      ]
+    },
+    {
+      "kind": "lever",
+      "spot": "o52",
+      "id": "o52",
+      "name": "Postigo do vento",
+      "locked": {
+        "if": [
+          {
+            "flag": "mill_stone",
+            "is": false
+          }
+        ],
+        "text": "O postigo abre, mas o moinho continua parado. Primeiro a água, depois a pedra."
+      },
+      "pages": [
+        "O postigo abre e o vento atravessa a casa. A roda geme, gira, e o moinho volta a falar."
+      ],
+      "effects": [
+        {
+          "set_flag": "mill_running"
+        },
+        {
+          "narrate": "Pela primeira vez em uma semana, o som do moinho cobre a praça. Alguém, lá na eira, começa a cantar.",
+          "voice": {
+            "style": "victory"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "spot": "o67",
+      "id": "o67",
+      "name": "Caderno do moleiro",
+      "pages": [
+        "Água primeiro, pedra depois, vento por último. Quem inverte a ordem quebra o dente da roda.",
+        "Na margem da folha, outra letra, inclinada para a esquerda: 'registrado e conferido, A.'"
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o53",
+      "id": "o53",
+      "name": "Arca do celeiro",
+      "pages": [
+        "Sob a palha, uma arca de pinho com o pagamento que ninguém veio buscar."
+      ],
+      "loot": {
+        "gold": 14,
+        "items": [
+          {
+            "id": "bread",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clue",
+      "spot": "o55",
+      "id": "o55",
+      "name": "Pegada no restolho",
+      "pages": [
+        "Uma pegada de quatro dedos afundou meio palmo na terra seca. Presa na borda, uma escama de cobre do tamanho de uma mão."
+      ],
+      "effects": [
+        {
+          "reward": {
+            "items": [
+              {
+                "id": "copper_scale"
+              }
+            ]
+          },
+          "id": "r_scale1"
+        },
+        {
+          "start_quest": "s19"
+        },
+        {
+          "narrate": "Algo muito grande pousou aqui e partiu sem acordar ninguém. A escama ainda está morna.",
+          "voice": {
+            "style": "mystery"
+          }
+        }
+      ]
     }
   ]
 }

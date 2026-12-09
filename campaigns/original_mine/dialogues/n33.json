@@ -1,0 +1,145 @@
+{
+  "id": "n33",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "decision": "d09",
+          "is": "a"
+        }
+      ]
+    },
+    {
+      "node": "d",
+      "if": [
+        {
+          "decision": "d09",
+          "is": "b"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Alto. Capitão Brás, da guarda da Balança. Ninguém passa pelo pátio sem ordem escrita, e as ordens chegam todas na mesma letra. Não me olhem assim. Eu só obedeço.",
+      "effects": [
+        {
+          "start_quest": "s31"
+        }
+      ],
+      "options": [
+        {
+          "text": "E se a letra das ordens for falsa?",
+          "if": [
+            {
+              "flag": "anselmo_proof",
+              "is": false
+            }
+          ],
+          "next": "b"
+        },
+        {
+          "text": "Temos a carta do próprio escrivão.",
+          "if": [
+            {
+              "flag": "anselmo_proof",
+              "is": true
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "text": "Onde o escrivão trabalha?",
+          "next": "a1"
+        },
+        {
+          "text": "Vamos passar de qualquer jeito."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Tem uma escrivaninha no quartel, do lado da torre leste. Fica trancada. Ele diz que lá guarda a lei do vale. Eu nunca li. Capitão não precisa ler para obedecer.",
+      "effects": [
+        {
+          "start_quest": "s32"
+        },
+        {
+          "complete_objective": "a",
+          "of": "s32"
+        }
+      ],
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "Falsa? A Balança paga meu soldo há doze anos. Se a ordem for falsa, então eu passei doze anos cobrando gente honesta. Isso é coisa grave de se dizer a um homem armado.",
+      "options": [
+        {
+          "text": "Mostrar o que vimos pelo caminho.",
+          "check": {
+            "id": "t14",
+            "success": "c",
+            "failure": "d"
+          }
+        },
+        {
+          "text": "Esquecer o assunto.",
+          "next": "a"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "text": "Esta letra... é a mesma das minhas ordens. 'As três vilas pagarão o que eu disser.' Então eu não guardava a lei. Guardava o bolso de um homem só.",
+      "effects": [
+        {
+          "set_flag": "bras_witness"
+        },
+        {
+          "decide": "d09",
+          "as": "a"
+        }
+      ],
+      "next": "e"
+    },
+    {
+      "id": "c",
+      "text": "Talvez eu tenha guardado a porta errada por tempo demais. Quando chegar a hora, eu digo diante das três vilas o que me mandaram cobrar. E a guarda fica de fora da sua briga.",
+      "effects": [
+        {
+          "set_flag": "bras_witness"
+        },
+        {
+          "decide": "d09",
+          "as": "a"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Chega. Guardas, ao pátio. Esses forasteiros querem conversar com as espadas.",
+      "effects": [
+        {
+          "set_flag": "bras_refused"
+        },
+        {
+          "decide": "d09",
+          "as": "b"
+        },
+        {
+          "start_encounter": "e22"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "Minha guarda baixou as lanças. Quando a câmara se abrir, ninguém da Balança vai erguer a mão contra vocês por ordem minha."
+    }
+  ]
+}

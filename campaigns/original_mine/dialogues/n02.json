@@ -39,6 +39,16 @@
         {
           "text": "Abrir caminho com as armas em punho.",
           "next": "d"
+        },
+        {
+          "text": "Quem pagou o bando para ocupar o fecho?",
+          "if": [
+            {
+              "flag": "clue_left_hand",
+              "is": true
+            }
+          ],
+          "next": "s1"
         }
       ]
     },
@@ -82,6 +92,11 @@
           "next": "d"
         }
       ]
+    },
+    {
+      "id": "s1",
+      "text": "Pagou? Hum. Eu vi o chefe deles mordendo uma moeda de prata nova. Goblin não ganha prata de presente. Se acharem quem paga, vão achar quem quer a comporta fechada.",
+      "next": "a"
     }
   ]
 }

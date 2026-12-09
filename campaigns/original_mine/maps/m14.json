@@ -158,6 +158,23 @@
         }
       ],
       "id": "r14"
+    },
+    {
+      "kind": "chest",
+      "spot": "o103",
+      "id": "o103",
+      "name": "Relicário dos turnos",
+      "pages": [
+        "Um relicário de ferro com os anéis de quem trabalhou aqui. Ninguém veio buscá-los."
+      ],
+      "loot": {
+        "gold": 24,
+        "items": [
+          {
+            "id": "ring_of_protection"
+          }
+        ]
+      }
     }
   ]
 }

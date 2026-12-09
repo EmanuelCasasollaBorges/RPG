@@ -1,0 +1,49 @@
+{
+  "id": "s28",
+  "name": "Pedras que lembram",
+  "description": "Leia as pedras gravadas da cisterna na ordem em que foram escritas.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia a primeira pedra gravada.",
+      "goal": {
+        "investigate": "o88"
+      },
+      "place": "p11"
+    },
+    {
+      "id": "b",
+      "text": "Leia a segunda pedra gravada.",
+      "goal": {
+        "investigate": "o89"
+      },
+      "place": "p11",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Leia a pedra recém-raspada.",
+      "goal": {
+        "investigate": "o90"
+      },
+      "place": "p11",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 400
+  },
+  "on_complete": [
+    {
+      "set_flag": "word_origin"
+    },
+    {
+      "journal": "A voz da serra foi repartida em três sílabas. Alguém de mão esquerda copiou as três numa só pedra."
+    }
+  ]
+}

@@ -76,6 +76,75 @@
         "A Casa dos Contrários recebe pedidos dos dois lados da praça. Uma mulher precisa de gente de fora como testemunha."
       ],
       "id": "start_s17"
+    },
+    {
+      "kind": "npc",
+      "spot": "n30",
+      "npc": "n30"
+    },
+    {
+      "kind": "clue",
+      "spot": "o76",
+      "id": "o76",
+      "name": "Espantalho remendado",
+      "pages": [
+        "O espantalho veste o casaco de um guarda da Balança. No bolso, uma lista: as hortas que devem entregar metade da colheita 'em pagamento de juros'."
+      ],
+      "effects": [
+        {
+          "set_flag": "harvest_list"
+        }
+      ]
+    },
+    {
+      "kind": "clue",
+      "spot": "o86",
+      "id": "o86",
+      "name": "Pedra que canta",
+      "pages": [
+        "Quando o vento passa pelos furos desta pedra, ela assobia três notas. As mesmas da canção que as crianças do Vau cantam."
+      ],
+      "effects": [
+        {
+          "set_flag": "song_stone1"
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o77",
+      "id": "o77",
+      "name": "Celeiro abandonado",
+      "pages": [
+        "Sacos de semente vazios e, num canto, uma bolsa esquecida por algum colhedor."
+      ],
+      "loot": {
+        "gold": 10,
+        "items": [
+          {
+            "id": "apple_pie"
+          },
+          {
+            "id": "healing_potion"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "region",
+      "spot": "r18",
+      "id": "r18",
+      "radius": 100,
+      "if": [
+        {
+          "flag": "met_anselmo",
+          "is": true
+        },
+        {
+          "flag": "phase_b",
+          "is": true
+        }
+      ]
     }
   ]
 }

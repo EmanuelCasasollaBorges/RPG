@@ -19,6 +19,18 @@
       "kind": "npc",
       "spot": "n23",
       "npc": "n23"
+    },
+    {
+      "kind": "chest",
+      "spot": "o105",
+      "id": "o105",
+      "name": "Cofre da segunda cancela",
+      "pages": [
+        "O dinheiro da cobrança dobrada, separado em montes: um para a Balança, outro para o bolso do cobrador."
+      ],
+      "loot": {
+        "gold": 35
+      }
     }
   ]
 }

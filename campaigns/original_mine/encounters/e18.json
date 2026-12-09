@@ -1,0 +1,34 @@
+{
+  "id": "e18",
+  "map": "m03",
+  "spot": "e_e18",
+  "name": "Dentes na bolsa",
+  "description": "Olhos amarelos entre as samambaias. Os lobos não fugiram do mensageiro. Esperaram por quem viesse buscá-lo.",
+  "voice": {
+    "style": "danger"
+  },
+  "enemies": [
+    {
+      "creature": "wolf",
+      "count": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r16"
+  },
+  "visible": false,
+  "ambush": true,
+  "victory_text": "A matilha se dispersa pela mata. A carta, pelo menos, está salva."
+}

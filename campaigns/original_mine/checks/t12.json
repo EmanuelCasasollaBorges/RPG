@@ -1,0 +1,12 @@
+{
+  "id": "t12",
+  "name": "Fechadura da cobrança",
+  "text": "Uma fechadura nova, de latão, numa caixa velha.",
+  "success_text": "O trinco salta.",
+  "failure_text": "A chave falsa entorta. Melhor esperar o guarda olhar para o outro lado.",
+  "on_success": [],
+  "on_failure": [],
+  "skill": "sleight_of_hand",
+  "difficulty": 13,
+  "retry": "each"
+}

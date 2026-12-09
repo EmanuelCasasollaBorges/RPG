@@ -1,0 +1,12 @@
+{
+  "id": "t11",
+  "name": "Tranca do cofre",
+  "text": "Uma tranca de ferro velho, presa com arame de dique.",
+  "success_text": "A tranca cede sem barulho.",
+  "failure_text": "O arame escorrega. Dá para tentar de novo com mais calma.",
+  "on_success": [],
+  "on_failure": [],
+  "skill": "sleight_of_hand",
+  "difficulty": 12,
+  "retry": "each"
+}

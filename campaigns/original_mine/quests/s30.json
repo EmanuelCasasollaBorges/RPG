@@ -1,0 +1,59 @@
+{
+  "id": "s30",
+  "name": "Três fichas",
+  "description": "Encontre as fichas dos três mineiros que nunca voltaram ao quadro.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure a ficha na sala onde a água sobe.",
+      "goal": {
+        "investigate": "o97"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Procure a ficha na galeria baixa.",
+      "goal": {
+        "investigate": "o98"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "c",
+      "text": "Procure a ficha no túnel da vigília.",
+      "goal": {
+        "investigate": "o99"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "d",
+      "text": "Leve as fichas a Teodora.",
+      "goal": {
+        "talk": "n32"
+      },
+      "place": "p13",
+      "after": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 600,
+    "gold": 30,
+    "items": [
+      {
+        "id": "greater_healing_potion"
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s30_done"
+    }
+  ]
+}

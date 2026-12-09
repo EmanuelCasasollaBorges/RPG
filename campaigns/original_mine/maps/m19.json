@@ -39,6 +39,41 @@
         }
       ],
       "npc": "n18"
+    },
+    {
+      "kind": "chest",
+      "spot": "o83",
+      "id": "o83",
+      "name": "Ninho do pescador",
+      "pages": [
+        "Entre as pedras, um cesto de pescador com anzóis, uma faca e moedas."
+      ],
+      "loot": {
+        "gold": 9,
+        "items": [
+          {
+            "id": "dagger"
+          },
+          {
+            "id": "rations",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clue",
+      "spot": "o87",
+      "id": "o87",
+      "name": "Corda das andorinhas",
+      "pages": [
+        "As andorinhas fazem ninho debaixo da ponte, onde o vento assobia três notas nas cordas. A canção do Vau começa aqui."
+      ],
+      "effects": [
+        {
+          "set_flag": "song_stone2"
+        }
+      ]
     }
   ]
 }

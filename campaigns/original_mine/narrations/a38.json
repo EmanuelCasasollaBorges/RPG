@@ -1,0 +1,11 @@
+{
+  "id": "a38",
+  "when": {
+    "event": "map_entered",
+    "map": "m27"
+  },
+  "text": "[tragedy] Na galeria baixa, a água chega até a cintura das paredes. Ossos sem nome repousam onde a corrente os deixou.",
+  "voice": {
+    "style": "calm"
+  }
+}

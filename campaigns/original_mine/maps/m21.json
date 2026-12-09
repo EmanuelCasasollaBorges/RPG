@@ -37,6 +37,26 @@
         "A bandeira corta o vento. Na distância, alguém responde com um pedaço branco de tecido."
       ],
       "id": "o35"
+    },
+    {
+      "kind": "chest",
+      "spot": "o94",
+      "id": "o94",
+      "name": "Cesto de ervas",
+      "pages": [
+        "Hortelã, arruda e três frascos bem fechados. O guardião da torre preparava remédios para os guias."
+      ],
+      "loot": {
+        "items": [
+          {
+            "id": "healing_potion",
+            "count": 2
+          },
+          {
+            "id": "antitoxin"
+          }
+        ]
+      }
     }
   ]
 }

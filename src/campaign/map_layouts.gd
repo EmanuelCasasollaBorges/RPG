@@ -69,7 +69,7 @@ static func find_problems(layout: Dictionary, path: String) -> Array[String]:
 		var center := (Vector2(definition.at[0], definition.at[1]) + Vector2(0.5, 0.5)) * tile
 		for offset in MapLayoutSchema.get_entry_offsets(layout.style, definition.spread):
 			var cell := Vector2i(((center + offset) / tile).floor())
-			if MapLayoutSchema.is_blocking(MapLayoutSchema.get_terrain(layout, legend, cell)):
+			if MapLayoutSchema.is_blocking(MapLayoutSchema.get_terrain(layout, legend, cell), layout.style):
 				problems.append("%s: algum jogador surgiria na casa [%d, %d], onde não se anda; mude 'spread' ou a casa." % [
 					entry_path, cell.x, cell.y
 				])
@@ -123,5 +123,5 @@ static func _check_walkable(
 	if not _check_inside(layout, cell, path, problems):
 		return
 	var terrain := MapLayoutSchema.get_terrain(layout, legend, Vector2i(cell[0], cell[1]))
-	if MapLayoutSchema.is_blocking(terrain):
+	if MapLayoutSchema.is_blocking(terrain, layout.style):
 		problems.append("%s: a casa [%d, %d] é '%s', onde não se anda." % [path, cell[0], cell[1], terrain])

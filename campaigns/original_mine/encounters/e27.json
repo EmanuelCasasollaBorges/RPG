@@ -1,0 +1,64 @@
+{
+  "id": "e27",
+  "map": "m25",
+  "spot": "e_e27",
+  "name": "Os perseguidores",
+  "description": "Os homens que perseguiram o guia veem a luz do braseiro e descem a escada com pressa, armas na mão.",
+  "voice": {
+    "style": "danger"
+  },
+  "enemies": [
+    {
+      "creature": "bandit",
+      "count": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "scout",
+      "count": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "thug",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r22"
+  },
+  "visible": true,
+  "flee_at": 30,
+  "victory_text": "Os perseguidores somem encosta abaixo. Da torre, alguém acena com um pano."
+}

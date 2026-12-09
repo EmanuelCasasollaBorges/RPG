@@ -1,0 +1,44 @@
+{
+  "id": "s27",
+  "name": "O rebanho da escarpa",
+  "description": "Proteja o rebanho de Gaspar da matilha que desce da neve.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Espere a matilha perto do cercado de cima.",
+      "goal": {
+        "overcome": "e21"
+      },
+      "place": "p09"
+    },
+    {
+      "id": "b",
+      "text": "Volte a falar com Gaspar.",
+      "goal": {
+        "talk": "n31"
+      },
+      "place": "p09",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 450,
+    "gold": 20,
+    "items": [
+      {
+        "id": "cheese"
+      },
+      {
+        "id": "dagger"
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s27_done"
+    }
+  ]
+}

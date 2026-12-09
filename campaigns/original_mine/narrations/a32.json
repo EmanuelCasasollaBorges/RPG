@@ -1,0 +1,11 @@
+{
+  "id": "a32",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s26"
+  },
+  "text": "[calm] Nos jardins, alguém conta abóboras em voz alta pela primeira vez sem medo de errar a conta.",
+  "voice": {
+    "style": "calm"
+  }
+}

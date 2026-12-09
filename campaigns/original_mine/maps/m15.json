@@ -83,6 +83,40 @@
         "O cano pode liberar vapor contra quem se aproxima. A alavanca foi posta fora do seu alcance."
       ],
       "id": "o43"
+    },
+    {
+      "kind": "npc",
+      "spot": "n04",
+      "npc": "n04",
+      "if": [
+        {
+          "flag": "phase_e",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "spot": "o108",
+      "id": "o108",
+      "name": "Tábua da palavra",
+      "locked": {
+        "if": [
+          {
+            "flag": "phase_e",
+            "is": false
+          }
+        ],
+        "text": "A tábua está coberta por um pano pesado e preso com cadeado."
+      },
+      "pages": [
+        "Uma tábua de pedra com três sílabas gravadas lado a lado. Quem as diz em voz alta manda no eco da serra. A tinta fresca nos sulcos é da mesma mão esquerda."
+      ],
+      "effects": [
+        {
+          "set_flag": "word_found"
+        }
+      ]
     }
   ]
 }

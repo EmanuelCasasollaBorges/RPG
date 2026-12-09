@@ -1,0 +1,74 @@
+{
+  "id": "n29",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "quest": "s24",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "c",
+      "if": [
+        {
+          "encounter": "e19",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Remo curto, braço comprido, barco nenhum. Os homens da cancela afundaram meu bote porque eu levava gente pelo vau sem pagar a tarifa nova. Agora voltam toda tarde para garantir que eu não construa outro.",
+      "options": [
+        {
+          "text": "Vamos esperar por eles com você.",
+          "next": "b"
+        },
+        {
+          "text": "Por que não paga a tarifa?",
+          "next": "a1"
+        },
+        {
+          "text": "Boa sorte, barqueiro."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Porque a tarifa não é do vau. O vau é de quem atravessa. Meu pai levava gente de graça na cheia, e o pai dele também. Desde quando a água tem dono?",
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "Eles vêm pela pedra de baixo, quatro ou cinco, com porrete e ordem escrita. Se segurarem a pedra até o sino da tarde, desistem. Covarde só tem coragem enquanto acha que ganha.",
+      "effects": [
+        {
+          "start_quest": "s24"
+        },
+        {
+          "complete_objective": "a",
+          "of": "s24"
+        },
+        {
+          "start_encounter": "e19"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Seguraram a pedra! Ouvi o sino e vi as costas deles. Agora eu posso cortar madeira em paz. Um barco leva três dias, mas um barqueiro leva uma vida."
+    },
+    {
+      "id": "d",
+      "text": "O bote novo cheira a resina. Quando quiserem atravessar, é só assobiar. Para vocês, a tarifa é uma história bem contada."
+    }
+  ]
+}

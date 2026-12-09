@@ -2,20 +2,52 @@
   "id": "e05",
   "map": "m15",
   "spot": "e_e05",
-  "name": "A roda de pedra",
-  "description": "Os mecanismos da câmara ainda estão girando. A guarda fecha a distância dentro do estrondo.",
+  "name": "A roda e a mão esquerda",
+  "description": "Anselmo fecha o livro e sorri. Atrás dele, a guarda da Balança ergue as lanças, e a água da roda começa a devolver os mortos.",
   "enemies": [
     {
       "creature": "cult_fanatic",
+      "name": "Anselmo da Pena Torta",
       "count": [
         1,
+        1,
+        1,
+        1
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "anselmo"
+    },
+    {
+      "creature": "thug",
+      "count": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "story": [
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "cultist",
+      "count": [
+        0,
         1,
         1,
         2
       ],
       "story": [
-        1,
-        1,
+        0,
+        0,
         1,
         1
       ]
@@ -23,24 +55,25 @@
     {
       "creature": "zombie",
       "count": [
-        0,
         1,
         2,
-        2
+        2,
+        3
       ],
       "story": [
         1,
-        0,
         1,
-        1
-      ]
+        1,
+        2
+      ],
+      "round": 3
     }
   ],
   "visible": false,
   "music": "battle_boss",
-  "flee_at": 23,
+  "flee_at": 0,
   "goal": {
-    "survive": 5
+    "defeat": "anselmo"
   },
   "defeat_text": "O chão volta a fechar. O grupo pode recuar, reunir recursos e tentar outra abordagem.",
   "objects": [
@@ -54,5 +87,9 @@
       "radius": 10,
       "uses": 1
     }
-  ]
+  ],
+  "voice": {
+    "style": "danger"
+  },
+  "victory_text": "Anselmo cai de joelhos sobre o livro. A tinta escorre para a água, e a roda, livre de ordem, gira sozinha."
 }

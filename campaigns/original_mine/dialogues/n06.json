@@ -26,6 +26,26 @@
         {
           "text": "Perguntar quem beneficia do acordo.",
           "next": "c"
+        },
+        {
+          "text": "Sabemos quem escreveu o acordo.",
+          "if": [
+            {
+              "flag": "anselmo_proof",
+              "is": true
+            }
+          ],
+          "next": "x1"
+        },
+        {
+          "text": "Lemos os sete nomes na capela.",
+          "if": [
+            {
+              "flag": "seven_names",
+              "is": true
+            }
+          ],
+          "next": "x2"
         }
       ]
     },
@@ -97,6 +117,16 @@
     {
       "id": "e",
       "text": "As lanças baixaram. Já ouviram o barulho de um vale inteiro respirando ao mesmo tempo? Esperem pela próxima gota."
+    },
+    {
+      "id": "x1",
+      "text": "Anselmo. Eu sei. Ele veio depois da cheia, com pena e paciência, e escreveu o que eu não quis assinar. Eu fiquei calado, porque calado eu ainda podia proteger quem restou. Não protegi ninguém.",
+      "next": "a"
+    },
+    {
+      "id": "x2",
+      "text": "Sete. Eu os contei descendo e não os contei subindo. Depois disso, contar virou a única coisa que eu sabia fazer. Contei cada pedra, cada mão, cada dívida. Menos a minha.",
+      "next": "a"
     }
   ]
 }

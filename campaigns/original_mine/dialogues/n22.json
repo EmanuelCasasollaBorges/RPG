@@ -31,6 +31,10 @@
         {
           "text": "Examinar a planta antes de decidir.",
           "next": "b"
+        },
+        {
+          "text": "Por que a casa foi dividida ao meio?",
+          "next": "w1"
         }
       ]
     },
@@ -76,6 +80,11 @@
     {
       "id": "f",
       "text": "O banco continua aberto. O trabalho desta semana já começa com duas pessoas falando entre si."
+    },
+    {
+      "id": "w1",
+      "text": "Dois irmãos herdaram a casa e a mesma dívida. A Balança cobrou cada um como se a dívida fosse inteira dos dois. Agora eles brigam pela pedra da escada porque não podem brigar com a Balança.",
+      "next": "a"
     }
   ]
 }

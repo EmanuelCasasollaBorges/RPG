@@ -26,12 +26,20 @@
               "set_flag": "s06_permission"
             }
           ]
+        },
+        {
+          "text": "O que havia na caixa da comunidade?",
+          "next": "v1"
         }
       ]
     },
     {
       "id": "b",
       "text": "Não era ar para mim. As sementes ainda precisam dormir até a primavera. Guardem o manto. Tragam de volta a cor dele um dia."
+    },
+    {
+      "id": "v1",
+      "text": "Sementes, um manto bordado pelas três vilas e o primeiro acordo das águas, escrito em pano. Se o pano ainda existe, ninguém pode dizer que a água sempre teve dono."
     }
   ]
 }

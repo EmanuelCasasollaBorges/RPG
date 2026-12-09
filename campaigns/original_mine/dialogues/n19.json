@@ -30,6 +30,10 @@
         {
           "text": "Fechar o fluxo pela válvula de retaguarda.",
           "next": "c"
+        },
+        {
+          "text": "Quem compra o seu ferro?",
+          "next": "g1"
         }
       ]
     },
@@ -54,6 +58,11 @@
     {
       "id": "d",
       "text": "Agora a pedra quer aquecer, a fornalha quer queimar, e eu quero dormir. A primeira coisa que funcionou foi nossa paciência."
+    },
+    {
+      "id": "g1",
+      "text": "Comprava a mina, antes de fechar. Agora só a Balança, e paga com papel. Diz que um dia o papel vira prata. Eu digo que o forno não esquenta com promessa.",
+      "next": "a"
     }
   ]
 }

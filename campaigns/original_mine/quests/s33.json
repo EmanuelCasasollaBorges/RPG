@@ -1,0 +1,42 @@
+{
+  "id": "s33",
+  "name": "Mortos sem nome",
+  "description": "Dê descanso aos mortos que andam pela galeria baixa.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Enfrente os mortos da galeria baixa.",
+      "goal": {
+        "overcome": "e23"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Conte a Teodora.",
+      "goal": {
+        "talk": "n32"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 600,
+    "gold": 20,
+    "items": [
+      {
+        "id": "holy_water",
+        "count": 2
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s33_done"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "a24",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s19"
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "Orun recolhe as escamas com a ponta de uma garra que não está ali, e por um momento a forma de homem treme como reflexo na água.",
+      "voice": {
+        "style": "mystery"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 110,
+        "x": 50,
+        "y": 45
+      },
+      "to": {
+        "zoom": 120,
+        "x": 50,
+        "y": 40
+      }
+    },
+    {
+      "text": "Elas caem quando minha voz é usada contra a minha vontade, diz ele. Cada escama no vale é uma ordem que eu não quis cumprir. Guardem esta pedra. Ela lembra a sorte de quem me devolveu a conta.",
+      "voice": {
+        "style": "discovery"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 120,
+        "x": 50,
+        "y": 40
+      },
+      "to": {
+        "zoom": 128,
+        "x": 49,
+        "y": 38
+      }
+    }
+  ]
+}

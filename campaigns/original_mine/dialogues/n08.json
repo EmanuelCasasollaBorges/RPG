@@ -26,7 +26,17 @@
   "nodes": [
     {
       "id": "a",
-      "text": "Sopa quente, duas tigelas por cobre. A água do poço nunca me fez esperar tanto. Leiam o meu recado se estiverem a caminho da mata."
+      "text": "Sopa quente, duas tigelas por cobre. A água do poço nunca me fez esperar tanto. Leiam o meu recado se estiverem a caminho da mata.",
+      "options": [
+        {
+          "text": "Ouvi dizer que a senhora sabe de tudo que passa pela estrada.",
+          "next": "j1"
+        },
+        {
+          "text": "Viu algo estranho no céu nas últimas noites?",
+          "next": "j2"
+        }
+      ]
     },
     {
       "id": "b",
@@ -38,6 +48,46 @@
       "effects": [
         {
           "open_inn": "i01"
+        }
+      ]
+    },
+    {
+      "id": "j1",
+      "text": "Sei do que passa pela panela. Mas um escrivão de mão torta pediu o melhor quarto e pagou com moeda nova do Vau, ainda com cheiro de cunho. Quem tem moeda nova num vale sem água?",
+      "next": "j3"
+    },
+    {
+      "id": "j2",
+      "text": "Três noites atrás o fogo baixou sozinho, como se alguém tivesse aberto a porta. Lá fora, nada. Só o cheiro de pedra quente, igual ao das forjas da serra.",
+      "next": "j3"
+    },
+    {
+      "id": "j3",
+      "text": "Querem mais alguma coisa? Sopa não esfria esperando conversa.",
+      "options": [
+        {
+          "text": "E o mensageiro que não voltou?",
+          "if": [
+            {
+              "not": {
+                "quest": "s21",
+                "is": "completed"
+              }
+            }
+          ],
+          "next": "j4"
+        },
+        {
+          "text": "Só a sopa, obrigado."
+        }
+      ]
+    },
+    {
+      "id": "j4",
+      "text": "Tibúrcio. Bom rapaz, pés ligeiros, cabeça nas nuvens. Levava carta para o Vau e devia voltar com a resposta. Se ele caiu na mata, que pelo menos a carta chegue. Deixei um recado no quadro.",
+      "effects": [
+        {
+          "start_quest": "s21"
         }
       ]
     }

@@ -1,0 +1,11 @@
+{
+  "id": "a21",
+  "when": {
+    "event": "map_entered",
+    "map": "m04"
+  },
+  "text": "[discovery] Os diques de Alvação seguram o rio como duas mãos fechadas. Na comporta, lanternas vermelhas balançam onde deveria haver guardas.",
+  "voice": {
+    "style": "calm"
+  }
+}

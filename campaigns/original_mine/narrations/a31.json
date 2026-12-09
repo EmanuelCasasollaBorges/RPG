@@ -1,0 +1,11 @@
+{
+  "id": "a31",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s24"
+  },
+  "text": "[victory] O sino da tarde toca sobre o vau. Na pedra de baixo, Bartolomeu bate o pé três vezes, como quem planta uma estaca.",
+  "voice": {
+    "style": "calm"
+  }
+}

@@ -33,6 +33,23 @@
       "kind": "npc",
       "spot": "n25",
       "npc": "n25"
+    },
+    {
+      "kind": "chest",
+      "spot": "o96",
+      "id": "o96",
+      "name": "Armário de peças",
+      "pages": [
+        "Engrenagens de reserva, uma chave grande e moedas de pagamento dos maquinistas."
+      ],
+      "loot": {
+        "gold": 20,
+        "items": [
+          {
+            "id": "crowbar"
+          }
+        ]
+      }
     }
   ]
 }

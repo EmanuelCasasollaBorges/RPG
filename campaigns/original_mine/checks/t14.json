@@ -1,0 +1,11 @@
+{
+  "id": "t14",
+  "name": "Palavra ao capitão",
+  "text": "Convencer um soldado cansado de que a ordem que ele cumpre é falsa.",
+  "success_text": "Brás abaixa os olhos e depois a espada.",
+  "failure_text": "O capitão endurece a voz. A conversa acabou.",
+  "on_success": [],
+  "on_failure": [],
+  "skill": "persuasion",
+  "difficulty": 14
+}

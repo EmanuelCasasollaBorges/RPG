@@ -8,10 +8,10 @@
     {
       "kind": "door",
       "spot": "to_m02_m01",
-      "name": "Vilar das Eiras",
+      "name": "Praça de Vilar",
       "to": {
         "map": "m01",
-        "entry": "start"
+        "entry": "inn"
       },
       "id": "to_m02_m01"
     },
@@ -33,6 +33,37 @@
       "kind": "npc",
       "spot": "n08",
       "npc": "n08"
+    },
+    {
+      "kind": "sign",
+      "spot": "o56",
+      "id": "o56",
+      "name": "Quadro de recados",
+      "pages": [
+        "'Carta do Vau atrasada três dias. O mensageiro Tibúrcio saiu pela Mata do Avesso e não voltou. Quem achar a bolsa, traga.' — Joana"
+      ],
+      "effects": [
+        {
+          "start_quest": "s21"
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o58",
+      "id": "o58",
+      "name": "Baú do quarto dos fundos",
+      "pages": [
+        "Um hóspede partiu às pressas e deixou para trás uma bolsa de couro e um frasco vermelho."
+      ],
+      "loot": {
+        "gold": 6,
+        "items": [
+          {
+            "id": "healing_potion"
+          }
+        ]
+      }
     }
   ]
 }

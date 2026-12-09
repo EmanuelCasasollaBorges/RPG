@@ -134,6 +134,23 @@
       "spot": "r08",
       "radius": 75,
       "id": "r08"
+    },
+    {
+      "kind": "chest",
+      "spot": "o66",
+      "id": "o66",
+      "name": "Saco de carvão marcado",
+      "pages": [
+        "Por baixo do carvão, um saco de moedas e um frasco de fogo de alquimista."
+      ],
+      "loot": {
+        "gold": 11,
+        "items": [
+          {
+            "id": "alchemist_fire"
+          }
+        ]
+      }
     }
   ]
 }

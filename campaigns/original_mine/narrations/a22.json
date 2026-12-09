@@ -1,0 +1,11 @@
+{
+  "id": "a22",
+  "when": {
+    "event": "map_entered",
+    "map": "m05"
+  },
+  "text": "[tragedy] A clareira cheira a cinza velha. Os carvoeiros contam as árvores mortas como quem conta parentes, e nenhum deles levanta a voz.",
+  "voice": {
+    "style": "calm"
+  }
+}

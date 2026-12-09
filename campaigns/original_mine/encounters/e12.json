@@ -6,18 +6,18 @@
   "description": "Caem lascas da bancada. Alguém se levanta atrás da prensa, agarrado ao cabo de uma peça antiga.",
   "enemies": [
     {
-      "creature": "ogre",
+      "creature": "bugbear",
       "count": [
         1,
         1,
-        1,
-        1
+        0,
+        0
       ],
       "story": [
         1,
         1,
-        1,
-        1
+        0,
+        0
       ]
     },
     {
@@ -29,10 +29,25 @@
         3
       ],
       "story": [
-        1,
+        0,
         0,
         1,
         2
+      ]
+    },
+    {
+      "creature": "ogre",
+      "count": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
       ]
     }
   ],

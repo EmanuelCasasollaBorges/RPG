@@ -1,0 +1,44 @@
+{
+  "id": "a20",
+  "when": {
+    "event": "map_entered",
+    "map": "m03"
+  },
+  "then": "everyone",
+  "shots": [
+    {
+      "text": "No caminho da mata, o vento muda de lado por um instante. Uma sombra larga como uma eira atravessa as copas e some na direção da serra.",
+      "voice": {
+        "style": "mystery"
+      },
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 110,
+        "x": 60,
+        "y": 40
+      },
+      "to": {
+        "zoom": 125,
+        "x": 70,
+        "y": 35
+      }
+    },
+    {
+      "text": "Ninguém no grupo viu as asas. Mas todos ouviram o mesmo som: pedra raspando em pedra, muito acima das nuvens.",
+      "voice": {
+        "style": "suspense"
+      },
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 125,
+        "x": 70,
+        "y": 35
+      },
+      "to": {
+        "zoom": 135,
+        "x": 72,
+        "y": 30
+      }
+    }
+  ]
+}

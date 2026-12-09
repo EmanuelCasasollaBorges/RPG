@@ -2,6 +2,62 @@
   "id": "n04",
   "starts": [
     {
+      "node": "sc",
+      "if": [
+        {
+          "objective": "b",
+          "of": "s19",
+          "is": true
+        },
+        {
+          "not": {
+            "quest": "s19",
+            "is": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "node": "p8",
+      "if": [
+        {
+          "decision": "d08",
+          "is": "b"
+        }
+      ]
+    },
+    {
+      "node": "p7",
+      "if": [
+        {
+          "decision": "d08",
+          "is": "a"
+        }
+      ]
+    },
+    {
+      "node": "p5",
+      "if": [
+        {
+          "flag": "phase_e",
+          "is": true
+        },
+        {
+          "flag": "word_found",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "p4",
+      "if": [
+        {
+          "flag": "phase_e",
+          "is": true
+        }
+      ]
+    },
+    {
       "node": "h",
       "if": [
         {
@@ -35,6 +91,14 @@
         {
           "text": "Contar nossa travessia pelos diques.",
           "next": "c"
+        },
+        {
+          "text": "Que forma é essa, se a sua é outra?",
+          "next": "o1"
+        },
+        {
+          "text": "Quem usa a sua voz?",
+          "next": "o2"
         }
       ]
     },
@@ -104,7 +168,132 @@
     },
     {
       "id": "h",
-      "text": "Levem o que escutaram a quem controla as cancelas. Eu virei quando a montanha mudar de voz."
+      "text": "Levem o que escutaram a quem controla as cancelas. Eu virei quando a montanha mudar de voz.",
+      "options": [
+        {
+          "text": "Até breve, Orun."
+        },
+        {
+          "text": "Sabemos quem escreve as suas ordens.",
+          "if": [
+            {
+              "flag": "anselmo_proof",
+              "is": true
+            }
+          ],
+          "next": "o3"
+        },
+        {
+          "text": "Lemos a inscrição do pórtico.",
+          "if": [
+            {
+              "flag": "portico_read",
+              "is": true
+            }
+          ],
+          "next": "o4"
+        }
+      ]
+    },
+    {
+      "id": "o1",
+      "text": "A forma de quem conversa. A minha não caberia sob este arco, e vocês não ouviriam palavra com o vento das minhas asas. Isto é um eco que eu empresto. Tratem-no bem: ele sente frio.",
+      "next": "a"
+    },
+    {
+      "id": "o2",
+      "text": "Alguém que aprendeu as três sílabas e as juntou numa só boca. Não vejo o rosto. Só sinto a mão que escreve, sempre do mesmo lado. Quando ela escreve meu nome, eu obedeço.",
+      "next": "a"
+    },
+    {
+      "id": "o3",
+      "text": "Então digam o nome em voz baixa, e eu o guardarei para quando a montanha mudar de voz. Não com raiva. Com memória.",
+      "next": "h"
+    },
+    {
+      "id": "o4",
+      "text": "Três vilas, três sílabas. Repartiram a voz para que eu nunca fosse arma de uma só. Alguém costurou o que elas cortaram.",
+      "next": "h"
+    },
+    {
+      "id": "sc",
+      "text": "Escamas. Minhas. Cada uma caiu numa noite em que uma ordem me puxou para o vale contra a minha vontade. Vocês as juntaram como quem junta provas."
+    },
+    {
+      "id": "p4",
+      "text": "Desci pela água, como prometi. O eco está fraco aqui embaixo, mas eu sinto a tábua. Ela está nesta câmara, coberta, perto da roda. Encontrem-na, e decidam o que fazer com a minha voz.",
+      "effects": [
+        {
+          "start_quest": "s34"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "text": "A tábua da palavra. Três sílabas na mesma pedra, na mesma tinta, na mesma mão. Vocês podem quebrá-la e me libertar de toda ordem. Ou podem devolver uma sílaba a cada vila, como antes, e eu volto a guardar o vale por acordo, não por medo.",
+      "group_vote": true,
+      "options": [
+        {
+          "text": "Quebrar a tábua e libertar Orun.",
+          "effects": [
+            {
+              "decide": "d08",
+              "as": "a"
+            },
+            {
+              "complete_objective": "b",
+              "of": "s34"
+            }
+          ],
+          "next": "p6a"
+        },
+        {
+          "text": "Devolver uma sílaba a cada vila.",
+          "effects": [
+            {
+              "decide": "d08",
+              "as": "b"
+            },
+            {
+              "complete_objective": "b",
+              "of": "s34"
+            }
+          ],
+          "next": "p6b"
+        }
+      ]
+    },
+    {
+      "id": "p6a",
+      "text": "A pedra estala como gelo na primavera. Por um instante, sinto a serra inteira sem nenhuma corrente. Não sei o que farei com tanta liberdade. Talvez o mesmo de antes, mas por escolha.",
+      "effects": [
+        {
+          "narrate": "Um rugido sobe da câmara pela garganta da mina e sai pela serra. Nas três vilas, as janelas tremem, e ninguém sente medo. -> p7",
+          "voice": {
+            "style": "victory"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6b",
+      "text": "Três pedaços, três vilas. Quando as três chamarem juntas, eu virei. Quando só uma chamar, eu vou escutar e esperar as outras. É um bom jeito de ser guardião.",
+      "effects": [
+        {
+          "narrate": "A tábua se parte em três, limpa, nas linhas que alguém traçou séculos atrás. Cada pedaço pesa como uma promessa. -> p8",
+          "voice": {
+            "style": "discovery"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "text": "Agora estou livre. Se o vale me chamar, talvez eu venha. Talvez não. É estranho e bom não saber."
+    },
+    {
+      "id": "p8",
+      "text": "Cada vila guarda uma sílaba. Eu guardo o vale. Ninguém mais escreve meu nome sozinho."
     }
   ]
 }

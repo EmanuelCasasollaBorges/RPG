@@ -1,119 +1,225 @@
 {
   "style": "outdoor",
   "rows": [
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT...................................TT",
-    "TTTTTTTTT..TTTT.T.T..TT.T..TTTTTT.TT.TT",
-    "TTTTTTTTT.TTTTTTTTTTTT.TTTTTTTT.TTTT.TT",
-    "TTT..TT.T.TTTTTTTTTTTT.TT.T.T.T.T.TT.TT",
-    "TTTTT.TTT..TTTTTT.TTTTTTTTTTTTTTTTTT.TT",
-    "TT..T.T..TTT.T.TTTTTTTTTTT.TTT.T..TT.TT",
-    "TT.....TT................T..TTTTT....TT",
-    "TT......TTT..............TT...TTT....TT",
-    "TT......TT...T...........TTTTTTT.....TT",
-    "TT......T..TT............TTTTT.......TT",
-    "TT...................................TT",
-    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
-    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
-    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
-    "TT............T.TTTT.................TT",
-    "TT............T.TTTT.................TT",
-    "TT.............TTTTTTT...............TT",
-    "TT.............T.TTTTT...............TT",
-    "TT............TT.TT..................TT",
-    "TTTT.T.TTTT.T.TTTTTTTT.T~~~~~~.TTTTT.TT",
-    "TT.TTT..TTTTTTT.TT..TTTT~~~~~~TTTTTT.TT",
-    "TT.TTTT..T..TTTT.TT.TTT.~~~~~~TTTTT..TT",
-    "TTT.TT.TTTTTT.TTTTTTTT..~~~~~~.TTTTT.TT",
-    "TT..TTTT..T.T..TT.TTT..T~~~~~~.TTTTT.TT",
-    "TTTTT.T..TTTTTT...TT.TTTT.TTTTTT.....TT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTT~~TxTTTTTTTTTxTTTTTTTxTxTTTT",
+    "TTxTTTTTTTTxTTTTTTTx~~TTTTTTTTTTTTTTTTTTTT.....T",
+    "TTTTTTTTTTTTTTTTxTTT~~~TTTTTTTTTTTTTTTTTTT.....T",
+    "TTTTTTTTTTTTTTTTTTTTT~~TTTTT.....TTTTTTTTT.....T",
+    "TTTTTTTTTTTTTTTxTTTTT~~TTT.........TTTTTTT.....T",
+    "TTTxTTTxTTTTxTTTTTTTT~~~x...........TTxTxTT...TT",
+    "TTTTTTTTTTTxTTTTTTTTTT~~.............TTTTTT...TT",
+    "TTTTTTTTTTTTTTTTTTTTTT~~.............TTTTTT...TT",
+    "TTTTTTTTTxxTTTTTTTxTTT~~~............TTTTxT...TT",
+    "TTTTTxTTTTTT...........~~...........TTTTTTT...TT",
+    "TTTTTTTTTTT............~~~.........TTTTTTTT...TT",
+    "TTTTTTTTx.....,,,,,,,,,,~~.......TTTTTTTTTT...TT",
+    "TTTTTTTT.....,,,,,,,,,,,~~~.T...TTTTTT..........",
+    "TTTTTTT....,,,,........,,~~.....TTTTT...........",
+    "..........,,,,..........,===....TTTT....,,,,,,,,",
+    ".........,,,.....TTTT...,,==....TT.....,,,,,,,,,",
+    ",,,,,,,,,,,......TTTTT...,~~~.........,,,.......",
+    ",,,,,,,,,,......TTTTTT....,~~,......,,,,........",
+    "................TTTTTTT....~~,,,,,.,,,,....TTTTT",
+    "...............TTTTxxTTx...~~,,,,,,,,.....TTTTTT",
+    "TTTTTTTT.........TTTTTxTT..~~~...,,,.....TTTTTTT",
+    "TTxTTTT...........TTTTxTTTx.~~...........TTTTTTT",
+    "TTTTTT.............TTxTTTTTT~~~............xTTTT",
+    "TTTTTT.............TTTTTTTTTT~~~T...........TxTT",
+    "TTTTTT.............TTTTTTTTTTT~~~............TTT",
+    "TTTTTTT...........TTxTTTTTTTTTT~~~...........TTT",
+    "TTTTTTTT.........TTTTTTTTTTTTTTT~~~..........TTT",
+    "TTxTTTTTTT.....TTTTTTTTTTTTTTTTTT~~~........TTTT",
+    "TTTTTTTTTTTxTTTTTTTTTTTTTTTTTTTTTT~~.......TxTTT",
+    "TxTTTxTTTTTTTTTTTTTxTTTTTTTTTTTTTT~~.....TTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTTT",
+    "TTTxTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTT"
   ],
   "tint": "moor",
+  "mist": true,
   "entries": {
     "start": {
       "at": [
-        3,
-        14
+        2,
+        17
       ]
     },
     "east": {
       "at": [
-        35,
-        14
+        45,
+        16
       ]
     }
   },
   "spots": {
     "to_m03_m01": [
-      4,
-      14
+      1,
+      17
     ],
     "to_m03_m04": [
-      34,
-      14
-    ],
-    "o02": [
-      18,
-      10
-    ],
-    "o13": [
-      12,
-      16
-    ],
-    "o14": [
-      25,
-      16
-    ],
-    "n09": [
-      29,
+      46,
       15
     ],
+    "to_m03_m19": [
+      44,
+      3
+    ],
+    "o02": [
+      19,
+      12
+    ],
+    "o13": [
+      31,
+      9
+    ],
+    "o14": [
+      12,
+      21
+    ],
     "o15": [
-      33,
+      14,
+      25
+    ],
+    "n09": [
+      10,
+      24
+    ],
+    "n17": [
+      41,
       16
     ],
     "r07": [
-      25,
-      12
-    ],
-    "e_e07": [
-      25,
-      12
-    ],
-    "to_m03_m19": [
-      34,
-      17
+      26,
+      18
     ],
     "start_s13": [
-      21,
+      38,
       17
     ],
-    "n17": [
-      15,
-      14
+    "e_e07": [
+      22,
+      12
+    ],
+    "o57": [
+      37,
+      25
+    ],
+    "r16": [
+      38,
+      26
+    ],
+    "o59": [
+      33,
+      9
+    ],
+    "e_e18": [
+      42,
+      26
     ]
   },
   "props": [
     {
-      "prop": "log",
+      "prop": "wolf_stone",
       "at": [
-        17,
-        11
+        30,
+        7
       ]
     },
     {
-      "prop": "stone_small",
+      "prop": "stone",
       "at": [
-        22,
-        17
+        26,
+        6
+      ]
+    },
+    {
+      "prop": "stone",
+      "at": [
+        30,
+        6
+      ]
+    },
+    {
+      "prop": "stone",
+      "at": [
+        34,
+        6
+      ]
+    },
+    {
+      "prop": "skull",
+      "at": [
+        32,
+        10
+      ]
+    },
+    {
+      "prop": "log",
+      "at": [
+        10,
+        22
+      ]
+    },
+    {
+      "prop": "tree",
+      "at": [
+        14,
+        26
+      ]
+    },
+    {
+      "prop": "bush",
+      "at": [
+        8,
+        26
+      ]
+    },
+    {
+      "prop": "bush_small",
+      "at": [
+        16,
+        22
+      ]
+    },
+    {
+      "prop": "water_rock_2",
+      "at": [
+        29,
+        22
+      ]
+    },
+    {
+      "prop": "water_rock_3",
+      "at": [
+        34,
+        28
+      ]
+    },
+    {
+      "prop": "log",
+      "at": [
+        40,
+        27
+      ]
+    },
+    {
+      "prop": "signpost",
+      "at": [
+        45,
+        13
+      ]
+    },
+    {
+      "prop": "signpost",
+      "at": [
+        2,
+        15
       ]
     }
   ],
   "scatter": {
-    "seed": 1479,
-    "density": 16
+    "seed": 647169,
+    "density": 20
   }
 }

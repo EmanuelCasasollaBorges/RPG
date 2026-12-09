@@ -1,0 +1,11 @@
+{
+  "id": "a43",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s33"
+  },
+  "text": "[tragedy] Os mortos da galeria baixa caem e não se levantam mais. Teodora desce com velas e um pano limpo para cada um.",
+  "voice": {
+    "style": "calm"
+  }
+}

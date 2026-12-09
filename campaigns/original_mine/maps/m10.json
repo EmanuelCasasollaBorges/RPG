@@ -62,6 +62,37 @@
         "text": "O grupo ainda não encontrou uma passagem segura."
       },
       "id": "to_m10_m25"
+    },
+    {
+      "kind": "chest",
+      "spot": "o92",
+      "id": "o92",
+      "name": "Oferenda esquecida",
+      "pages": [
+        "Moedas antigas e um anel de prata deixados ao pé do arco, como quem paga por uma resposta."
+      ],
+      "loot": {
+        "gold": 25,
+        "items": [
+          {
+            "id": "silver_ring"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "sign",
+      "spot": "o111",
+      "id": "o111",
+      "name": "Inscrição do pórtico",
+      "pages": [
+        "'Aqui a voz da serra foi repartida entre as três vilas, para que nenhuma boca sozinha pudesse mandar no eco.' Uma das três assinaturas foi raspada."
+      ],
+      "effects": [
+        {
+          "set_flag": "portico_read"
+        }
+      ]
     }
   ]
 }

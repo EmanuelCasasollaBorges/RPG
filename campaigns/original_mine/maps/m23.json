@@ -11,7 +11,7 @@
       "name": "Jardins da Várzea",
       "to": {
         "map": "m16",
-        "entry": "east"
+        "entry": "house"
       },
       "id": "to_m23_m16"
     },
@@ -33,6 +33,18 @@
         "As duas casas têm degraus em alturas diferentes. No ponto em que se encontram, o desenho deixa uma peça sem nome."
       ],
       "id": "o37"
+    },
+    {
+      "kind": "chest",
+      "spot": "o85",
+      "id": "o85",
+      "name": "Arca de enxoval",
+      "pages": [
+        "Linho bom, dobrado com cuidado, e uma bolsa de moedas para o casamento que a briga adiou."
+      ],
+      "loot": {
+        "gold": 15
+      }
     }
   ]
 }

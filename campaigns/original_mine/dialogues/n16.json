@@ -2,6 +2,15 @@
   "id": "n16",
   "starts": [
     {
+      "node": "s2",
+      "if": [
+        {
+          "quest": "s22",
+          "is": "active"
+        }
+      ]
+    },
+    {
       "node": "a"
     }
   ],
@@ -26,7 +35,41 @@
     },
     {
       "id": "b",
-      "text": "Perto da capela há pedra seca. Uns dizem que é porque a água respeita os sinos. Eu acho que Estevão consertou o telhado quando ninguém estava olhando."
+      "text": "Perto da capela há pedra seca. Uns dizem que é porque a água respeita os sinos. Eu acho que Estevão consertou o telhado quando ninguém estava olhando.",
+      "options": [
+        {
+          "text": "O que se vende melhor desde que a água parou?",
+          "next": "u1"
+        }
+      ]
+    },
+    {
+      "id": "u1",
+      "text": "Corda, lanterna e mentira. As duas primeiras eu tenho. A terceira, o escrivão Anselmo vende de graça, mas sai caro depois."
+    },
+    {
+      "id": "s2",
+      "text": "Farinha de Vilar! O moinho voltou? Então a minha banca volta a ter pão de verdade. Para vocês, os preços da casa, e uma coisa que eu guardava debaixo do balcão para fregueses de confiança.",
+      "effects": [
+        {
+          "complete_objective": "a",
+          "of": "s22"
+        },
+        {
+          "reward": {
+            "items": [
+              {
+                "id": "greater_healing_potion"
+              }
+            ]
+          },
+          "id": "r_murilo"
+        },
+        {
+          "set_flag": "shop_friend"
+        }
+      ],
+      "next": "a"
     }
   ]
 }

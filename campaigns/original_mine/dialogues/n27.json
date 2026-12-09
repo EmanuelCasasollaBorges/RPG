@@ -1,0 +1,119 @@
+{
+  "id": "n27",
+  "starts": [
+    {
+      "node": "z",
+      "if": [
+        {
+          "flag": "phase_b",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Bom dia, viajantes. Anselmo, escrivão de passagem, a serviço de quem precisa de um papel que valha. Andam atrás das marcas da praça? Eu também. Uma vila sem registro é uma vila sem memória.",
+      "options": [
+        {
+          "text": "O que o senhor sabe das marcas?",
+          "next": "b"
+        },
+        {
+          "text": "Quem paga um escrivão numa vila tão pequena?",
+          "next": "c"
+        },
+        {
+          "text": "Pode registrar o que encontrarmos?",
+          "next": "d"
+        },
+        {
+          "text": "Até logo."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Três riscos novos junto ao moinho, feitos com ponta de ferro. Quem riscou queria ser visto. Eu só anoto. Se encontrarem quem fez, tragam o nome e eu ponho no livro com letra bonita.",
+      "next": "h"
+    },
+    {
+      "id": "c",
+      "text": "A Balança do vale. Cada cobrança precisa de testemunha escrita, e eu sou a testemunha que anda. Não é trabalho que dê amigos, mas dá pão.",
+      "next": "h"
+    },
+    {
+      "id": "d",
+      "text": "Com prazer. Basta me trazer o que acharem antes de mostrar a qualquer outro. Papel solto voa, sabem? Papel registrado fica.",
+      "effects": [
+        {
+          "set_flag": "met_anselmo"
+        }
+      ],
+      "next": "h"
+    },
+    {
+      "id": "h",
+      "text": "Mais alguma coisa? Tenho pressa de pegar a estrada do Vau antes do anoitecer.",
+      "options": [
+        {
+          "text": "Por que o senhor escreve com a mão esquerda?",
+          "if": [
+            {
+              "flag": "clue_left_hand",
+              "is": true
+            }
+          ],
+          "next": "e"
+        },
+        {
+          "text": "Ouviu falar de algo grande voando pela serra?",
+          "next": "f"
+        },
+        {
+          "text": "O senhor conhece o Vau das Três Pedras?",
+          "next": "g"
+        },
+        {
+          "text": "Nada mais."
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "Ah, notaram. Meu mestre dizia que a mão esquerda escreve mais perto do coração. Bobagem de velho. Mas a letra ficou, e letra não se troca como sapato.",
+      "next": "h"
+    },
+    {
+      "id": "f",
+      "text": "Histórias de carvoeiro. Cada vale tem o seu monstro para explicar o que a preguiça não explica. Se eu fosse vocês, procuraria a resposta nos papéis, não no céu.",
+      "next": "h"
+    },
+    {
+      "id": "g",
+      "text": "Conheço cada degrau. No arquivo de lá guardam recibos mais velhos que esta praça. Se precisarem de entrada, digam que vieram da parte do Anselmo. Abre mais portas que um machado.",
+      "next": "h"
+    },
+    {
+      "id": "z",
+      "text": "Vocês de novo. O arquivo é grande, não é? Leiam com calma. Um recibo mal lido já arruinou mais famílias que qualquer cheia.",
+      "options": [
+        {
+          "text": "O senhor conhecia esse recibo de duas datas?",
+          "next": "z1"
+        },
+        {
+          "text": "Até mais."
+        }
+      ]
+    },
+    {
+      "id": "z1",
+      "text": "Conheço todos os recibos do vale. Isso não quer dizer que tenha escrito todos. Agora, se me dão licença, a Balança paga por hora, e eu já perdi três."
+    }
+  ]
+}

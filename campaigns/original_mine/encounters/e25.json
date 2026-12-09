@@ -1,0 +1,49 @@
+{
+  "id": "e25",
+  "map": "m11",
+  "spot": "e_e25",
+  "name": "Mãos na pedra",
+  "description": "Três vultos de capuz raspam as pedras gravadas no centro da cisterna. Quando viram o rosto, recitam a mesma sílaba.",
+  "voice": {
+    "style": "suspense"
+  },
+  "enemies": [
+    {
+      "creature": "cultist",
+      "count": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "cult_fanatic",
+      "count": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "story": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r19"
+  },
+  "visible": true,
+  "music": "battle_important",
+  "victory_text": "Os encapuzados caem. Nas mãos deles, giz e papel de decalque: copiavam a voz da serra para alguém."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "s34",
+  "name": "A voz devolvida",
+  "description": "Encontre a tábua que prende a voz de Orun e decida o destino dela.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Encontre a tábua da palavra na câmara.",
+      "goal": {
+        "investigate": "o108"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Decida com Orun o destino da palavra.",
+      "goal": {
+        "decide": "d08"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 700
+  },
+  "on_complete": [
+    {
+      "set_flag": "s34_done"
+    }
+  ]
+}

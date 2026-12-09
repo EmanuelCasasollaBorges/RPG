@@ -1,0 +1,116 @@
+{
+  "id": "n30",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "quest": "s26",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "harvest_list",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "A abóbora cresce, o nabo cresce, e a dívida cresce mais rápido que os dois. Um guarda veio contar os canteiros e disse que metade é da Balança. Metade de quê? A gente nem sabe o que deve.",
+      "options": [
+        {
+          "text": "Vamos descobrir de onde vem essa dívida.",
+          "next": "a1"
+        },
+        {
+          "text": "A senhora tem documento da dívida?",
+          "next": "a2"
+        },
+        {
+          "text": "Precisamos seguir viagem."
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "text": "Então olhem o espantalho do canteiro de baixo. O guarda dormiu encostado nele e deixou o casaco. Eu não mexo em casaco de guarda. Vocês podem.",
+      "effects": [
+        {
+          "start_quest": "s26"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "text": "Documento? Meu avô assinou com o dedo numa tábua que ninguém mais acha. Dizem que ela está no arquivo do Vau, mas lá só entra quem tem carta de escrivão.",
+      "next": "a"
+    },
+    {
+      "id": "b",
+      "text": "Uma lista! Metade da colheita de cada horta, marcada com a mesma letra torta. E agora? Se a gente entrega, come pouco no inverno. Se não entrega, eles voltam com mais gente.",
+      "group_vote": true,
+      "options": [
+        {
+          "text": "Entregar a metade, mas guardar a lista como prova.",
+          "effects": [
+            {
+              "decide": "d07",
+              "as": "a"
+            },
+            {
+              "complete_objective": "c",
+              "of": "s26"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "text": "Esconder a colheita no celeiro da capela.",
+          "effects": [
+            {
+              "decide": "d07",
+              "as": "b"
+            },
+            {
+              "complete_objective": "c",
+              "of": "s26"
+            }
+          ],
+          "next": "c2"
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "text": "Vamos entregar com cara de quem conta cada grão. E a lista fica com vocês, para o dia em que alguém tiver de explicar a conta.",
+      "effects": [
+        {
+          "set_flag": "harvest_proof"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "O padre não vai gostar, mas o celeiro da capela é seco e ninguém conta abóbora em casa de reza. Se vierem, vão achar só canteiro vazio.",
+      "effects": [
+        {
+          "set_flag": "harvest_hidden"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Este inverno ninguém vai passar fome nos jardins. E se perguntarem quem ajudou, a resposta já está na boca de todo mundo."
+    }
+  ]
+}

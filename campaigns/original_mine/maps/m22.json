@@ -42,6 +42,40 @@
         "A hora da troca foi gravada. Quem chegar depois saberá que a antiga sentinela saiu a pé."
       ],
       "id": "o36"
+    },
+    {
+      "kind": "clue",
+      "spot": "o99",
+      "id": "o99",
+      "name": "Ficha de mineiro",
+      "pages": [
+        "Outra ficha de latão, número 22, presa num prego ao lado de um nome riscado a carvão."
+      ],
+      "effects": [
+        {
+          "set_flag": "token3"
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o104",
+      "id": "o104",
+      "name": "Mochila de vigia",
+      "pages": [
+        "Ração, pederneira e uma adaga com cabo de osso."
+      ],
+      "loot": {
+        "items": [
+          {
+            "id": "rations",
+            "count": 2
+          },
+          {
+            "id": "dagger"
+          }
+        ]
+      }
     }
   ]
 }

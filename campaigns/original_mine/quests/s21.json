@@ -1,0 +1,52 @@
+{
+  "id": "s21",
+  "name": "A carta que não chegou",
+  "description": "Encontre o mensageiro perdido na Mata do Avesso e faça a carta chegar ao Vau.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure a bolsa do mensageiro na mata.",
+      "goal": {
+        "investigate": "o57"
+      },
+      "place": "p03"
+    },
+    {
+      "id": "b",
+      "text": "Sobreviva ao que rasgou a bolsa.",
+      "goal": {
+        "overcome": "e18"
+      },
+      "place": "p03",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Entregue a carta a Nara, no Vau.",
+      "goal": {
+        "talk": "n11"
+      },
+      "place": "p06",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 250,
+    "gold": 25,
+    "items": [
+      {
+        "id": "healing_potion"
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s21_done"
+    }
+  ]
+}

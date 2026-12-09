@@ -1,0 +1,51 @@
+{
+  "id": "s19",
+  "name": "Escamas de cobre",
+  "description": "Algo enorme deixa escamas de cobre pelo vale. Siga as escamas até a criatura.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure outra escama nas galerias sob o Vau.",
+      "goal": {
+        "investigate": "o61"
+      },
+      "place": "p08"
+    },
+    {
+      "id": "b",
+      "text": "Procure a terceira escama nas escarpas.",
+      "goal": {
+        "investigate": "o62"
+      },
+      "place": "p09",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Mostre as escamas a quem as perdeu.",
+      "goal": {
+        "talk": "n04"
+      },
+      "place": "p10",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 500,
+    "items": [
+      {
+        "id": "luckstone"
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s19_done"
+    }
+  ]
+}

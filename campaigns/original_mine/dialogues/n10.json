@@ -34,12 +34,35 @@
               "start_encounter": "e06"
             }
           ]
+        },
+        {
+          "text": "Por que vocês marcaram as estacas?",
+          "next": "t1"
         }
       ]
     },
     {
       "id": "b",
-      "text": "Ficou um silêncio bom. Quando ouvir serra aqui de novo, vai ser coisa nossa."
+      "text": "Ficou um silêncio bom. Quando ouvir serra aqui de novo, vai ser coisa nossa.",
+      "options": [
+        {
+          "text": "E agora, o que vocês vão fazer?",
+          "next": "t3"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "text": "Porque a madeira podre engana. Pinto um risco vermelho e todo mundo sabe onde não amarrar a lona. Só que os bichos aprenderam a cheirar a resina da tinta. Agora a minha marca virou convite.",
+      "next": "t2"
+    },
+    {
+      "id": "t2",
+      "text": "A gente queima carvão para as forjas do Vau. Desde que a água parou, o Vau compra menos e cobra mais. Dizem que o escrivão da Balança já anotou o nosso nome na lista dos devedores."
+    },
+    {
+      "id": "t3",
+      "text": "Fazer o que sempre fizemos: queimar a lenha morta, vender o carvão e não dever nada a ninguém. Se precisarem de abrigo na clareira, a fogueira é de quem chegar."
     }
   ]
 }

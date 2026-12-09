@@ -11,7 +11,7 @@
       "name": "Vau das Três Pedras",
       "to": {
         "map": "m06",
-        "entry": "start"
+        "entry": "archive"
       },
       "id": "to_m07_m06"
     },
@@ -41,6 +41,96 @@
         "O lavrador pagava duas vezes por uma só água. Num verso, os valores foram convertidos em medidas de tempo."
       ],
       "id": "o04"
+    },
+    {
+      "kind": "npc",
+      "spot": "n27",
+      "npc": "n27",
+      "if": [
+        {
+          "flag": "phase_b",
+          "is": true
+        },
+        {
+          "flag": "phase_c",
+          "is": false
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "spot": "o73",
+      "id": "o73",
+      "name": "Livro das cheias",
+      "pages": [
+        "Ano da grande cheia: a comporta da serra cedeu e sete mineiros morreram na câmara baixa. O capataz Duarte assinou o relatório.",
+        "Na mesma página, um acréscimo: 'dívida das três vilas transferida para a Balança, juros a contar da próxima cheia'. A letra se inclina para a esquerda."
+      ],
+      "effects": [
+        {
+          "set_flag": "read_floods"
+        },
+        {
+          "start_quest": "s25"
+        }
+      ]
+    },
+    {
+      "kind": "lever",
+      "spot": "o71",
+      "id": "o71",
+      "name": "Alçapão do porão",
+      "pages": [
+        "O alçapão range e um cheiro de papel úmido sobe do escuro. Alguma coisa corre lá embaixo."
+      ],
+      "effects": [
+        {
+          "set_flag": "archive_open"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r17",
+      "id": "r17",
+      "radius": 90,
+      "if": [
+        {
+          "flag": "archive_open",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o72",
+      "id": "o72",
+      "name": "Arca dos recibos antigos",
+      "locked": {
+        "if": [
+          {
+            "encounter": "e20",
+            "is": "over"
+          }
+        ],
+        "text": "Os bichos ainda guardam o porão."
+      },
+      "pages": [
+        "Recibos da época da cheia, todos em duas vias. Numa delas, as datas foram raspadas e reescritas."
+      ],
+      "loot": {
+        "gold": 20,
+        "items": [
+          {
+            "id": "glass_counter"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "set_flag": "receipt_copy"
+        }
+      ]
     }
   ]
 }

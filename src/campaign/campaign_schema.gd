@@ -48,7 +48,7 @@ const MAX_OPTIONS := 5
 const MAX_NARRATION_LENGTH := 1200
 const MAX_SHOTS := 12
 const MAX_SUBTITLE_LENGTH := 110
-const MAX_CONSEQUENCES := 12
+const MAX_CONSEQUENCES := 24
 ## Segue sozinha, com alguém confirmando ou com todos confirmando.
 const NARRATION_ENDS: Array[String] = ["continue", "anyone", "everyone"]
 ## Climas de uma cena, que a trilha sonora acompanha.

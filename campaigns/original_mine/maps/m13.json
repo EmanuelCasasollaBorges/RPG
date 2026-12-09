@@ -192,6 +192,57 @@
         "text": "O grupo ainda não encontrou uma passagem segura."
       },
       "id": "to_m13_m27"
+    },
+    {
+      "kind": "npc",
+      "spot": "n32",
+      "npc": "n32"
+    },
+    {
+      "kind": "clue",
+      "spot": "o97",
+      "id": "o97",
+      "name": "Ficha de mineiro",
+      "pages": [
+        "Uma ficha de latão com um número gravado: 14. Os mineiros penduravam a ficha na entrada e só a tiravam ao sair."
+      ],
+      "effects": [
+        {
+          "set_flag": "token1"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r24",
+      "id": "r24",
+      "radius": 90,
+      "if": [
+        {
+          "flag": "phase_d",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o102",
+      "id": "o102",
+      "name": "Paiol abandonado",
+      "pages": [
+        "Picaretas, lanternas e um frasco de cura maior, guardado para emergências."
+      ],
+      "loot": {
+        "gold": 16,
+        "items": [
+          {
+            "id": "greater_healing_potion"
+          },
+          {
+            "id": "torch"
+          }
+        ]
+      }
     }
   ]
 }

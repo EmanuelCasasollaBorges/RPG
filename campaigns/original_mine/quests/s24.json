@@ -1,0 +1,47 @@
+{
+  "id": "s24",
+  "name": "O barqueiro sem barco",
+  "description": "Defenda Bartolomeu dos homens da cancela até o sino da tarde.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Combine a defesa com Bartolomeu.",
+      "goal": {
+        "talk": "n29"
+      },
+      "place": "p06"
+    },
+    {
+      "id": "b",
+      "text": "Segure a pedra de baixo até o sino.",
+      "goal": {
+        "overcome": "e19"
+      },
+      "place": "p06",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Volte a falar com Bartolomeu.",
+      "goal": {
+        "return": "n29"
+      },
+      "place": "p06",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 350,
+    "gold": 30
+  },
+  "on_complete": [
+    {
+      "set_flag": "s24_done"
+    }
+  ]
+}

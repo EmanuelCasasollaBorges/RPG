@@ -1,0 +1,11 @@
+{
+  "id": "a34",
+  "when": {
+    "event": "map_entered",
+    "map": "m21"
+  },
+  "text": "[calm] A torre das hortelãs cheira a menta e fumaça. Daqui, um pano erguido no alto é visto do outro lado da serra.",
+  "voice": {
+    "style": "calm"
+  }
+}

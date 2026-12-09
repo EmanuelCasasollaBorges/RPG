@@ -120,6 +120,85 @@
         "text": "O grupo ainda não encontrou uma passagem segura."
       },
       "id": "to_m11_m26"
+    },
+    {
+      "kind": "clue",
+      "spot": "o88",
+      "id": "o88",
+      "name": "Pedra gravada",
+      "pages": [
+        "Primeira pedra: 'A voz da serra foi dada às três vilas. Cada uma guarda uma sílaba.'"
+      ],
+      "effects": [
+        {
+          "start_quest": "s28"
+        }
+      ]
+    },
+    {
+      "kind": "clue",
+      "spot": "o89",
+      "id": "o89",
+      "name": "Pedra gravada",
+      "pages": [
+        "Segunda pedra: 'Quem juntar as três sílabas fala pela serra inteira. Por isso as sílabas nunca devem estar na mesma mão.'"
+      ],
+      "locked": {
+        "if": [
+          {
+            "object": "o88",
+            "is": "found"
+          }
+        ],
+        "text": "Os sulcos não fazem sentido sem a pedra anterior."
+      }
+    },
+    {
+      "kind": "clue",
+      "spot": "o90",
+      "id": "o90",
+      "name": "Pedra gravada",
+      "pages": [
+        "Terceira pedra, recém-raspada: as três sílabas foram copiadas aqui, uma ao lado da outra, com letra inclinada para a esquerda."
+      ],
+      "locked": {
+        "if": [
+          {
+            "object": "o89",
+            "is": "found"
+          }
+        ],
+        "text": "Os sulcos não fazem sentido sem a pedra anterior."
+      }
+    },
+    {
+      "kind": "region",
+      "spot": "r19",
+      "id": "r19",
+      "radius": 90,
+      "if": [
+        {
+          "flag": "c_word",
+          "is": true
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o93",
+      "id": "o93",
+      "name": "Urna dos nomes",
+      "pages": [
+        "Uma urna de barro com fichas de nomes e algumas moedas de cobre antigas."
+      ],
+      "loot": {
+        "gold": 18,
+        "items": [
+          {
+            "id": "agate"
+          }
+        ]
+      }
     }
   ]
 }

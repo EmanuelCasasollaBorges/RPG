@@ -95,6 +95,62 @@
         }
       ],
       "id": "r09"
+    },
+    {
+      "kind": "clue",
+      "spot": "o61",
+      "id": "o61",
+      "name": "Garras na parede do poço",
+      "pages": [
+        "Quatro sulcos fundos descem pela pedra até a água. No fundo do poço raso brilha uma escama de cobre."
+      ],
+      "effects": [
+        {
+          "reward": {
+            "items": [
+              {
+                "id": "copper_scale"
+              }
+            ]
+          },
+          "id": "r_scale2"
+        },
+        {
+          "narrate": "Alguém com garras do tamanho de foices desceu por este poço. E subiu de volta com pressa.",
+          "voice": {
+            "style": "suspense"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o74",
+      "id": "o74",
+      "name": "Caixa do poceiro",
+      "pages": [
+        "Ferramentas de poceiro, uma corda boa e um saquinho de pedras verdes."
+      ],
+      "loot": {
+        "gold": 9,
+        "items": [
+          {
+            "id": "jade"
+          },
+          {
+            "id": "healing_potion"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "sign",
+      "spot": "o75",
+      "id": "o75",
+      "name": "Placa da drenagem",
+      "pages": [
+        "'Estas galerias levam a cheia para longe das casas. Quem fechar um dreno responde às três vilas.' A placa foi arrancada e pregada de cabeça para baixo."
+      ]
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "id": "s23",
+  "name": "A canção do eco",
+  "description": "Encontre as pedras que guardam as notas da canção de Lia.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Escute a pedra que canta nos Jardins da Várzea.",
+      "goal": {
+        "investigate": "o86"
+      },
+      "place": "p16"
+    },
+    {
+      "id": "b",
+      "text": "Escute as cordas da Ponte das Andorinhas.",
+      "goal": {
+        "investigate": "o87"
+      },
+      "place": "p19"
+    },
+    {
+      "id": "c",
+      "text": "Cante a canção completa com Lia.",
+      "goal": {
+        "talk": "n28"
+      },
+      "place": "p06",
+      "after": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "kind": "side",
+  "reward": {
+    "experience": 300,
+    "gold": 10,
+    "items": [
+      {
+        "id": "brass_feather"
+      }
+    ]
+  },
+  "on_complete": [
+    {
+      "set_flag": "s23_done"
+    }
+  ]
+}
