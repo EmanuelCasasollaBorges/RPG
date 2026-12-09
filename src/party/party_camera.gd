@@ -20,6 +20,8 @@ extends Camera2D
 ## Parte da tela que sobra entre os painéis de uma luta, em pixels da interface. Sem área, é a tela
 ## inteira.
 var free_area := Rect2()
+## Zoom mais afastado que `min_zoom`, para quando um assunto, como uma luta, precisa caber inteiro.
+var far_zoom := 0.0
 
 ## Quem é enquadrado: o grupo ou uma luta. Precisa de `get_area`.
 var _subject: Node
@@ -43,9 +45,10 @@ func follow(subject: Node, map_bounds: Rect2, area_left := Rect2()) -> void:
 
 ## Passa a enquadrar outro assunto do mesmo mapa, aos poucos. `area_left` é a parte da tela em que
 ## ele deve ficar.
-func turn_to(subject: Node, area_left := Rect2()) -> void:
+func turn_to(subject: Node, area_left := Rect2(), farthest := 0.0) -> void:
 	_subject = subject
 	free_area = area_left
+	far_zoom = farthest
 	_level = 0
 
 
@@ -108,9 +111,12 @@ func _fits(area_size: Vector2, room: Vector2, at_zoom: float) -> bool:
 ## Do mais próximo ao mais afastado. Uma luta, com menos espaço na tela, tem um a mais no meio.
 func _list_zooms() -> Array[float]:
 	var close_zoom := _get_close_zoom()
+	var zooms: Array[float] = [close_zoom, min_zoom]
 	if free_area.has_area():
-		return [close_zoom, (close_zoom + min_zoom) / 2.0, min_zoom]
-	return [close_zoom, min_zoom]
+		zooms.insert(1, (close_zoom + min_zoom) / 2.0)
+	if far_zoom > 0.0 and far_zoom < min_zoom:
+		zooms.append(far_zoom)
+	return zooms
 
 
 ## Zoom de perto: sempre um degrau inteiro acima do zoom mais afastado, ou mais, enquanto o mapa

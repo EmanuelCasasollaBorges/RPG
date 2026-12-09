@@ -23,3 +23,8 @@ func _init(definition: Dictionary) -> void:
 ## Fala com o identificador, ou um dicionário vazio se não existir.
 func find_node(node_id: String) -> Dictionary:
 	return _nodes.get(node_id, {})
+
+
+## Todas as falas, na ordem do arquivo.
+func list_nodes() -> Array[Dictionary]:
+	return _nodes.values()

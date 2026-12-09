@@ -10,6 +10,8 @@ extends CanvasLayer
 const MAX_WAITING := 2
 const VOICE := {"book": TipCatalog.DIRECTORY, "priority": "low", "duck": "soft"}
 const _SLIDE := 60.0
+const _TOP := 168.0
+const _LOW_MARGIN := 24.0
 const _MOVE_DURATION := 0.3
 ## Mais tempo do que uma legenda, porque a dica divide a atenção com o jogo.
 const _READING_FACTOR := 1.4
@@ -18,6 +20,8 @@ const _EXTRA_TIME := 1.5
 var _story: Story
 ## Diz se a dica pode aparecer agora. Sem ela, sempre pode.
 var _can_show := func() -> bool: return true
+## Na luta, o cartão desce para o canto de baixo, sobre o registro, e deixa o campo livre.
+var _is_low := func() -> bool: return false
 ## Dicas à espera, cada uma com `tip` e `readers`.
 var _waiting: Array[Dictionary] = []
 var _shown := ""
@@ -41,7 +45,9 @@ func _exit_tree() -> void:
 	_stop_voice()
 
 
-func setup(story: Story, can_show: Callable) -> void:
+func setup(story: Story, can_show: Callable, is_low := Callable()) -> void:
+	if is_low.is_valid():
+		_is_low = is_low
 	_story = story
 	_can_show = can_show
 
@@ -116,6 +122,7 @@ func _show_next() -> void:
 		if _speech.has_voice():
 			duration = maxf(duration, _speech.duration + _EXTRA_TIME)
 	_card.reset_size()
+	_place_card()
 	_card.show()
 	_move(1.0)
 	_card.modulate.a = 0.0
@@ -159,3 +166,11 @@ func _move(distance: float) -> void:
 	var width := _card.size.x
 	_card.offset_right = _right + distance * _SLIDE
 	_card.offset_left = _card.offset_right - width
+
+
+func _place_card() -> void:
+	var top := _TOP
+	if _is_low.call():
+		top = get_viewport().get_visible_rect().size.y - _LOW_MARGIN - _card.get_combined_minimum_size().y
+	_card.offset_top = top
+	_card.offset_bottom = top

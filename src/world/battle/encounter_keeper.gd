@@ -15,6 +15,8 @@ signal return_requested
 ## Resultado de uma luta na história.
 const _OUTCOMES: Dictionary[String, String] = {Battle.VICTORY: "won", Battle.RETREAT: "fled"}
 const _AFTER_TIME := 0.8
+## Afastamento máximo da câmera na luta, para heróis e inimigos caberem na tela da TV.
+const _FARTHEST_ZOOM := 0.7
 
 var is_fighting: bool:
 	get:
@@ -107,7 +109,7 @@ func fight(encounter_id: String) -> void:
 	var battle := BattleSetup.create(
 		encounter, _story, _map, positions, _groups[encounter_id], _attempts
 	)
-	_camera.turn_to(_stage, BattleHud.FREE_AREA)
+	_camera.turn_to(_stage, BattleHud.FREE_AREA, _FARTHEST_ZOOM)
 	var outcome := await _stage.play(
 		battle, encounter, _story.difficulty, _map, characters, _groups[encounter_id]
 	)

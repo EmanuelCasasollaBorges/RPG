@@ -1,233 +1,240 @@
 [
- {
-  "id": "controls",
-  "title": "Como jogar",
-  "level": "game",
-  "important": false,
-  "text": "Cada um anda com o próprio controle. {confirm} interage, {journal} abre o diário, {inventory} a mochila e {map} o mapa da região. Na pausa, em {start}, cada jogador escolhe quantas dicas quer ver."
- },
- {
-  "id": "your_hero",
-  "title": "Seu herói",
-  "level": "rules",
-  "important": false,
-  "text": "Na mochila fica a ficha do herói. A classe diz como ele luta; a raça dá traços próprios. Seis atributos mostram o que ele faz bem: Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma."
- },
- {
-  "id": "dialogue",
-  "title": "Conversas",
-  "level": "game",
-  "important": false,
-  "text": "Quem começou a conversa escolhe as respostas, e todos leem. O que vocês disserem pode mudar a história. Algumas respostas pedem um teste, como Persuasão ou Intimidação."
- },
- {
-  "id": "ability_checks",
-  "title": "Testes e o d20",
-  "level": "rules",
-  "important": true,
-  "text": "Quando o resultado é incerto, rola-se um d20, um dado de 20 lados, e soma-se o modificador do atributo. Se o total for igual ou maior que a dificuldade, deu certo."
- },
- {
-  "id": "difficulty",
-  "title": "Dificuldade",
-  "level": "rules",
-  "important": false,
-  "text": "A dificuldade vai de 5, muito fácil, a 30, quase impossível. 10 é fácil, 15 é médio e 20 é difícil. Às vezes o mestre a guarda em segredo."
- },
- {
-  "id": "reading_rolls",
-  "title": "A conta do dado",
-  "level": "game",
-  "important": false,
-  "text": "A janela do teste mostra a conta inteira: o número do dado, cada bônus com o motivo e o total. No diário, a aba Testes guarda as últimas rolagens."
- },
- {
-  "id": "skills",
-  "title": "Perícias",
-  "level": "rules",
-  "important": false,
-  "text": "Perícias, como Furtividade, Percepção ou Persuasão, são jeitos de usar um atributo. Quem é treinado em uma perícia soma também a proficiência."
- },
- {
-  "id": "proficiency",
-  "title": "Proficiência",
-  "level": "rules",
-  "important": false,
-  "text": "Proficiência é o bônus de treino: +2 do 1º ao 4º nível e +3 no 5º. Vale para as perícias, as armas e as salvaguardas que o herói domina."
- },
- {
-  "id": "saving_throws",
-  "title": "Salvaguardas",
-  "level": "rules",
-  "important": false,
-  "text": "Uma salvaguarda é um teste para resistir a algo, como veneno, uma armadilha ou uma magia. Também é um d20 mais o modificador do atributo."
- },
- {
-  "id": "advantage",
-  "title": "Vantagem e desvantagem",
-  "level": "rules",
-  "important": true,
-  "text": "Com vantagem, rolam-se dois d20 e vale o maior. Com desvantagem, vale o menor. Se houver as duas, uma anula a outra."
- },
- {
-  "id": "group_checks",
-  "title": "Testes em grupo",
-  "level": "rules",
-  "important": false,
-  "text": "Num teste em grupo, todos rolam ao mesmo tempo. Se pelo menos metade conseguir, o grupo inteiro consegue."
- },
- {
-  "id": "battle_controls",
-  "title": "Lutas",
-  "level": "game",
-  "important": true,
-  "text": "Na luta, cada um joga no próprio turno. Escolha para onde andar e o que fazer: antes de atacar, o jogo mostra a chance de acerto e o dano."
- },
- {
-  "id": "initiative",
-  "title": "Iniciativa",
-  "level": "rules",
-  "important": false,
-  "text": "A iniciativa é um d20 mais a Destreza de cada um. Ela decide a ordem dos turnos, que se repete a cada rodada, de seis segundos."
- },
- {
-  "id": "turn",
-  "title": "O seu turno",
-  "level": "rules",
-  "important": true,
-  "text": "No seu turno, você pode andar até o seu deslocamento, normalmente 9 metros, e fazer uma ação, como atacar, conjurar ou se esquivar. Alguns talentos e magias usam a ação bônus, uma ação a mais e rápida."
- },
- {
-  "id": "attack_roll",
-  "title": "Acertar o alvo",
-  "level": "rules",
-  "important": true,
-  "text": "Para atacar, rola-se um d20 mais o bônus de ataque. Se o total for igual ou maior que a Classe de Armadura do alvo, a CA, o golpe acerta e você rola o dano."
- },
- {
-  "id": "armor_class",
-  "title": "Classe de Armadura",
-  "level": "rules",
-  "important": false,
-  "text": "A CA diz o quanto é difícil acertar alguém. Armadura, escudo e Destreza aumentam a CA."
- },
- {
-  "id": "critical",
-  "title": "Acerto crítico",
-  "level": "rules",
-  "important": false,
-  "text": "Um 20 no dado de ataque sempre acerta e é crítico: os dados de dano são rolados em dobro. Um 1 sempre erra."
- },
- {
-  "id": "cover",
-  "title": "Cobertura",
-  "level": "rules",
-  "important": false,
-  "text": "Atrás de algo que cobre metade do corpo, como um muro baixo, o alvo ganha +2 na CA. Atrás de algo maior, +5. Totalmente escondido, não pode ser alvo."
- },
- {
-  "id": "hit_points",
-  "title": "Pontos de vida",
-  "level": "rules",
-  "important": false,
-  "text": "Os pontos de vida, os PV, mostram o quanto o herói aguenta. Com 0, ele cai e começa a lutar contra a morte."
- },
- {
-  "id": "death_saves",
-  "title": "Entre a vida e a morte",
-  "level": "rules",
-  "important": true,
-  "text": "Caído, o herói rola um d20 a cada turno: 10 ou mais é um sucesso. Três sucessos o estabilizam; três falhas, morte. Uma cura o levanta na hora."
- },
- {
-  "id": "reactions",
-  "title": "Reações",
-  "level": "rules",
-  "important": false,
-  "text": "Uma reação acontece fora do seu turno, uma vez por rodada. A mais comum é o ataque de oportunidade em quem se afasta de você sem cuidado."
- },
- {
-  "id": "stealth",
-  "title": "Furtividade",
-  "level": "rules",
-  "important": false,
-  "text": "Escondido, os inimigos não sabem onde você está, e o seu ataque tem vantagem. Atacar ou fazer barulho revela onde você está."
- },
- {
-  "id": "spells",
-  "title": "Magias",
-  "level": "rules",
-  "important": true,
-  "text": "Truques não gastam nada. Magias de 1º nível ou mais gastam um espaço de magia, que volta no descanso longo. Um espaço maior deixa algumas magias mais fortes."
- },
- {
-  "id": "concentration",
-  "title": "Concentração",
-  "level": "rules",
-  "important": false,
-  "text": "Algumas magias pedem concentração: só dá para manter uma de cada vez. Quem sofre dano faz um teste de Constituição para não perdê-la."
- },
- {
-  "id": "inventory",
-  "title": "A mochila",
-  "level": "game",
-  "important": false,
-  "text": "Cada herói tem a própria mochila. Nela se equipam armas e armaduras, se usam poções e se passam itens aos outros. O peso conta."
- },
- {
-  "id": "equipment",
-  "title": "Equipamento",
-  "level": "rules",
-  "important": false,
-  "text": "A arma define o dano; a armadura, a CA. Sem treino, armadura atrapalha: um mago não conjura de armadura."
- },
- {
-  "id": "trade",
-  "title": "Trocar itens",
-  "level": "game",
-  "important": false,
-  "text": "Passar itens entre os heróis é livre fora da luta. Combinem quem leva o quê: o que um encontra pode servir melhor a outro."
- },
- {
-  "id": "potions",
-  "title": "Poções",
-  "level": "rules",
-  "important": false,
-  "text": "Uma poção de cura devolve 2d4+2 pontos de vida. Na luta, bebê-la ou dá-la a alguém gasta a ação."
- },
- {
-  "id": "rests",
-  "title": "Descansos",
-  "level": "rules",
-  "important": true,
-  "text": "O descanso curto dura uma hora e cura com os dados de vida. O longo dura oito horas e devolve a vida e as magias, um por dia. Descansar em lugar perigoso pode ser interrompido."
- },
- {
-  "id": "leveling",
-  "title": "Subir de nível",
-  "level": "rules",
-  "important": false,
-  "text": "Com experiência, o herói sobe de nível: ganha vida, talentos e, quem conjura, novas magias. Cada jogador escolhe as do seu herói."
- },
- {
-  "id": "journal",
-  "title": "O diário",
-  "level": "game",
-  "important": false,
-  "text": "O diário guarda as missões, as anotações, as rolagens, as narrações e estas dicas, na aba Guia. Qualquer um pode folhear."
- },
- {
-  "id": "region_map",
-  "title": "O mapa da região",
-  "level": "game",
-  "important": false,
-  "text": "No mapa só aparece o que vocês já descobriram. Escolham um destino para viajar: o tempo passa, e algo pode acontecer no caminho."
- },
- {
-  "id": "saving",
-  "title": "Salvar",
-  "level": "game",
-  "important": false,
-  "text": "A aventura é salva em momentos seguros e também pela pausa. Os heróis continuam com vocês para as próximas aventuras."
- }
+  {
+    "id": "controls",
+    "title": "Como jogar",
+    "level": "game",
+    "important": false,
+    "text": "Cada um anda com o próprio controle. {confirm} interage, {journal} abre o diário, {inventory} a mochila e {map} o mapa da região. Na pausa, em {start}, cada jogador escolhe quantas dicas quer ver."
+  },
+  {
+    "id": "your_hero",
+    "title": "Seu herói",
+    "level": "rules",
+    "important": false,
+    "text": "Na mochila fica a ficha do herói. A classe diz como ele luta; a raça dá traços próprios. Seis atributos mostram o que ele faz bem: Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma."
+  },
+  {
+    "id": "dialogue",
+    "title": "Conversas",
+    "level": "game",
+    "important": false,
+    "text": "Quem começou a conversa escolhe as respostas, e todos leem. O que vocês disserem pode mudar a história. Algumas respostas pedem um teste, como Persuasão ou Intimidação."
+  },
+  {
+    "id": "group_vote",
+    "title": "Votação",
+    "level": "game",
+    "important": true,
+    "text": "Em algumas decisões, o grupo vota. Cada um escolhe e confirma com o próprio controle. A maioria decide; se der empate, todos votam de novo."
+  },
+  {
+    "id": "ability_checks",
+    "title": "Testes e o d20",
+    "level": "rules",
+    "important": true,
+    "text": "Quando o resultado é incerto, rola-se um d20, um dado de 20 lados, e soma-se o modificador do atributo. Se o total for igual ou maior que a dificuldade, deu certo."
+  },
+  {
+    "id": "difficulty",
+    "title": "Dificuldade",
+    "level": "rules",
+    "important": false,
+    "text": "A dificuldade vai de 5, muito fácil, a 30, quase impossível. 10 é fácil, 15 é médio e 20 é difícil. Às vezes o mestre a guarda em segredo."
+  },
+  {
+    "id": "reading_rolls",
+    "title": "A conta do dado",
+    "level": "game",
+    "important": false,
+    "text": "A janela do teste mostra a conta inteira: o número do dado, cada bônus com o motivo e o total. No diário, a aba Testes guarda as últimas rolagens."
+  },
+  {
+    "id": "skills",
+    "title": "Perícias",
+    "level": "rules",
+    "important": false,
+    "text": "Perícias, como Furtividade, Percepção ou Persuasão, são jeitos de usar um atributo. Quem é treinado em uma perícia soma também a proficiência."
+  },
+  {
+    "id": "proficiency",
+    "title": "Proficiência",
+    "level": "rules",
+    "important": false,
+    "text": "Proficiência é o bônus de treino: +2 do 1º ao 4º nível e +3 no 5º. Vale para as perícias, as armas e as salvaguardas que o herói domina."
+  },
+  {
+    "id": "saving_throws",
+    "title": "Salvaguardas",
+    "level": "rules",
+    "important": false,
+    "text": "Uma salvaguarda é um teste para resistir a algo, como veneno, uma armadilha ou uma magia. Também é um d20 mais o modificador do atributo."
+  },
+  {
+    "id": "advantage",
+    "title": "Vantagem e desvantagem",
+    "level": "rules",
+    "important": true,
+    "text": "Com vantagem, rolam-se dois d20 e vale o maior. Com desvantagem, vale o menor. Se houver as duas, uma anula a outra."
+  },
+  {
+    "id": "group_checks",
+    "title": "Testes em grupo",
+    "level": "rules",
+    "important": false,
+    "text": "Num teste em grupo, todos rolam ao mesmo tempo. Se pelo menos metade conseguir, o grupo inteiro consegue."
+  },
+  {
+    "id": "battle_controls",
+    "title": "Lutas",
+    "level": "game",
+    "important": true,
+    "text": "Na luta, cada um joga no próprio turno. Escolha para onde andar e o que fazer: antes de atacar, o jogo mostra a chance de acerto e o dano."
+  },
+  {
+    "id": "initiative",
+    "title": "Iniciativa",
+    "level": "rules",
+    "important": false,
+    "text": "A iniciativa é um d20 mais a Destreza de cada um. Ela decide a ordem dos turnos, que se repete a cada rodada, de seis segundos."
+  },
+  {
+    "id": "turn",
+    "title": "O seu turno",
+    "level": "rules",
+    "important": true,
+    "text": "No seu turno, você pode andar até o seu deslocamento, normalmente 9 metros, e fazer uma ação, como atacar, conjurar ou se esquivar. Alguns talentos e magias usam a ação bônus, uma ação a mais e rápida."
+  },
+  {
+    "id": "attack_roll",
+    "title": "Acertar o alvo",
+    "level": "rules",
+    "important": true,
+    "text": "Para atacar, rola-se um d20 mais o bônus de ataque. Se o total for igual ou maior que a Classe de Armadura do alvo, a CA, o golpe acerta e você rola o dano."
+  },
+  {
+    "id": "armor_class",
+    "title": "Classe de Armadura",
+    "level": "rules",
+    "important": false,
+    "text": "A CA diz o quanto é difícil acertar alguém. Armadura, escudo e Destreza aumentam a CA."
+  },
+  {
+    "id": "critical",
+    "title": "Acerto crítico",
+    "level": "rules",
+    "important": false,
+    "text": "Um 20 no dado de ataque sempre acerta e é crítico: os dados de dano são rolados em dobro. Um 1 sempre erra."
+  },
+  {
+    "id": "cover",
+    "title": "Cobertura",
+    "level": "rules",
+    "important": false,
+    "text": "Atrás de algo que cobre metade do corpo, como um muro baixo, o alvo ganha +2 na CA. Atrás de algo maior, +5. Totalmente escondido, não pode ser alvo."
+  },
+  {
+    "id": "hit_points",
+    "title": "Pontos de vida",
+    "level": "rules",
+    "important": false,
+    "text": "Os pontos de vida, os PV, mostram o quanto o herói aguenta. Com 0, ele cai e começa a lutar contra a morte."
+  },
+  {
+    "id": "death_saves",
+    "title": "Entre a vida e a morte",
+    "level": "rules",
+    "important": true,
+    "text": "Caído, o herói rola um d20 a cada turno: 10 ou mais é um sucesso. Três sucessos o estabilizam; três falhas, morte. Uma cura o levanta na hora."
+  },
+  {
+    "id": "reactions",
+    "title": "Reações",
+    "level": "rules",
+    "important": false,
+    "text": "Uma reação acontece fora do seu turno, uma vez por rodada. A mais comum é o ataque de oportunidade em quem se afasta de você sem cuidado."
+  },
+  {
+    "id": "stealth",
+    "title": "Furtividade",
+    "level": "rules",
+    "important": false,
+    "text": "Escondido, os inimigos não sabem onde você está, e o seu ataque tem vantagem. Atacar ou fazer barulho revela onde você está."
+  },
+  {
+    "id": "spells",
+    "title": "Magias",
+    "level": "rules",
+    "important": true,
+    "text": "Truques não gastam nada. Magias de 1º nível ou mais gastam um espaço de magia, que volta no descanso longo. Um espaço maior deixa algumas magias mais fortes."
+  },
+  {
+    "id": "concentration",
+    "title": "Concentração",
+    "level": "rules",
+    "important": false,
+    "text": "Algumas magias pedem concentração: só dá para manter uma de cada vez. Quem sofre dano faz um teste de Constituição para não perdê-la."
+  },
+  {
+    "id": "inventory",
+    "title": "A mochila",
+    "level": "game",
+    "important": false,
+    "text": "Cada herói tem a própria mochila. Nela se equipam armas e armaduras, se usam poções e se passam itens aos outros. O peso conta."
+  },
+  {
+    "id": "equipment",
+    "title": "Equipamento",
+    "level": "rules",
+    "important": false,
+    "text": "A arma define o dano; a armadura, a CA. Sem treino, armadura atrapalha: um mago não conjura de armadura."
+  },
+  {
+    "id": "trade",
+    "title": "Trocar itens",
+    "level": "game",
+    "important": false,
+    "text": "Passar itens entre os heróis é livre fora da luta. Combinem quem leva o quê: o que um encontra pode servir melhor a outro."
+  },
+  {
+    "id": "potions",
+    "title": "Poções",
+    "level": "rules",
+    "important": false,
+    "text": "Uma poção de cura devolve 2d4+2 pontos de vida. Na luta, bebê-la ou dá-la a alguém gasta a ação."
+  },
+  {
+    "id": "rests",
+    "title": "Descansos",
+    "level": "rules",
+    "important": true,
+    "text": "O descanso curto dura uma hora e cura com os dados de vida. O longo dura oito horas e devolve a vida e as magias, um por dia. Descansar em lugar perigoso pode ser interrompido."
+  },
+  {
+    "id": "leveling",
+    "title": "Subir de nível",
+    "level": "rules",
+    "important": false,
+    "text": "Com experiência, o herói sobe de nível: ganha vida, talentos e, quem conjura, novas magias. Cada jogador escolhe as do seu herói."
+  },
+  {
+    "id": "journal",
+    "title": "O diário",
+    "level": "game",
+    "important": false,
+    "text": "O diário guarda as missões, as anotações, as rolagens, as narrações e estas dicas, na aba Guia. Qualquer um pode folhear."
+  },
+  {
+    "id": "region_map",
+    "title": "O mapa da região",
+    "level": "game",
+    "important": false,
+    "text": "No mapa só aparece o que vocês já descobriram. Escolham um destino para viajar: o tempo passa, e algo pode acontecer no caminho."
+  },
+  {
+    "id": "saving",
+    "title": "Salvar",
+    "level": "game",
+    "important": false,
+    "text": "A aventura é salva em momentos seguros e também pela pausa. Os heróis continuam com vocês para as próximas aventuras."
+  }
 ]

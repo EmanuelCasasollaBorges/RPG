@@ -14,7 +14,16 @@ static func list(event: GameEvent, story: Story) -> Array[String]:
 		GameEvent.ADVENTURE_RESUMED:
 			return ["controls"]
 		GameEvent.DIALOGUE_STARTED:
-			return ["dialogue"]
+			var dialogue := story.campaign.find_dialogue(data.npc)
+			return _list_dialogue(dialogue.list_nodes() if dialogue != null else [])
+		GameEvent.QUEST_STARTED:
+			return ["journal"]
+		GameEvent.REWARD_GRANTED:
+			return ["inventory"]
+		GameEvent.REST_ADVISED:
+			return ["rests"]
+		GameEvent.EXIT_REQUESTED:
+			return ["region_map"]
 		GameEvent.CHECK_REQUESTED:
 			return _list_check(story.campaign.checks.get(data.check, {}))
 		GameEvent.CHECK_RESOLVED:
@@ -48,6 +57,18 @@ static func list(event: GameEvent, story: Story) -> Array[String]:
 		GameEvent.QUEST_COMPLETED:
 			return ["saving"]
 	return []
+
+
+## A conversa explica, antes de pedir, os testes e a votação que ela mesma vai trazer.
+static func _list_dialogue(nodes: Array[Dictionary]) -> Array[String]:
+	var tips: Array[String] = ["dialogue"]
+	for node in nodes:
+		if node.get("group_vote", false) and "group_vote" not in tips:
+			tips.append("group_vote")
+		for option: Dictionary in node.get("options", []):
+			if option.get("check") != null and "ability_checks" not in tips:
+				tips.append("ability_checks")
+	return tips
 
 
 static func _list_check(check: Dictionary) -> Array[String]:

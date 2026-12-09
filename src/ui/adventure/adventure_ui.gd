@@ -137,6 +137,11 @@ func has_window() -> bool:
 	return _window != null
 
 
+## A dica fica no alto, à direita: só a conversa, que ocupa o pé da tela, a deixa aparecer.
+func allows_tips() -> bool:
+	return _window == null or _window is DialogueBox
+
+
 ## Passa à frente das outras janelas a cena que esperar a vez. Retorna `false` se não houver.
 func put_cinematic_first() -> bool:
 	for request in _waiting:

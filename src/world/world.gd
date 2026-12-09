@@ -116,8 +116,8 @@ func _connect_parts() -> void:
 	_saves.finished.connect(_ui.show_save_result)
 	_pause_menu.setup(_story, _saves.find_problem, _saves.save, _saves.get_minutes_since)
 	_tips.setup(_story, func() -> bool:
-		return not _is_travelling and not _ui.has_window() and not _pause_menu.visible
-	)
+		return not _is_travelling and _ui.allows_tips() and not _pause_menu.visible
+	, func() -> bool: return _encounters.is_fighting)
 
 
 func _begin() -> void:
