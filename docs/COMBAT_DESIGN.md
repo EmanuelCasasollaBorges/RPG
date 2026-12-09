@@ -232,4 +232,5 @@ uma noite, se a campanha escrever isso. A hora muda a luz da arena, mas não as 
 
 O combate publica fatos na central de eventos no instante em que aparecem na tela: `battle_started`,
 `battle_turn_started`, `battle_attacked`, `battle_cast`, `battle_talent_used`, `battle_damaged`,
-`battle_healed`, `battle_fallen` e `battle_ended`.
+`battle_healed`, `battle_fallen` e `battle_ended`. Cada golpe soa no quadro do golpe, e o
+resultado, quando chega ao alvo: ver [AUDIO_DESIGN.md](AUDIO_DESIGN.md#lutas-e-magias).

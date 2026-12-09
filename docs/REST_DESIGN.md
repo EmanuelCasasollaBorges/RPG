@@ -130,9 +130,11 @@ A campanha define as hospedagens na pasta `inns`. Uma conversa abre a janela com
 acontecem a pedido (`asked`). Lembra o descanso uma vez por dia em cada mapa, depois de uma luta ou quando o
 período muda. Pede para salvar ao acampar e a cada período. Quem confere cada pedido é `Resting` ou `SaveKeeper`.
 
-## Som, na Sprint 09
+## Som
 
-Nada toca ainda. Os eventos já dizem o que tocar e quando:
+O acampamento tem música acústica, o fogo que estala, grilos e vento à noite. A taverna tem a dela, com conversa,
+lareira e copos. A janela do acampamento deixa a cena à vista e não tem pressa: o grupo pode ficar ali, ouvindo, o
+tempo que quiser. O que toca, e quando, vem destes eventos:
 
 | Som | Evento |
 | --- | --- |
@@ -143,4 +145,5 @@ Nada toca ainda. Os eventos já dizem o que tocar e quando:
 | Grilos à noite, pássaros de dia | `period_changed` |
 | Fogueira do mapa | `object_state_changed` de uma fogueira |
 
-`setting_changed` traz o ambiente de antes e o novo, para a passagem entre as músicas ser suave.
+A história junta tudo isso em `soundscape_changed`, e o áudio passa de uma música a outra aos poucos. O projeto está
+em [AUDIO_DESIGN.md](AUDIO_DESIGN.md).

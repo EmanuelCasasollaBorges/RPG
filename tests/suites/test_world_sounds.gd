@@ -169,6 +169,18 @@ func test_a_miss_says_what_stopped_it() -> void:
 	check(BattleSounds.get_weapon_set({"art": "axe", "is_ranged": false}) == "weapon_axe", "machado")
 
 
+## Um NPC pode entrar na luta no lugar de qualquer criatura.
+func test_every_creature_attack_can_be_drawn_on_a_person() -> void:
+	var visual: CharacterVisual = load("res://src/characters/character_visual.tscn").instantiate()
+	add_child(visual)
+	visual.display(create_sheet("Vado"))
+	for creature_id: String in CreatureCatalog.get_ids():
+		for attack: Dictionary in CreatureCatalog.find(creature_id).attacks:
+			check(visual.strike(attack.art) > 0.0, "%s: %s" % [creature_id, attack.id])
+			await wait_frames(2)
+	visual.free()
+
+
 func test_leaving_the_adventure_silences_it() -> void:
 	await _open([0])
 	AudioManager.play_at("wolf_death", Vector2.ZERO)

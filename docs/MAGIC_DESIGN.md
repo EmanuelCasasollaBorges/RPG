@@ -92,8 +92,9 @@ O formato das campanhas está em [CAMPANHAS.md](CAMPANHAS.md#magias-em-objetos).
 
 ## Som
 
-Cada magia publica `spell_cast`, fora da luta, ou `battle_cast`, durante ela, no instante em que aparece. Um
-módulo de áudio só precisa ouvir esses dois eventos e escolher o som pela magia.
+Cada magia diz a família dos sons dela em `look.sound`, como `"fire"` ou `"healing"`. O gesto, o voo, o impacto e a
+área tocam junto com o desenho, dentro e fora da luta. Uma magia nova não precisa de código: ver
+[AUDIO_DESIGN.md](AUDIO_DESIGN.md#uma-família).
 
 ## Descanso
 

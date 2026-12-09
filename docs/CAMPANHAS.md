@@ -134,6 +134,8 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | NPC que muda de lugar | Téo, em `maps/cave.json`, `maps/village.json` e `maps/house.json` |
 | Objeto que só existe durante uma missão | `lost_crate`, em `maps/forest.json` |
 | Missão aberta pelo mestre | `gate_opens`, em `narrations/story.json` |
+| Um sino, um uivo, um silêncio e a música de um momento | `opening`, `first_howl`, `decision_take` e `shrine_found`, em `narrations/story.json` |
+| Música própria de uma luta e de um lugar depois que a história muda | `toll_gang`, em `encounters/story.json`, e `maps/house.json` |
 | Finais diferentes e um encerramento comum | `ending_keep`, `ending_take`, `ending_share` e `epilogue`, em `narrations/story.json` |
 
 ## Elementos
@@ -163,8 +165,9 @@ Toda missão pertence a exatamente um capítulo.
 | --- | --- |
 | **`id`**, **`name`** | Identificador e nome exibido |
 | **`scene`** | Cenário do jogo. Vários mapas podem usar o mesmo |
-| `mood` | Clima ao chegar, para a futura trilha sonora: `calm`, `cheerful`, `mysterious`, `tense`, `sad` ou `triumphant`. Sem ele, `calm` |
-| `setting` | Ambiente, para a futura trilha sonora: `village`, `forest`, `tavern`, `house`, `cave`, `road` ou `castle`. Sem ele, `road` |
+| `mood` | Clima ao chegar, que a trilha sonora acompanha: `calm`, `cheerful`, `mysterious`, `tense`, `sad` ou `triumphant`. Sem ele, `calm` |
+| `setting` | Ambiente, que escolhe a música e os sons do lugar: `village`, `forest`, `tavern`, `house`, `cave`, `road` ou `castle`. Sem ele, `road` |
+| `sounds` | [Música e ambiente próprios](#som) |
 | `entities` | O que há no mapa |
 
 Com `clock`, a vila e a floresta clareiam e escurecem com a hora. Os lugares fechados têm luz própria.
@@ -421,6 +424,7 @@ materiais. O que foi vendido passa a fazer parte do estoque. `restock` devolve a
 | `flee_at` | De 0 a 99: os inimigos fogem quando restar esta porcentagem da força deles, somando a vida de cada um. Com 0, lutam até o fim |
 | `objects` | Até 4 objetos do mapa que servem de arma |
 | `reward` | [Recompensa](#recompensas), somada à experiência de cada inimigo |
+| `music` | [Música](#som) da luta. Sem ela, a comum, `battle` |
 | `victory_text`, `retreat_text`, `defeat_text` | O que se lê no resumo |
 | `on_victory`, `on_retreat`, `on_avoid` | Efeitos de vencer, de fugir e de evitar |
 
@@ -502,6 +506,7 @@ Um acampamento fica em volta de uma `campfire` do mapa. Usar o fogo já aceso le
 | `rests` | Descansos que o lugar permite. Sem ele, `["short", "long"]` |
 | `meal` | `true` se houver comida para todos |
 | `scene` | Cenário. Só há `clearing`, uma clareira na mata |
+| `sounds` | [Música e ambiente próprios](#som) |
 | `talks` | Até 8 conversas do grupo: **`id`**, **`name`**, **`pages`**, `if` e `effects`, que só acontecem na primeira vez. `{hero}` vira o nome de quem cumpre as condições |
 | `nights` | Até 12 acontecimentos da noite |
 
@@ -662,6 +667,8 @@ escrito, marque o teste com `decisive`.
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
 | `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
 | `{"mood": "tense"}` | Muda o clima, até o grupo trocar de mapa |
+| `{"music": "mystery"}`, `{"ambience": "rain"}` | Troca a [música ou o ambiente](#som), até o grupo trocar de mapa |
+| `{"sound": "bell"}` | Toca um [som](#som), uma vez |
 | `{"check": "gate_tracks"}` | Pede um teste, se alguém puder fazê-lo agora |
 | `{"start_encounter": "wolves"}` | Começa um encontro, se ele ainda não foi superado e o grupo estiver no mapa |
 | `{"avoid_encounter": "wolves"}` | Resolve um encontro sem luta, com a recompensa |
@@ -719,6 +726,43 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com
 `decision`. `quest_available` só ocorre em missões com `requires`.
+
+## Som
+
+Sem escrever nada, uma campanha já tem trilha: o jogo escolhe a música e os sons do lugar por `setting`, `mood` e
+hora, troca para a luta, o acampamento, a vitória e a derrota, e toca os avisos das missões. Os campos abaixo são para
+quando a história quer outra coisa. Ela cita nomes do catálogo do jogo, nunca arquivos.
+
+**No mapa e no acampamento**, `sounds` é uma lista. Vale a primeira opção cujas condições forem verdade, para a música
+e para o ambiente em separado. Como nas entidades, as condições não podem citar um personagem.
+
+```json
+"sounds": [
+  {"if": [{"time": "night"}], "ambience": "storm"},
+  {"if": [{"quest": "find_key", "is": "completed"}], "music": "triumph"}
+]
+```
+
+**Nos encontros**, `music` escolhe a música da luta.
+
+**Nos efeitos**, `music` e `ambience` valem até o grupo trocar de mapa. Aceitam `transition`: `smooth`, sem ele; `slow`,
+bem devagar; ou `cut`, na hora. Há dois nomes especiais: `"silence"` cala, e `"scene"` devolve o que o jogo escolheria.
+Um silêncio depois de uma escolha difícil pode valer mais do que uma música.
+
+```json
+"effects": [{"music": "silence", "transition": "slow"}, {"sound": "wolf_howl"}]
+```
+
+A música do final é a da última narração: um efeito `music` ou um `mood`, como `triumphant` ou `sad`.
+
+| Campo | Nomes |
+| --- | --- |
+| `music` | `village_day`, `village_night`, `tavern`, `forest`, `mystery`, `cave`, `sorrow`, `road`, `castle`, `camp`, `battle`, `battle_important`, `battle_boss`, `triumph`, e os outros de `data/audio/playlists` |
+| `ambience` | `village_day`, `village_night`, `forest_day`, `forest_night`, `road_day`, `road_night`, `indoors`, `tavern`, `cave`, `castle`, `camp_day`, `camp_night`, `rain`, `storm` |
+| `sound` | `bell`, `wolf_howl`, `far_thunder`, `crow`, `door_open`, `grate_open`, `shatter`, `fire_light`, `explosion`, e os outros de `data/audio/sounds` |
+
+O mestre pede as mesmas coisas, com os mesmos efeitos, e vê em `soundscape` o que está tocando. Pedir um som nunca muda
+a história. Como o áudio escolhe entre tudo isso está em [AUDIO_DESIGN.md](AUDIO_DESIGN.md#quem-escolhe-a-música).
 
 ## Conferência
 

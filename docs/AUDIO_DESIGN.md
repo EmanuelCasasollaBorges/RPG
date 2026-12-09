@@ -22,33 +22,33 @@ em [CAMPANHAS.md](CAMPANHAS.md).
 ```
                        data/audio (JSON)
                              │
-eventos ─▶ SoundCues ─▶ AudioManager ─┬─ MusicPlayer      uma música por vez, com passagem suave
-               ▲             ▲        ├─ AmbiencePlayer   camadas, chamados soltos e fontes do mapa
-               │             │        └─ SoundPlayer      efeitos e menus, com limites
- Story ─ soundscape_changed  │
+     eventos ────────▶ AudioManager ─┬─ MusicPlayer      uma música por vez, com passagem suave
+        ▲                    ▲       ├─ AmbiencePlayer   camadas, chamados soltos e fontes do mapa
+        │                    │       └─ SoundPlayer      efeitos e menus, com limites
+ Story: soundscape_changed   │
                   world e ui, pelo identificador do som
 ```
 
 | Parte | Papel |
 | --- | --- |
-| `AudioManager` (autoload) | Única porta do áudio: canais, volumes, redução da música e os três tocadores |
+| `AudioManager` (autoload) | Única porta do áudio: canais, volumes, redução da música e os três tocadores. Liga eventos a sons, conforme `data/audio/cues` |
 | `AudioLibrary` e `AudioSchema` | Leem e conferem `data/audio`. Nenhum outro módulo conhece um arquivo de som |
 | `StreamCache` | Abre os arquivos. Um ausente ou ilegível é avisado uma vez e vira silêncio |
 | `SoundPlayer` | Efeitos: variações, limites, prioridades e grupos |
 | `MusicPlayer` | Listas de faixas, passagens, retomada e silêncio |
 | `AmbiencePlayer` | Som do lugar e fontes com posição |
-| `SoundCues` | Liga eventos a sons, conforme `data/audio/cues` |
 | `SoundSource` (nó) | Marca, em uma cena, de onde vem um som: fogo, água, forja, ovelha |
 | `AudioSettings`, em `settings` | Volumes gravados no computador |
 | `Soundscape`, em `story` | Diz o que a campanha e o mestre querem ouvir agora |
 | `WorldSounds` e `BattleSounds`, em `world` | Passos, objetos, itens e golpes, no momento da animação |
-| `MenuSounds`, em `ui` | Seleção, confirmar, voltar e recusar |
+| `MenuSounds`, em `ui` | Seleção, confirmar, voltar e recusar: um som por comando, e só se algo mudou |
+| `SoundMenu`, em `ui` | Tela de volumes, nas configurações e na pausa |
 
 Regras:
 
 - `combat`, `story`, `campaign`, `characters` e `creatures` **não usam** o áudio. A história publica eventos, os
   corpos avisam por sinal quando o pé toca o chão, e o motor de combate continua só contando fatos.
-- `world` e `ui` pedem um som pelo **identificador** (`AudioManager.play("chest_open", posição)`), nunca pelo arquivo.
+- `world` e `ui` pedem um som pelo **identificador** (`AudioManager.play_at("chest_open", posição)`), nunca pelo arquivo.
 - O áudio nunca decide nada. Um som que falta não muda o jogo, e um resultado só é ouvido depois que o motor o
   autorizou.
 
@@ -111,9 +111,11 @@ apontado com o arquivo e o campo.
 {"id": "spell_fire", "sounds": {"cast": "fire_cast", "fly": "fire_fly", "impact": "fire_hit", "area": "explosion"}}
 ```
 
-- Uma **magia** nova escolhe a família no campo `sound` (`"sound": "fire"`) e toca sem código.
-- Uma **criatura** tem o campo `sounds`, com o nome da família dela.
-- Uma **arma** usa `weapon_` mais o desenho dela (`art`).
+- Uma **magia** nova escolhe a família dentro de `look` (`"sound": "fire"`) e toca sem código.
+- Uma **criatura** tem o campo `sounds`, com o nome da família dela (`creature_wolf`): `alert` ao ver o grupo, `attack`,
+  `hurt`, `death`, `fall` e, se os passos forem próprios, `step`.
+- Uma **arma** usa `weapon_` mais o desenho dela (`art`). Os ataques das criaturas também têm `art`.
+- Um **item** usa `item_` mais a categoria, e uma armadura, `armor_` mais o tipo: `use` e `wear`.
 - Um **objeto** usa `object_` mais o tipo e a aparência (`object_door_grate`) ou, se não houver, só o tipo.
 - Um **piso** é `surface_` mais o nome que a camada do mapa tem no metadado `surface`: `grass`, `earth`, `stone` ou
   `wood`.

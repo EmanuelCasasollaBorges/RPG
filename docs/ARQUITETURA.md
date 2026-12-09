@@ -141,7 +141,20 @@ O projeto está em [SAVE_DESIGN.md](SAVE_DESIGN.md) e [REST_DESIGN.md](REST_DESI
 | Acampamento na tela | `world/camps`, `ui/rest` |
 | Acampamentos, hospedagens e noites de cada história | `campaign` (formato) |
 
-Fora do escopo atual: mestre por inteligência artificial, áudio e rede.
+### Sprint 09: trilha sonora e imersão sonora
+
+O projeto está em [AUDIO_DESIGN.md](AUDIO_DESIGN.md), e o registro, em [SPRINT_09_PROGRESS.md](SPRINT_09_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Música, ambientes, efeitos, canais e limites | `audio`, `data/audio` |
+| Volumes gravados | `settings` (`AudioSettings`) |
+| O que a campanha e o mestre querem ouvir | `campaign` (formato), `story` (`Soundscape`) |
+| Passos, objetos, golpes e magias | `world/sound`, `world/battle`, `world/effects` |
+| Som dos menus e tela de volumes | `ui/common` (`MenuSounds`), `ui/settings` (`SoundMenu`) |
+| Músicas e sons, com autoria e licença | `assets/audio` |
+
+Fora do escopo atual: mestre por inteligência artificial, narração falada e rede.
 
 ## Fluxo do jogo
 
@@ -166,6 +179,7 @@ Menu principal ──┼─ Continuar ──────────────
 
 ```
 assets/               Origem e licenças em CREDITS.md
+  audio/              Músicas, ambientes e efeitos
   battle/             Casas, cursor e projéteis
   characters/         Camadas dos personagens e paleta
   creatures/          Criaturas
@@ -175,13 +189,14 @@ assets/               Origem e licenças em CREDITS.md
   ui/                 Molduras, fitas e fundo dos menus
   world/              Terreno, construções, plantas e animais
 campaigns/            Campanhas: só dados, sem código (ver CAMPANHAS.md)
-data/                 Catálogos do jogo em JSON: classes, magias, criaturas, itens e créditos
+data/                 Catálogos do jogo em JSON: classes, magias, criaturas, itens, sons e créditos
 demos/                Demonstrações visuais, que o jogo não usa (ver ART_DIRECTION.md)
 docs/                 Documentação
 src/
   core/               Troca de telas
   events/             Central de eventos
   settings/           Preferências do computador
+  audio/              Música, ambientes e efeitos
   input/              Leitura física de controles e teclado
   dice/               Expressões, sorteio e histórico de rolagens
   character_sheet/    Ficha: raças, classes, atributos, perícias, aparência e gravação
@@ -243,6 +258,17 @@ enviado a um futuro mestre por inteligência artificial.
 
 - **Faz:** grava a tela cheia e a dificuldade escolhidas e as reaplica ao abrir o jogo.
 - **Não faz:** desenhar as opções. Os menus usam `FullscreenToggle` e `DifficultyToggle`, da `ui`.
+
+`AudioSettings` guarda os volumes, que o `AudioManager` aplica.
+
+### `audio`: música, ambientes e efeitos
+
+`AudioManager` (autoload), `AudioLibrary`, `AudioSchema`, `StreamCache`, `MusicPlayer`, `AmbiencePlayer`,
+`SoundPlayer` e `SoundSource` (nó)
+
+- **Faz:** toca o que os outros pedem pelo identificador, acompanha a cena que a história anuncia e cuida de passagens,
+  limites, prioridades e volumes. É o único que conhece arquivos de som.
+- **Não faz:** decidir um resultado ou mudar a história. Um som que falta vira silêncio e um aviso no registro.
 
 ### `input`: leitura dos dispositivos
 
@@ -728,6 +754,7 @@ heroes ──────────▶ rules, dice, character_sheet, items, ma
 magic ───────────▶ talents, rules, data, dice, character_sheet, items
 talents ─────────▶ rules, data, dice, character_sheet
 creatures ───────▶ data, rules, characters
+audio ───────────▶ settings, data
 settings ────────▶ rules
 data ────────────▶ dice
 rules ───────────▶ dice, data, character_sheet, items
@@ -749,7 +776,7 @@ events, core, input, dice ▶ (nenhum módulo)
   chamada direta. Sinal quando o interesse é de quem criou o nó; evento quando pode
   interessar a qualquer módulo.
 - Autoload só para o que precisa sobreviver à troca de tela ou ser alcançado por todos.
-  Hoje são quatro: `SceneRouter`, `GameEvents`, `DisplaySettings` e `PlayerRoster`. O
+  Hoje são cinco: `SceneRouter`, `GameEvents`, `DisplaySettings`, `PlayerRoster` e `AudioManager`. O
   estado da aventura *não* é autoload: nasce e termina com a cena `World`.
 
 ## Decisões
@@ -873,10 +900,12 @@ instante, porque ela pode surgir no meio de um toque e quatro pessoas podem conf
 **Regras do mestre na campanha.** Uma narração sem texto é uma regra pura, de evento, condição e efeitos.
 Não há outra linguagem de regras.
 
-**Voz e música só têm o encaixe.** `narration_started` leva o texto exibido, e `narration_ended` diz quando
-parar. `mood_changed` leva o clima da cena, e `setting_changed`, o ambiente de antes e o novo, para uma música
-passar à outra aos poucos. `period_changed`, `camp_started` e `rest_started` completam o que um módulo de áudio
-precisa ouvir. A lista está em [REST_DESIGN.md](REST_DESIGN.md#som-na-sprint-09).
+**A história diz a cena, e o áudio escolhe a faixa.** `soundscape_changed` leva o lugar, a hora, o clima e o que a
+campanha ou o mestre pediram. Nenhum módulo de regras conhece o áudio. A voz só tem o encaixe: `narration_started`
+leva o texto exibido, e `narration_ended` diz quando parar.
+
+**Um som por comando, no menu.** Quem muda algo na tela avisa, e só então o comando soa. Um botão que não faz nada, ou
+o de quem não está na vez, fica em silêncio, o que também informa.
 
 **Cor do jogador separada da aparência.** A roupa é escolha do personagem; quem identifica
 o jogador no mapa é o anel no chão e a cor do nome.

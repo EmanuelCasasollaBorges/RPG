@@ -100,10 +100,14 @@ func prepare_for_battle() -> void:
 
 ## Golpeia ou atira com uma das armas, ou com as mãos vazias. Retorna os segundos até o golpe.
 func strike(weapon: String, _is_ranged := false) -> float:
+	var path := _WEAPONS_FOLDER.path_join(weapon + ".png")
+	# Um NPC pode lutar com o ataque de uma criatura, como uma mordida, que não tem arma desenhada.
+	if not ResourceLoader.exists(path):
+		weapon = ""
 	_striking = weapon
 	var action: String = _WEAPON_ACTIONS.get(weapon, _WEAPON_ACTIONS[""])
 	if not weapon.is_empty():
-		var sheet: Texture2D = load(_WEAPONS_FOLDER.path_join(weapon + ".png"))
+		var sheet: Texture2D = load(path)
 		for sprite: Sprite2D in [_weapon_back, _weapon_front]:
 			sprite.texture = sheet
 			sprite.hframes = roundi(sheet.get_width() / float(_WEAPON_FRAME))

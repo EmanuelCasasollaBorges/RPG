@@ -41,6 +41,10 @@ func test_quest_goes_from_start_to_end() -> void:
 		[GameEvent.MAP_ENTERED, {"map": "village", "entry": "start"}],
 		[GameEvent.SETTING_CHANGED, {"from": "", "to": "road"}],
 		[GameEvent.OBJECTIVE_COMPLETED, {"quest": "rescue", "objective": "look"}],
+		[GameEvent.SOUNDSCAPE_CHANGED, {
+			"setting": "road", "place": "road", "mood": "calm", "period": "morning", "music": "",
+			"ambience": "", "transition": "smooth",
+		}],
 		[GameEvent.OBJECTIVE_COMPLETED, {"quest": "rescue", "objective": "ask"}],
 		[GameEvent.JOURNAL_ENTRY_ADDED, {"text": "Perguntou."}],
 		[GameEvent.QUEST_COMPLETED, {"quest": "rescue"}],

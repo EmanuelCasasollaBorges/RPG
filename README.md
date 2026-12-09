@@ -9,7 +9,8 @@ das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual es
 [docs/RPG_RULES.md](docs/RPG_RULES.md); o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md); os
 itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md); as magias, os talentos e os níveis, em
 [docs/MAGIC_DESIGN.md](docs/MAGIC_DESIGN.md); os descansos e o tempo, em
-[docs/REST_DESIGN.md](docs/REST_DESIGN.md); e o salvamento, em [docs/SAVE_DESIGN.md](docs/SAVE_DESIGN.md).
+[docs/REST_DESIGN.md](docs/REST_DESIGN.md); o salvamento, em [docs/SAVE_DESIGN.md](docs/SAVE_DESIGN.md); e a música e os
+sons, em [docs/AUDIO_DESIGN.md](docs/AUDIO_DESIGN.md).
 
 ## Requisitos
 
@@ -111,6 +112,8 @@ Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pes
 - **Se um controle desconectar**, o personagem para e um aviso aparece. Aperte A ou X em
   qualquer controle livre para assumi-lo.
 - **Tela cheia** fica nas configurações e na pausa. A escolha é lembrada.
+- **O som** também fica nas configurações e na pausa: um volume para cada tipo, silenciar tudo e voltar ao padrão.
+  Cima e baixo escolhem, esquerda e direita mudam, e a tela diz que música está tocando.
 
 ## Personagens salvos
 
@@ -172,6 +175,12 @@ SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International Lic
 https://creativecommons.org/licenses/by/4.0/legalcode.
 
 O material foi resumido, traduzido e adaptado, como explica [docs/RPG_RULES.md](docs/RPG_RULES.md).
+
+### Músicas e sons
+
+Todos permitem distribuir o jogo, com crédito: CC0, CC BY ou OGA-BY. Cada autor, licença e endereço está em
+[assets/audio/CREDITS.md](assets/audio/CREDITS.md), e o jogo mostra os autores em Créditos. Para trocar uma música, mude uma
+linha em `data/audio/playlists`.
 
 ### Fontes e arte
 
