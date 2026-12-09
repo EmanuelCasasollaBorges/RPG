@@ -1,0 +1,126 @@
+{
+  "style": "outdoor",
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT...................................TT",
+    "TT.xxxxx.xxx.xx.x.....xx...xx.....x..TT",
+    "TT..x.x.x..xxx.x.x.x..x.x.x.xxx..x...TT",
+    "TT....x.xxxxxx..xx.xxxxxxx....xx.....TT",
+    "TT.xx.xxxx.xx.x^^^.^^..^...x.xxx.x...TT",
+    "TT..xx...xxx.xx^^^^^.^.^.^x...x......TT",
+    "TT.x..xx.xxx.xx^^^..^^.^^^.x.x..x....TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT...................................TT",
+    "TT...xxx....x.x....x....xxx..xxx.....TT",
+    "TT...x...x...xxxxx..x..xxx...xo.o....TT",
+    "TT...x.....x....x..xxxx..xx.x...o....TT",
+    "TT...x...x.x.x....x..xx...x...oo.o...TT",
+    "TT........x...xx........xxx..xoo.oo..TT",
+    "TT...x.....x..x..xxxxxx.xx...x.x.....TT",
+    "TT...................................TT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "tint": "ash",
+  "entries": {
+    "start": {
+      "at": [
+        3,
+        14
+      ]
+    },
+    "east": {
+      "at": [
+        35,
+        14
+      ]
+    }
+  },
+  "spots": {
+    "to_m05_m04": [
+      4,
+      14
+    ],
+    "to_m05_m06": [
+      34,
+      14
+    ],
+    "to_m05_m18": [
+      32,
+      17
+    ],
+    "start_s03": [
+      10,
+      14
+    ],
+    "o16": [
+      18,
+      13
+    ],
+    "n10": [
+      25,
+      14
+    ],
+    "e_e06": [
+      29,
+      12
+    ],
+    "o17": [
+      14,
+      15
+    ],
+    "start_s04": [
+      19,
+      18
+    ],
+    "o18": [
+      23,
+      17
+    ],
+    "r08": [
+      31,
+      17
+    ],
+    "e_e08": [
+      31,
+      17
+    ]
+  },
+  "props": [
+    {
+      "prop": "tent_1",
+      "at": [
+        13,
+        9
+      ]
+    },
+    {
+      "prop": "tent_2",
+      "at": [
+        25,
+        18
+      ]
+    },
+    {
+      "prop": "bones",
+      "at": [
+        24,
+        11
+      ]
+    }
+  ],
+  "scatter": {
+    "seed": 2465,
+    "density": 16
+  }
+}

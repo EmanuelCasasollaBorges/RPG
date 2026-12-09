@@ -1,0 +1,19 @@
+{
+  "id": "p24",
+  "name": "Caminho da Cobrada",
+  "kind": "landmark",
+  "at": [
+    60,
+    36
+  ],
+  "map": "m24",
+  "entry": "start",
+  "description": "Um caminho lateral fechado quando a alfândega ainda era nova.",
+  "known_if": [
+    {
+      "flag": "s18_note",
+      "is": true
+    }
+  ],
+  "inside": []
+}

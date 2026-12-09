@@ -1,0 +1,48 @@
+{
+  "id": "m10",
+  "name": "Pórtico do Vento",
+  "layout": "layouts/m10.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m10_m09",
+      "name": "Escarpas de Candeia",
+      "to": {
+        "map": "m09",
+        "entry": "east"
+      },
+      "id": "to_m10_m09"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m10_m11",
+      "name": "Cisterna dos Nomes",
+      "to": {
+        "map": "m11",
+        "entry": "start"
+      },
+      "id": "to_m10_m11"
+    },
+    {
+      "kind": "npc",
+      "spot": "n04",
+      "npc": "n04"
+    },
+    {
+      "kind": "clue",
+      "spot": "o22",
+      "name": "Entalhe do encadernador",
+      "effects": [
+        {
+          "set_flag": "s08_clue"
+        }
+      ],
+      "pages": [
+        "Três casas compraram papel, mas somente duas pagaram pela tinta. Atrás dos nomes está marcada uma caixa."
+      ],
+      "id": "o22"
+    }
+  ]
+}

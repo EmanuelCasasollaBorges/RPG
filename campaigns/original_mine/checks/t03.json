@@ -1,0 +1,29 @@
+{
+  "id": "t03",
+  "name": "Passos no suspenso",
+  "text": "Ouça onde o eco termina e avise a retaguarda antes de avançar.",
+  "skill": "perception",
+  "difficulty": 11,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [
+    {
+      "set_flag": "b_trap_safe"
+    }
+  ],
+  "on_failure": [
+    {
+      "damage": 4,
+      "type": "bludgeoning",
+      "id": "h01"
+    },
+    {
+      "set_flag": "b_trap_safe"
+    }
+  ],
+  "when": {
+    "event": "region_entered",
+    "region": "r03"
+  },
+  "show_difficulty": false
+}

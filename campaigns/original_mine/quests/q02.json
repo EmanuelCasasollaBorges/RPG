@@ -1,0 +1,56 @@
+{
+  "id": "q02",
+  "name": "Duas datas no mesmo papel",
+  "description": "Consulte o arquivo do Vau e siga as marcas da antiga drenagem.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia o registro no Arquivo da Régua.",
+      "goal": {
+        "investigate": "o04"
+      },
+      "place": "p06"
+    },
+    {
+      "id": "b",
+      "text": "Encontre a cavilha nas galerias.",
+      "goal": {
+        "investigate": "o05"
+      },
+      "place": "p08",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Teste o contrapeso na passagem das galerias.",
+      "goal": {
+        "activate": "o06"
+      },
+      "place": "p08",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 600,
+    "gold": 24,
+    "items": [
+      {
+        "id": "healing_potion",
+        "count": 2
+      }
+    ]
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_c"
+    },
+    {
+      "start_quest": "q03"
+    }
+  ]
+}

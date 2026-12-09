@@ -1,0 +1,46 @@
+{
+  "id": "e05",
+  "map": "m15",
+  "spot": "e_e05",
+  "name": "A roda de pedra",
+  "description": "Os mecanismos da câmara ainda estão girando. A guarda fecha a distância dentro do estrondo.",
+  "enemies": [
+    {
+      "creature": "cult_fanatic",
+      "count": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "zombie",
+      "count": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "music": "battle_boss",
+  "flee_at": 23,
+  "goal": {
+    "survive": 5
+  },
+  "defeat_text": "O chão volta a fechar. O grupo pode recuar, reunir recursos e tentar outra abordagem."
+}

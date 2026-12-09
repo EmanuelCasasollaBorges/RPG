@@ -1,0 +1,43 @@
+{
+  "id": "s15",
+  "name": "Um pano em lugar de voz",
+  "description": "Recupere um meio de aviso para os guias das escarpas.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia a indicação da trilha.",
+      "goal": {
+        "investigate": "o34"
+      },
+      "place": "p09"
+    },
+    {
+      "id": "b",
+      "text": "Combine o sinal com Afonso.",
+      "goal": {
+        "talk": "n20"
+      },
+      "place": "p21",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Içe a bandeira.",
+      "goal": {
+        "activate": "o35"
+      },
+      "place": "p21",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 90,
+    "gold": 20
+  },
+  "kind": "side",
+  "on_complete": []
+}

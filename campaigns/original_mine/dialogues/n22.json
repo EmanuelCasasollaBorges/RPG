@@ -1,0 +1,81 @@
+{
+  "id": "n22",
+  "starts": [
+    {
+      "node": "f",
+      "if": [
+        {
+          "quest": "s17",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "c",
+      "if": [
+        {
+          "flag": "s17_plan",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "A primeira pessoa pediu pedra para uma escada. A segunda pediu pedra para tirar a escada da frente do portão. A disputa é pela mesma pedra.",
+      "options": [
+        {
+          "text": "Examinar a planta antes de decidir.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Dobrem a parte mais escura e veremos ao mesmo tempo onde cada um começa a andar."
+    },
+    {
+      "id": "c",
+      "text": "Podemos guardar a pedra como degrau comum, ou desmontar a escada e fazer dois acessos menores. As duas casas aceitam ouvir vocês.",
+      "options": [
+        {
+          "text": "Fazer um degrau público para as duas casas.",
+          "next": "d",
+          "effects": [
+            {
+              "decide": "d05",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Dividir a pedra para garantir acessos separados.",
+          "next": "e",
+          "effects": [
+            {
+              "decide": "d05",
+              "as": "b"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "d",
+      "text": "Pus na planta. Quem chegar amanhã já encontra a oportunidade de concordar ou discordar."
+    },
+    {
+      "id": "e",
+      "text": "Vou deixar os dois horários de trabalho anotados na porta. Hoje o material deixou de dividir as pessoas."
+    },
+    {
+      "id": "f",
+      "text": "O banco continua aberto. O trabalho desta semana já começa com duas pessoas falando entre si."
+    }
+  ]
+}

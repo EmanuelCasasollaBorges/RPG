@@ -1,0 +1,47 @@
+{
+  "id": "m22",
+  "name": "Túnel da Vigília",
+  "layout": "layouts/m22.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m22_m13",
+      "name": "Mina Perdida",
+      "to": {
+        "map": "m13",
+        "entry": "east"
+      },
+      "id": "to_m22_m13"
+    },
+    {
+      "kind": "npc",
+      "spot": "n21",
+      "npc": "n21"
+    },
+    {
+      "kind": "sign",
+      "spot": "o36",
+      "name": "Chapa de rendição",
+      "locked": {
+        "if": [
+          {
+            "encounter": "e16",
+            "is": "pending"
+          }
+        ],
+        "text": "O corredor ainda está ocupado."
+      },
+      "effects": [
+        {
+          "set_flag": "s16_done"
+        }
+      ],
+      "pages": [
+        "A hora da troca foi gravada. Quem chegar depois saberá que a antiga sentinela saiu a pé."
+      ],
+      "id": "o36"
+    }
+  ]
+}

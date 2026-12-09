@@ -1,0 +1,45 @@
+{
+  "id": "e12",
+  "map": "m18",
+  "spot": "e_e12",
+  "name": "A pedreira desperta",
+  "description": "Caem lascas da bancada. Alguém se levanta atrás da prensa, agarrado ao cabo de uma peça antiga.",
+  "enemies": [
+    {
+      "creature": "ogre",
+      "count": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "goblin",
+      "count": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "story": [
+        1,
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r12"
+  },
+  "flee_at": 20
+}

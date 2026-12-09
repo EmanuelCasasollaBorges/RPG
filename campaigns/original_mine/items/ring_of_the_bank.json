@@ -1,0 +1,17 @@
+{
+  "id": "ring_of_the_bank",
+  "name": "Anel da margem",
+  "description": "A pedra que faltava deixou uma sombra circular que nenhuma luz consegue tirar.",
+  "category": "artifact",
+  "icon": "medal",
+  "value": 4900,
+  "weight": 18,
+  "wear": {
+    "slot": "ring",
+    "resistances": [
+      "cold"
+    ],
+    "attunement": true
+  },
+  "rarity": "uncommon"
+}

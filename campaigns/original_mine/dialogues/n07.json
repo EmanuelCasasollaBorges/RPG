@@ -1,0 +1,71 @@
+{
+  "id": "n07",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "quest": "q05",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "a",
+      "if": [
+        {
+          "flag": "e_wheel",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "d"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "As duas saídas estão abertas. Uma manda o rio de volta ao leito e deixa as casas altas sem reserva. A outra conserva os diques e exige que as três vilas decidam juntas cada medida.",
+      "options": [
+        {
+          "text": "Soltar o rio no leito largo.",
+          "next": "b",
+          "effects": [
+            {
+              "decide": "d02",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Entregar a medição às três vilas.",
+          "next": "c",
+          "effects": [
+            {
+              "decide": "d02",
+              "as": "b"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "b",
+      "text": "A ponte vai precisar mudar de lugar. Dessa vez, primeiro escolhemos quem atravessa."
+    },
+    {
+      "id": "c",
+      "text": "Três sinos antes de abrir a água. Um de cada vila. Ninguém fará soar os três sozinho."
+    },
+    {
+      "id": "d",
+      "text": "Ainda há gente junto da roda. Quando conseguirem libertar a passagem, eu guardarei a decisão."
+    },
+    {
+      "id": "e",
+      "text": "A água está a caminho. Guardem a história onde alguém possa encontrá-la."
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "m11",
+  "name": "Cisterna dos Nomes",
+  "layout": "layouts/m11.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m11_m10",
+      "name": "Pórtico do Vento",
+      "to": {
+        "map": "m10",
+        "entry": "east"
+      },
+      "id": "to_m11_m10"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m11_m12",
+      "name": "Antiga Alfândega",
+      "to": {
+        "map": "m12",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "phase_d",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m11_m12"
+    },
+    {
+      "kind": "clue",
+      "spot": "o08",
+      "name": "Bacia das vozes",
+      "locked": {
+        "if": [
+          {
+            "flag": "c_word",
+            "is": false
+          }
+        ],
+        "text": "Os círculos são mudos. Alguém no pórtico pode reconhecer essa escrita."
+      },
+      "effects": [
+        {
+          "set_flag": "c_cistern"
+        }
+      ],
+      "pages": [
+        "Uma gota diz o nome de quem a escuta. Duas juntas dizem o nome de quem fez a obra. A terceira deixa em silêncio o mandante."
+      ],
+      "id": "o08",
+      "if": [
+        {
+          "objective": "a",
+          "of": "q03"
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "spot": "o23",
+      "name": "Caixa do encadernador",
+      "loot": {
+        "gold": 13,
+        "items": [
+          {
+            "id": "glass_counter",
+            "count": 1
+          }
+        ]
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s08_clue",
+            "is": false
+          }
+        ],
+        "text": "Entre as caixas parecidas, ainda falta identificar a certa."
+      },
+      "pages": [
+        "As capas são desiguais. Dá para casar cada uma com o rasgo que deixou no papel."
+      ],
+      "id": "o23"
+    },
+    {
+      "kind": "region",
+      "spot": "r11",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "c_word",
+          "is": true
+        }
+      ],
+      "id": "r11"
+    }
+  ]
+}

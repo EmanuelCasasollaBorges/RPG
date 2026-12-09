@@ -1,0 +1,15 @@
+{
+  "id": "a08",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s05"
+  },
+  "title": "A medida",
+  "text": "Nara põe uma cópia em cada lado da feira. Uma das testemunhas chega cedo para segurar a escada da outra.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

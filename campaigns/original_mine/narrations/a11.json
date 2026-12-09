@@ -1,0 +1,15 @@
+{
+  "id": "a11",
+  "when": {
+    "event": "region_entered",
+    "region": "r03"
+  },
+  "title": "Sob as tábuas",
+  "text": "O piso cede um pouco. O ruído que ouvimos agora começou antes do primeiro passo.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

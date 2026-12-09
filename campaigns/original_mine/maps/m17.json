@@ -1,0 +1,46 @@
+{
+  "id": "m17",
+  "name": "Capela do Sétimo Degrau",
+  "layout": "layouts/m17.json",
+  "setting": "house",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m17_m16",
+      "name": "Jardins da Várzea",
+      "to": {
+        "map": "m16",
+        "entry": "start"
+      },
+      "id": "to_m17_m16"
+    },
+    {
+      "kind": "chest",
+      "spot": "o20",
+      "name": "Caixa dos cultivos",
+      "loot": {
+        "gold": 7,
+        "items": [
+          {
+            "id": "cloak_of_lichen",
+            "count": 1
+          }
+        ]
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s06_permission",
+            "is": false
+          }
+        ],
+        "text": "Estevão ainda guarda a chave, embora a caixa tenha sido levada."
+      },
+      "pages": [
+        "O fundo é de cortiça. Entre as sementes ainda secas, há um pano selado com cera de abelha."
+      ],
+      "id": "o20"
+    }
+  ]
+}

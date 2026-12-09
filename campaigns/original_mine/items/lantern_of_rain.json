@@ -1,0 +1,9 @@
+{
+  "id": "lantern_of_rain",
+  "name": "Lanterna de chuva",
+  "description": "A chama ocupa um espaço vazio, três dedos acima do pavio. A armação fica fria mesmo acesa.",
+  "category": "treasure",
+  "icon": "silver_bar",
+  "value": 2600,
+  "weight": 420
+}

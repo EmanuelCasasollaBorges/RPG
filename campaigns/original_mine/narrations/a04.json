@@ -1,0 +1,49 @@
+{
+  "id": "a04",
+  "when": {
+    "event": "map_entered",
+    "map": "m13"
+  },
+  "shots": [
+    {
+      "text": "O caminho muda de inclinação. Um por um, os sinos de superfície deixam de ser ouvidos. Sob o primeiro arco, os ganchos ainda têm cheiro de óleo.",
+      "voice": {
+        "style": "mystery"
+      },
+      "title": "A Mina Perdida",
+      "fade": "black",
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    },
+    {
+      "text": "Muito abaixo, há uma linha de lanternas de um lado a outro da água. A mina tem entradas nas paredes e janelas no fundo. Alguma coisa lá embaixo manteve a luz acesa.",
+      "voice": {
+        "style": "calm"
+      },
+      "image": "images/scene02.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    }
+  ],
+  "music": "cave",
+  "then": "everyone",
+  "if": [],
+  "effects": []
+}

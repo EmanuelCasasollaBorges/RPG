@@ -1,0 +1,40 @@
+{
+  "id": "e06",
+  "map": "m05",
+  "spot": "e_e06",
+  "name": "No barranco de resina",
+  "description": "Mãos rápidas aparecem entre raízes. Os animais defendem o que trouxeram para o barranco.",
+  "enemies": [
+    {
+      "creature": "giant_rat",
+      "count": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "story": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "creature": "wolf",
+      "count": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "visible": false
+}

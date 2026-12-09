@@ -1,0 +1,32 @@
+{
+  "id": "s16",
+  "name": "Permissão para sair",
+  "description": "Ajude Salomé a abandonar o posto por uma passagem segura.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Negocie ou abra o corredor.",
+      "goal": {
+        "overcome": "e16"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Registre a troca de vigia.",
+      "goal": {
+        "investigate": "o36"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 140,
+    "gold": 29
+  },
+  "kind": "side",
+  "on_complete": []
+}

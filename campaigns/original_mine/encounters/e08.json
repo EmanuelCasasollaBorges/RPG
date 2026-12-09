@@ -1,0 +1,30 @@
+{
+  "id": "e08",
+  "map": "m05",
+  "spot": "e_e08",
+  "name": "Cinzas em movimento",
+  "description": "O que sobrou do fogo desenha passos novos nas cinzas. O primeiro ruído vem de perto demais.",
+  "enemies": [
+    {
+      "creature": "skeleton",
+      "count": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r08"
+  },
+  "flee_at": 20
+}

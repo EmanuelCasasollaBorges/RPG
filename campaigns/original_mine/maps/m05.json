@@ -1,0 +1,139 @@
+{
+  "id": "m05",
+  "name": "Clareira da Cinza Fria",
+  "layout": "layouts/m05.json",
+  "setting": "forest",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m05_m04",
+      "name": "Diques de Alvação",
+      "to": {
+        "map": "m04",
+        "entry": "east"
+      },
+      "id": "to_m05_m04"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m05_m06",
+      "name": "Vau das Três Pedras",
+      "to": {
+        "map": "m06",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "phase_b",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m05_m06"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m05_m18",
+      "name": "Pedreira do Meio-Dia",
+      "to": {
+        "map": "m18",
+        "entry": "start"
+      },
+      "id": "to_m05_m18",
+      "locked": {
+        "if": [
+          {
+            "flag": "s04_route",
+            "is": false
+          }
+        ],
+        "text": "A passagem ainda está fechada. Inspecione a área e termine os preparativos."
+      }
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s03",
+      "name": "Aviso das tendas",
+      "effects": [
+        {
+          "start_quest": "s03"
+        }
+      ],
+      "pages": [
+        "Os carvoeiros querem trocar as estacas do abrigo. Só vão iniciar a obra quando souberem o que anda roendo a madeira."
+      ],
+      "id": "start_s03"
+    },
+    {
+      "kind": "clue",
+      "spot": "o16",
+      "name": "Estaca roída",
+      "effects": [
+        {
+          "set_flag": "s03_trace"
+        }
+      ],
+      "pages": [
+        "Dentes estreitos na base, largos no alto. O bicho apoia o peso nas patas traseiras para arrancar a resina."
+      ],
+      "id": "o16"
+    },
+    {
+      "kind": "npc",
+      "spot": "n10",
+      "if": [
+        {
+          "flag": "s03_trace",
+          "is": true
+        }
+      ],
+      "npc": "n10"
+    },
+    {
+      "kind": "campfire",
+      "spot": "o17",
+      "name": "Fogueira dos carvoeiros",
+      "pages": [
+        "Há lugar para sentar junto às cinzas."
+      ],
+      "id": "o17"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s04",
+      "name": "Pedidos de ferramentas",
+      "effects": [
+        {
+          "start_quest": "s04"
+        }
+      ],
+      "pages": [
+        "A Pedreira do Meio-Dia ainda guarda uma prensa. Tomás marcou o desvio numa tábua atrás da última tenda."
+      ],
+      "id": "start_s04"
+    },
+    {
+      "kind": "book",
+      "spot": "o18",
+      "name": "Tábua do desvio",
+      "effects": [
+        {
+          "set_flag": "s04_route"
+        }
+      ],
+      "pages": [
+        "Duas pedras riscadas e uma árvore em forma de forquilha marcam a passagem."
+      ],
+      "id": "o18"
+    },
+    {
+      "kind": "region",
+      "spot": "r08",
+      "radius": 75,
+      "id": "r08"
+    }
+  ]
+}

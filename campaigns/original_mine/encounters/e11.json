@@ -1,0 +1,45 @@
+{
+  "id": "e11",
+  "map": "m11",
+  "spot": "e_e11",
+  "name": "À volta do círculo",
+  "description": "Braços se erguem na água rasa. Cada um carrega no pulso duas voltas de fio.",
+  "enemies": [
+    {
+      "creature": "skeleton",
+      "count": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "creature": "acolyte",
+      "count": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r11"
+  },
+  "flee_at": 20
+}

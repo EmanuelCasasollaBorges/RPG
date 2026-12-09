@@ -1,0 +1,100 @@
+{
+  "id": "m08",
+  "name": "Galeria dos Poços",
+  "layout": "layouts/m08.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m08_m06",
+      "name": "Vau das Três Pedras",
+      "to": {
+        "map": "m06",
+        "entry": "east"
+      },
+      "id": "to_m08_m06"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m08_m09",
+      "name": "Escarpas de Candeia",
+      "to": {
+        "map": "m09",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "phase_c",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m08_m09"
+    },
+    {
+      "kind": "clue",
+      "spot": "o05",
+      "name": "Cavilha de vento",
+      "effects": [
+        {
+          "set_flag": "b_track"
+        }
+      ],
+      "pages": [
+        "A peça vibra quando a corrente muda. Uma segunda peça, ausente, responderia no alto da serra."
+      ],
+      "id": "o05",
+      "if": [
+        {
+          "objective": "a",
+          "of": "q02"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r03",
+      "radius": 126,
+      "id": "r03"
+    },
+    {
+      "kind": "lever",
+      "spot": "o06",
+      "name": "Nível do contrapeso",
+      "locked": {
+        "if": [
+          {
+            "flag": "b_track",
+            "is": false
+          }
+        ],
+        "text": "As engrenagens só respondem depois de entender a cavilha."
+      },
+      "pages": [
+        "O contrapeso aciona uma corrente acima do túnel. A pedra volta a soprar ar limpo."
+      ],
+      "id": "o06",
+      "if": [
+        {
+          "objective": "b",
+          "of": "q02"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r09",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "b_track",
+          "is": true
+        }
+      ],
+      "id": "r09"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "n14",
+  "starts": [
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Sempre ouvimos que a balança ficava neutra porque não tinha rosto. Eu pesava os sacos na água fria e depois ficava de pé na margem. Se levam meu caderno, levem as páginas que me contradizem também.",
+      "options": [
+        {
+          "text": "Aceitar o caderno completo.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Quando chegar a hora de falar, eu posso ficar atrás de vocês. Atrás, não em silêncio.",
+      "effects": [
+        {
+          "set_flag": "s09_done"
+        }
+      ]
+    }
+  ]
+}

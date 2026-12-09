@@ -1,0 +1,139 @@
+{
+  "id": "m09",
+  "name": "Escarpas de Candeia",
+  "layout": "layouts/m09.json",
+  "setting": "road",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m09_m08",
+      "name": "Galeria dos Poços",
+      "to": {
+        "map": "m08",
+        "entry": "east"
+      },
+      "id": "to_m09_m08"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m09_m10",
+      "name": "Pórtico do Vento",
+      "to": {
+        "map": "m10",
+        "entry": "start"
+      },
+      "id": "to_m09_m10"
+    },
+    {
+      "kind": "sign",
+      "spot": "o07",
+      "name": "Mesa dos marcos",
+      "effects": [
+        {
+          "set_flag": "c_mark"
+        }
+      ],
+      "pages": [
+        "O risco mais fundo foi feito do lado de dentro. Alguém ficou acima das nuvens tempo suficiente para medir o vento."
+      ],
+      "id": "o07"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s07",
+      "name": "Estacas da trilha alta",
+      "effects": [
+        {
+          "start_quest": "s07"
+        }
+      ],
+      "pages": [
+        "As rajadas arrancaram as últimas estacas. Uma guia ainda espera na trilha alta pelo próximo grupo."
+      ],
+      "id": "start_s07"
+    },
+    {
+      "kind": "npc",
+      "spot": "n13",
+      "npc": "n13"
+    },
+    {
+      "kind": "lever",
+      "spot": "o21",
+      "name": "Estaca alta",
+      "locked": {
+        "if": [
+          {
+            "flag": "s07_guided",
+            "is": false
+          }
+        ],
+        "text": "É preciso confirmar a trilha com a guia antes de marcá-la."
+      },
+      "pages": [
+        "Aponte o lado branco para o caminho que foi testado. A partir daqui a próxima pessoa pode escolher com os próprios olhos."
+      ],
+      "id": "o21"
+    },
+    {
+      "kind": "region",
+      "spot": "r10",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "s07_guided",
+          "is": true
+        }
+      ],
+      "id": "r10"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m09_m21",
+      "name": "Torre das Hortelãs",
+      "to": {
+        "map": "m21",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s15_route",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m09_m21"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s15",
+      "name": "Sinais na névoa",
+      "effects": [
+        {
+          "start_quest": "s15"
+        }
+      ],
+      "pages": [
+        "O Instituto da Torre chama guias pelo nome desde uma altura absurda. Se alguém precisa de ajuda, o pano amarelo vai continuar pendurado até o escurecer."
+      ],
+      "id": "start_s15"
+    },
+    {
+      "kind": "sign",
+      "spot": "o34",
+      "name": "Indicação dos postes",
+      "effects": [
+        {
+          "set_flag": "s15_route"
+        }
+      ],
+      "pages": [
+        "Siga as fitas limpas. São as que ventam para baixo quando o resto do caminho aponta para cima."
+      ],
+      "id": "o34"
+    }
+  ]
+}

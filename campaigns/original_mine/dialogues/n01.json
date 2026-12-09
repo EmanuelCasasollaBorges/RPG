@@ -1,0 +1,45 @@
+{
+  "id": "n01",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "flag": "phase_b",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Reguei meia eira esta manhã. A água correu para cima. Quando baixou, trouxe o prego de uma ponte que ainda está inteira.",
+      "options": [
+        {
+          "text": "Onde podemos examinar o canal?",
+          "next": "b"
+        },
+        {
+          "text": "Por que ninguém foi atrás?",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Leiam a marca que deixei na praça. Desçam pelo bosque e avancem com os pés secos. Nos diques, alguém já tentou esconder o que viu."
+    },
+    {
+      "id": "c",
+      "text": "Foram três pessoas. Uma voltou com as botas secas e febre. Outra insiste que ouviu o próprio nome vindo do fundo. A terceira está fingindo que nada aconteceu."
+    },
+    {
+      "id": "d",
+      "text": "Se o Vau pedir pagamento, mostrem a segunda marca da comporta. Ela diz quem já pagou antes de nós."
+    }
+  ]
+}

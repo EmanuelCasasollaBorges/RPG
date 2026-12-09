@@ -1,0 +1,37 @@
+{
+  "id": "n12",
+  "starts": [
+    {
+      "node": "b",
+      "if": [
+        {
+          "quest": "s06",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Eu devia ter tirado a caixa antes. Em vez disso pus os sacos de sementes no alto. Se acharem a caixa, quero primeiro saber se ainda tem ar lá dentro.",
+      "options": [
+        {
+          "text": "Examinar a fechadura e preparar a capela.",
+          "effects": [
+            {
+              "set_flag": "s06_permission"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Não era ar para mim. As sementes ainda precisam dormir até a primavera. Guardem o manto. Tragam de volta a cor dele um dia."
+    }
+  ]
+}

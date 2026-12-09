@@ -1,0 +1,57 @@
+{
+  "id": "m01",
+  "name": "Vilar das Eiras",
+  "layout": "layouts/m01.json",
+  "setting": "village",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m01_m03",
+      "name": "Mata do Avesso",
+      "to": {
+        "map": "m03",
+        "entry": "start"
+      },
+      "id": "to_m01_m03"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m01_m02",
+      "name": "Estalagem da Meia-Pipa",
+      "to": {
+        "map": "m02",
+        "entry": "start"
+      },
+      "id": "to_m01_m02"
+    },
+    {
+      "kind": "npc",
+      "spot": "n01",
+      "npc": "n01"
+    },
+    {
+      "kind": "sign",
+      "spot": "o01",
+      "name": "Marca da vazante",
+      "pages": [
+        "Três sulcos, separados por um dedo. O do meio aponta para a mata."
+      ],
+      "id": "o01"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s02",
+      "name": "Aves da várzea",
+      "effects": [
+        {
+          "start_quest": "s02"
+        }
+      ],
+      "pages": [
+        "O sino das aves caiu no caminho. Ada paga pela correia e pede silêncio perto do ninho."
+      ],
+      "id": "start_s02"
+    }
+  ]
+}

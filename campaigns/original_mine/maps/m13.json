@@ -1,0 +1,178 @@
+{
+  "id": "m13",
+  "name": "Mina Perdida",
+  "layout": "layouts/m13.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m13_m12",
+      "name": "Antiga Alfândega",
+      "to": {
+        "map": "m12",
+        "entry": "east"
+      },
+      "id": "to_m13_m12"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m13_m14",
+      "name": "Nave das Contravozes",
+      "to": {
+        "map": "m14",
+        "entry": "start"
+      },
+      "id": "to_m13_m14",
+      "locked": {
+        "if": [
+          {
+            "flag": "d_mine",
+            "is": false
+          }
+        ],
+        "text": "A passagem ainda está fechada. Inspecione a área e termine os preparativos."
+      }
+    },
+    {
+      "kind": "clue",
+      "spot": "o10",
+      "name": "Soleira de contrapeso",
+      "locked": {
+        "if": [
+          {
+            "flag": "d_access",
+            "is": false
+          }
+        ],
+        "text": "Falta abrir a travessia leste na alfândega."
+      },
+      "effects": [
+        {
+          "set_flag": "d_mine"
+        }
+      ],
+      "pages": [
+        "A entrada não desabou. Foi girada para apontar para a pedra. Há marcas recentes de gente trabalhando do outro lado."
+      ],
+      "id": "o10",
+      "if": [
+        {
+          "objective": "a",
+          "of": "q04"
+        }
+      ]
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s10",
+      "name": "Recado preso ao fio",
+      "effects": [
+        {
+          "start_quest": "s10"
+        }
+      ],
+      "pages": [
+        "Uma linha recente indica a câmara onde foram postas as lanternas de reserva. É possível procurá-las antes de descer."
+      ],
+      "id": "start_s10"
+    },
+    {
+      "kind": "clue",
+      "spot": "o24",
+      "name": "Armação de lanternas",
+      "effects": [
+        {
+          "set_flag": "s10_mark"
+        }
+      ],
+      "pages": [
+        "O encaixe da lanterna solta é mais estreito que os demais. A risca mostra onde deixaram o calibre."
+      ],
+      "id": "o24"
+    },
+    {
+      "kind": "chest",
+      "spot": "o25",
+      "name": "Armário da reserva",
+      "loot": {
+        "gold": 18,
+        "items": [
+          {
+            "id": "lantern_of_rain",
+            "count": 1
+          }
+        ]
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s10_mark",
+            "is": false
+          }
+        ],
+        "text": "As reservas ainda não foram identificadas."
+      },
+      "pages": [
+        "O frasco de óleo está cheio e o pavio está seco. Há uma presilha que cabe em qualquer correia."
+      ],
+      "id": "o25"
+    },
+    {
+      "kind": "region",
+      "spot": "r13",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "d_mine",
+          "is": true
+        }
+      ],
+      "id": "r13"
+    },
+    {
+      "kind": "campfire",
+      "spot": "o30",
+      "name": "Braseiro da oficina",
+      "rest": "long",
+      "meal": true,
+      "pages": [
+        "A oficina tem um duto que ainda puxa a fumaça para fora."
+      ],
+      "id": "o30"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m13_m22",
+      "name": "Túnel da Vigília",
+      "to": {
+        "map": "m22",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "d_mine",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m13_m22"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s16",
+      "name": "Rodízio de sentinelas",
+      "effects": [
+        {
+          "start_quest": "s16"
+        }
+      ],
+      "pages": [
+        "Uma sentinela deixou por escrito o que precisa para abandonar o posto. Quem passa pelo túnel deve confirmar a retirada."
+      ],
+      "id": "start_s16"
+    }
+  ]
+}

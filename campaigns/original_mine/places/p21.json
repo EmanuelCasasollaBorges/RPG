@@ -1,0 +1,19 @@
+{
+  "id": "p21",
+  "name": "Torre das Hortelãs",
+  "kind": "tower",
+  "at": [
+    62,
+    7
+  ],
+  "map": "m21",
+  "entry": "start",
+  "description": "Uma torre seca acima das escarpas, com espaço para fazer sinais.",
+  "known_if": [
+    {
+      "flag": "s15_route",
+      "is": true
+    }
+  ],
+  "inside": []
+}

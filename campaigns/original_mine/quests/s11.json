@@ -1,0 +1,31 @@
+{
+  "id": "s11",
+  "name": "O piso que escuta",
+  "description": "Resolva a armadilha do púlpito e recupere o que foi guardado sob o soalho.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Identifique o engate da armadilha.",
+      "goal": {
+        "investigate": "o26"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Abra o nicho depois de resolver a trava.",
+      "goal": {
+        "open": "o27"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 130
+  },
+  "kind": "side",
+  "on_complete": []
+}

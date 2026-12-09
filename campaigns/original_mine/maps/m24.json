@@ -1,0 +1,24 @@
+{
+  "id": "m24",
+  "name": "Caminho da Cobrada",
+  "layout": "layouts/m24.json",
+  "setting": "road",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m24_m12",
+      "name": "Antiga Alfândega",
+      "to": {
+        "map": "m12",
+        "entry": "east"
+      },
+      "id": "to_m24_m12"
+    },
+    {
+      "kind": "npc",
+      "spot": "n23",
+      "npc": "n23"
+    }
+  ]
+}

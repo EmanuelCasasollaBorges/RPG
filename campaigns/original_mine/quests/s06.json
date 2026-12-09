@@ -1,0 +1,31 @@
+{
+  "id": "s06",
+  "name": "O que a água poupa",
+  "description": "Resgate o que restou da caixa comunitária depois da cheia.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Converse com Estevão sobre a caixa.",
+      "goal": {
+        "talk": "n12"
+      },
+      "place": "p16"
+    },
+    {
+      "id": "b",
+      "text": "Abra a caixa guardada na capela.",
+      "goal": {
+        "open": "o20"
+      },
+      "place": "p16",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 45
+  },
+  "kind": "side",
+  "on_complete": []
+}

@@ -1,0 +1,58 @@
+{
+  "id": "a01",
+  "when": {
+    "event": "adventure_started"
+  },
+  "shots": [
+    {
+      "text": "Até a semana passada, em Vilar das Eiras, toda família sabia a que horas a água passaria por sua porta.",
+      "voice": {
+        "style": "mystery"
+      },
+      "title": "A Mina Perdida",
+      "fade": "black",
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    },
+    {
+      "text": "Hoje o canal parou no meio da praça. Correntes se cruzam sob a pedra, e alguém riscou três marcas novas junto ao moinho.",
+      "voice": {
+        "style": "calm"
+      },
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    },
+    {
+      "text": "Vocês chegaram com o último carro de farinha. A primeira pessoa que encontrarem pode dizer quem fez as marcas. Depois, caberá ao grupo decidir aonde segui-las.",
+      "voice": {
+        "style": "calm"
+      }
+    }
+  ],
+  "music": "mystery",
+  "then": "everyone",
+  "if": [],
+  "effects": [
+    {
+      "start_quest": "q01"
+    }
+  ]
+}

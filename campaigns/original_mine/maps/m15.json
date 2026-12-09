@@ -1,0 +1,78 @@
+{
+  "id": "m15",
+  "name": "Câmara da Vazante",
+  "layout": "layouts/m15.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m15_m14",
+      "name": "Nave das Contravozes",
+      "to": {
+        "map": "m14",
+        "entry": "east"
+      },
+      "id": "to_m15_m14"
+    },
+    {
+      "kind": "npc",
+      "spot": "n06",
+      "npc": "n06"
+    },
+    {
+      "kind": "lever",
+      "spot": "o12",
+      "name": "Roda de vazão",
+      "locked": {
+        "if": [
+          {
+            "encounter": "e05",
+            "is": "pending"
+          },
+          {
+            "flag": "e_bypass",
+            "is": false
+          }
+        ],
+        "text": "A roda está sob guarda. Há gente dos dois lados da comporta."
+      },
+      "effects": [
+        {
+          "set_flag": "e_wheel"
+        }
+      ],
+      "pages": [
+        "A roda solta o dente de maior peso. Lá fora, alguma coisa grande segura a primeira pancada."
+      ],
+      "id": "o12"
+    },
+    {
+      "kind": "npc",
+      "spot": "n07",
+      "npc": "n07"
+    },
+    {
+      "kind": "npc",
+      "spot": "n15",
+      "if": [
+        {
+          "flag": "s12_name",
+          "is": true
+        }
+      ],
+      "npc": "n15"
+    },
+    {
+      "kind": "campfire",
+      "spot": "o31",
+      "name": "Abrigo dos medidores",
+      "rest": "short",
+      "meal": true,
+      "pages": [
+        "Daqui, o barulho da engrenagem parece vir de muito longe."
+      ],
+      "id": "o31"
+    }
+  ]
+}

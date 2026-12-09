@@ -1,0 +1,68 @@
+{
+  "id": "m04",
+  "name": "Diques de Alvação",
+  "layout": "layouts/m04.json",
+  "setting": "road",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m04_m03",
+      "name": "Mata do Avesso",
+      "to": {
+        "map": "m03",
+        "entry": "east"
+      },
+      "id": "to_m04_m03"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m04_m05",
+      "name": "Clareira da Cinza Fria",
+      "to": {
+        "map": "m05",
+        "entry": "start"
+      },
+      "id": "to_m04_m05"
+    },
+    {
+      "kind": "npc",
+      "spot": "n02",
+      "npc": "n02"
+    },
+    {
+      "kind": "lever",
+      "spot": "o03",
+      "name": "Fecho de vigia",
+      "locked": {
+        "if": [
+          {
+            "encounter": "e01",
+            "is": "pending"
+          },
+          {
+            "flag": "a_bypass",
+            "is": false
+          }
+        ],
+        "text": "A plataforma continua exposta. Procure quem conhece os sinais."
+      },
+      "pages": [
+        "A régua indica um segundo canal. A comporta é mais antiga que as terras divididas pelo Vau."
+      ],
+      "id": "o03",
+      "if": [
+        {
+          "objective": "b",
+          "of": "q01"
+        }
+      ]
+    },
+    {
+      "kind": "region",
+      "spot": "r15",
+      "radius": 75,
+      "id": "r15"
+    }
+  ]
+}

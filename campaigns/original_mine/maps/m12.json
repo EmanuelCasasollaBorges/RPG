@@ -1,0 +1,136 @@
+{
+  "id": "m12",
+  "name": "Antiga Alfândega",
+  "layout": "layouts/m12.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m12_m11",
+      "name": "Cisterna dos Nomes",
+      "to": {
+        "map": "m11",
+        "entry": "east"
+      },
+      "id": "to_m12_m11"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m12_m13",
+      "name": "Mina Perdida",
+      "to": {
+        "map": "m13",
+        "entry": "start"
+      },
+      "id": "to_m12_m13",
+      "locked": {
+        "if": [
+          {
+            "flag": "d_access",
+            "is": false
+          }
+        ],
+        "text": "A passagem ainda está fechada. Inspecione a área e termine os preparativos."
+      }
+    },
+    {
+      "kind": "npc",
+      "spot": "n05",
+      "npc": "n05"
+    },
+    {
+      "kind": "lever",
+      "spot": "o09",
+      "name": "Fivela leste",
+      "locked": {
+        "if": [
+          {
+            "encounter": "e04",
+            "is": "pending"
+          },
+          {
+            "flag": "d_service",
+            "is": false
+          }
+        ],
+        "text": "A guarda ainda ocupa o pátio. Bel conhece o procedimento."
+      },
+      "effects": [
+        {
+          "set_flag": "d_access"
+        }
+      ],
+      "pages": [
+        "A cancela cede. Quem passou lá embaixo levou espelhos e deixou um pedaço de corda diante da soleira."
+      ],
+      "id": "o09"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s09",
+      "name": "Chamado para a mesa",
+      "effects": [
+        {
+          "start_quest": "s09"
+        }
+      ],
+      "pages": [
+        "A testemunha da margem baixa vai depor se outra pessoa puder levar seu registro. Procurem Ema fora do pátio."
+      ],
+      "id": "start_s09"
+    },
+    {
+      "kind": "npc",
+      "spot": "n14",
+      "npc": "n14"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m12_m24",
+      "name": "Caminho da Cobrada",
+      "to": {
+        "map": "m24",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s18_note",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m12_m24"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s18",
+      "name": "Uma tranca sem guarda",
+      "effects": [
+        {
+          "start_quest": "s18"
+        }
+      ],
+      "pages": [
+        "Um escriturário pediu que ninguém entrasse na estrada sem conhecer o que foi lançado no livro das cobranças."
+      ],
+      "id": "start_s18"
+    },
+    {
+      "kind": "clue",
+      "spot": "o38",
+      "name": "Sob a capa do livro",
+      "effects": [
+        {
+          "set_flag": "s18_note"
+        }
+      ],
+      "pages": [
+        "O mapa de serviço passa pela última estaca, por baixo do risco que disseram ser uma fronteira."
+      ],
+      "id": "o38"
+    }
+  ]
+}

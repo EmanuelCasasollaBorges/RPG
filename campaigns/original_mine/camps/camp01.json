@@ -1,0 +1,21 @@
+{
+  "id": "camp01",
+  "name": "Acampamento dos Carvoeiros",
+  "object": "o17",
+  "meal": true,
+  "talks": [
+    {
+      "id": "a",
+      "name": "Falar das coisas que rangem",
+      "pages": [
+        "Alguém diz que uma casa range antes de contar o que viu. Os estalos desta noite parecem uma sala cheia de gente indecisa."
+      ]
+    }
+  ],
+  "nights": [
+    {
+      "id": "a",
+      "text": "A lenha faz um barulho de pano se rasgando. Por algum tempo, as árvores mais próximas devolvem o som."
+    }
+  ]
+}

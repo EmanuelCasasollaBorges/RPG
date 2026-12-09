@@ -1,0 +1,17 @@
+{
+  "id": "cloak_of_lichen",
+  "name": "Manto dos líquenes",
+  "description": "Uma moeda de cobre colocada no avesso volta seca mesmo depois de mergulhar o pano.",
+  "category": "artifact",
+  "icon": "scarf",
+  "value": 2100,
+  "weight": 290,
+  "wear": {
+    "slot": "cloak",
+    "advantages": [
+      "stealth"
+    ],
+    "attunement": true
+  },
+  "rarity": "uncommon"
+}

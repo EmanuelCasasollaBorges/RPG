@@ -1,0 +1,49 @@
+{
+  "id": "a03",
+  "when": {
+    "event": "map_entered",
+    "map": "m10"
+  },
+  "shots": [
+    {
+      "text": "A sombra passa por três arcos de uma só vez. A criatura que recolhe as asas tem cobre batido na ponta dos chifres. Quando fala, o primeiro som vem do chão.",
+      "voice": {
+        "style": "mystery"
+      },
+      "title": "O pórtico",
+      "fade": "black",
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    },
+    {
+      "text": "Antes de eu aprender a dizer meu nome em voz baixa, diz Orun, toda a serra escutava comigo. Não me peçam para esquecer essa voz. Peçam que eu escolha o que fazer com ela.",
+      "voice": {
+        "style": "calm"
+      },
+      "image": "images/scene03.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    }
+  ],
+  "music": "castle",
+  "then": "everyone",
+  "if": [],
+  "effects": []
+}

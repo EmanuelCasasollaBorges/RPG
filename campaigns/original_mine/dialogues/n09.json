@@ -1,0 +1,55 @@
+{
+  "id": "n09",
+  "starts": [
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "s02_safe",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Se um bicho se assusta no ninho, os mais novos pulam antes de ter asa. A correia está ali. Eu alcanço se vocês fizerem sombra do lado contrário.",
+      "options": [
+        {
+          "text": "Desviar a atenção das aves sem alarme.",
+          "check": {
+            "id": "t05",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Esperar a fêmea sair para beber.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Agora. Ela foi pelo lado baixo. Apanhem a correia com a fivela virada para baixo.",
+      "effects": [
+        {
+          "set_flag": "s02_safe"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "As aves se afastaram do ninho. Estão ariscas. Esperamos perto do chão e tentamos pela sombra.",
+      "effects": [
+        {
+          "set_flag": "s02_safe"
+        }
+      ]
+    }
+  ]
+}

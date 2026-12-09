@@ -1,0 +1,15 @@
+{
+  "id": "a05",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q04"
+  },
+  "title": "O livro de pedra",
+  "text": "Fechado o livro, o som muda de ritmo. Abaixo da nave, uma roda grande começa a rodar com a água que vocês viram em Vilar das Eiras.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "suspense"
+  }
+}

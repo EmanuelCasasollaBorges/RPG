@@ -1,0 +1,19 @@
+{
+  "id": "p19",
+  "name": "Ponte das Andorinhas",
+  "kind": "landmark",
+  "at": [
+    27,
+    18
+  ],
+  "map": "m19",
+  "entry": "start",
+  "description": "Uma ponte onde as duas margens costumavam cobrar a mesma passagem.",
+  "known_if": [
+    {
+      "flag": "s13_promise",
+      "is": true
+    }
+  ],
+  "inside": []
+}

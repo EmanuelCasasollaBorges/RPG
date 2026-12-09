@@ -1,0 +1,11 @@
+{
+  "id": "t02",
+  "name": "Provar procedência",
+  "text": "Explique o que o fecho dos diques diz sobre a administração da água.",
+  "skill": "history",
+  "difficulty": 12,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

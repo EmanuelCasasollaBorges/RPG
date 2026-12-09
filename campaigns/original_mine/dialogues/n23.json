@@ -1,0 +1,59 @@
+{
+  "id": "n23",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "encounter": "e17",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "A cancela é o primeiro impedimento. O segundo não tem desenho: toda a dobradiça puxa para o lado em que fica o guarda. Se não der para convencer o homem, derrubem o peso no chão.",
+      "options": [
+        {
+          "text": "Convencer o guarda a ceder a passagem.",
+          "check": {
+            "id": "t09",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Abrir o caminho em confronto direto.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "As travas descem. O que tinha de ser cobrado já foi inscrito no papel, sem ninguém pedir outra moeda.",
+      "effects": [
+        {
+          "avoid_encounter": "e17"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "O mecanismo já girou até o fim. Ainda dá para seguir se o grupo conseguir abrir espaço.",
+      "effects": [
+        {
+          "start_encounter": "e17"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Esse caminho fica aberto até alguém provar publicamente que tem o direito de trancá-lo."
+    }
+  ]
+}

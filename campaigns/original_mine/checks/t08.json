@@ -1,0 +1,11 @@
+{
+  "id": "t08",
+  "name": "Sinal de troca",
+  "text": "Convença as sentinelas do corredor de que o posto está liberado.",
+  "skill": "deception",
+  "difficulty": 13,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

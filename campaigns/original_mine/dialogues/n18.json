@@ -1,0 +1,45 @@
+{
+  "id": "n18",
+  "starts": [
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Paguei a passagem antes de aprender a nadar. Minha filha também pagou, mesmo morando na própria ponte. Ponham a vigia junto da praça, se quiserem testemunhas.",
+      "options": [
+        {
+          "text": "Criar uma vigia pública para as duas margens.",
+          "next": "b",
+          "effects": [
+            {
+              "decide": "d04",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Retirar as placas de cobrança e deixar a ponte livre.",
+          "next": "c",
+          "effects": [
+            {
+              "decide": "d04",
+              "as": "b"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "b",
+      "text": "Vai haver uma mesa sob o freixo para quem quiser reclamar."
+    },
+    {
+      "id": "c",
+      "text": "Façam a última paz com a placa. Quando ela sair, vai sobrar madeira boa para um banco."
+    }
+  ]
+}

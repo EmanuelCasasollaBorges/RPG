@@ -1,0 +1,32 @@
+{
+  "id": "s17",
+  "name": "A mesma pedra",
+  "description": "Escute os vizinhos e testemunhe a decisão da praça.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Examine a planta da passagem.",
+      "goal": {
+        "investigate": "o37"
+      },
+      "place": "p16"
+    },
+    {
+      "id": "b",
+      "text": "Decida com Madalena como repartir o trabalho.",
+      "goal": {
+        "decide": "d05"
+      },
+      "place": "p16",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 65,
+    "gold": 20
+  },
+  "kind": "side",
+  "on_complete": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "e07",
+  "map": "m03",
+  "spot": "e_e07",
+  "name": "Entre freixos",
+  "description": "O mato fecha por trás do grupo. Olhos em alturas diferentes observam o caminho carreiro.",
+  "enemies": [
+    {
+      "creature": "wolf",
+      "count": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r07"
+  },
+  "flee_at": 20
+}

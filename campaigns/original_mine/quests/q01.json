@@ -1,0 +1,50 @@
+{
+  "id": "q01",
+  "name": "A conta da água",
+  "description": "Siga a água desde a praça. Descubra por que a medição do vale deixou de bater.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Examine a marca de Lídia na praça.",
+      "goal": {
+        "investigate": "o01"
+      },
+      "place": "p01"
+    },
+    {
+      "id": "b",
+      "text": "Procure sinais ao longo do leito antigo.",
+      "goal": {
+        "investigate": "o02"
+      },
+      "place": "p03",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Abra o fecho da comporta.",
+      "goal": {
+        "activate": "o03"
+      },
+      "place": "p04",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 300,
+    "gold": 15
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_b"
+    },
+    {
+      "start_quest": "q02"
+    }
+  ]
+}

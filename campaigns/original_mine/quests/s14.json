@@ -1,0 +1,40 @@
+{
+  "id": "s14",
+  "name": "O forno desobediente",
+  "description": "Investigue a perda de calor e devolva a oficina à aprendiz.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Converse com Helena sobre a fornalha.",
+      "goal": {
+        "talk": "n19"
+      },
+      "place": "p18"
+    },
+    {
+      "id": "b",
+      "text": "Coloque o fluxo de volta sob controle.",
+      "goal": {
+        "activate": "o33"
+      },
+      "place": "p18",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 80,
+    "items": [
+      {
+        "id": "ring_of_fire_resistance"
+      }
+    ]
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s14_done"
+    }
+  ]
+}

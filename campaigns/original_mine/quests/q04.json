@@ -1,0 +1,56 @@
+{
+  "id": "q04",
+  "name": "A abertura no mapa",
+  "description": "Abra a passagem oriental, encontre a mina e leia o livro dos turnos.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Solte a fivela da passagem leste.",
+      "goal": {
+        "activate": "o09"
+      },
+      "place": "p12"
+    },
+    {
+      "id": "b",
+      "text": "Investigue a soleira dentro da mina.",
+      "goal": {
+        "investigate": "o10"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Leia os nomes na nave de pedra.",
+      "goal": {
+        "investigate": "o11"
+      },
+      "place": "p13",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 3800,
+    "gold": 82,
+    "items": [
+      {
+        "id": "healing_potion",
+        "count": 3
+      }
+    ]
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_e"
+    },
+    {
+      "start_quest": "q05"
+    }
+  ]
+}

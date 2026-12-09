@@ -1,0 +1,50 @@
+{
+  "id": "q03",
+  "name": "Uma voz acima do vento",
+  "description": "Siga os marcos da serra, leia a cisterna e leve a resposta ao pórtico.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Examine os marcos da escarpa.",
+      "goal": {
+        "investigate": "o07"
+      },
+      "place": "p09"
+    },
+    {
+      "id": "b",
+      "text": "Escute a cisterna depois de consultar Orun.",
+      "goal": {
+        "investigate": "o08"
+      },
+      "place": "p11",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Decida com Orun como atravessar o que vem.",
+      "goal": {
+        "decide": "d01"
+      },
+      "place": "p10",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 1800,
+    "gold": 50
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_d"
+    },
+    {
+      "start_quest": "q04"
+    }
+  ]
+}

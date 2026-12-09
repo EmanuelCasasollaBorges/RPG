@@ -1,0 +1,15 @@
+{
+  "id": "a12",
+  "when": {
+    "event": "map_entered",
+    "map": "m09"
+  },
+  "title": "As escarpas",
+  "text": "Além da névoa, a serra recebe luz pelas duas encostas. O horizonte parece feito de pedras que nunca foram medidas.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

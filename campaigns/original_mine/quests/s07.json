@@ -1,0 +1,32 @@
+{
+  "id": "s07",
+  "name": "O nome de uma trilha",
+  "description": "Ajude Raquel a fixar a trilha alta antes que o vento apague as referências.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure Raquel nas escarpas.",
+      "goal": {
+        "talk": "n13"
+      },
+      "place": "p09"
+    },
+    {
+      "id": "b",
+      "text": "Firme a estaca onde ela indicou.",
+      "goal": {
+        "activate": "o21"
+      },
+      "place": "p09",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 90,
+    "gold": 15
+  },
+  "kind": "side",
+  "on_complete": []
+}

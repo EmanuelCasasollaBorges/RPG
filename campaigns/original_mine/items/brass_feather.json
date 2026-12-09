@@ -1,0 +1,9 @@
+{
+  "id": "brass_feather",
+  "name": "Pena de latão",
+  "description": "A borda estreita ficou brilhante de tanto roçar na fivela.",
+  "category": "treasure",
+  "icon": "medal",
+  "value": 450,
+  "weight": 30
+}

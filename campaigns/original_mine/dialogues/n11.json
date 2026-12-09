@@ -1,0 +1,58 @@
+{
+  "id": "n11",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "quest": "s05",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Contaram catorze passos da soleira à figueira. O problema é que a soleira viajou três metros durante a inundação. Quero uma medida que ninguém possa levar embora.",
+      "options": [
+        {
+          "text": "Conservar a medição junto do rio.",
+          "next": "b",
+          "effects": [
+            {
+              "decide": "d03",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Usar a sombra do marco ao meio-dia.",
+          "next": "c",
+          "effects": [
+            {
+              "decide": "d03",
+              "as": "b"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "b",
+      "text": "Ponho a marca à vista de quem atravessa, dos dois lados do vau."
+    },
+    {
+      "id": "c",
+      "text": "Preciso de mais pares de olhos. Talvez seja essa a primeira medida justa desta feira."
+    },
+    {
+      "id": "d",
+      "text": "Já passei a nova medida às duas casas. Se alguém vier discutir com vocês, mandem falar comigo."
+    }
+  ]
+}

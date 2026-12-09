@@ -1,0 +1,41 @@
+{
+  "id": "e01",
+  "map": "m04",
+  "spot": "e_e01",
+  "name": "Disputa na comporta",
+  "description": "Lanternas vermelhas balançam junto às tábuas. A primeira lâmina sai da bainha.",
+  "enemies": [
+    {
+      "creature": "goblin",
+      "count": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "worg",
+      "count": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "visible": false,
+  "flee_at": 35
+}

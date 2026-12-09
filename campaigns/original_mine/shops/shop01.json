@@ -1,0 +1,14 @@
+{
+  "id": "shop01",
+  "name": "As Duas Bancas",
+  "npc": "n16",
+  "stock": [
+    {
+      "item": "healing_potion",
+      "count": 8
+    }
+  ],
+  "buys": [
+    "treasure"
+  ]
+}

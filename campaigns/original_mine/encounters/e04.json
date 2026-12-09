@@ -1,0 +1,41 @@
+{
+  "id": "e04",
+  "map": "m12",
+  "spot": "e_e04",
+  "name": "Pátio das estacas",
+  "description": "A guarda fecha a roda contra quem atravessa. Bel manda retirar as crianças do pátio.",
+  "enemies": [
+    {
+      "creature": "hobgoblin",
+      "count": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "scout",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "flee_at": 30
+}

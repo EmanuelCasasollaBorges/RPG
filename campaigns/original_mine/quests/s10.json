@@ -1,0 +1,31 @@
+{
+  "id": "s10",
+  "name": "A luz antes da descida",
+  "description": "Procure a iluminação de reserva e recupere um artefato da oficina.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Investigue a armação de metal.",
+      "goal": {
+        "investigate": "o24"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Abra o armário de reserva.",
+      "goal": {
+        "open": "o25"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 130
+  },
+  "kind": "side",
+  "on_complete": []
+}

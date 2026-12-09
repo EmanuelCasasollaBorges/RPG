@@ -1,0 +1,23 @@
+{
+  "id": "p13",
+  "name": "Mina Perdida",
+  "kind": "mine",
+  "at": [
+    86,
+    34
+  ],
+  "map": "m13",
+  "entry": "start",
+  "description": "Um acesso recuperado sob as encostas orientais.",
+  "known_if": [
+    {
+      "flag": "phase_d",
+      "is": true
+    }
+  ],
+  "inside": [
+    "m14",
+    "m15",
+    "m22"
+  ]
+}

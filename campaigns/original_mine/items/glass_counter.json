@@ -1,0 +1,9 @@
+{
+  "id": "glass_counter",
+  "name": "Conta de vidro",
+  "description": "Pequenas ondas ficam suspensas no centro da conta. Quem a vira vê o nível voltar ao mesmo lugar.",
+  "category": "treasure",
+  "icon": "heart",
+  "value": 3300,
+  "weight": 35
+}

@@ -1,0 +1,19 @@
+{
+  "id": "p12",
+  "name": "Antiga Alfândega",
+  "kind": "castle",
+  "at": [
+    68,
+    34
+  ],
+  "map": "m12",
+  "entry": "start",
+  "description": "A alfândega antiga ainda guarda os marcos da serra.",
+  "known_if": [
+    {
+      "flag": "phase_d",
+      "is": true
+    }
+  ],
+  "inside": []
+}

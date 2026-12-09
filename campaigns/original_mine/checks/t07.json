@@ -1,0 +1,11 @@
+{
+  "id": "t07",
+  "name": "A chama sem fluxo",
+  "text": "Siga o som no corpo do forno e procure a saída que ficou fora do desenho.",
+  "skill": "arcana",
+  "difficulty": 13,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

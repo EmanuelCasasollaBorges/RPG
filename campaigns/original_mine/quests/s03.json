@@ -1,0 +1,36 @@
+{
+  "id": "s03",
+  "name": "Estacas para o inverno",
+  "description": "Descubra o que fragilizou as tendas e resolva o problema com Tomás.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Inspecione a estaca atingida.",
+      "goal": {
+        "investigate": "o16"
+      },
+      "place": "p05"
+    },
+    {
+      "id": "b",
+      "text": "Afaste os animais do acampamento.",
+      "goal": {
+        "overcome": "e06"
+      },
+      "place": "p05",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 40,
+    "gold": 12
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s03_done"
+    }
+  ]
+}

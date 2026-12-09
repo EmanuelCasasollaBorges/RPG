@@ -1,0 +1,21 @@
+{
+  "id": "p06",
+  "name": "Vau das Três Pedras",
+  "kind": "town",
+  "at": [
+    49,
+    34
+  ],
+  "map": "m06",
+  "entry": "start",
+  "description": "Um povoado que vive da passagem, da balança e da feira.",
+  "known_if": [
+    {
+      "flag": "phase_b",
+      "is": true
+    }
+  ],
+  "inside": [
+    "m07"
+  ]
+}

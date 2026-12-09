@@ -1,0 +1,115 @@
+{
+  "style": "outdoor",
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTo^^^o^^oo^^o^^^^^o^^^o^^^^^o^o^^^^^TT",
+    "TTo^^^^^^^o^o^^^^^^^o^^^^o^o^^^o^^^o^TT",
+    "TT^o^o^^^^oo^^oooo^o^^ooo^^^^^^^o^^o^TT",
+    "TT^^^oo^oo^o^o^ooo^^^^o^^^oo^ooooo^^^TT",
+    "TT^^ooo^^^^^^^^^^^^^^^ooo^o^o^^^o^^o^TT",
+    "TTo^^^o^^oooo^o^^^^^^oo^^^o^^o^^^^o^oTT",
+    "TT^^o^^o^^^^^o^o^^o^^^o^^^^o^^ooo^o^oTT",
+    "TT............o..oo..................TT",
+    "TT..........ooo.ooo..................TT",
+    "TT..........ooooo.o..................TT",
+    "TT...................................TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT...................................TT",
+    "TT.................^^^..^.^..........TT",
+    "TT..................^^.^^^^..........TT",
+    "TT.................^.^^.^^...........TT",
+    "TT.................^^^.^..^..........TT",
+    "TT^^^^^^^o^^^oo^^o^^^^^^^^^^oo^^^^^o^TT",
+    "TT^o^^o^^^o^^^o^^^^oo^^o^^o^^^^o^^^^^TT",
+    "TToo^^^^^^^^^o^oo^o^^ooo^^^^^^oo^^^ooTT",
+    "TTo^^^^oo^^oo^^^^^o^oo^oo^^^^oo^o^^^^TT",
+    "TT^^^o^o^^^^o^o^^o^^^^oo^o^^^^^^oooooTT",
+    "TT^^o^o^^^^^^^^^^oo^^o^^^ooo^^ooo^^^oTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "tint": "frost",
+  "entries": {
+    "start": {
+      "at": [
+        3,
+        14
+      ]
+    },
+    "east": {
+      "at": [
+        35,
+        14
+      ]
+    }
+  },
+  "spots": {
+    "to_m09_m08": [
+      4,
+      14
+    ],
+    "to_m09_m10": [
+      34,
+      14
+    ],
+    "o07": [
+      20,
+      14
+    ],
+    "start_s07": [
+      11,
+      14
+    ],
+    "n13": [
+      25,
+      14
+    ],
+    "o21": [
+      32,
+      15
+    ],
+    "r10": [
+      31,
+      12
+    ],
+    "e_e10": [
+      31,
+      12
+    ],
+    "to_m09_m21": [
+      34,
+      17
+    ],
+    "start_s15": [
+      14,
+      13
+    ],
+    "o34": [
+      16,
+      14
+    ]
+  },
+  "props": [
+    {
+      "prop": "stone_small",
+      "at": [
+        28,
+        12
+      ]
+    },
+    {
+      "prop": "stone_small",
+      "at": [
+        7,
+        18
+      ]
+    }
+  ],
+  "scatter": {
+    "seed": 4437,
+    "density": 16
+  }
+}

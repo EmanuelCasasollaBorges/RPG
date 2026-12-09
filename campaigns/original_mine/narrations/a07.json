@@ -1,0 +1,15 @@
+{
+  "id": "a07",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s01"
+  },
+  "title": "O forno",
+  "text": "Na estalagem, a primeira tora acesa estrala como um punhado de chuva. Joana tira a panela do fogo para que todos escutem.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

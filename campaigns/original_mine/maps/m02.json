@@ -1,0 +1,38 @@
+{
+  "id": "m02",
+  "name": "Estalagem da Meia-Pipa",
+  "layout": "layouts/m02.json",
+  "setting": "tavern",
+  "mood": "cheerful",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m02_m01",
+      "name": "Vilar das Eiras",
+      "to": {
+        "map": "m01",
+        "entry": "start"
+      },
+      "id": "to_m02_m01"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s01",
+      "name": "Recado da cozinheira",
+      "effects": [
+        {
+          "start_quest": "s01"
+        }
+      ],
+      "pages": [
+        "O forno está frio desde que as lenhas chegaram pingando. Joana precisa de alguém que atravesse a mata e descubra a origem."
+      ],
+      "id": "start_s01"
+    },
+    {
+      "kind": "npc",
+      "spot": "n08",
+      "npc": "n08"
+    }
+  ]
+}

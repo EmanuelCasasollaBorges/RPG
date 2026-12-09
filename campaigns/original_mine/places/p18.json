@@ -1,0 +1,21 @@
+{
+  "id": "p18",
+  "name": "Pedreira do Meio-Dia",
+  "kind": "landmark",
+  "at": [
+    36,
+    13
+  ],
+  "map": "m18",
+  "entry": "start",
+  "description": "Uma pedreira esquecida ao norte do acampamento.",
+  "known_if": [
+    {
+      "flag": "s04_route",
+      "is": true
+    }
+  ],
+  "inside": [
+    "m20"
+  ]
+}

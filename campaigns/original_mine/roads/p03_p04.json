@@ -1,0 +1,16 @@
+{
+  "id": "p03_p04",
+  "from": "p03",
+  "to": "p04",
+  "hours": 2,
+  "events": [
+    {
+      "id": "r01",
+      "effects": [
+        {
+          "journal": "Um mensageiro amarrou fitas nos freixos. O caminho alto ainda está firme."
+        }
+      ]
+    }
+  ]
+}

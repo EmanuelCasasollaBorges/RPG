@@ -1,0 +1,45 @@
+{
+  "id": "e09",
+  "map": "m08",
+  "spot": "e_e09",
+  "name": "Passagem inundada",
+  "description": "Pés atravessam a lâmina de água. A passagem tem espaço para uma única lanterna de cada vez.",
+  "enemies": [
+    {
+      "creature": "zombie",
+      "count": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "skeleton",
+      "count": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r09"
+  },
+  "flee_at": 20
+}

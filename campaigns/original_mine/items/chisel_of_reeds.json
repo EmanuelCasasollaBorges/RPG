@@ -1,0 +1,9 @@
+{
+  "id": "chisel_of_reeds",
+  "name": "Cinzel dos juncos",
+  "description": "O gume lembra um junco dobrado. Ainda traz a marca da oficina que fez a prensa.",
+  "category": "treasure",
+  "icon": "silver_bar",
+  "value": 1800,
+  "weight": 180
+}

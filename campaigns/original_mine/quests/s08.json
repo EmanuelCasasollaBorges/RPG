@@ -1,0 +1,31 @@
+{
+  "id": "s08",
+  "name": "O peso de uma capa",
+  "description": "Encontre as páginas dispersas e recupere os cadernos do encadernador.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia a indicação rasurada no pórtico.",
+      "goal": {
+        "investigate": "o22"
+      },
+      "place": "p10"
+    },
+    {
+      "id": "b",
+      "text": "Abra a caixa indicada na cisterna.",
+      "goal": {
+        "open": "o23"
+      },
+      "place": "p11",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 100
+  },
+  "kind": "side",
+  "on_complete": []
+}

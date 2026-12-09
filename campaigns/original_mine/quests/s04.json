@@ -1,0 +1,40 @@
+{
+  "id": "s04",
+  "name": "A prensa esquecida",
+  "description": "Recupere a prensa da pedreira para a oficina itinerante.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia a tábua que indica o desvio.",
+      "goal": {
+        "investigate": "o18"
+      },
+      "place": "p05"
+    },
+    {
+      "id": "b",
+      "text": "Experimente a prensa na pedreira.",
+      "goal": {
+        "activate": "o19"
+      },
+      "place": "p18",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 35,
+    "items": [
+      {
+        "id": "chisel_of_reeds"
+      }
+    ]
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s04_done"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "n21",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "encounter": "e16",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Fiquei em vigia para ninguém ser levado durante a troca de luz. Agora o que me ameaça também está vigiando. Removam as duas marcas do corredor e posso atravessar.",
+      "options": [
+        {
+          "text": "Sinalizar que a saída está livre.",
+          "check": {
+            "id": "t08",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Abrir espaço no corredor pela força.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "As sentinelas se afastaram. A estação do outro lado é de vocês.",
+      "effects": [
+        {
+          "avoid_encounter": "e16"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "A passagem é estreita. Coloquem a luz atrás da cintura para manter as mãos livres.",
+      "effects": [
+        {
+          "start_encounter": "e16"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Finalmente posso entregar a vigia a alguém que venha por decisão própria."
+    }
+  ]
+}

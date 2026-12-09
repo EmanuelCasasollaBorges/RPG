@@ -1,0 +1,59 @@
+{
+  "id": "n19",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "quest": "s14",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "A fornalha perde calor sem perder cor. Se eu vedo a segunda boca, a primeira começa a cantar. Quero uma descoberta que sirva quando eu não estiver aqui.",
+      "options": [
+        {
+          "text": "Escutar as duas bocas e procurar a origem.",
+          "check": {
+            "id": "t07",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Fechar o fluxo pela válvula de retaguarda.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "O ar quente está voltando por trás da placa. Ponham a pedra entre o eixo e a fenda.",
+      "effects": [
+        {
+          "set_flag": "s14_known"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Fechem o contrapeso até ouvir a cavilha parar. A placa vai precisar esfriar antes de abrir.",
+      "effects": [
+        {
+          "set_flag": "s14_known"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Agora a pedra quer aquecer, a fornalha quer queimar, e eu quero dormir. A primeira coisa que funcionou foi nossa paciência."
+    }
+  ]
+}

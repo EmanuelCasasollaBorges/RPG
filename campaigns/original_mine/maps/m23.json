@@ -1,0 +1,38 @@
+{
+  "id": "m23",
+  "name": "Casa dos Contrários",
+  "layout": "layouts/m23.json",
+  "setting": "house",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m23_m16",
+      "name": "Jardins da Várzea",
+      "to": {
+        "map": "m16",
+        "entry": "east"
+      },
+      "id": "to_m23_m16"
+    },
+    {
+      "kind": "npc",
+      "spot": "n22",
+      "npc": "n22"
+    },
+    {
+      "kind": "book",
+      "spot": "o37",
+      "name": "Planta da passagem",
+      "effects": [
+        {
+          "set_flag": "s17_plan"
+        }
+      ],
+      "pages": [
+        "As duas casas têm degraus em alturas diferentes. No ponto em que se encontram, o desenho deixa uma peça sem nome."
+      ],
+      "id": "o37"
+    }
+  ]
+}

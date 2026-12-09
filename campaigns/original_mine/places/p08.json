@@ -1,0 +1,19 @@
+{
+  "id": "p08",
+  "name": "Galeria dos Poços",
+  "kind": "cave",
+  "at": [
+    54,
+    25
+  ],
+  "map": "m08",
+  "entry": "start",
+  "description": "Túneis marcados por uma antiga obra de drenagem.",
+  "known_if": [
+    {
+      "flag": "phase_b",
+      "is": true
+    }
+  ],
+  "inside": []
+}

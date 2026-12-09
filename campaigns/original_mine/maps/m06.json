@@ -1,0 +1,98 @@
+{
+  "id": "m06",
+  "name": "Vau das Três Pedras",
+  "layout": "layouts/m06.json",
+  "setting": "village",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m06_m05",
+      "name": "Clareira da Cinza Fria",
+      "to": {
+        "map": "m05",
+        "entry": "east"
+      },
+      "id": "to_m06_m05"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m06_m08",
+      "name": "Galeria dos Poços",
+      "to": {
+        "map": "m08",
+        "entry": "start"
+      },
+      "id": "to_m06_m08"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m06_m16",
+      "name": "Jardins da Várzea",
+      "to": {
+        "map": "m16",
+        "entry": "start"
+      },
+      "id": "to_m06_m16"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m06_m07",
+      "name": "Arquivo da Régua",
+      "to": {
+        "map": "m07",
+        "entry": "start"
+      },
+      "id": "to_m06_m07"
+    },
+    {
+      "kind": "npc",
+      "spot": "n03",
+      "npc": "n03"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s05",
+      "name": "Tenda das medidas",
+      "effects": [
+        {
+          "start_quest": "s05"
+        }
+      ],
+      "pages": [
+        "Duas testemunhas discordam sobre a mesma peça de chão. Procurem Nara antes que a balança seja recolhida."
+      ],
+      "id": "start_s05"
+    },
+    {
+      "kind": "npc",
+      "spot": "n11",
+      "if": [
+        {
+          "quest": "s05",
+          "is": "active"
+        }
+      ],
+      "npc": "n11"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s08",
+      "name": "Cadernos das vozes",
+      "effects": [
+        {
+          "start_quest": "s08"
+        }
+      ],
+      "pages": [
+        "Um encadernador vendeu páginas diferentes do mesmo caderno em feiras diferentes. No pórtico há uma anotação sobre o comprador."
+      ],
+      "id": "start_s08"
+    },
+    {
+      "kind": "npc",
+      "spot": "n16",
+      "npc": "n16"
+    }
+  ]
+}

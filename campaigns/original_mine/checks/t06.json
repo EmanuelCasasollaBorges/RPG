@@ -1,0 +1,25 @@
+{
+  "id": "t06",
+  "name": "Sob o piso",
+  "text": "Tire tensão do fio antes de desprender o peso.",
+  "skill": "sleight_of_hand",
+  "difficulty": 13,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [
+    {
+      "set_flag": "s11_safe"
+    }
+  ],
+  "on_failure": [
+    {
+      "damage": 9,
+      "type": "piercing",
+      "id": "h02"
+    },
+    {
+      "set_flag": "s11_safe"
+    }
+  ],
+  "show_difficulty": false
+}

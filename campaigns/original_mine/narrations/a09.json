@@ -1,0 +1,15 @@
+{
+  "id": "a09",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s09"
+  },
+  "title": "O depoimento",
+  "text": "Ema veste o casaco de domingo. Na dobra mais grossa leva as páginas, por ordem, até a que o escrivão riscou.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

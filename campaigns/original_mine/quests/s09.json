@@ -1,0 +1,20 @@
+{
+  "id": "s09",
+  "name": "As páginas que discordam",
+  "description": "Conquiste a confiança de Ema e reúna testemunho para a mesa de negociação.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Escute e aceite o caderno inteiro de Ema.",
+      "goal": {
+        "talk": "n14"
+      },
+      "place": "p12"
+    }
+  ],
+  "reward": {
+    "experience": 110
+  },
+  "kind": "side",
+  "on_complete": []
+}

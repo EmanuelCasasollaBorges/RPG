@@ -1,0 +1,43 @@
+{
+  "id": "s13",
+  "name": "O número da água",
+  "description": "Compare os selos nas duas margens e reforme a vigia com os moradores.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Combine a travessia com Jurema.",
+      "goal": {
+        "talk": "n17"
+      },
+      "place": "p03"
+    },
+    {
+      "id": "b",
+      "text": "Leia o quadro dos cravos.",
+      "goal": {
+        "investigate": "o32"
+      },
+      "place": "p19",
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Escolha o futuro da vigia com Firmino.",
+      "goal": {
+        "decide": "d04"
+      },
+      "place": "p19",
+      "after": [
+        "b"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 60,
+    "gold": 17
+  },
+  "kind": "side",
+  "on_complete": []
+}

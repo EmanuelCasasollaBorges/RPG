@@ -1,0 +1,15 @@
+{
+  "id": "a10",
+  "when": {
+    "event": "quest_completed",
+    "quest": "s12"
+  },
+  "title": "O recibo",
+  "text": "Bento dobra o papel uma última vez. Quem souber ler a hora saberá também que houve alguém do lado de dentro para manter a porta aberta.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

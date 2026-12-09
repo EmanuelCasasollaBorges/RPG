@@ -1,0 +1,45 @@
+{
+  "id": "e10",
+  "map": "m09",
+  "spot": "e_e10",
+  "name": "O bordo da escarpa",
+  "description": "O vento encobre os passos até o grupo chegar perto da borda. A trilha alta continua livre atrás de vocês.",
+  "enemies": [
+    {
+      "creature": "dire_wolf",
+      "count": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "wolf",
+      "count": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r10"
+  },
+  "flee_at": 20
+}

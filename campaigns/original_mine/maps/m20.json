@@ -1,0 +1,42 @@
+{
+  "id": "m20",
+  "name": "Forno de Escória",
+  "layout": "layouts/m20.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m20_m18",
+      "name": "Pedreira do Meio-Dia",
+      "to": {
+        "map": "m18",
+        "entry": "east"
+      },
+      "id": "to_m20_m18"
+    },
+    {
+      "kind": "npc",
+      "spot": "n19",
+      "npc": "n19"
+    },
+    {
+      "kind": "lever",
+      "spot": "o33",
+      "name": "Válvula de retaguarda",
+      "locked": {
+        "if": [
+          {
+            "flag": "s14_known",
+            "is": false
+          }
+        ],
+        "text": "A válvula está quente. Helena precisa orientar o grupo."
+      },
+      "pages": [
+        "Com a placa segura, o som volta a ser de lenha queimando. O calor fica onde podem usá-lo."
+      ],
+      "id": "o33"
+    }
+  ]
+}

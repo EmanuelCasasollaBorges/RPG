@@ -1,0 +1,27 @@
+{
+  "id": "a02",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q01"
+  },
+  "shots": [
+    {
+      "text": "No outro braço do rio, os degraus do Vau ficam em silêncio por um instante. Alguém baixa uma cancela. Outra pessoa deixa um banco afastado da mesa, como se esperasse testemunhas.",
+      "voice": {
+        "style": "mystery"
+      },
+      "title": "O preço de atravessar",
+      "fade": "black"
+    },
+    {
+      "text": "A marca que vocês trouxeram cabe inteira na palma da mão. O que ela mede atravessa o vale de uma ponta à outra.",
+      "voice": {
+        "style": "calm"
+      }
+    }
+  ],
+  "music": "mystery",
+  "then": "everyone",
+  "if": [],
+  "effects": []
+}

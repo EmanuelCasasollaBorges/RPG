@@ -1,0 +1,25 @@
+{
+  "id": "s05",
+  "name": "Uma praça que mudou de lugar",
+  "description": "Ajude Nara a mediar um desacordo sem exigir que alguém abandone a casa.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Escolha com Nara uma referência para o terreno.",
+      "goal": {
+        "decide": "d03"
+      },
+      "place": "p06"
+    }
+  ],
+  "reward": {
+    "experience": 55,
+    "gold": 18
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s05_done"
+    }
+  ]
+}

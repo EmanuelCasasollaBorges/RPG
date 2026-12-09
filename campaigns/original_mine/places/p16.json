@@ -1,0 +1,22 @@
+{
+  "id": "p16",
+  "name": "Jardins da Várzea",
+  "kind": "farm",
+  "at": [
+    46,
+    44
+  ],
+  "map": "m16",
+  "entry": "start",
+  "description": "Canteiros públicos encostados na planície alagável.",
+  "known_if": [
+    {
+      "flag": "phase_b",
+      "is": true
+    }
+  ],
+  "inside": [
+    "m17",
+    "m23"
+  ]
+}

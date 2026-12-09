@@ -1,0 +1,11 @@
+{
+  "id": "t05",
+  "name": "Sombra entre os galhos",
+  "text": "Passe contra o vento e repita o mesmo movimento até as aves se acostumarem.",
+  "skill": "stealth",
+  "difficulty": 10,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

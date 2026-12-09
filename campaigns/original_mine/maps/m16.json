@@ -1,0 +1,81 @@
+{
+  "id": "m16",
+  "name": "Jardins da Várzea",
+  "layout": "layouts/m16.json",
+  "setting": "village",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m16_m06",
+      "name": "Vau das Três Pedras",
+      "to": {
+        "map": "m06",
+        "entry": "east"
+      },
+      "id": "to_m16_m06"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m16_m17",
+      "name": "Capela do Sétimo Degrau",
+      "to": {
+        "map": "m17",
+        "entry": "start"
+      },
+      "id": "to_m16_m17"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s06",
+      "name": "A chave dos jardins",
+      "effects": [
+        {
+          "start_quest": "s06"
+        }
+      ],
+      "pages": [
+        "O jardineiro perdeu a chave da capela na última subida da água. A folha do portão tem um pedido de ajuda."
+      ],
+      "id": "start_s06"
+    },
+    {
+      "kind": "npc",
+      "spot": "n12",
+      "npc": "n12"
+    },
+    {
+      "kind": "campfire",
+      "spot": "o29",
+      "name": "Banco dos jardins",
+      "pages": [
+        "A pedra ainda guarda o calor do dia."
+      ],
+      "id": "o29"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m16_m23",
+      "name": "Casa dos Contrários",
+      "to": {
+        "map": "m23",
+        "entry": "start"
+      },
+      "id": "to_m16_m23"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s17",
+      "name": "Banco de escuta",
+      "effects": [
+        {
+          "start_quest": "s17"
+        }
+      ],
+      "pages": [
+        "A Casa dos Contrários recebe pedidos dos dois lados da praça. Uma mulher precisa de gente de fora como testemunha."
+      ],
+      "id": "start_s17"
+    }
+  ]
+}

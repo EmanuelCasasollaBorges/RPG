@@ -1,0 +1,16 @@
+{
+  "id": "p08_p09",
+  "from": "p08",
+  "to": "p09",
+  "hours": 3,
+  "events": [
+    {
+      "id": "r02",
+      "effects": [
+        {
+          "narrate": "A névoa se abre por um instante. Muito abaixo, as lanternas da feira parecem brasas sobre um pano escuro."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "p10",
+  "name": "Pórtico do Vento",
+  "kind": "ruin",
+  "at": [
+    72,
+    9
+  ],
+  "map": "m10",
+  "entry": "start",
+  "description": "Arcos onde o vento nunca cessa.",
+  "known_if": [
+    {
+      "flag": "phase_c",
+      "is": true
+    }
+  ],
+  "inside": []
+}

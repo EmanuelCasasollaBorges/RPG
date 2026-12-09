@@ -1,0 +1,42 @@
+{
+  "id": "n17",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "flag": "s13_stamp",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "O lado oeste me ensinou a assobiar. O lado leste me ensinou a dormir com um olho aberto. Prometi aos dois não cobrar passagem até entender as marcas.",
+      "options": [
+        {
+          "text": "Aceitar examinar os selos com Jurema.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Abram o quadro do lado de lá. Se as marcas não forem iguais, procurem quem pode contestar minha lembrança.",
+      "effects": [
+        {
+          "set_flag": "s13_promise"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Uma marca é o número da viga. A outra é o número da água. Se devíamos duas vezes é porque alguém copiou uma coluna inteira."
+    }
+  ]
+}

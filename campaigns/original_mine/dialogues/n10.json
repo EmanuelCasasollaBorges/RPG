@@ -1,0 +1,45 @@
+{
+  "id": "n10",
+  "starts": [
+    {
+      "node": "b",
+      "if": [
+        {
+          "encounter": "e06",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Fui eu que marquei as estacas que podiam ceder. A marca não era para servir de ração. Querem fazer uma isca para longe, ou tomar o barranco agora?",
+      "options": [
+        {
+          "text": "Levar a resina para longe do acampamento.",
+          "effects": [
+            {
+              "avoid_encounter": "e06"
+            }
+          ]
+        },
+        {
+          "text": "Retirar os animais do barranco pela força.",
+          "effects": [
+            {
+              "start_encounter": "e06"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Ficou um silêncio bom. Quando ouvir serra aqui de novo, vai ser coisa nossa."
+    }
+  ]
+}

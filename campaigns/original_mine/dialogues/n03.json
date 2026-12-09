@@ -1,0 +1,81 @@
+{
+  "id": "n03",
+  "starts": [
+    {
+      "node": "d",
+      "if": [
+        {
+          "flag": "b_ledger",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a",
+      "if": [
+        {
+          "flag": "b_permission",
+          "is": false
+        },
+        {
+          "flag": "b_market",
+          "is": false
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "b_permission",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "c"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Um mapa é só uma opinião com muitas testemunhas. No arquivo há uma coisa melhor. Um recibo com duas datas, ambas escritas na mesma mão.",
+      "options": [
+        {
+          "text": "Pedir acesso como testemunhas.",
+          "check": {
+            "id": "t02",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Pedir uma cópia na feira.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Entrem pela porta maior. O livro que eu procuro depende de quem o consulta, por isso leiam o verso também.",
+      "effects": [
+        {
+          "set_flag": "b_permission"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "A irmã Nara guarda as cópias sem selo na última banca. Não vale como documento aqui. Serve muito bem para subir a serra.",
+      "effects": [
+        {
+          "set_flag": "b_market"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Os vencimentos do recibo não são anuais. Os juros começam sempre na mesma cheia. Digam isso em voz alta quando chegarem às escarpas."
+    }
+  ]
+}

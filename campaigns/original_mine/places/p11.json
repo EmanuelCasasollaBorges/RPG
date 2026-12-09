@@ -1,0 +1,19 @@
+{
+  "id": "p11",
+  "name": "Cisterna dos Nomes",
+  "kind": "cave",
+  "at": [
+    76,
+    24
+  ],
+  "map": "m11",
+  "entry": "start",
+  "description": "Uma cisterna de pedra, escavada em círculos.",
+  "known_if": [
+    {
+      "flag": "phase_c",
+      "is": true
+    }
+  ],
+  "inside": []
+}

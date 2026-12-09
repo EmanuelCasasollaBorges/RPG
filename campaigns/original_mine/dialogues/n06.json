@@ -1,0 +1,84 @@
+{
+  "id": "n06",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "encounter": "e05",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Eu contei cada mão que pôs pedra neste lugar. O vale quer água, os povoados querem dívida quitada. Aqui embaixo, as duas demandas falam através da mesma comporta. O que vocês vieram pedir?",
+      "options": [
+        {
+          "text": "Apresentar os nomes do livro.",
+          "next": "b"
+        },
+        {
+          "text": "Perguntar quem beneficia do acordo.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Eu não risquei esses nomes. Vejam que quase todos estão escritos por mão esquerda. Vieram juntos à mesa; eu fui o único a sair sem assinar.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "text": "O lado alto recebe proteção contra a cheia. O lado baixo paga com horas de trabalho que não acabam. Sim, eu sabia. A primeira vez em que a comporta se soltou, enterrei sete pessoas.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "text": "Posso baixar as armas e dar os meus turnos. Se vocês lhes derem outro uso, cada casa no vale vai ter de aprender a decidir junto.",
+      "options": [
+        {
+          "text": "Pedir que apresente o acordo ao vale.",
+          "effects": [
+            {
+              "avoid_encounter": "e05"
+            }
+          ],
+          "if": [
+            {
+              "flag": "s09_done",
+              "is": true
+            }
+          ]
+        },
+        {
+          "text": "Mandar retirar as lanças da comporta.",
+          "effects": [
+            {
+              "start_encounter": "e05"
+            }
+          ]
+        },
+        {
+          "text": "Acionar os pesos de serviço sem firmar acordo.",
+          "effects": [
+            {
+              "set_flag": "e_bypass"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "e",
+      "text": "As lanças baixaram. Já ouviram o barulho de um vale inteiro respirando ao mesmo tempo? Esperem pela próxima gota."
+    }
+  ]
+}

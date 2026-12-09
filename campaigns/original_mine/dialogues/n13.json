@@ -1,0 +1,42 @@
+{
+  "id": "n13",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "quest": "s07",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Nomeio cada estaca que finco porque depois alguém vai me procurar pelo nome dela. Hoje faltam duas. A primeira caiu num lugar em que até a sombra treme.",
+      "options": [
+        {
+          "text": "Perguntar por um abrigo antes de avançar.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Passem pelo lado baixo das pedras. Se descerem mais do que isso, encontrarão terreno fofo e marcas do tamanho de um prato.",
+      "effects": [
+        {
+          "set_flag": "s07_guided"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Vi a marca lá de cima. Amanhã ninguém precisa esperar na beira do caminho por mim."
+    }
+  ]
+}

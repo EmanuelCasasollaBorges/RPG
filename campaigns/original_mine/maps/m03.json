@@ -1,0 +1,159 @@
+{
+  "id": "m03",
+  "name": "Mata do Avesso",
+  "layout": "layouts/m03.json",
+  "setting": "forest",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m03_m01",
+      "name": "Vilar das Eiras",
+      "to": {
+        "map": "m01",
+        "entry": "east"
+      },
+      "id": "to_m03_m01"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m03_m04",
+      "name": "Diques de Alvação",
+      "to": {
+        "map": "m04",
+        "entry": "start"
+      },
+      "id": "to_m03_m04"
+    },
+    {
+      "kind": "clue",
+      "spot": "o02",
+      "name": "Casca riscada",
+      "effects": [
+        {
+          "set_flag": "a_trace"
+        }
+      ],
+      "pages": [
+        "Cada risco traz uma hora. Os riscos seguem a corrente, e o último foi feito amanhã."
+      ],
+      "id": "o02",
+      "if": [
+        {
+          "objective": "a",
+          "of": "q01"
+        }
+      ]
+    },
+    {
+      "kind": "clue",
+      "spot": "o13",
+      "name": "Feixe de lenha",
+      "effects": [
+        {
+          "set_flag": "s01_found"
+        }
+      ],
+      "pages": [
+        "Entre duas toras há um envelope de sal seco. O embrulho tem a marca da estalagem."
+      ],
+      "id": "o13"
+    },
+    {
+      "kind": "clue",
+      "spot": "o14",
+      "name": "Rastros de bico",
+      "effects": [
+        {
+          "set_flag": "s02_nest"
+        }
+      ],
+      "pages": [
+        "A correia arrastou sob os galhos. Ao lado, penas e três pegadas frescas."
+      ],
+      "id": "o14"
+    },
+    {
+      "kind": "npc",
+      "spot": "n09",
+      "if": [
+        {
+          "flag": "s02_nest",
+          "is": true
+        }
+      ],
+      "npc": "n09"
+    },
+    {
+      "kind": "chest",
+      "spot": "o15",
+      "name": "Correia do sino",
+      "loot": {
+        "gold": 4,
+        "items": [
+          {
+            "id": "brass_feather",
+            "count": 1
+          }
+        ]
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s02_safe",
+            "is": false
+          }
+        ],
+        "text": "O ninho está ocupado. Não cabe chegar sem assustar as aves."
+      },
+      "pages": [
+        "A correia foi remendada com fio de crina. O reparo é melhor que o original."
+      ],
+      "id": "o15"
+    },
+    {
+      "kind": "region",
+      "spot": "r07",
+      "radius": 75,
+      "id": "r07"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m03_m19",
+      "name": "Ponte das Andorinhas",
+      "to": {
+        "map": "m19",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s13_promise",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m03_m19"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s13",
+      "name": "Cravos da ponte",
+      "effects": [
+        {
+          "start_quest": "s13"
+        }
+      ],
+      "pages": [
+        "As duas margens da Ponte das Andorinhas ainda usam marcas iguais. Jurema quer saber quem as pregou antes de liberar a passagem."
+      ],
+      "id": "start_s13"
+    },
+    {
+      "kind": "npc",
+      "spot": "n17",
+      "npc": "n17"
+    }
+  ]
+}

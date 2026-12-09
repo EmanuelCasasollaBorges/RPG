@@ -1,0 +1,45 @@
+{
+  "id": "e13",
+  "map": "m13",
+  "spot": "e_e13",
+  "name": "Junto aos suportes",
+  "description": "Um apoio vibra quando os guardas batem os pés. Há espaço para recuar além das lanternas.",
+  "enemies": [
+    {
+      "creature": "bugbear",
+      "count": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "scout",
+      "count": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r13"
+  },
+  "flee_at": 20
+}

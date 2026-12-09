@@ -1,0 +1,119 @@
+{
+  "style": "outdoor",
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT...................................TT",
+    "TTTTTTTTT..TTTT.T.T..TT.T..TTTTTT.TT.TT",
+    "TTTTTTTTT.TTTTTTTTTTTT.TTTTTTTT.TTTT.TT",
+    "TTT..TT.T.TTTTTTTTTTTT.TT.T.T.T.T.TT.TT",
+    "TTTTT.TTT..TTTTTT.TTTTTTTTTTTTTTTTTT.TT",
+    "TT..T.T..TTT.T.TTTTTTTTTTT.TTT.T..TT.TT",
+    "TT.....TT................T..TTTTT....TT",
+    "TT......TTT..............TT...TTT....TT",
+    "TT......TT...T...........TTTTTTT.....TT",
+    "TT......T..TT............TTTTT.......TT",
+    "TT...................................TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT............T.TTTT.................TT",
+    "TT............T.TTTT.................TT",
+    "TT.............TTTTTTT...............TT",
+    "TT.............T.TTTTT...............TT",
+    "TT............TT.TT..................TT",
+    "TTTT.T.TTTT.T.TTTTTTTT.T~~~~~~.TTTTT.TT",
+    "TT.TTT..TTTTTTT.TT..TTTT~~~~~~TTTTTT.TT",
+    "TT.TTTT..T..TTTT.TT.TTT.~~~~~~TTTTT..TT",
+    "TTT.TT.TTTTTT.TTTTTTTT..~~~~~~.TTTTT.TT",
+    "TT..TTTT..T.T..TT.TTT..T~~~~~~.TTTTT.TT",
+    "TTTTT.T..TTTTTT...TT.TTTT.TTTTTT.....TT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "tint": "moor",
+  "entries": {
+    "start": {
+      "at": [
+        3,
+        14
+      ]
+    },
+    "east": {
+      "at": [
+        35,
+        14
+      ]
+    }
+  },
+  "spots": {
+    "to_m03_m01": [
+      4,
+      14
+    ],
+    "to_m03_m04": [
+      34,
+      14
+    ],
+    "o02": [
+      18,
+      10
+    ],
+    "o13": [
+      12,
+      16
+    ],
+    "o14": [
+      25,
+      16
+    ],
+    "n09": [
+      29,
+      15
+    ],
+    "o15": [
+      33,
+      16
+    ],
+    "r07": [
+      25,
+      12
+    ],
+    "e_e07": [
+      25,
+      12
+    ],
+    "to_m03_m19": [
+      34,
+      17
+    ],
+    "start_s13": [
+      21,
+      17
+    ],
+    "n17": [
+      15,
+      14
+    ]
+  },
+  "props": [
+    {
+      "prop": "log",
+      "at": [
+        17,
+        11
+      ]
+    },
+    {
+      "prop": "stone_small",
+      "at": [
+        22,
+        17
+      ]
+    }
+  ],
+  "scatter": {
+    "seed": 1479,
+    "density": 16
+  }
+}

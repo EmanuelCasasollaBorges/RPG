@@ -1,0 +1,64 @@
+{
+  "id": "m18",
+  "name": "Pedreira do Meio-Dia",
+  "layout": "layouts/m18.json",
+  "setting": "road",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m18_m05",
+      "name": "Clareira da Cinza Fria",
+      "to": {
+        "map": "m05",
+        "entry": "east"
+      },
+      "id": "to_m18_m05"
+    },
+    {
+      "kind": "lever",
+      "spot": "o19",
+      "name": "Prensa de mão",
+      "pages": [
+        "A alavanca precisa de uma cunha, e a cunha já estava ali, debaixo da máquina. Depois de ajustada, a prensa fecha com um estalo limpo."
+      ],
+      "id": "o19"
+    },
+    {
+      "kind": "region",
+      "spot": "r12",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "phase_c",
+          "is": true
+        }
+      ],
+      "id": "r12"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m18_m20",
+      "name": "Forno de Escória",
+      "to": {
+        "map": "m20",
+        "entry": "start"
+      },
+      "id": "to_m18_m20"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s14",
+      "name": "A primeira fornada",
+      "effects": [
+        {
+          "start_quest": "s14"
+        }
+      ],
+      "pages": [
+        "Uma aprendiz pediu ajuda para descobrir por que a oficina perde temperatura. A entrada do forno ainda está aberta."
+      ],
+      "id": "start_s14"
+    }
+  ]
+}

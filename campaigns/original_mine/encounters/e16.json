@@ -1,0 +1,41 @@
+{
+  "id": "e16",
+  "map": "m22",
+  "spot": "e_e16",
+  "name": "Troca de vigia",
+  "description": "Coisas escuras deixam a linha do corredor e avançam com o mesmo passo.",
+  "enemies": [
+    {
+      "creature": "skeleton",
+      "count": [
+        2,
+        3,
+        3,
+        4
+      ],
+      "story": [
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "creature": "cultist",
+      "count": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "visible": false,
+  "flee_at": 25
+}

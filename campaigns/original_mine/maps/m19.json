@@ -1,0 +1,44 @@
+{
+  "id": "m19",
+  "name": "Ponte das Andorinhas",
+  "layout": "layouts/m19.json",
+  "setting": "road",
+  "mood": "calm",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m19_m03",
+      "name": "Mata do Avesso",
+      "to": {
+        "map": "m03",
+        "entry": "east"
+      },
+      "id": "to_m19_m03"
+    },
+    {
+      "kind": "book",
+      "spot": "o32",
+      "name": "Quadro dos cravos",
+      "effects": [
+        {
+          "set_flag": "s13_stamp"
+        }
+      ],
+      "pages": [
+        "Lê-se a mesma cifra em duas caligrafias. A segunda começa um pouco à esquerda, sob o desenho do rio."
+      ],
+      "id": "o32"
+    },
+    {
+      "kind": "npc",
+      "spot": "n18",
+      "if": [
+        {
+          "flag": "s13_stamp",
+          "is": true
+        }
+      ],
+      "npc": "n18"
+    }
+  ]
+}

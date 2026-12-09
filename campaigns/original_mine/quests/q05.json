@@ -1,0 +1,31 @@
+{
+  "id": "q05",
+  "name": "O direito de abrir a água",
+  "description": "Liberte a roda de vazão e escolha como o vale governará o rio.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Libere a roda na câmara.",
+      "goal": {
+        "activate": "o12"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Decida o destino da água.",
+      "goal": {
+        "decide": "d02"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "gold": 120
+  },
+  "kind": "main",
+  "on_complete": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t09",
+  "name": "A cobrança em público",
+  "text": "Use a anotação para mostrar a cobrança em duplicidade.",
+  "skill": "investigation",
+  "difficulty": 14,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

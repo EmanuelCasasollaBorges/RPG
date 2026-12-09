@@ -1,0 +1,16 @@
+{
+  "id": "p01",
+  "name": "Vilar das Eiras",
+  "kind": "village",
+  "at": [
+    10,
+    31
+  ],
+  "map": "m01",
+  "entry": "start",
+  "description": "Pomares, eiras de xisto e um canal que atravessa a praça.",
+  "known_if": [],
+  "inside": [
+    "m02"
+  ]
+}

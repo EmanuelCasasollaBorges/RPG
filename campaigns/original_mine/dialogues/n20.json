@@ -1,0 +1,29 @@
+{
+  "id": "n20",
+  "starts": [
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Minha irmã vê a torre de casa. Não pode ouvir a serra, só observa sinais. Se içarem o pano alto enquanto eu giro a manivela, ela reconhece a vigia.",
+      "options": [
+        {
+          "text": "Preparar a manivela e a bandeira.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Vamos marcar o tempo em pés no chão. A corda é tão fina que um passo a mais já é aviso de queda.",
+      "effects": [
+        {
+          "set_flag": "s15_ready"
+        }
+      ]
+    }
+  ]
+}

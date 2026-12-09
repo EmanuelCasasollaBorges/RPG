@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "id": "lost_mine",
+  "name": "Legends Unwritten — A Mina Perdida",
+  "description": "Uma aventura original para 1 a 4 jogadores. Explore uma região medieval, siga pistas e decida juntos que história o vale contará.",
+  "version": "1.0.0",
+  "start": {
+    "map": "m01",
+    "entry": "start"
+  },
+  "language": "pt_BR",
+  "gold": 30,
+  "clock": {
+    "start": 16,
+    "pace": 25
+  },
+  "chapters": [
+    {
+      "id": "c01",
+      "name": "O vale das eiras",
+      "description": "Investigue o que mudou nas águas do vale.",
+      "quests": [
+        "q01",
+        "s01",
+        "s02",
+        "s03"
+      ]
+    },
+    {
+      "id": "c02",
+      "name": "O preço de atravessar",
+      "description": "Procure registros e testemunhas no Vau das Três Pedras.",
+      "quests": [
+        "q02",
+        "s04",
+        "s05",
+        "s06",
+        "s13",
+        "s17"
+      ]
+    },
+    {
+      "id": "c03",
+      "name": "Acima das nuvens",
+      "description": "Reconstrua um acordo esquecido nas terras altas.",
+      "quests": [
+        "q03",
+        "s07",
+        "s08",
+        "s14",
+        "s15"
+      ]
+    },
+    {
+      "id": "c04",
+      "name": "A estrada sob a serra",
+      "description": "Encontre a entrada e prepare a descida.",
+      "quests": [
+        "q04",
+        "s09",
+        "s10",
+        "s11",
+        "s16",
+        "s18"
+      ]
+    },
+    {
+      "id": "c05",
+      "name": "De volta à superfície",
+      "description": "Leve a jornada até suas últimas consequências.",
+      "quests": [
+        "q05",
+        "s12"
+      ]
+    }
+  ],
+  "region": {
+    "name": "Vale de Candeia",
+    "features": [
+      {
+        "kind": "river",
+        "points": [
+          [
+            4,
+            38
+          ],
+          [
+            15,
+            34
+          ],
+          [
+            28,
+            32
+          ],
+          [
+            39,
+            37
+          ],
+          [
+            47,
+            42
+          ],
+          [
+            60,
+            44
+          ],
+          [
+            77,
+            38
+          ],
+          [
+            93,
+            43
+          ]
+        ]
+      },
+      {
+        "kind": "forest",
+        "points": [
+          [
+            13,
+            14
+          ],
+          [
+            28,
+            13
+          ],
+          [
+            38,
+            21
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            19,
+            23
+          ]
+        ]
+      },
+      {
+        "kind": "fields",
+        "points": [
+          [
+            35,
+            40
+          ],
+          [
+            45,
+            38
+          ],
+          [
+            58,
+            40
+          ],
+          [
+            59,
+            50
+          ],
+          [
+            40,
+            49
+          ]
+        ]
+      },
+      {
+        "kind": "mountains",
+        "points": [
+          [
+            53,
+            11
+          ],
+          [
+            59,
+            8
+          ],
+          [
+            65,
+            11
+          ],
+          [
+            71,
+            4
+          ],
+          [
+            77,
+            8
+          ],
+          [
+            82,
+            13
+          ],
+          [
+            89,
+            17
+          ]
+        ]
+      },
+      {
+        "kind": "lake",
+        "points": [
+          [
+            71,
+            24
+          ],
+          [
+            75,
+            21
+          ],
+          [
+            81,
+            23
+          ],
+          [
+            83,
+            29
+          ],
+          [
+            75,
+            31
+          ]
+        ]
+      }
+    ]
+  }
+}

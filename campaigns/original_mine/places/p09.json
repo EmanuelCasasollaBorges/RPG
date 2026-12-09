@@ -1,0 +1,19 @@
+{
+  "id": "p09",
+  "name": "Escarpas de Candeia",
+  "kind": "landmark",
+  "at": [
+    63,
+    14
+  ],
+  "map": "m09",
+  "entry": "start",
+  "description": "Trilhas a descoberto sobre a linha das nuvens.",
+  "known_if": [
+    {
+      "flag": "phase_c",
+      "is": true
+    }
+  ],
+  "inside": []
+}

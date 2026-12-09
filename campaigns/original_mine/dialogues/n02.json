@@ -1,0 +1,87 @@
+{
+  "id": "n02",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "encounter": "e01",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "f",
+      "if": [
+        {
+          "flag": "a_bypass",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Não ponham o pé perto do fecho. Eu posso abrir de dentro, mas preciso de alguém que atraia o bando de volta para a margem.",
+      "options": [
+        {
+          "text": "Tentar avisar o bando sem sacar armas.",
+          "check": {
+            "id": "t01",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Abrir caminho com as armas em punho.",
+          "next": "d"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Boa. Viram a bandeira de folga. Passaram para a margem e deixaram a chave ao alcance.",
+      "effects": [
+        {
+          "avoid_encounter": "e01"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Eles entenderam o aviso. Só não acreditaram. Podemos passar pela plataforma baixa enquanto esperam a bandeira.",
+      "effects": [
+        {
+          "set_flag": "a_bypass"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Eu seguro o fecho. O resto fica com vocês.",
+      "effects": [
+        {
+          "start_encounter": "e01"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "O fecho está livre. O bando conhecia um jeito de chegar aqui sem atravessar o rio. Abram a tábua, vejam para onde ele aponta."
+    },
+    {
+      "id": "f",
+      "text": "A bandeira ainda está no alto. Se precisarem voltar, eu estarei aqui.",
+      "options": [
+        {
+          "text": "Vamos enfrentar quem ficou.",
+          "next": "d"
+        }
+      ]
+    }
+  ]
+}

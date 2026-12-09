@@ -1,0 +1,92 @@
+{
+  "id": "n05",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "encounter": "e04",
+          "is": "over"
+        }
+      ]
+    },
+    {
+      "node": "f",
+      "if": [
+        {
+          "flag": "d_service",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "O lacre original não era de cera. O meu avô o fazia de argila molhada para que qualquer criança com um copo d'água pudesse pedir revisão. Tragam o registro ao pátio e eu reconheço a abertura.",
+      "options": [
+        {
+          "text": "Apresentar o registro e negociar a passagem.",
+          "check": {
+            "id": "t04",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Reivindicar a passagem no pátio.",
+          "next": "d"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Reconheço a abertura. As lanças ficam baixas. Vão pela aba oriental e anotem quem ficou para trás.",
+      "effects": [
+        {
+          "avoid_encounter": "e04"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Eles recusaram o registro. Posso ceder a passagem de serviço, se tirarem a fivela do portão. Vocês ainda escolhem contra quem lutar.",
+      "effects": [
+        {
+          "set_flag": "d_service"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "Ao pátio, então. Ninguém precisa queimar papel para fazer valer as provas.",
+      "effects": [
+        {
+          "start_encounter": "e04"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "Uma passagem abre a leste. O segundo cadeado cede se a água correr sobre o metal.",
+      "effects": [
+        {
+          "set_flag": "d_access"
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "text": "A fivela está no fundo do pátio. Se o lado leste ficar difícil, voltem pela trilha.",
+      "options": [
+        {
+          "text": "Tentar passar pela guarda do pátio.",
+          "next": "d"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t04",
+  "name": "O acordo da passagem",
+  "text": "Entregue as marcas e faça reconhecer o direito de atravessar.",
+  "skill": "persuasion",
+  "difficulty": 14,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

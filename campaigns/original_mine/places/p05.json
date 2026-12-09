@@ -1,0 +1,14 @@
+{
+  "id": "p05",
+  "name": "Clareira da Cinza Fria",
+  "kind": "camp",
+  "at": [
+    40,
+    24
+  ],
+  "map": "m05",
+  "entry": "start",
+  "description": "Um acampamento de carvoeiros entre árvores queimadas.",
+  "known_if": [],
+  "inside": []
+}

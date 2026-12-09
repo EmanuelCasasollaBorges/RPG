@@ -1,0 +1,36 @@
+{
+  "id": "s02",
+  "name": "O sino sem badalo",
+  "description": "Ajude Ada a recuperar o sino sem jogar as crias para fora do ninho.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Procure os rastros no caminho.",
+      "goal": {
+        "investigate": "o14"
+      },
+      "place": "p03"
+    },
+    {
+      "id": "b",
+      "text": "Recupere a correia quando o ninho estiver seguro.",
+      "goal": {
+        "open": "o15"
+      },
+      "place": "p03",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 25,
+    "items": [
+      {
+        "id": "healing_potion"
+      }
+    ]
+  },
+  "kind": "side",
+  "on_complete": []
+}

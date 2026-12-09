@@ -1,0 +1,42 @@
+{
+  "id": "m21",
+  "name": "Torre das Hortelãs",
+  "layout": "layouts/m21.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m21_m09",
+      "name": "Escarpas de Candeia",
+      "to": {
+        "map": "m09",
+        "entry": "east"
+      },
+      "id": "to_m21_m09"
+    },
+    {
+      "kind": "npc",
+      "spot": "n20",
+      "npc": "n20"
+    },
+    {
+      "kind": "lever",
+      "spot": "o35",
+      "name": "Manivela da torre",
+      "locked": {
+        "if": [
+          {
+            "flag": "s15_ready",
+            "is": false
+          }
+        ],
+        "text": "Falta confirmar o sinal com Afonso."
+      },
+      "pages": [
+        "A bandeira corta o vento. Na distância, alguém responde com um pedaço branco de tecido."
+      ],
+      "id": "o35"
+    }
+  ]
+}

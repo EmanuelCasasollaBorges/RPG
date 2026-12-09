@@ -1,0 +1,24 @@
+{
+  "id": "n15",
+  "starts": [
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "O turno sem assinatura nunca foi vazio. A pessoa que faltava sou eu, no registro de amanhã. Se trouxeram o nome, levem de volta o recibo. Tenho ainda todas as chaves.",
+      "options": [
+        {
+          "text": "Pegar o recibo e prometer testemunho.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Mantenham o papel dobrado até chegar à luz. A tinta é feita para durar um turno inteiro, inclusive do lado de fora."
+    }
+  ]
+}

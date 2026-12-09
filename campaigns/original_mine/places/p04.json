@@ -1,0 +1,14 @@
+{
+  "id": "p04",
+  "name": "Diques de Alvação",
+  "kind": "landmark",
+  "at": [
+    30,
+    31
+  ],
+  "map": "m04",
+  "entry": "start",
+  "description": "Diques antigos cruzam os braços do rio.",
+  "known_if": [],
+  "inside": []
+}

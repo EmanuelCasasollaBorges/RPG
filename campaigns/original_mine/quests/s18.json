@@ -1,0 +1,36 @@
+{
+  "id": "s18",
+  "name": "A estrada em duplicata",
+  "description": "Exponha a segunda cobrança e libere o caminho lateral.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia o croqui sob a capa.",
+      "goal": {
+        "investigate": "o38"
+      },
+      "place": "p12"
+    },
+    {
+      "id": "b",
+      "text": "Libere a segunda cancela.",
+      "goal": {
+        "overcome": "e17"
+      },
+      "place": "p24",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 135,
+    "gold": 26
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s18_done"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "m07",
+  "name": "Arquivo da Régua",
+  "layout": "layouts/m07.json",
+  "setting": "house",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m07_m06",
+      "name": "Vau das Três Pedras",
+      "to": {
+        "map": "m06",
+        "entry": "start"
+      },
+      "id": "to_m07_m06"
+    },
+    {
+      "kind": "book",
+      "spot": "o04",
+      "name": "Livro das pesagens",
+      "locked": {
+        "if": [
+          {
+            "flag": "b_permission",
+            "is": false
+          },
+          {
+            "flag": "b_market",
+            "is": false
+          }
+        ],
+        "text": "A prancha só sai quando alguém no Vau confirmar sua procedência."
+      },
+      "effects": [
+        {
+          "set_flag": "b_ledger"
+        }
+      ],
+      "pages": [
+        "O lavrador pagava duas vezes por uma só água. Num verso, os valores foram convertidos em medidas de tempo."
+      ],
+      "id": "o04"
+    }
+  ]
+}

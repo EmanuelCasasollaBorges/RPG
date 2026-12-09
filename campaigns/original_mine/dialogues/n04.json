@@ -1,0 +1,110 @@
+{
+  "id": "n04",
+  "starts": [
+    {
+      "node": "h",
+      "if": [
+        {
+          "flag": "c_pact",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "e",
+      "if": [
+        {
+          "flag": "c_cistern",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Sob o arco, fiquem de rosto para o vento. Meu corpo não cabe na forma em que vocês me conhecerão. Chamem-me de Orun. Digam o que a balança tem cobrado dos que vivem abaixo.",
+      "options": [
+        {
+          "text": "Mostrar as datas talhadas no livro.",
+          "next": "b"
+        },
+        {
+          "text": "Contar nossa travessia pelos diques.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "As datas são sílabas. Cada uma ensina uma parte da frase que meu povo escuta na cisterna. Quando foi cortada ao meio, passei a ouvir só uma ordem.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "text": "Minha espécie guarda palavras na pedra. Quando alguém me chama por esse som, eu obedeço. Houve um tempo em que a voz era repartida. Agora ouço uma única boca.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "text": "Há uma cisterna nas encostas. Desçam. Entre o primeiro círculo e o segundo, escolham qual voz querem levar de volta.",
+      "effects": [
+        {
+          "set_flag": "c_word"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "Vocês trazem na roupa o gosto da cisterna. Posso guardar a passagem de qualquer modo. Digam apenas de que forma querem que eu o faça.",
+      "options": [
+        {
+          "text": "Peça que Orun proteja as saídas.",
+          "next": "f",
+          "effects": [
+            {
+              "decide": "d01",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Peça que Orun segure a corrente.",
+          "next": "g",
+          "effects": [
+            {
+              "decide": "d01",
+              "as": "b"
+            }
+          ]
+        }
+      ],
+      "group_vote": true
+    },
+    {
+      "id": "f",
+      "text": "Ouço os passos a três curvas de distância. Abrirei o lado em que houver gente para retirar.",
+      "effects": [
+        {
+          "set_flag": "c_pact"
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "text": "Quando os apoios cederem, eu tomarei o peso no lugar da viga. Terão tempo para atravessar.",
+      "effects": [
+        {
+          "set_flag": "c_pact"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "text": "Levem o que escutaram a quem controla as cancelas. Eu virei quando a montanha mudar de voz."
+    }
+  ]
+}

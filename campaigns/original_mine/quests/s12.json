@@ -1,0 +1,36 @@
+{
+  "id": "s12",
+  "name": "O último turno",
+  "description": "Descubra quem ficou de fora da lista e recupere seu testemunho.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia a gravação do marco.",
+      "goal": {
+        "investigate": "o28"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Recolha pessoalmente o testemunho.",
+      "goal": {
+        "return": "n15"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 100,
+    "gold": 23
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s12_done"
+    }
+  ]
+}

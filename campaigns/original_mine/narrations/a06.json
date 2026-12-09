@@ -1,0 +1,16 @@
+{
+  "id": "a06",
+  "when": {
+    "event": "flag_changed",
+    "flag": "e_wheel",
+    "value": true
+  },
+  "title": "A marca de Orun",
+  "text": "O peso desce e a pedra treme. A sombra de uma asa atravessa a boca da mina. Depois, o som da água volta a acompanhar a respiração de quem está de pé.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "suspense"
+  }
+}

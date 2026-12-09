@@ -1,0 +1,14 @@
+{
+  "id": "p03",
+  "name": "Mata do Avesso",
+  "kind": "forest",
+  "at": [
+    21,
+    24
+  ],
+  "map": "m03",
+  "entry": "start",
+  "description": "Bosque úmido onde os caminhos contornam a água.",
+  "known_if": [],
+  "inside": []
+}

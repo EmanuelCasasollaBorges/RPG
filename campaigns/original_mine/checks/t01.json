@@ -1,0 +1,11 @@
+{
+  "id": "t01",
+  "name": "Sinais de margem",
+  "text": "Aponte para a água e repita o sinal em vez de falar.",
+  "skill": "persuasion",
+  "difficulty": 12,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

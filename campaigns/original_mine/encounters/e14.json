@@ -1,0 +1,45 @@
+{
+  "id": "e14",
+  "map": "m14",
+  "spot": "e_e14",
+  "name": "Bancos vazios",
+  "description": "Os bancos perdem o equilíbrio. Uma voz curta ordena que ninguém passe pelo corredor de lado.",
+  "enemies": [
+    {
+      "creature": "acolyte",
+      "count": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "cultist",
+      "count": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r14"
+  },
+  "flee_at": 20
+}

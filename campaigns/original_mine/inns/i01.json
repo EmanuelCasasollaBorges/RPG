@@ -1,0 +1,17 @@
+{
+  "id": "i01",
+  "name": "Estalagem da Meia-Pipa",
+  "price": 35,
+  "free_if": [
+    {
+      "flag": "s01_done",
+      "is": true
+    }
+  ],
+  "nights": [
+    {
+      "id": "a",
+      "text": "À noite, cada goteira da estalagem encontra um copo diferente. Joana muda os copos até que o quarto pareça respirar."
+    }
+  ]
+}

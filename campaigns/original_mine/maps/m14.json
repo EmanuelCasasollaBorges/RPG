@@ -1,0 +1,163 @@
+{
+  "id": "m14",
+  "name": "Nave das Contravozes",
+  "layout": "layouts/m14.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m14_m13",
+      "name": "Mina Perdida",
+      "to": {
+        "map": "m13",
+        "entry": "east"
+      },
+      "id": "to_m14_m13"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m14_m15",
+      "name": "Câmara da Vazante",
+      "to": {
+        "map": "m15",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "phase_e",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m14_m15"
+    },
+    {
+      "kind": "book",
+      "spot": "o11",
+      "name": "Livro dos turnos",
+      "locked": {
+        "if": [
+          {
+            "flag": "d_mine",
+            "is": false
+          }
+        ],
+        "text": "Faltam as marcas da soleira."
+      },
+      "effects": [
+        {
+          "set_flag": "d_nave"
+        }
+      ],
+      "pages": [
+        "Cada nome corresponde a um turno, mas o último registro conta as pessoas que deveriam ter saído, não as que entraram."
+      ],
+      "id": "o11",
+      "if": [
+        {
+          "objective": "b",
+          "of": "q04"
+        }
+      ]
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s11",
+      "name": "Aviso riscado no púlpito",
+      "effects": [
+        {
+          "start_quest": "s11"
+        }
+      ],
+      "pages": [
+        "O zelo dos antigos foi exagerado. Restam peças da trava atrás de uma pedra de leito. Mexam nelas antes de andar sobre o soalho falso."
+      ],
+      "id": "start_s11"
+    },
+    {
+      "kind": "clue",
+      "spot": "o26",
+      "name": "Engate sob o soalho",
+      "check": "t06",
+      "effects": [
+        {
+          "set_flag": "s11_seen"
+        }
+      ],
+      "pages": [
+        "O engate afunda quando se pressiona a borda. Dá para desprender o fio com ajuda ou apoiar a borda antes de tocar."
+      ],
+      "id": "o26"
+    },
+    {
+      "kind": "chest",
+      "spot": "o27",
+      "name": "Nicho sob o púlpito",
+      "loot": {
+        "gold": 21,
+        "items": [
+          {
+            "id": "ring_of_the_bank",
+            "count": 1
+          }
+        ]
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "s11_safe",
+            "is": false
+          }
+        ],
+        "text": "A trava do soalho ainda precisa ser resolvida."
+      },
+      "pages": [
+        "Entre duas tábuas há fichas de madeira, uma pequena balança e um anel sem pedra."
+      ],
+      "id": "o27"
+    },
+    {
+      "kind": "sign",
+      "spot": "start_s12",
+      "name": "Turno sem assinatura",
+      "effects": [
+        {
+          "start_quest": "s12"
+        }
+      ],
+      "pages": [
+        "Uma pessoa ficou sem testemunha. Procurem o marco com os dois anéis e levem seu nome de volta ao vale."
+      ],
+      "id": "start_s12"
+    },
+    {
+      "kind": "clue",
+      "spot": "o28",
+      "name": "Marco dos dois anéis",
+      "effects": [
+        {
+          "set_flag": "s12_name"
+        }
+      ],
+      "pages": [
+        "Sob a braçadeira inferior, uma mão escreveu o nome em letras pequenas. Logo abaixo lemos a hora da saída, assinalada antes da entrada."
+      ],
+      "id": "o28"
+    },
+    {
+      "kind": "region",
+      "spot": "r14",
+      "radius": 75,
+      "if": [
+        {
+          "flag": "d_nave",
+          "is": true
+        }
+      ],
+      "id": "r14"
+    }
+  ]
+}

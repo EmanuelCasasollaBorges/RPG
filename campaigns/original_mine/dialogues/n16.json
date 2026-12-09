@@ -1,0 +1,32 @@
+{
+  "id": "n16",
+  "starts": [
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "A banca de ferro viaja, a de mantimentos fica. Se vocês trazem uma receita que me obriga a mudar as duas juntas, leio sentado.",
+      "options": [
+        {
+          "text": "Comprar ou vender provisões.",
+          "effects": [
+            {
+              "open_shop": "shop01"
+            }
+          ]
+        },
+        {
+          "text": "Perguntar onde renovar o fôlego.",
+          "next": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Perto da capela há pedra seca. Uns dizem que é porque a água respeita os sinos. Eu acho que Estevão consertou o telhado quando ninguém estava olhando."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "e17",
+  "map": "m24",
+  "spot": "e_e17",
+  "name": "A segunda cancela",
+  "description": "A guarda se reúne junto às estacas. Na areia, a linha que defendem já foi refeita três vezes.",
+  "enemies": [
+    {
+      "creature": "hobgoblin",
+      "count": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "story": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "creature": "bandit",
+      "count": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "story": [
+        1,
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "visible": false,
+  "flee_at": 40
+}

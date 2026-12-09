@@ -1,0 +1,51 @@
+{
+  "id": "e15",
+  "map": "m04",
+  "spot": "e_e15",
+  "name": "Defesa do abrigo",
+  "description": "Um grupo bloqueia sua própria passagem para manter uma carroça protegida do vento.",
+  "enemies": [
+    {
+      "creature": "bandit",
+      "count": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "story": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "creature": "thug",
+      "count": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "story": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "visible": false,
+  "when": {
+    "event": "region_entered",
+    "region": "r15"
+  },
+  "if": [
+    {
+      "flag": "a_trace",
+      "is": false
+    }
+  ],
+  "flee_at": 40
+}

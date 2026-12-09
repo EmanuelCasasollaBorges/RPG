@@ -1,0 +1,45 @@
+{
+  "id": "n08",
+  "starts": [
+    {
+      "node": "c",
+      "if": [
+        {
+          "quest": "s01",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "s01_found",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Sopa quente, duas tigelas por cobre. A água do poço nunca me fez esperar tanto. Leiam o meu recado se estiverem a caminho da mata."
+    },
+    {
+      "id": "b",
+      "text": "É sal de pedra. Faz lenha cantar quando acende. O fornecedor carregou seca; alguém pousou o feixe dentro de um córrego depois."
+    },
+    {
+      "id": "c",
+      "text": "O forno voltou a respirar. Última mesa antes da janela. Se baterem três vezes, alguém serve mesmo de madrugada.",
+      "effects": [
+        {
+          "open_inn": "i01"
+        }
+      ]
+    }
+  ]
+}

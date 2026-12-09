@@ -1,0 +1,36 @@
+{
+  "id": "s01",
+  "name": "Lenha que canta",
+  "description": "Siga a entrega da estalagem e descubra o que molhou a lenha.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Investigue o feixe abandonado na mata.",
+      "goal": {
+        "investigate": "o13"
+      },
+      "place": "p03"
+    },
+    {
+      "id": "b",
+      "text": "Volte a Joana com o que encontrou.",
+      "goal": {
+        "return": "n08"
+      },
+      "place": "p01",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "experience": 25,
+    "gold": 9
+  },
+  "kind": "side",
+  "on_complete": [
+    {
+      "set_flag": "s01_done"
+    }
+  ]
+}

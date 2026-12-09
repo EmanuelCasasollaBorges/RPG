@@ -1,0 +1,162 @@
+{
+  "id": "a99",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q05"
+  },
+  "shots": [
+    {
+      "text": "O rio volta a passar entre casas. No primeiro fim de tarde, gente de três povoados traz bancos para a mesma praça. Uma menina espera que a água alcance as marcas, antes de riscar a próxima.",
+      "voice": {
+        "style": "mystery"
+      },
+      "title": "As águas de amanhã",
+      "fade": "black",
+      "image": "images/scene01.png",
+      "from": {
+        "zoom": 105,
+        "x": 50,
+        "y": 52
+      },
+      "to": {
+        "zoom": 115,
+        "x": 49,
+        "y": 50
+      }
+    },
+    {
+      "text": "Acima da serra, as asas de Orun fecham o dia como duas grandes folhas. A sombra passa por baixo da ponte nova. Dessa vez, ninguém precisa correr por causa dela.",
+      "voice": {
+        "style": "calm"
+      }
+    },
+    {
+      "text": "O vale fica com a conta, as testemunhas e a memória de quem atravessou. O resto será contado muito depois, quando outra dupla pedir abrigo no meio da viagem.",
+      "voice": {
+        "style": "calm"
+      }
+    }
+  ],
+  "music": "triumph",
+  "then": "everyone",
+  "if": [],
+  "effects": [],
+  "closing": {
+    "title": "Crônica do vale",
+    "consequences": [
+      {
+        "text": "O vale devolveu espaço ao rio. As velhas passagens foram refeitas acima da primeira marca de cheia.",
+        "if": [
+          {
+            "decision": "d02",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "As três vilas instituíram uma medida comum. A régua é guardada alternadamente em cada praça.",
+        "if": [
+          {
+            "decision": "d02",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "Orun guiou os trabalhadores pela saída que ele ouviu primeiro.",
+        "if": [
+          {
+            "decision": "d01",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "Orun sustentou o peso até a passagem ficar livre.",
+        "if": [
+          {
+            "decision": "d01",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "A mesa conservou todas as páginas que Ema trouxe, inclusive as que os presentes queriam rasgar.",
+        "if": [
+          {
+            "flag": "s09_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "O recibo do último turno ficou sob vidro no Arquivo da Régua.",
+        "if": [
+          {
+            "flag": "s12_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "Na Ponte das Andorinhas, moradores das duas margens passaram a disputar só quem varre primeiro a vigia.",
+        "if": [
+          {
+            "decision": "d04",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "A velha placa da ponte virou um banco onde as pessoas esperam juntas a chuva passar.",
+        "if": [
+          {
+            "decision": "d04",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "O degrau da Casa dos Contrários recebeu duas marcas. Uma convida a entrar e a outra lembra quem o construiu.",
+        "if": [
+          {
+            "decision": "d05",
+            "is": "a"
+          }
+        ]
+      },
+      {
+        "text": "As duas casas da praça ganharam passagens próprias. As metades da pedra ainda se reconhecem.",
+        "if": [
+          {
+            "decision": "d05",
+            "is": "b"
+          }
+        ]
+      },
+      {
+        "text": "O nome de Salomé ficou no registro de quem saiu da vigília por vontade própria.",
+        "if": [
+          {
+            "flag": "s16_done",
+            "is": true
+          }
+        ]
+      },
+      {
+        "text": "A estrada lateral voltou a aceitar viajantes. Quem guarda a passagem responde perante os povoados.",
+        "if": [
+          {
+            "flag": "s18_done",
+            "is": true
+          }
+        ]
+      }
+    ],
+    "credits": [
+      "A Mina Perdida · campanha original de Legends Unwritten",
+      "Regras adaptadas do SRD 5.1, Wizards of the Coast",
+      "Voz sintetizada com Piper e Cadu"
+    ]
+  }
+}
