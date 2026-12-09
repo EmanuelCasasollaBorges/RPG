@@ -134,7 +134,7 @@ func _get_hint(confirm: String) -> String:
 			if not _can_skip():
 				return ""
 			if not _skips.is_empty():
-				return "%s: pular a cena. Falta %s" % [skip, _skips.describe_missing()]
+				return "%s: pular a cena. %s" % [skip, _skips.describe_missing()]
 			if _sure_time > 0.0:
 				return "%s de novo: pular a cena" % skip
 			return "%s: adiante    %s: pular a cena" % [confirm, skip]
@@ -142,7 +142,7 @@ func _get_hint(confirm: String) -> String:
 			if _votes.is_empty():
 				var is_for_all: bool = _narration.then == "everyone" and GroupVote.list_voters().size() > 1
 				return ("%s, todos: continuar" if is_for_all else "%s: continuar") % confirm
-			return "Falta %s" % _votes.describe_missing()
+			return _votes.describe_missing()
 	return ""
 
 

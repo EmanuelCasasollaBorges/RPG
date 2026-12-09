@@ -112,7 +112,7 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 
 func _get_hint(confirm: String) -> String:
 	if _then == "everyone" and not _votes.is_empty():
-		return "Falta %s" % _votes.describe_missing()
+		return _votes.describe_missing()
 	return super(confirm)
 
 

@@ -9,8 +9,9 @@ das campanhas, em [docs/CAMPANHAS.md](docs/CAMPANHAS.md). A identidade visual es
 [docs/RPG_RULES.md](docs/RPG_RULES.md); o combate, em [docs/COMBAT_DESIGN.md](docs/COMBAT_DESIGN.md); os
 itens, em [docs/INVENTORY_DESIGN.md](docs/INVENTORY_DESIGN.md); as magias, os talentos e os níveis, em
 [docs/MAGIC_DESIGN.md](docs/MAGIC_DESIGN.md); os descansos e o tempo, em
-[docs/REST_DESIGN.md](docs/REST_DESIGN.md); o salvamento, em [docs/SAVE_DESIGN.md](docs/SAVE_DESIGN.md); e a música e os
-sons, em [docs/AUDIO_DESIGN.md](docs/AUDIO_DESIGN.md).
+[docs/REST_DESIGN.md](docs/REST_DESIGN.md); o salvamento, em [docs/SAVE_DESIGN.md](docs/SAVE_DESIGN.md); a música e os
+sons, em [docs/AUDIO_DESIGN.md](docs/AUDIO_DESIGN.md); e a voz do mestre e as cenas, em
+[docs/NARRATION_DESIGN.md](docs/NARRATION_DESIGN.md).
 
 ## Requisitos
 
@@ -63,6 +64,8 @@ Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pes
 | Mudar de aba na mochila, na loja e no grimório | Q e E | LB e RB | L1 e R1 |
 | Organizar a mochila | J ou Tab | Y | Triângulo |
 | Pausar a aventura | Esc | Start | Options |
+| Em uma cena: próxima imagem | Enter ou Espaço | A | X |
+| Em uma cena: pedir para pular | J ou Tab | Y | Triângulo |
 
 - **Teclado e mouse são do jogador 1**, mesmo que ele também use um controle. Nos menus
   principal e de pausa, navegue com as setas ou com o mouse.
@@ -71,12 +74,14 @@ Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pes
   aparecem na janela. O jogador 1 também pode clicar na resposta.
 - **Quando o mestre narra** em uma janela, o grupo espera, e qualquer jogador passa as páginas. As
   narrações curtas aparecem em uma faixa e somem sozinhas.
+- **Nos grandes momentos**, a história vira uma cena, com imagens e legendas. Ela anda sozinha. Para pular, todos
+  precisam pedir; sozinho, aperte duas vezes. Depois das decisões, a cena espera cada um confirmar.
 - **Quando o mestre pede um teste**, a janela mostra quanto cada herói soma ao dado. Quem aperta primeiro
   assume, e outro jogador pode ajudar, o que dá vantagem: rolam dois dados e vale o maior. Cada um rola só
   pelo próprio herói. Nos testes em grupo, todos rolam, e o grupo passa se ao menos metade passar. Falhar
   muda a história, mas não a encerra.
-- **O diário** é do grupo: qualquer jogador abre, folheia e fecha. Ele guarda missões, anotações e os testes
-  já feitos, com a conta de cada um.
+- **O diário** é do grupo: qualquer jogador abre, folheia e fecha. Ele guarda missões, anotações, os testes
+  já feitos, com a conta de cada um, e as narrações. Confirme em uma delas para o mestre contá-la de novo.
 - **A mochila** é de quem a abriu. Confirme em um item para usar, equipar, dar, dividir ou jogar fora. O
   ouro, as chaves e os itens de missão são do grupo, na última aba. O que aumenta ou piora com cada
   equipamento aparece ao lado.
@@ -114,6 +119,8 @@ Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pes
 - **Tela cheia** fica nas configurações e na pausa. A escolha é lembrada.
 - **O som** também fica nas configurações e na pausa: um volume para cada tipo, silenciar tudo e voltar ao padrão.
   Cima e baixo escolhem, esquerda e direita mudam, e a tela diz que música está tocando.
+- **A narração** também: voz do mestre, volume dela, legendas, tamanho da letra e páginas que viram com a voz. Sem voz
+  para ouvir, as legendas sempre aparecem. A campanha de demonstração ainda não tem as gravações.
 
 ## Personagens salvos
 
@@ -151,6 +158,15 @@ campanha pergunta qual.
 Ao exportar o jogo, inclua `*.json` no filtro de arquivos que não são recursos. Sem isso, as
 campanhas ficam de fora.
 
+### Voz e ilustrações
+
+As duas são feitas antes, por ferramentas de desenvolvimento que o jogo não usa:
+
+```sh
+python3 tools/voice/narrator.py status       # falas sem voz; para gerar, ver tools/voice/README.md
+godot --path . res://demos/illustrations/illustrator.tscn -- missing_villager
+```
+
 ## Testes
 
 ```sh
@@ -161,6 +177,8 @@ Os testes simulam controles, teclado e mouse, e gravam em uma pasta separada dos
 personagens. O comando encerra com código 1 se algo falhar. Avisos sobre arquivos
 inválidos e erros de evento e de campanha recusados são esperados: os testes os causam de
 propósito.
+
+O gerador de voz tem os próprios testes: `cd tools/voice && python3 -m unittest`.
 
 Para adicionar uma suíte, crie em `tests/suites` um script que estenda `TestSuite`, com
 métodos iniciados por `test_`. Para jogar a campanha de demonstração em um teste, estenda `DemoJourney`.

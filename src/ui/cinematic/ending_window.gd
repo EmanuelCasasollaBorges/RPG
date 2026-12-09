@@ -91,7 +91,7 @@ func _get_hint(confirm: String) -> String:
 	if _votes.is_empty():
 		var is_for_all := GroupVote.list_voters().size() > 1
 		return ("%s, todos: voltar ao mundo" if is_for_all else "%s: voltar ao mundo") % confirm
-	return "Falta %s" % _votes.describe_missing()
+	return _votes.describe_missing()
 
 
 func _on_slots_changed() -> void:

@@ -17,6 +17,12 @@ vieram de <https://github.com/noejunior299/tiny-swords> e são idênticas às de
 foram comparadas com o arquivo do autor, que o site só entrega pelo navegador. A versão atual do pacote tem
 outra licença, que proíbe redistribuir os arquivos: não misture as duas.
 
+## Ilustrações das cenas (`campaigns/missing_villager/images/`)
+
+Montadas por `demos/illustrations` com os mapas, as luzes e os personagens do jogo. Nenhuma imagem veio de fora. Os autores
+são os do cenário (Tiny Swords, CC0), dos personagens, criaturas e objetos (Liberated Pixel Cup e LPC Revised, OGA-BY 3.0
+ou CC0) e do lobo, todos listados neste arquivo. Distribuir as ilustrações pede os mesmos créditos.
+
 ## Feito para o projeto
 
 `placeholder/`, `battle/cell.png`, `battle/grid.png`, `battle/step.png`, `ui/shield.png`, `world/collision.png`, `world/glint.png` e

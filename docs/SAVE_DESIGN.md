@@ -72,6 +72,7 @@ O retrato da `Story`:
 | Tesouros e recompensas já entregues | `rewards` e os objetos usados |
 | Estoque das lojas | `market` |
 | Diário e narrações contadas | `journal`, `told`, `regions` |
+| Como a campanha acabou | `ending`, a narração do encerramento. Só existe depois dele |
 | Testes e rolagens | `checks`, com todos os testes, e `rolls`, com as últimas 200 rolagens |
 | Hora e descansos | `clock`, `resting` |
 
@@ -125,6 +126,7 @@ O `SaveKeeper`, no `World`, ouve os eventos e anota que há algo a guardar. Grav
 | Descanso | `heroes_rested` |
 | Evolução | `level_gained` |
 | Decisão importante | `decision_made` |
+| Fim da campanha | `campaign_ended` |
 | Pedido do mestre, ao montar o acampamento e a cada período do dia | `save_requested` |
 
 Vários acontecimentos juntos geram uma gravação só. Pela pausa ou pelo acampamento, qualquer jogador grava na
@@ -133,6 +135,10 @@ uma janela aberta.
 
 ## Recompensas e ponto de retorno
 
+- A fila de vozes começa vazia, e a música é a da cena. Nenhuma fala da partida anterior continua.
+- Não se salva com uma cena ou janela aberta. Quem fecha o jogo no meio de uma cena volta ao salvamento anterior, de antes
+  do acontecimento, e a vê de novo quando ele ocorrer. O que acontece em cada caso está em
+  [NARRATION_DESIGN.md](NARRATION_DESIGN.md#salvamento).
 - Retomar publica `adventure_resumed`, e não `adventure_started` nem `map_entered`. O ouro inicial, as narrações
   de chegada e os encontros de entrada não se repetem.
 - Cada recompensa tem uma origem gravada, e cada baú, a marca de aberto. Aplicá-las de novo não faz nada.

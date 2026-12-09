@@ -154,7 +154,24 @@ O projeto está em [AUDIO_DESIGN.md](AUDIO_DESIGN.md), e o registro, em [SPRINT_
 | Som dos menus e tela de volumes | `ui/common` (`MenuSounds`), `ui/settings` (`SoundMenu`) |
 | Músicas e sons, com autoria e licença | `assets/audio` |
 
-Fora do escopo atual: mestre por inteligência artificial, narração falada e rede.
+### Sprint 10: mestre narrador e cenas
+
+O projeto está em [NARRATION_DESIGN.md](NARRATION_DESIGN.md), e o registro, em
+[SPRINT_10_PROGRESS.md](SPRINT_10_PROGRESS.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Fila, prioridades, tempo das frases e música mais baixa | `narration` |
+| Voz, tomadas, imagens e encerramento de cada história | `campaign` (formato) |
+| Caminhos e arquivos da pasta da campanha | `data` (`ContentFiles`) |
+| Cenas, legendas e resumo do fim | `ui/cinematic` |
+| Voz das janelas, da faixa, da noite e da luta | `ui/adventure`, `ui/rest`, `ui/battle` |
+| O que já foi contado e como a campanha acabou | `story`, `saves` |
+| Opções do narrador | `settings` (`NarrationSettings`), `ui/settings` (`NarrationMenu`) |
+| Arquivos de voz, feitos antes, fora do jogo | `tools/voice` |
+| Ilustrações, montadas com a arte do jogo | `demos/illustrations` |
+
+Fora do escopo atual: mestre por inteligência artificial e rede.
 
 ## Fluxo do jogo
 
@@ -197,6 +214,7 @@ src/
   events/             Central de eventos
   settings/           Preferências do computador
   audio/              Música, ambientes e efeitos
+  narration/          Voz do mestre
   input/              Leitura física de controles e teclado
   dice/               Expressões, sorteio e histórico de rolagens
   character_sheet/    Ficha: raças, classes, atributos, perícias, aparência e gravação
@@ -220,6 +238,7 @@ src/
   world/              Cena da aventura, mapas, objetos e NPCs
   ui/                 Telas, menus, avisos e tema
 tests/                Testes automatizados
+tools/                Ferramentas de desenvolvimento, que o Godot ignora
 ```
 
 Cada cena (`.tscn`) fica ao lado do seu script (`.gd`), dentro do módulo dono.
@@ -259,7 +278,8 @@ enviado a um futuro mestre por inteligência artificial.
 - **Faz:** grava a tela cheia e a dificuldade escolhidas e as reaplica ao abrir o jogo.
 - **Não faz:** desenhar as opções. Os menus usam `FullscreenToggle` e `DifficultyToggle`, da `ui`.
 
-`AudioSettings` guarda os volumes, que o `AudioManager` aplica.
+`AudioSettings` guarda os volumes, que o `AudioManager` aplica. `NarrationSettings` guarda as escolhas sobre o narrador e as
+legendas, que o `NarrationManager` aplica.
 
 ### `audio`: música, ambientes e efeitos
 
@@ -269,6 +289,15 @@ enviado a um futuro mestre por inteligência artificial.
 - **Faz:** toca o que os outros pedem pelo identificador, acompanha a cena que a história anuncia e cuida de passagens,
   limites, prioridades e volumes. É o único que conhece arquivos de som.
 - **Não faz:** decidir um resultado ou mudar a história. Um som que falta vira silêncio e um aviso no registro.
+
+### `narration`: a voz do mestre
+
+`NarrationManager` (autoload), `Speech`, `VoiceBook` e `NarrationSchema`
+
+- **Faz:** acha a gravação de um texto, toca uma por vez, guarda a fila e as prioridades, marca em que frase a fala está e
+  pede ao `AudioManager` que abaixe a música. Sem gravação, a fala corre em silêncio, com o tempo de leitura.
+- **Não faz:** escolher o que narrar, mostrar texto, publicar eventos ou conhecer a `Story`. O mestre não o alcança: quem
+  mostra o texto na tela é quem pede a voz.
 
 ### `input`: leitura dos dispositivos
 
@@ -346,10 +375,11 @@ if result.is_success:
 
 ### `data`: leitura de JSON
 
-`JsonFile`, `SchemaReader` e `JsonCatalog`
+`JsonFile`, `SchemaReader`, `JsonCatalog`, `SafeFile` e `ContentFiles`
 
 - **Faz:** abre um arquivo com segurança, confere campos e tipos com uma descrição e completa os valores
-  padrão. Campanhas e catálogos usam o mesmo leitor.
+  padrão. Campanhas e catálogos usam o mesmo leitor. O `ContentFiles` confere os caminhos e abre as imagens e os sons da
+  pasta de uma campanha.
 - **Não faz:** saber o que os dados significam.
 
 ### `items`: catálogo e recipientes
@@ -663,6 +693,7 @@ Story ─ encounter_started ─▶ EncounterKeeper ─▶ BattleStage ◀─ fat
 | `rest` | Acampamento, hospedagem e descanso |
 | `battle` | Ordem, comandos, prévias, rolagens, registro e resumo de uma luta |
 | `adventure` | Conversa, leitura, testes, diário, narração, acompanhamento das missões, notificações e avisos |
+| `cinematic` | Cenas com ilustrações, legendas e resumo do fim da campanha |
 | `dice` | Dados animados |
 | `controller_notice` | Aviso de jogador sem controle |
 | `common` | Peças usadas por mais de uma tela |
@@ -690,6 +721,15 @@ conversa e de diário são descartados, porque não fariam sentido minutos depoi
 por uma resposta: ele passa na frente, e a conversa espera escondida. O acampamento também espera, por baixo da
 mochila, do grimório, do diário e do próprio descanso. Toda janela estende
 `AdventureWindow`, que cuida de quem comanda, da pausa e do controle perdido.
+
+Uma narração vira faixa, janela ou cena conforme a campanha a escreveu. As três pedem a mesma voz, e a história não sabe
+qual foi usada:
+
+```
+Story ─▶ narration_requested ─▶ AdventureUi ─▶ NarrationBanner, NarrationWindow ou CinematicWindow
+                                                  │ prepare, resume, stop          ▲ frase atual
+                                                  └──▶ NarrationManager ─▶ Speech ─┘
+```
 
 Do botão à resposta, cada módulo conhece só o vizinho:
 
@@ -745,10 +785,11 @@ mesmos personagens. Os objetos são recriados a partir do estado guardado na `St
 world ───────────▶ todos
 ui ──────────────▶ todos, menos world e game_master
 game_master ─────▶ story, campaign
+narration ───────▶ audio, settings, data
 dialogue ────────▶ story, campaign
 saves ───────────▶ campaign, character_sheet, data, heroes, items, magic, talents, rules
 story ───────────▶ campaign, rules, dice, character_sheet, heroes, items, magic
-campaign ────────▶ rules, character_sheet, data, creatures, heroes, items, magic
+campaign ────────▶ rules, character_sheet, data, creatures, heroes, items, magic, audio, narration
 combat ──────────▶ rules, dice, creatures, character_sheet, items, magic, talents
 heroes ──────────▶ rules, dice, character_sheet, items, magic, talents
 magic ───────────▶ talents, rules, data, dice, character_sheet, items
@@ -770,13 +811,14 @@ events, core, input, dice ▶ (nenhum módulo)
 - Dependências seguem apenas o sentido das setas. Todos podem usar `events`.
 - `items` usa de `rules` e `character_sheet` só listas constantes: tipos de dano, condições, atributos e
   classes.
+- `campaign` usa de `narration` só o `NarrationSchema`, e de `audio`, os nomes do catálogo.
 - `campaign` não usa o código de `world`, mas consulta as cenas de `world/maps` para saber
   se as entradas e os pontos citados existem.
 - Quem está embaixo avisa quem está em cima por **sinais** ou **eventos**, nunca por
   chamada direta. Sinal quando o interesse é de quem criou o nó; evento quando pode
   interessar a qualquer módulo.
 - Autoload só para o que precisa sobreviver à troca de tela ou ser alcançado por todos.
-  Hoje são cinco: `SceneRouter`, `GameEvents`, `DisplaySettings`, `PlayerRoster` e `AudioManager`. O
+  Hoje são seis: `SceneRouter`, `GameEvents`, `DisplaySettings`, `PlayerRoster`, `AudioManager` e `NarrationManager`. O
   estado da aventura *não* é autoload: nasce e termina com a cena `World`.
 
 ## Decisões
@@ -893,16 +935,29 @@ pontos que não atrapalham a passagem.
 mestre poder trazer alguém sem o grupo sair do mapa. A troca é aos poucos e só com o grupo livre: ninguém
 some no meio de uma conversa.
 
-**Duas formas de narrar.** O que o grupo não pode perder para a aventura em uma janela (`wait`); o resto
-passa em uma faixa, que espera se uma janela abrir e é descartada se o grupo já estiver em outro mapa. Uma página nova da janela ignora os botões por um
+**Três formas de narrar.** Os grandes momentos são cenas (`shots`); o que o grupo não pode perder para a aventura em uma
+janela (`wait`); o resto passa em uma faixa, que espera se uma janela abrir e é descartada se o grupo já estiver em outro mapa. Uma página nova da janela ignora os botões por um
 instante, porque ela pode surgir no meio de um toque e quatro pessoas podem confirmar juntas.
 
 **Regras do mestre na campanha.** Uma narração sem texto é uma regra pura, de evento, condição e efeitos.
 Não há outra linguagem de regras.
 
 **A história diz a cena, e o áudio escolhe a faixa.** `soundscape_changed` leva o lugar, a hora, o clima e o que a
-campanha ou o mestre pediram. Nenhum módulo de regras conhece o áudio. A voz só tem o encaixe: `narration_started`
-leva o texto exibido, e `narration_ended` diz quando parar.
+campanha ou o mestre pediram. Nenhum módulo de regras conhece o áudio.
+
+**A voz vem pronta e é achada pelo texto.** Gerar a fala durante o jogo pediria internet ou um programa pesado no
+computador de quem joga. O índice usa a soma do texto, e não um nome: uma gravação desatualizada não é achada, em vez de
+dizer outra coisa.
+
+**A voz não muda a história.** Ela não publica eventos. Se uma campanha pudesse reagir ao fim de uma fala, o rumo
+dependeria de o computador ter a gravação. Os fatos são `narration_started` e `narration_ended`, do texto, que sempre
+acontecem.
+
+**A música baixa é calculada, não lembrada.** A cada quadro, a redução sai da fala que está no ar. Nenhuma interrupção a
+deixa presa.
+
+**Uma cena é uma narração.** O texto dela é o das tomadas. Diário, salvamento, mestre e campanhas antigas não precisaram
+mudar.
 
 **Um som por comando, no menu.** Quem muda algo na tela avisa, e só então o comando soa. Um botão que não faz nada, ou
 o de quem não está na vez, fica em silêncio, o que também informa.
@@ -963,7 +1018,6 @@ a estrutura atual não precise ser refeita.
 | Mestre por inteligência artificial | Classe que estende `GameMaster` e age pela `MasterDesk` |
 | Níveis 6 a 20 | Arquivos em `data/classes` e `data/spells`, e os efeitos que faltarem |
 | Inimigos que conjuram | `Combatant` e `MagicBrain` já aceitam magias; faltam as das criaturas, em `data/creatures` |
-| Som das magias | Módulo que ouve `spell_cast` e `battle_cast` |
 | Jogo em rede | Outro tipo de dispositivo em `input`. As rolagens já têm identificador, e os resultados são dados simples, fáceis de enviar |
-| Narração por voz | Módulo que ouve `narration_started` e `narration_ended` |
-| Trilha sonora e sons | Módulo que ouve `setting_changed`, `mood_changed`, `period_changed` e os eventos `camp_*` e `battle_*` |
+| Os mesmos heróis em outra campanha | `Story.get_chronicle()` já entrega decisões, missões e fichas do fim, em dados simples |
+| Campanhas em outros idiomas | `language`, na campanha, e uma pasta de voz por idioma |

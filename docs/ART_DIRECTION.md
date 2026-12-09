@@ -174,8 +174,19 @@ Nada foi instalado nem contratado. Os preços são os encontrados na pesquisa.
 | [pixel-plugin](https://github.com/willibrandon/pixel-plugin) e [aseprite-mcp](https://github.com/diivi/aseprite-mcp) | Controlam o Aseprite | Úteis para retoques. Exigem o Aseprite, que é pago |
 | [godot-mcp](https://github.com/Coding-Solo/godot-mcp) e similares | Controlam o editor do Godot | Dispensáveis: não criam arte, e o projeto já roda o Godot pela linha de comando |
 
+## Ilustrações das cenas
+
+São cenas do próprio jogo, montadas por `demos/illustrations`: mapa, hora, luzes, personagens e animais, em 1920 por 1080. A
+largura mostrada é de 480, 640 ou 960 pixels do mapa, para cada pixel da arte virar um número inteiro de pixels. Durante a
+cena, a câmera se aproxima e os pixels ficam levemente irregulares, como no zoom afastado do mapa.
+
+Para quem criar outras: pouca gente por imagem, o assunto longe da faixa das legendas, e luz que conte a hora. Nunca use
+imagens de filmes, jogos ou livros.
+
 ## Lacunas
 
+- **Ilustrações:** mostram os personagens de longe. Não há rostos de perto nem poses próprias, como Téo encaixando o
+  coração. Pinturas feitas à mão podem tomar o lugar delas sem mudar o jogo.
 - **Objetos da vila:** poço e barracas.
 - **Interiores:** prefeitura.
 - **Acampamento:** há um só cenário, a clareira. Sentados, os heróis deixam de lado as armas, o escudo e a capa,

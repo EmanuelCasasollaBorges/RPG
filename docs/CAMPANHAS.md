@@ -4,8 +4,8 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** tudo o que está abaixo funciona. O clima (`mood`) e o ambiente (`setting`) das cenas só
-ficam registrados, à espera da trilha sonora.
+**Situação atual:** tudo o que está abaixo funciona. A campanha de demonstração ainda não tem as gravações da voz do
+mestre: até lá, o jogo conta tudo por escrito.
 
 ## Pasta
 
@@ -23,6 +23,8 @@ minha_campanha/
   shops/            Lojas
   camps/            Acampamentos
   inns/             Hospedagens
+  images/           Ilustrações das cenas. O nome da pasta é livre
+  voice/            Voz do mestre, feita pelo gerador
 ```
 
 Cada arquivo das subpastas traz um elemento `{ }` ou uma lista deles `[ ]`. O nome do
@@ -137,6 +139,11 @@ Um exemplo com todos os elementos está em `campaigns/missing_villager`.
 | Um sino, um uivo, um silêncio e a música de um momento | `opening`, `first_howl`, `decision_take` e `shrine_found`, em `narrations/story.json` |
 | Música própria de uma luta e de um lugar depois que a história muda | `toll_gang`, em `encounters/story.json`, e `maps/house.json` |
 | Finais diferentes e um encerramento comum | `ending_keep`, `ending_take`, `ending_share` e `epilogue`, em `narrations/story.json` |
+| Abertura com título, imagens e nome do capítulo | `opening`, em `narrations/story.json` |
+| Um parágrafo que passa por várias imagens | `decision_share`, em `narrations/story.json` |
+| Cena que espera a confirmação de todos | `decision_keep`, `decision_take` e `decision_share`, em `narrations/story.json` |
+| Resumo do fim, com o que veio de cada decisão | `closing`, em `epilogue`, em `narrations/story.json` |
+| Jeito de falar do mestre em uma luta e em uma noite | `encounters/story.json` e `camps/forest.json` |
 
 ## Elementos
 
@@ -156,6 +163,7 @@ Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao me
 | `carry_limit` | `false` para o peso não contar |
 | `clock` | Faz o tempo passar: `start`, a hora em que a aventura começa (8, sem ela), e `pace`, os minutos da história a cada minuto de exploração (40, sem ele; 0 para o tempo só passar nos descansos) |
 | `short_rests` | Descansos curtos entre dois longos, de 0 a 9. Sem ele, 2 |
+| `language` | Idioma dos textos e da voz, como `"pt_BR"`. Sem ele, esse mesmo |
 
 Toda missão pertence a exatamente um capítulo.
 
@@ -412,7 +420,8 @@ materiais. O que foi vendido passa a fazer parte do estoque. `restock` devolve a
 
 | Campo | Conteúdo |
 | --- | --- |
-| **`id`**, **`name`**, **`description`** | Identificador, nome e descrição, lida ao começar |
+| **`id`**, **`name`**, **`description`** | Identificador, nome e descrição, que o mestre conta ao começar |
+| `voice` | [Como ele a conta](#voz) |
 | **`map`**, **`spot`** | Onde ocorre |
 | **`enemies`** | Inimigos, como descrito abaixo. No máximo 8 em cada tamanho de grupo |
 | `when`, `if` | Evento que o provoca e condições para isso. Sem `when`, use o efeito `start_encounter` |
@@ -516,6 +525,7 @@ Cada um dos `nights` só acontece uma vez, e no máximo um por noite, na ordem e
 | --- | --- |
 | **`id`**, **`text`** | Identificador e texto, que aparece no meio do descanso longo |
 | `title`, `if`, `effects` | Título, condições e efeitos |
+| `voice` | [Como o mestre a conta](#voz) |
 | `interrupts` | `true` para acordar o grupo: o descanso não vale, mas também não gasta nada. É o que se usa com `start_encounter` |
 | `asked` | `true` para só acontecer se o mestre pedir. O mestre do jogo pede depois que as outras noites acabam |
 
@@ -558,7 +568,13 @@ de um teste. Para quem não tem ouro, deixe outra saída, como um trabalho que c
 | `after` | Narrações que precisam vir antes. Se o evento ocorrer cedo demais, esta espera por elas |
 | `record` | `true` para copiar o texto no diário |
 | `effects` | Efeitos, aplicados quando ela é contada |
-| `repeat` | `true` para narrar todas as vezes, e não só na primeira. Não combina com `effects` nem `record` |
+| `repeat` | `true` para narrar todas as vezes, e não só na primeira. Não combina com `effects`, `record` nem `shots` |
+| `voice` | [Como o mestre a conta](#voz) |
+| `shots` | Conta em uma [cena](#cenas), no lugar de `text` |
+| `music` | Música enquanto ela estiver na tela. Depois, volta a do lugar. Pede `wait` ou `shots` |
+| `then` | O que libera o grupo no fim: `continue`, o tempo; `anyone`, alguém confirmar; `everyone`, todos confirmarem. Sem ele, uma cena segue sozinha, e uma janela espera alguém |
+| `skip` | `false` se a cena não puder ser pulada nem apressada. Use com cuidado: quem joga de novo a verá inteira |
+| `closing` | [Encerra a campanha](#encerramento) |
 
 São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo acontecer, aplique os
 `effects`. É assim que a campanha libera objetivos, muda objetos ou cobra o preço de uma decisão:
@@ -574,6 +590,92 @@ São as regras do mestre. Sem `text`, a narração é só uma regra: quando algo
   "effects": [{"set_object": "grate", "to": "open"}, {"mood": "triumphant"}]
 }
 ```
+
+Guarde as janelas e as cenas para o que importa: aberturas, descobertas, decisões e finais. Para o resto, a faixa conta
+sem parar ninguém.
+
+#### Cenas
+
+Uma cena mostra até 12 tomadas em tela cheia, com ilustrações, títulos, legendas e música. Cada item de `shots` precisa de
+uma imagem, um texto ou um título:
+
+| Campo | Conteúdo |
+| --- | --- |
+| `image` | Ilustração, em PNG, JPG ou WebP, com o caminho a partir da pasta da campanha. O ideal são 1920 por 1080 pixels. Sem ela, continua a da tomada anterior |
+| `text` | O que o mestre conta, com até 400 letras. Todas as tomadas somam até 1200 |
+| `continues` | `true` se o texto continua o parágrafo da tomada anterior. É o que aparece no diário |
+| `voice` | [Como ele conta](#voz) |
+| `title`, `subtitle` | Letreiro no meio da tela |
+| `chapter` | O `id` de um capítulo, para o letreiro ser o nome dele |
+| `from`, `to` | Enquadramentos: a câmera vai de um ao outro. `x` e `y`, de 0 a 100, são o centro, e `zoom`, de 100 a 300, a aproximação. Sem `to`, fica parada |
+| `time` | Duração mínima, em milissegundos. A voz ou a leitura podem pedir mais |
+| `fade` | Como ela entra: `cross`, por cima da anterior; `black`, pelo preto; `cut`, de uma vez. Sem ele, `cross` |
+| `music`, `sound` | Música a partir dela e [som](#som) ao entrar |
+
+```json
+{
+  "id": "mill_found",
+  "when": {"event": "region_entered", "region": "mill_yard"},
+  "title": "O moinho",
+  "music": "mystery",
+  "shots": [
+    {"image": "images/mill.png", "chapter": "mill", "time": 4000, "fade": "black"},
+    {
+      "image": "images/mill_door.png",
+      "text": "A roda gira, mas o rio secou há anos.",
+      "voice": {"style": "suspense"},
+      "from": {"x": 30, "y": 60, "zoom": 110},
+      "to": {"x": 60, "y": 45, "zoom": 140}
+    }
+  ],
+  "record": true
+}
+```
+
+Use só imagens que você possa distribuir. As da campanha de demonstração são montadas com a arte do próprio jogo, por
+`demos/illustrations`.
+
+#### Voz
+
+`voice` diz como o mestre fala um texto. Tudo é opcional:
+
+| Campo | Conteúdo |
+| --- | --- |
+| `style` | `calm`, sem ele; `mystery`, `suspense`, `danger`, `discovery`, `victory`, `tragedy` ou `ending` |
+| `duck` | Quanto a música abaixa: `none`, `soft`, `normal`, sem ele; `deep` ou `silence` |
+| `priority` | `low`, `normal` ou `high`. Uma fala mais importante interrompe a outra, que volta depois |
+| `off` | `true` para um texto que nunca é falado, como um aviso que se repete |
+| `file` | Gravação própria, em OGG, MP3 ou WAV, no lugar da voz gerada |
+| `subtitles` | Só com `file`: quando cada parte do texto é dita, como `[{"at": 0, "text": "A roda gira,"}]`, com `at` em milissegundos. Sem ela, o tempo é estimado pelas letras |
+| `language` | Idioma desta fala, se não for o da campanha |
+
+A voz é feita antes, com [tools/voice](../tools/voice/README.md), que acha sozinho o que falta. A campanha não cita os
+arquivos: cada um é achado pelo texto. Se o texto mudar, a voz antiga deixa de valer. Sem voz, ou com um arquivo que não
+abre, o texto aparece do mesmo jeito.
+
+#### Encerramento
+
+A narração com `closing` termina a campanha. Depois dela vem um resumo: o grupo, o tempo de jogo, os dias, as missões, as
+consequências e os créditos. O mundo continua aberto em seguida.
+
+| Campo | Conteúdo |
+| --- | --- |
+| `title` | Título do resumo. Sem ele, `"Fim"` |
+| `consequences` | Até 12 textos, **`text`**, com condições, `if`. Só aparecem os que forem verdade. Não podem citar um personagem |
+| `credits` | Até 16 linhas sobre quem fez a história |
+
+```json
+"closing": {
+  "consequences": [
+    {"if": [{"decision": "fate", "is": "mercy"}], "text": "O moleiro voltou a moer, e ninguém pergunta o quê."}
+  ],
+  "credits": ["História de Fulana de Tal."]
+}
+```
+
+Para finais diferentes, escreva uma cena para cada um, com um `set_flag` igual em todas, e um encerramento comum que
+espere por essa marca em `when`. Escreva em `consequences` só o que o grupo já viu: o resumo não é lugar de revelar o que
+ficou por descobrir.
 
 ### `checks`
 
@@ -665,7 +767,7 @@ escrito, marque o teste com `decisive`.
 | `{"reward": {"gold": 5}, "id": "ana_gift"}` | Dá uma recompensa, uma só vez para cada `id` |
 | `{"set_object": "gate", "to": "open"}` | Muda o estado de um objeto, em qualquer mapa |
 | `{"journal": "Texto."}` | Escreve no diário do grupo |
-| `{"narrate": "Texto."}` | Narra, com `title` e `wait` opcionais |
+| `{"narrate": "Texto."}` | Narra, com `title`, `wait` e [`voice`](#voz) opcionais |
 | `{"mood": "tense"}` | Muda o clima, até o grupo trocar de mapa |
 | `{"music": "mystery"}`, `{"ambience": "rain"}` | Troca a [música ou o ambiente](#som), até o grupo trocar de mapa |
 | `{"sound": "bell"}` | Toca um [som](#som), uma vez |
@@ -705,6 +807,7 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `journal_entry_added` | `text` |
 | `narration_started` | `narration`, `title`, `text`: o texto apareceu na tela |
 | `narration_ended` | `narration`: o grupo terminou de ler |
+| `campaign_ended` | `campaign`, `narration`: o grupo leu o encerramento |
 | `mood_changed` | `mood` |
 | `check_resolved` | `check`, `passed` (`true` ou `false`), `player` (-1 em um teste em grupo), `results` |
 | `encounter_resolved` | `encounter`, `outcome` (`won`, `avoided` ou `fled`) |
@@ -753,7 +856,9 @@ Um silêncio depois de uma escolha difícil pode valer mais do que uma música.
 "effects": [{"music": "silence", "transition": "slow"}, {"sound": "wolf_howl"}]
 ```
 
-A música do final é a da última narração: um efeito `music` ou um `mood`, como `triumphant` ou `sad`.
+**Nas narrações que param o grupo**, `music` toca só enquanto elas estão na tela.
+
+A música do final é a da última narração: `music`, um efeito `music` ou um `mood`, como `triumphant` ou `sad`.
 
 | Campo | Nomes |
 | --- | --- |
@@ -771,7 +876,11 @@ var loader := CampaignLoader.new()
 var campaign := loader.load_from("user://campaigns/minha_campanha")
 if campaign == null:
 	print("\n".join(loader.problems))
+print("\n".join(loader.notices))
 ```
+
+`notices` lista as imagens e gravações citadas que não estão na pasta. Isso não impede de jogar. Já um caminho que sai da
+pasta, ou de um formato desconhecido, recusa a campanha.
 
 Qualquer problema recusa a campanha inteira, e cada um diz onde está:
 

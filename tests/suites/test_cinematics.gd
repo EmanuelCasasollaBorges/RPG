@@ -154,7 +154,7 @@ func test_skipping_is_for_everyone() -> void:
 	var hint: Label = window.get_node("%HintLabel")
 	await _wait_until(func() -> bool: return window._index == 0)
 	await press(0, JOY_BUTTON_Y, 3)
-	check(window._index == 0 and "Falta J2 e J3" in hint.text, "falta gente: %s" % hint.text)
+	check(window._index == 0 and "Faltam J2 e J3" in hint.text, "falta gente: %s" % hint.text)
 	await press(2, JOY_BUTTON_Y)
 	check("Falta J2" in hint.text, "falta um: %s" % hint.text)
 	Input.joy_connection_changed.emit(1, false)

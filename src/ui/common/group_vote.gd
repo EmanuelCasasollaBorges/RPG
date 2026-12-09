@@ -22,14 +22,14 @@ func is_complete() -> bool:
 	return not list_voters().is_empty() and _list_missing().is_empty()
 
 
-## Quem falta votar, como "J2 e J3".
+## Quem falta votar, como "Faltam J2 e J3".
 func describe_missing() -> String:
 	var labels := PackedStringArray(
 		_list_missing().map(func(slot: PlayerSlot) -> String: return slot.get_label())
 	)
 	if labels.size() < 2:
-		return "".join(labels)
-	return "%s e %s" % [", ".join(labels.slice(0, -1)), labels[-1]]
+		return "Falta %s" % "".join(labels)
+	return "Faltam %s e %s" % [", ".join(labels.slice(0, -1)), labels[-1]]
 
 
 static func list_voters() -> Array[PlayerSlot]:

@@ -3,6 +3,14 @@
 O mestre ganha voz, e os momentos importantes, imagens. Este documento diz como isso funciona, o que cada módulo pode
 fazer e por que a voz escolhida é essa. O formato que as campanhas escrevem está em [CAMPANHAS.md](CAMPANHAS.md#narrations).
 
+| Abertura | Descoberta |
+| --- | --- |
+| ![](screenshots/cinematic_title.png) | ![](screenshots/cinematic.png) |
+| Encerramento | O que veio das decisões |
+| ![](screenshots/ending.png) | ![](screenshots/ending_consequences.png) |
+| Contar de novo, pelo diário | Opções |
+| ![](screenshots/journal_tales.png) | ![](screenshots/narration_menu.png) |
+
 ## Três jeitos de contar
 
 Tudo continua a ser uma narração da campanha, com `when`, `if`, `after` e `effects`. O que muda é como ela aparece:
@@ -14,12 +22,20 @@ Tudo continua a ser uma narração da campanha, com `when`, `if`, `after` e `eff
 | Cena | `shots` | Ilustrações, títulos, legendas e música, em tela cheia |
 
 Uma cena não repete o texto da narração: o texto dela **é** o das tomadas, juntas. O diário, o salvamento e o mestre
-continuam a ver uma narração como as outras.
+continuam a ver uma narração como as outras. Um parágrafo pode passar por várias imagens, com `continues`, e chegar
+inteiro ao diário.
+
+O mestre também conta a descrição de um encontro, em uma legenda sobre a batalha, uma vez só, e o que acontece na noite,
+na janela do descanso.
+
+Nem tudo é contado. Andar, comprar, abrir a mochila e atacar não têm narração, e um aviso que se repete leva
+`"off": true`.
 
 ```
 mestre ─▶ MasterDesk ─▶ Story ─ narration_requested ─▶ AdventureUi ─┬─ NarrationBanner  ─┐
                                                                     ├─ NarrationWindow   ├─▶ NarrationManager ─▶ AudioManager
                                                                     └─ CinematicWindow  ─┘        │
+                                                          RestWindow e BattleHud ─────────────────┤
                                                                                           voz da campanha
 ```
 
@@ -28,8 +44,10 @@ mestre ─▶ MasterDesk ─▶ Story ─ narration_requested ─▶ AdventureUi
 | `NarrationManager` (autoload), em `narration` | Única porta da voz: acha o arquivo, toca, põe em fila, abaixa a música e marca o tempo das frases |
 | `Speech` | Uma fala: frases, posição e fim. Quem mostra o texto a acompanha |
 | `VoiceBook` | Índice das vozes de uma campanha, pelo texto |
-| `CampaignFiles`, em `campaign` | Confere caminhos e abre imagens e sons da pasta da campanha |
+| `ContentFiles`, em `data` | Confere caminhos e abre imagens e sons da pasta da campanha |
 | `NarrationSettings`, em `settings` | Narrador, legendas, tamanho e páginas automáticas |
+| `PageVoice`, em `ui` | Liga uma fala às páginas de uma janela ou faixa |
+| `GroupVote`, em `ui` | Quem já confirmou e quem falta |
 | `SubtitleBox`, em `ui` | Legenda legível da sala |
 | `CinematicWindow`, em `ui` | Tomadas, títulos, movimento de câmera, votos para pular |
 | `EndingWindow`, em `ui` | Resumo do fim da campanha |
@@ -37,6 +55,10 @@ mestre ─▶ MasterDesk ─▶ Story ─ narration_requested ─▶ AdventureUi
 **O mestre pede, e não toca.** Ele não tem acesso ao `NarrationManager`. A voz não publica nada na central de eventos:
 se uma campanha pudesse reagir ao fim de uma fala, a história mudaria conforme o computador tivesse a voz ou não. Os
 fatos são `narration_started` e `narration_ended`, do texto, que sempre acontecem.
+
+Quem mostra o texto fala com o `NarrationManager` por poucas portas: `say`, que põe na fila; `prepare`, que deixa a fala
+parada até um `resume`; `pause`, `stop` e `jump`, para recomeçar de uma frase. Todas recebem ou devolvem a `Speech`, que
+diz em que frase está e avisa o fim.
 
 ## A voz acompanha o texto
 
@@ -50,7 +72,7 @@ aparece só escrita até ser gerada de novo. O narrador nunca diz uma coisa enqu
   "format": 1,
   "voice": "cadu",
   "lines": {
-    "9f2c…": {"id": "narrations/opening/shots/1", "file": "opening_1.wav", "duration": 5210, "marks": [[0, 0], [2890, 38]]}
+    "9f2c…": {"id": "narrations/opening/2", "file": "narrations_opening_2_9f2c41aa.wav", "duration": 5210, "marks": [[0, 0], [2890, 38]]}
   }
 }
 ```
@@ -107,8 +129,14 @@ o de leitura.
 - Depois de cada tomada, os botões são ignorados por 0,4 segundo. Dois jogadores que confirmam juntos passam uma tomada,
   não duas.
 - Uma cena nunca prende ninguém: o tempo passa mesmo sem botão nenhum.
+- Com `"skip": false`, ela não pode ser pulada nem apressada. Nenhuma da campanha de demonstração usa isso.
+- As imagens são abertas uma por vez, e a anterior sai da memória.
+- Um letreiro escurece a imagem atrás dele.
 
 A primeira cena de uma aventura abre antes de o mapa aparecer.
+
+**De novo, pelo diário.** A aba Narrações guarda o que já foi contado, na ordem da campanha. Confirmar conta de novo, com a
+mesma voz e as mesmas imagens, sem publicar nada: nenhum efeito se repete.
 
 ## Encerramento
 
@@ -131,7 +159,8 @@ heróis. Os personagens gravados no computador não mudam.
 
 ## Legendas
 
-- Uma frase por vez, com até duas linhas. Uma frase longa é dividida, e o tempo de cada parte, estimado pelas letras.
+- Uma frase por vez, com até duas linhas de tamanho parecido. Uma frase longa é dividida, e o tempo de cada parte, estimado
+  pelas letras.
 - Três tamanhos: 28, 34 e 42 pixels em uma tela de 720 linhas. Letra clara, com contorno, sobre uma faixa escura.
 - Desligar as legendas só vale quando há voz para ouvir. Sem voz, sem volume ou no mudo, elas aparecem.
 - As janelas e as faixas sempre mostram o texto inteiro. Com voz, as páginas viram junto com ela, se o jogador quiser.
@@ -140,7 +169,7 @@ Nada é dito só em áudio.
 
 ## Pastas de campanhas
 
-Imagens e vozes ficam na pasta da campanha, e os caminhos são relativos a ela. `CampaignFiles` só aceita letras sem
+Imagens e vozes ficam na pasta da campanha, e os caminhos são relativos a ela. `ContentFiles` só aceita letras sem
 acento, números, `_`, `-`, `.` e `/`, sem `..`, e só os formatos conhecidos: PNG, JPG e WebP; OGG, MP3 e WAV. Um caminho
 que tenta sair da pasta recusa a campanha. Um arquivo que falta é só um aviso: a cena fica com o fundo escuro, e a fala,
 com o texto. Arquivos grandes demais também são recusados: 12 MB e 4096 pixels para imagens, 24 MB para sons.
@@ -198,3 +227,25 @@ Se isso não bastar, o gerador aceita outra tecnologia sem mudar o jogo: a voz �
 
 `tools/voice` é uma ferramenta de desenvolvimento, em Python, que não vai no jogo. Lê as campanhas, acha o que deve ser
 falado, compara com o índice e gera só o que falta ou mudou. Ver [tools/voice/README.md](../tools/voice/README.md).
+
+Uma tecnologia de mentira, `beep`, grava apitos do tamanho das frases. Com ela, o caminho inteiro já foi conferido: as 53
+falas da campanha, do gerador ao índice, e do índice à cena.
+
+| Tamanho, medido com os apitos | |
+| --- | --- |
+| Falas | 53, perto de 7 minutos |
+| Arquivos WAV, no repositório | Perto de 17 MB |
+| Depois de importados pelo Godot, no jogo | Perto de 3,5 MB |
+
+## Ilustrações
+
+As imagens da campanha de demonstração são montadas com os mapas, as luzes e os personagens do próprio jogo, por
+`demos/illustrations`. Cada uma é uma entrada de um JSON: mapa, hora, enquadramento, quem está nela e luzes. Não há imagem
+de fora, e mudar a arte do jogo é rodar de novo.
+
+```sh
+godot --path . res://demos/illustrations/illustrator.tscn -- missing_villager            # todas
+godot --path . res://demos/illustrations/illustrator.tscn -- missing_villager plaza_bell  # só uma
+```
+
+São cenas de jogo enquadradas, não pinturas. Uma campanha com ilustrações feitas à mão só troca os arquivos.
