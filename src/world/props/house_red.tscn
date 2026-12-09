@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/house_red.png" id="1_ski6a"]
+[ext_resource type="PackedScene" path="res://src/world/light/lamp.tscn" id="2_a4ng2"]
+[ext_resource type="Texture2D" path="res://src/world/light/glow.tres" id="3_jld2o"]
+[ext_resource type="Script" path="res://src/world/light/lamp.gd" id="4_bqd6q"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ghbim"]
+size = Vector2(96, 72)
+
+[node name="HouseRed" type="Sprite2D" groups=["casts_shadow", "cover_total"]]
+texture = ExtResource("1_ski6a")
+centered = false
+offset = Vector2(-64, -166)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -36)
+shape = SubResource("RectangleShape2D_ghbim")
+
+[node name="Lamp" type="PointLight2D" parent="." groups=["lamps"] instance=ExtResource("2_a4ng2")]
+position = Vector2(0, -28)
+color = Color(1, 0.72, 0.36, 1)
+energy = 1.1
+texture = ExtResource("3_jld2o")
+texture_scale = 1.015625
+script = ExtResource("4_bqd6q")

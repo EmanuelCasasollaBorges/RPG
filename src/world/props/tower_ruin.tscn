@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/tower.png" id="1_8qt5c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sxw2u"]
+size = Vector2(96, 60)
+
+[node name="TowerRuin" type="Sprite2D" groups=["casts_shadow", "cover_total"]]
+texture = ExtResource("1_8qt5c")
+centered = false
+offset = Vector2(-64, -226)
+modulate = Color(0.72, 0.7, 0.74, 1)
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_sxw2u")

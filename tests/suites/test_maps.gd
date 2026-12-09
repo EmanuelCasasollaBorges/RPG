@@ -62,7 +62,7 @@ func test_maps_are_closed_and_entries_are_away_from_exits() -> void:
 	var campaign := loader.load_from(_DEMO_DIRECTORY)
 	for map_id: String in campaign.maps:
 		var definition: Dictionary = campaign.maps[map_id]
-		var map: GameMap = load(Campaign.get_scene_path(definition.scene)).instantiate()
+		var map: GameMap = MapBuilder.create_map(campaign, map_id)
 		add_child(map)
 		await wait_physics(2)
 		var bounds := map.get_bounds()
@@ -285,8 +285,7 @@ func test_camera_fits_every_map() -> void:
 	var story: Story = world.get_node("Story")
 	var camera: PartyCamera = world.get_node("PartyCamera")
 	for map_id: String in story.campaign.maps:
-		var scene: String = story.campaign.maps[map_id].scene
-		var map: GameMap = load(Campaign.get_scene_path(scene)).instantiate()
+		var map: GameMap = MapBuilder.create_map(story.campaign, map_id)
 		var entry: String = map.get_node("Entries").get_child(0).name
 		map.free()
 		story.apply([{"travel": {"map": map_id, "entry": entry}}])

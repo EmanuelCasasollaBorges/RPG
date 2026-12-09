@@ -16,6 +16,8 @@ const _SURFACE := &"surface"
 
 ## Área do mapa em coordenadas globais, definida pelo chão pintado.
 func get_bounds() -> Rect2:
+	if has_meta(&"bounds"):
+		return global_transform * (get_meta(&"bounds") as Rect2)
 	var cells := _ground.get_used_rect()
 	var tile_size := _ground.tile_set.tile_size
 	return _ground.global_transform * Rect2(cells.position * tile_size, cells.size * tile_size)

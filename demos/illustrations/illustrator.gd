@@ -61,7 +61,7 @@ func _paint(picture: Dictionary) -> Image:
 	root.y_sort_enabled = true
 	viewport.add_child(root)
 	var definition: Dictionary = _campaign.maps[picture.map]
-	var map: GameMap = (load(Campaign.get_scene_path(definition.scene)) as PackedScene).instantiate()
+	var map: GameMap = MapBuilder.create_map(_campaign, picture.map)
 	root.add_child(map)
 	_story.current_map = picture.map
 	var objects: Dictionary = picture.get("objects", {})

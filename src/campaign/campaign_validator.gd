@@ -258,7 +258,14 @@ func _check_chapters() -> void:
 
 
 func _check_map(map: Dictionary, path: String) -> void:
-	if not ResourceLoader.exists(Campaign.get_scene_path(map.scene)):
+	if map.scene.is_empty() == map.layout.is_empty():
+		_report(path, "use 'scene', um cenário do jogo, ou 'layout', um mapa da campanha, e só um deles")
+		return
+	if not map.layout.is_empty():
+		if not _definition.get("layouts", {}).has(map.layout):
+			_report(path, "o mapa '%s' não pôde ser lido" % map.layout)
+			return
+	elif not ResourceLoader.exists(Campaign.get_scene_path(map.scene)):
 		_report(path, "não existe o cenário '%s'" % map.scene)
 		return
 	_check_scene_sounds(map.sounds, path)
@@ -970,8 +977,16 @@ func _check_marker(
 ) -> void:
 	if not _definition.maps.has(map_id):
 		return
-	var scene_name: String = _definition.maps[map_id].scene
-	var nodes := _get_scene_nodes(scene_name)
+	var map: Dictionary = _definition.maps[map_id]
+	var scene_name: String = map.scene
+	var nodes: Dictionary = {}
+	if not map.layout.is_empty():
+		scene_name = map.layout
+		var layouts: Dictionary = _definition.get("layouts", {})
+		if layouts.has(map.layout):
+			nodes = MapLayouts.list_nodes(layouts[map.layout])
+	else:
+		nodes = _get_scene_nodes(scene_name)
 	if not nodes.is_empty() and not nodes.has("./%s/%s" % [group, marker]):
 		_report(path, "o cenário '%s' não tem %s '%s'" % [scene_name, what, marker])
 

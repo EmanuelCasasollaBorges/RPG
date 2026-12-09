@@ -32,6 +32,7 @@ func load_from(directory: String) -> Campaign:
 		return null
 	for collection in CampaignSchema.COLLECTIONS:
 		definition[collection] = _read_collection(collection)
+	definition.layouts = _read_layouts(definition.maps)
 	# Com dados malformados, conferir as ligações só geraria problemas em cascata.
 	if problems.is_empty():
 		for narration_id: String in definition.narrations:
@@ -42,6 +43,18 @@ func load_from(directory: String) -> Campaign:
 		return null
 	_find_missing_files(definition, "")
 	return Campaign.new(definition, directory)
+
+
+## Mapas da pasta da campanha, pelo caminho. Cada um é lido uma vez, mesmo que vários mapas o usem.
+func _read_layouts(maps: Dictionary) -> Dictionary:
+	var layouts := {}
+	for map_id: String in maps:
+		var path: Variant = maps[map_id].get("layout")
+		if path is String and not path.is_empty() and not layouts.has(path):
+			var layout: Variant = MapLayouts.read(_directory, path, problems)
+			if layout != null:
+				layouts[path] = layout
+	return layouts
 
 
 ## O texto de uma cena é o das tomadas. Para o resto do jogo, é uma narração como as outras.

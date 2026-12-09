@@ -265,7 +265,7 @@ func _open_map(place: Dictionary) -> void:
 	var definition: Dictionary = _story.campaign.maps[place.map]
 	_story.current_map = place.map
 	_place = place
-	_map = (load(Campaign.get_scene_path(definition.scene)) as PackedScene).instantiate()
+	_map = MapBuilder.create_map(_story.campaign, place.map)
 	_map.name = "Map"
 	add_child(_map)
 	_day.open(_map)

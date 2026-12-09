@@ -172,7 +172,7 @@ Toda missão pertence a exatamente um capítulo.
 | Campo | Conteúdo |
 | --- | --- |
 | **`id`**, **`name`** | Identificador e nome exibido |
-| **`scene`** | Cenário do jogo. Vários mapas podem usar o mesmo |
+| **`scene`** ou **`layout`** | Um dos dois: `scene`, um cenário do jogo, que vários mapas podem usar; ou `layout`, o caminho de um [mapa da própria campanha](CAMPAIGN_ARCHITECTURE.md#mapas-da-campanha), como `"layouts/vila.json"` |
 | `mood` | Clima ao chegar, que a trilha sonora acompanha: `calm`, `cheerful`, `mysterious`, `tense`, `sad` ou `triumphant`. Sem ele, `calm` |
 | `setting` | Ambiente, que escolhe a música e os sons do lugar: `village`, `forest`, `tavern`, `house`, `cave`, `road` ou `castle`. Sem ele, `road` |
 | `sounds` | [Música e ambiente próprios](#som) |

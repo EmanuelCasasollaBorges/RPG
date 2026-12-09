@@ -56,7 +56,7 @@ func _check(state: Dictionary) -> void:
 func _check_place(map: String, entry: String) -> void:
 	_require(_campaign.maps.has(map), "o mapa", map)
 	if _campaign.maps.has(map) and not entry.is_empty():
-		var nodes := Campaign.list_scene_nodes(_campaign.maps[map].scene)
+		var nodes := _campaign.list_map_nodes(map)
 		_require(nodes.has("./Entries/%s" % entry), "a entrada de '%s'" % map, entry)
 
 

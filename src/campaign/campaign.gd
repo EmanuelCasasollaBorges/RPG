@@ -8,6 +8,7 @@ extends RefCounted
 const _SCENES_DIRECTORY := "res://src/world/maps"
 const _CAMPS_DIRECTORY := "res://src/world/camps"
 const _LOOKS_DIRECTORY := "res://src/world/entities/looks"
+const _PROPS_DIRECTORY := "res://src/world/props"
 
 var id: String:
 	get:
@@ -125,6 +126,31 @@ static func list_scene_nodes(scene_name: String) -> Dictionary[String, bool]:
 		for index in state.get_node_count():
 			nodes[String(state.get_node_path(index))] = true
 	return nodes
+
+
+## Caminho da cena de um objeto de cenário, como `tree` ou `barrel`, ou vazio se ela não existir. Os
+## de fora vêm antes dos de dentro de casa.
+static func get_prop_path(prop: String) -> String:
+	for folder: String in [_PROPS_DIRECTORY, _PROPS_DIRECTORY.path_join("interior")]:
+		var path := folder.path_join(prop + ".tscn")
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+## Mapa da pasta da campanha que o mapa usa, ou `null` se ele usa um cenário do jogo.
+func get_layout(map_id: String) -> Variant:
+	var path: String = maps[map_id].layout
+	return null if path.is_empty() else _definition.layouts[path]
+
+
+## Caminhos das entradas e dos pontos do mapa, como `./Entries/start`, venha ele de um cenário do
+## jogo ou da pasta da campanha.
+func list_map_nodes(map_id: String) -> Dictionary[String, bool]:
+	var layout: Variant = get_layout(map_id)
+	if layout != null:
+		return MapLayouts.list_nodes(layout)
+	return list_scene_nodes(maps[map_id].scene)
 
 
 ## Caminho da aparência de um objeto, que pode não existir. Sem `look`, vale a do seu tipo.

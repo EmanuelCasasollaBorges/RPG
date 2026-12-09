@@ -192,9 +192,14 @@ const _SOUNDS := {"list_of": {
 	"optional": {"if": [_CONDITIONS, []], "music": [Type.ID, ""], "ambience": [Type.ID, ""]},
 }, "max": 12}
 
+const _JSON_FILES: Array[String] = ["json"]
+
+## Um mapa usa um cenário do jogo, `scene`, ou um mapa da pasta da campanha, `layout`.
 const _MAP := {
-	"required": {"id": Type.ID, "name": Type.NAME, "scene": Type.ID},
+	"required": {"id": Type.ID, "name": Type.NAME},
 	"optional": {
+		"scene": [Type.ID, ""],
+		"layout": [{"file": _JSON_FILES}, ""],
 		"mood": [Type.MOOD, "calm"],
 		"setting": [{"choice": SETTINGS}, "road"],
 		"sounds": [_SOUNDS, []],

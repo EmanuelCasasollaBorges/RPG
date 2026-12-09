@@ -40,8 +40,15 @@ func _ready() -> void:
 	var test_count := 0
 	var failure_count := 0
 	var expected_error_count := 0
+	# Com `-- --only=nome`, roda só as suítes cujo nome contém algum dos nomes, separados por vírgula.
+	var only := PackedStringArray()
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--only="):
+			only = argument.trim_prefix("--only=").split(",", false)
 	for file_name in DirAccess.get_files_at(_SUITES_DIRECTORY):
 		if file_name.get_extension() != "gd":
+			continue
+		if not only.is_empty() and not Array(only).any(func(part: String) -> bool: return file_name.contains(part)):
 			continue
 		print(file_name.get_basename())
 		var script: GDScript = load(_SUITES_DIRECTORY.path_join(file_name))
