@@ -137,6 +137,5 @@ func test_pause_returns_to_main_menu() -> void:
 func _open_lobby_from_menu() -> Lobby:
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
-	await press_key(KEY_ENTER)
-	await wait_frames(3)
+	await begin_campaign_from_menu(InputDevice.KEYBOARD)
 	return current_screen() as Lobby

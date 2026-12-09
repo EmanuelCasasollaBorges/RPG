@@ -237,6 +237,31 @@ func confirm(device: int, key := KEY_ENTER) -> void:
 		await press(device, JOY_BUTTON_A)
 
 
+## Confirma Nova campanha no menu e percorre a lista pelo identificador instalado.
+func begin_campaign_from_menu(device: int, campaign_id := "missing_villager") -> void:
+	await confirm(device)
+	await wait_frames(3)
+	var screen := current_screen() as CampaignsScreen
+	if screen != null and await focus_campaign(screen, device, campaign_id):
+		await confirm(device)
+		await wait_frames(3)
+
+
+func focus_campaign(screen: CampaignsScreen, device: int, campaign_id: String) -> bool:
+	var rows := screen._campaigns
+	var index := rows.find_custom(func(campaign: Dictionary) -> bool: return campaign.id == campaign_id)
+	check(index >= 0, "campanha instalada: %s" % campaign_id)
+	if index < 0:
+		return false
+	var steps := index - screen._cursor
+	if steps != 0:
+		if device == InputDevice.KEYBOARD:
+			await press_key(KEY_DOWN if steps > 0 else KEY_UP, absi(steps))
+		else:
+			await press(device, JOY_BUTTON_DPAD_DOWN if steps > 0 else JOY_BUTTON_DPAD_UP, absi(steps))
+	return true
+
+
 func get_characters(world: World) -> Array[PlayerCharacter]:
 	var party: Party = world.get_node("Party")
 	return party.get_characters()

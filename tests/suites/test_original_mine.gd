@@ -5,6 +5,7 @@ extends TestSuite
 const _PACK := "res://campaigns/original_mine"
 const _CLASSES: Array[String] = ["warrior", "mage", "rogue", "cleric"]
 var _requests: Dictionary[String, Dictionary] = {}
+var _destination: Dictionary = {}
 var _story: Story
 var _master: ScriptedGameMaster
 var _dice := LoadedDice.new()
@@ -41,9 +42,9 @@ func _play(group: Array, route: int) -> void:
 	GameEvents.publish(GameEvent.ADVENTURE_STARTED, {"campaign": "lost_mine"})
 	check(_story.get_quest_state("q01") == QuestLog.ACTIVE, "a abertura ativa a missão")
 	_use("o01")
-	_arrive("m03")
+	_move("m03")
 	_use("o02")
-	_arrive("m04")
+	_move("m04")
 	var first := _talk("n02")
 	first.choose(0 if route != 2 else 1)
 	if route == 2:
@@ -60,7 +61,8 @@ func _play(group: Array, route: int) -> void:
 	_use("o03")
 	_check_chapter("q01", "q02", 2)
 
-	_arrive("m06")
+	_move("m05")
+	_move("m06")
 	var second := _talk("n03")
 	second.choose(0)
 	_roll("t02", 20 if route == 0 else 1)
@@ -72,9 +74,10 @@ func _play(group: Array, route: int) -> void:
 	vote.choose(route % 2)
 	_finish(vote)
 	check(_story.get_quest_state("s05") == QuestLog.COMPLETED, "missão secundária resolvida")
-	_arrive("m07")
+	_move("m07")
 	_use("o04")
-	_arrive("m08")
+	_move("m06")
+	_move("m08")
 	_use("o05")
 	GameEvents.publish(GameEvent.REGION_ENTERED, {"region": "r03", "map": "m08", "player": 0})
 	_roll("t03", 1 if route == 1 else 20)
@@ -89,21 +92,33 @@ func _play(group: Array, route: int) -> void:
 	if accepted != null and reader.problems.is_empty():
 		_story.resume(accepted)
 
-	_arrive("m09")
+	_move("m09")
 	_use("o07")
-	_arrive("m10")
+	_move("m10")
 	var third := _talk("n04")
 	third.choose(route % 2)
 	_finish(third)
-	_arrive("m11")
+	_move("m11")
 	_use("o08")
-	_arrive("m10")
+	_move("m10")
 	third = _talk("n04")
 	third.choose(route % 2)
 	_finish(third)
-	_check_chapter("q03", "q04", 4)
+	_check_chapter("q03", "q06", 4)
 
-	_arrive("m12")
+	if route != 0:
+		_move("m11")
+	_move("m25" if route == 0 else "m26")
+	_use("o39" if route == 0 else "o40")
+	var notice := _talk("n24" if route == 0 else "n25")
+	notice.choose(0)
+	_finish(notice)
+	_check_chapter("q06", "q04", 4)
+
+	if route == 0:
+		_move("m10")
+	_move("m11")
+	_move("m12")
 	if route == 0:
 		_use("start_s09")
 		var ally := _talk("n14")
@@ -118,13 +133,29 @@ func _play(group: Array, route: int) -> void:
 		fourth.resume()
 	_finish(fourth)
 	_use("o09")
-	_arrive("m13")
+	_move("m13")
 	_use("o10")
-	_arrive("m14")
+	_move("m14")
 	_use("o11")
-	_check_chapter("q04", "q05", 5)
+	_check_chapter("q04", "q07", 5)
 
-	_arrive("m15")
+	_move("m13")
+	_move("m27")
+	_use("o41")
+	_move("m28")
+	var passage := _talk("n26")
+	passage.choose(0 if route != 2 else 1)
+	if route != 2:
+		_roll("t10", 20 if route == 0 else 1)
+		passage.resume()
+	_finish(passage)
+	_use("o42")
+	_check_chapter("q07", "q05", 5)
+
+	_move("m27")
+	_move("m13")
+	_move("m14")
+	_move("m15")
 	var fifth := _talk("n06")
 	fifth.choose(0)
 	fifth.advance()
@@ -182,10 +213,25 @@ func _close() -> void:
 func _record(event: GameEvent) -> void:
 	if event.type == GameEvent.CHECK_REQUESTED:
 		_requests[event.data.check] = event.data
+	elif event.type == GameEvent.TRAVEL_REQUESTED:
+		_destination = event.data
 
 
 func _arrive(map_id: String) -> void:
 	GameEvents.publish(GameEvent.MAP_ENTERED, {"map": map_id, "entry": "start"})
+
+
+func _move(map_id: String) -> void:
+	_destination = {}
+	var object_id := "to_%s_%s" % [_story.current_map, map_id]
+	var door := _story.campaign.find_object(object_id)
+	check(not door.is_empty(), "existe a passagem %s" % object_id)
+	if door.is_empty():
+		return
+	_use(object_id)
+	check(_destination.get("map") == map_id, "passagem %s liberada" % object_id)
+	if _destination.get("map") == map_id:
+		GameEvents.publish(GameEvent.MAP_ENTERED, _destination)
 
 
 func _use(object_id: String) -> void:
@@ -289,8 +335,11 @@ func _run_encounter(encounter_id: String, level: int) -> String:
 
 
 func test_opens_in_world_and_saves_with_two_players() -> void:
-	var directory := CampaignLibrary.find_directory("lost_mine")
-	NextAdventure.begin(directory)
+	SceneRouter.go_to_main_menu()
+	await wait_frames(3)
+	await begin_campaign_from_menu(0, "lost_mine")
+	check(current_screen() is Lobby, "seleção normal pelo menu")
+	check(NextAdventure.campaign_directory == _PACK, "o menu entrega a campanha escolhida")
 	var world := await start_adventure([0, 1])
 	check(world != null, "o mundo abre")
 	if world == null:
@@ -311,3 +360,4 @@ func test_opens_in_world_and_saves_with_two_players() -> void:
 	check(keeper.save().is_empty(), "salvamento em disco")
 	var latest := SaveStore.load_latest()
 	check(latest != null and latest.campaign_id == "lost_mine", "campanha correta no salvamento")
+	NextAdventure.begin(NextAdventure.DEFAULT_DIRECTORY)

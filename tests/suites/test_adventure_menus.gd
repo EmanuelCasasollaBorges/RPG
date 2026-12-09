@@ -158,13 +158,20 @@ func test_characters_screen_lists_and_creates() -> void:
 
 func test_chooses_between_installed_campaigns() -> void:
 	CampaignFixture.load_changed()
+	var installed := CampaignLibrary.list().size()
 	CampaignLibrary.directories.append("user://tests")
 	var menu := await _open_menu()
 	menu.get_node("%NewCampaignButton").pressed.emit()
 	await wait_frames(3)
 	var screen := current_screen() as CampaignsScreen
-	check(screen != null and screen._rows.size() == 2, "com duas, pergunta")
-	await press(0, JOY_BUTTON_DPAD_DOWN)
+	CampaignLibrary.directories.pop_back()
+	check(screen != null and screen._rows.size() == installed + 1, "com várias, pergunta")
+	if screen == null:
+		return
+	var fixture_id: String = CampaignFixture.create_files()["campaign.json"].id
+	var selected := await focus_campaign(screen, 0, fixture_id)
+	if not selected:
+		return
 	check("Campanha dos testes." in _read(screen.get_node("%Details")), "descreve")
 	CampaignFixture.write("quests/rescue.json", "{")
 	await press(0, JOY_BUTTON_A)
@@ -175,7 +182,6 @@ func test_chooses_between_installed_campaigns() -> void:
 	await wait_frames(3)
 	check(current_screen() is Lobby, "e segue para a sala")
 	check(NextAdventure.campaign_directory == CampaignFixture.DIRECTORY, "com a escolhida")
-	CampaignLibrary.directories.pop_back()
 	NextAdventure.campaign_directory = NextAdventure.DEFAULT_DIRECTORY
 
 

@@ -78,8 +78,7 @@ func _start(
 	GrowthWindow.is_automatic = value != _REAL_DICE
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
-	await confirm(devices[0])
-	await wait_frames(3)
+	await begin_campaign_from_menu(devices[0])
 	for device in devices:
 		await confirm(device)
 	await _press_start(devices[0])

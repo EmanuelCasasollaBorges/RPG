@@ -14,7 +14,7 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | 11.6 Armadilhas, dano da história e decisões do grupo | Votação e dano de exploração implementados. Armadilhas compostas por dados |
 | 11.7 Nome do jogo e heróis para outras campanhas | Título, slogan e cópia de continuidade implementados |
 | 11.8 Legends Unwritten — A Mina Perdida | Cinco capítulos jogáveis, campanha original autorizada |
-| 11.9 Voz e cenas da campanha | 38 faixas em português e três ilustrações inéditas |
+| 11.9 Voz e cenas da campanha | 40 faixas em português e três ilustrações inéditas |
 | 11.10 Balanceamento e simulações da campanha | Percursos, arenas e salvamento testados |
 | 11.11 Documentação de campanhas | Arquitetura e guia escritos |
 | 11.12 Validação | Motor verificado. Campanha completa e avaliação com equipamento físico pendentes |
@@ -203,18 +203,18 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 
 ## 11.8–11.10 A Mina Perdida
 
-- Pacote independente em `campaigns/original_mine`, com 5 capítulos, 24 mapas, 16 pontos de
-  viagem regional, 23 NPCs, 23 missões, 15 encontros, 9 testes de perícia, 6 itens próprios,
+- Pacote independente em `campaigns/original_mine`, com 5 capítulos, 28 mapas, 16 pontos de
+  viagem regional, 26 NPCs, 25 missões, 15 encontros, 10 testes de perícia, 6 itens próprios,
   armadilhas, comércio e descanso. As missões principais garantem o avanço até o quinto
   nível em qualquer composição, inclusive pela rota sem combate obrigatório.
-- As 38 falas em português usam Piper 1.9 e Cadu grave. Três ilustrações de ambiente foram
+- As 40 falas em português usam Piper 1.9 e Cadu grave. Três ilustrações foram
   geradas para as cinematográficas. As faixas entram no pacote e o executável é independente
   do sintetizador. A biblioteca e as 53 faixas existentes permanecem disponíveis.
 - Foram simulados 13 grupos até o encerramento, com avanço, impedimentos, falha de teste,
   alternativa a combate, retirada, carregamento, escolhas diferentes e verificação de
   recompensa única. A matriz de 39 combates nas arenas reais obteve 38 vitórias com dados
-  de distribuição normal, sementes fixas e a IA do jogo. O teste de janela inicial também
-  abre e grava uma partida com dois controles simulados.
+  sem resultados forçados, sementes fixas e a IA do jogo. Um teste entra pelo menu e
+  grava uma partida com dois controles simulados.
 - A duração de 15 a 25 horas é uma meta de ritmo. As simulações automáticas não medem o
   tempo de uma dupla jogando e explorando pela primeira vez.
 

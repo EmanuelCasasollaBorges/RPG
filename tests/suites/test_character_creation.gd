@@ -6,8 +6,7 @@ const KEYBOARD := InputDevice.KEYBOARD
 func test_full_flow_using_only_the_keyboard() -> void:
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
-	await press_key(KEY_ENTER)
-	await wait_frames(3)
+	await begin_campaign_from_menu(KEYBOARD)
 	await press_key(KEY_ENTER, 2)
 	await wait_frames(3)
 	check(current_screen() is CharacterCreation, "menu, sala e personagens")
@@ -60,8 +59,7 @@ func test_full_flow_using_only_the_keyboard() -> void:
 func test_four_controllers_create_at_the_same_time() -> void:
 	SceneRouter.go_to_main_menu()
 	await wait_frames(3)
-	await press(0, JOY_BUTTON_A)
-	await wait_frames(3)
+	await begin_campaign_from_menu(0)
 	for device in DEVICES:
 		await press(device, JOY_BUTTON_A)
 	await press(3, JOY_BUTTON_START)
