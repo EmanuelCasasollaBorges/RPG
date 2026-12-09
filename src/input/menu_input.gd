@@ -8,14 +8,14 @@ extends Node
 signal command_issued(device_id: int, command: Command)
 
 enum Command {
-	NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START, JOURNAL, INVENTORY, PREVIOUS, NEXT
+	NONE, UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, START, JOURNAL, INVENTORY, PREVIOUS, NEXT, MAP
 }
 
 const _BUTTON_COMMANDS: Dictionary[JoyButton, Command] = {
 	Gamepad.CONFIRM_BUTTON: Command.CONFIRM, Gamepad.BACK_BUTTON: Command.BACK,
 	Gamepad.START_BUTTON: Command.START, Gamepad.JOURNAL_BUTTON: Command.JOURNAL,
 	Gamepad.INVENTORY_BUTTON: Command.INVENTORY, Gamepad.PREVIOUS_BUTTON: Command.PREVIOUS,
-	Gamepad.NEXT_BUTTON: Command.NEXT,
+	Gamepad.NEXT_BUTTON: Command.NEXT, Gamepad.MAP_BUTTON: Command.MAP,
 }
 const _REPEAT_DELAY := 0.4
 const _REPEAT_INTERVAL := 0.1
@@ -132,6 +132,8 @@ func _get_key_command(event: InputEventKey) -> Command:
 			return Command.JOURNAL
 		if key in Keyboard.INVENTORY_KEYS:
 			return Command.INVENTORY
+		if key in Keyboard.MAP_KEYS:
+			return Command.MAP
 		if key in Keyboard.PREVIOUS_KEYS:
 			return Command.PREVIOUS
 		if key in Keyboard.NEXT_KEYS:

@@ -130,3 +130,22 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - 10 testes novos e 2 testes antigos de criaturas generalizados (a besta usa a Destreza). 831 testes, todos
   passando.
 
+## 11.4 Mapa da região e viagens
+
+- Duas coleções novas da campanha, `places` e `roads`, e `region` em `campaign.json`, com o nome e os
+  desenhos (matas, rios, lagos, brejos, campos, montanhas e colinas).
+- Revelação aos poucos: um lugar sem `known_if` só aparece depois de visitado, e uma estrada, quando os dois
+  lados forem conhecidos e as condições dela forem verdade. O resto fica sob névoa.
+- A janela, com M ou Create (Share no DualShock 4), mostra onde o grupo está, os lugares, as estradas e as
+  marcas das missões (`place` em um objetivo). Ao lado, a descrição, a situação, o tempo de viagem, as
+  estradas, por onde passa e a hora de chegada. Direções escolhem; confirmar duas vezes parte.
+- A viagem segue o caminho mais curto, passa as horas no relógio e pode ter um acontecimento por viagem,
+  cada um uma vez só, com o dado gravado. Um efeito `travel` interrompe a viagem, para emboscadas.
+- Só se viaja do mapa aberto do lugar: de dentro de uma casa ou de uma mina, é preciso sair antes.
+- Os lugares visitados, os acontecimentos e as vezes em que cada estrada foi percorrida ficam no retrato.
+  Retratos antigos abrem conhecendo o lugar onde o grupo está.
+- A análise de alcance da campanha considera as viagens e os acontecimentos das estradas.
+- `demos/region_preview` fotografa o mapa da região de uma campanha.
+- A decisão de viajar é de quem abriu o mapa. A votação do grupo, para decisões importantes, fica para 11.6.
+- 9 testes novos. 840 testes, todos passando.
+

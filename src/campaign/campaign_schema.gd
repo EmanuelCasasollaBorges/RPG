@@ -100,6 +100,19 @@ const SCENE_SOUND := "scene"
 ## Hora em que a aventura começa, sem `clock`.
 const DEFAULT_START_HOUR := 8
 
+## Mapa da região: largura e altura, em quadrinhos, nas proporções da tela.
+const REGION_SIZE := Vector2i(96, 54)
+const PLACE_KINDS: Array[String] = [
+	"village", "town", "farm", "forest", "cave", "mine", "ruin", "tower", "camp", "castle", "shrine",
+	"landmark",
+]
+## Desenhos do mapa da região: áreas (`forest`, `lake`, `marsh`, `fields`), linhas (`river`) e
+## sequências de símbolos (`mountains`, `hills`).
+const FEATURE_KINDS: Array[String] = [
+	"forest", "lake", "marsh", "fields", "river", "mountains", "hills"
+]
+const MAX_ROAD_HOURS := 72
+
 const _IDS := {"list_of": Type.ID}
 const _TRANSITION := {"choice": ["smooth", "slow", "cut"]}
 const _TEXTS := {"list_of": Type.TEXT}
@@ -185,6 +198,7 @@ static var CAMPAIGN := {
 		"short_rests": [{"int": [0, 9]}, 2],
 		# Idioma dos textos, e das vozes que os acompanham.
 		"language": [SchemaReader.LANGUAGE, NarrationSchema.DEFAULT_LANGUAGE],
+		"region": [_REGION, null],
 	},
 }
 
@@ -196,6 +210,57 @@ const _SOUNDS := {"list_of": {
 }, "max": 12}
 
 const _JSON_FILES: Array[String] = ["json"]
+
+const _REGION_POINT := {"list_of": {"int": [0, 96]}, "min": 2, "max": 2}
+
+const _FEATURE := {
+	"required": {
+		"kind": {"choice": FEATURE_KINDS},
+		"points": {"list_of": _REGION_POINT, "min": 1, "max": 48},
+	},
+	"optional": {"name": [Type.NAME, ""]},
+}
+
+## Nome e desenhos do mapa da região. Os lugares e as estradas são coleções.
+const _REGION := {
+	"required": {"name": Type.NAME},
+	"optional": {"features": [{"list_of": _FEATURE, "max": 60}, []]},
+}
+
+## Um lugar do mapa da região. Com `map`, o grupo pode viajar até ele e chega por `entry`; `inside`
+## são outros mapas que ficam nele, como o interior de uma casa. Sem `known_if`, só aparece depois de
+## visitado; com uma lista, quando ela for verdade (vazia, desde o começo).
+const _REGION_PLACE := {
+	"required": {"id": Type.ID, "name": Type.NAME, "kind": {"choice": PLACE_KINDS}, "at": _REGION_POINT},
+	"optional": {
+		"description": [Type.TEXT, ""],
+		"map": [Type.ID, ""],
+		"entry": [Type.ID, ""],
+		"inside": [_IDS, []],
+		"known_if": [_CONDITIONS, null],
+	},
+}
+
+## O que pode acontecer no caminho, uma só vez. `chance` vai de 1 a 100. Um efeito `travel` interrompe
+## a viagem no lugar para onde leva.
+const _ROAD_EVENT := {
+	"required": {"id": Type.ID, "effects": _EFFECTS},
+	"optional": {"if": [_CONDITIONS, []], "chance": [{"int": [1, 100]}, 100]},
+}
+
+## Uma estrada entre dois lugares, nos dois sentidos. Aparece quando os dois são conhecidos e
+## `known_if` for verdade. `points` são as curvas, de `from` para `to`.
+const _ROAD := {
+	"required": {
+		"id": Type.ID, "from": Type.ID, "to": Type.ID, "hours": {"int": [1, MAX_ROAD_HOURS]},
+	},
+	"optional": {
+		"name": [Type.NAME, ""],
+		"known_if": [_CONDITIONS, []],
+		"points": [{"list_of": _REGION_POINT, "max": 24}, []],
+		"events": [{"list_of": _ROAD_EVENT, "max": 12}, []],
+	},
+}
 
 ## Um mapa usa um cenário do jogo, `scene`, ou um mapa da pasta da campanha, `layout`.
 const _MAP := {
@@ -267,6 +332,8 @@ const _OBJECTIVE := {
 		"goal": [Type.GOAL, {}],
 		"done_when": [Type.EVENT_PATTERN, {}],
 		"effects": [_EFFECTS, []],
+		# Lugar do mapa da região que o objetivo marca enquanto estiver aberto.
+		"place": [Type.ID, ""],
 	},
 }
 
@@ -571,6 +638,8 @@ static var COLLECTIONS: Dictionary[String, Dictionary] = {
 	"shops": _SHOP,
 	"camps": _CAMP,
 	"inns": _INN,
+	"places": _REGION_PLACE,
+	"roads": _ROAD,
 }
 
 ## Estados de cada tipo de objeto. O primeiro é o inicial, e o segundo, o de depois do uso.

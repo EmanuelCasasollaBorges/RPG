@@ -99,6 +99,37 @@ func _advance() -> void:
 	for quest_id: String in _definition.quests:
 		if _facts.has("started/%s" % quest_id):
 			_advance_quest(_definition.quests[quest_id])
+	_travel_around()
+
+
+## Pelo mapa da região, o grupo vai de um lugar onde esteve a outro que conhece, por uma estrada
+## conhecida. O que pode acontecer no caminho, acontece.
+func _travel_around() -> void:
+	for road_id: String in _definition.roads:
+		var road: Dictionary = _definition.roads[road_id]
+		if not _can_meet(road.known_if):
+			continue
+		var ends: Array[Dictionary] = [_definition.places[road.from], _definition.places[road.to]]
+		for index in 2:
+			var start := ends[index]
+			var finish := ends[1 - index]
+			if not _has_been_at(start) or not _knows(finish):
+				continue
+			for event: Dictionary in road.events:
+				if _can_meet(event["if"]) and not _facts.has("road_event/%s" % event.id):
+					_add("road_event", event.id)
+					_apply(event.effects)
+			_add("map", finish.map)
+
+
+func _has_been_at(place: Dictionary) -> bool:
+	return _facts.has("map/%s" % place.map) or place.inside.any(func(map_id: String) -> bool:
+		return _facts.has("map/%s" % map_id)
+	)
+
+
+func _knows(place: Dictionary) -> bool:
+	return _has_been_at(place) or (place.known_if != null and _can_meet(place.known_if))
 
 
 func _visit(entity: Dictionary) -> void:

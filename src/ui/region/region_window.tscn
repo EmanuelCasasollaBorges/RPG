@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/region/region_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="2_input"]
+[ext_resource type="Script" path="res://src/ui/region/region_canvas.gd" id="3_canvas"]
+
+[sub_resource type="Theme" id="theme"]
+InkLabel/font_sizes/font_size = 20
+InkStrongLabel/font_sizes/font_size = 20
+
+[node name="RegionWindow" type="PanelContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -610.0
+offset_top = 84.0
+offset_right = 610.0
+offset_bottom = 696.0
+grow_horizontal = 2
+theme = SubResource("theme")
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_window")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("2_input")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Body" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Canvas" type="Control" parent="Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(864, 486)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("3_canvas")
+
+[node name="Place" type="VBoxContainer" parent="Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="Content/Body/Place"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+autowrap_mode = 3
+
+[node name="StateLabel" type="Label" parent="Content/Body/Place"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkStrongLabel"
+autowrap_mode = 3
+
+[node name="Details" type="VBoxContainer" parent="Content/Body/Place"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Footer" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TimeLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkLabel"
+
+[node name="HintLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Ribbons" type="HBoxContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = -68.0
+offset_right = 12.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="TitleRibbon" type="PanelContainer" parent="Overlay/Ribbons"]
+self_modulate = Color(0.62, 0.5, 0.36, 1)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="TitleLabel" type="Label" parent="Overlay/Ribbons/TitleRibbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+autowrap_mode = 3

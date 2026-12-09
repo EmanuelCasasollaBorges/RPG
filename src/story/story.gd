@@ -30,6 +30,8 @@ var goods := PartyGoods.new(get_party)
 ## Magias e talentos que o grupo usa fora das lutas.
 var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
+## Mapa da região: lugares conhecidos, estradas e viagens.
+var atlas := Atlas.new(self)
 var clock := Clock.new()
 var resting := Resting.new(self)
 var soundscape := Soundscape.new(self)
@@ -315,6 +317,7 @@ func save() -> Dictionary:
 		"goods": goods.to_dict(),
 		"magic": magic.to_dict(),
 		"market": market.to_dict(),
+		"atlas": atlas.to_dict(),
 		"heroes": saved_heroes,
 	}
 
@@ -361,6 +364,9 @@ func restore(saved: Dictionary) -> void:
 	goods.load_dict(saved.goods)
 	magic.load_dict(saved.magic)
 	market.load_dict(saved.market)
+	# Um retrato de antes do mapa da região conhece pelo menos o lugar onde o grupo está.
+	atlas.load_dict(saved.get("atlas", {}))
+	atlas.note_map(current_map)
 	for player: String in saved.heroes:
 		get_hero(int(player)).load_dict(saved.heroes[player])
 	_conversation_goals = []
@@ -1074,6 +1080,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.MAP_ENTERED:
 			_end_spells(SpellLife.Moment.MAP_CHANGE)
 			current_map = event.data.map
+			atlas.note_map(current_map)
 			soundscape.clear_requests()
 			_change_mood(campaign.maps[current_map].mood)
 			change_setting()

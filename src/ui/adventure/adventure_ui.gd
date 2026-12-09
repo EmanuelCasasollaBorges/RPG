@@ -53,6 +53,7 @@ var _music := ""
 @onready var _dialogue_box: DialogueBox = $DialogueBox
 @onready var _reading_window: ReadingWindow = $ReadingWindow
 @onready var _journal_window: JournalWindow = $JournalWindow
+@onready var _region_window: RegionWindow = $RegionWindow
 @onready var _narration_window: NarrationWindow = $NarrationWindow
 @onready var _check_window: CheckWindow = $CheckWindow
 @onready var _inventory_window: InventoryWindow = $InventoryWindow
@@ -68,7 +69,7 @@ var _music := ""
 @onready var _windows: Array[AdventureWindow] = [
 	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window,
 	_inventory_window, _shop_window, _loot_window, _grimoire_window, _growth_window,
-	_camp_window, _rest_window, _cinematic_window, _ending_window,
+	_camp_window, _rest_window, _cinematic_window, _ending_window, _region_window,
 ]
 
 
@@ -105,7 +106,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		GameEvents.publish(GameEvent.JOURNAL_REQUESTED)
 		return
-	var slot := _find_presser(event, Gamepad.INVENTORY_BUTTON, Keyboard.INVENTORY_KEYS)
+	var slot := _find_presser(event, Gamepad.MAP_BUTTON, Keyboard.MAP_KEYS)
+	if slot != null and _story.atlas.has_region():
+		get_viewport().set_input_as_handled()
+		GameEvents.publish(GameEvent.REGION_MAP_REQUESTED, {"player": slot.index})
+		return
+	slot = _find_presser(event, Gamepad.INVENTORY_BUTTON, Keyboard.INVENTORY_KEYS)
 	if slot != null:
 		get_viewport().set_input_as_handled()
 		GameEvents.publish(GameEvent.INVENTORY_REQUESTED, {"player": slot.index})
@@ -174,7 +180,7 @@ func _on_event_published(event: GameEvent) -> void:
 		GameEvent.MAP_ENTERED, GameEvent.ADVENTURE_RESUMED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
 		GameEvent.DIALOGUE_REQUESTED, GameEvent.JOURNAL_REQUESTED, GameEvent.INVENTORY_REQUESTED, \
-		GameEvent.GRIMOIRE_REQUESTED:
+		GameEvent.GRIMOIRE_REQUESTED, GameEvent.REGION_MAP_REQUESTED:
 			if _can_open():
 				_open(event)
 		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED, GameEvent.GROWTH_REQUESTED, \
@@ -274,6 +280,11 @@ func _show(request: GameEvent) -> void:
 		GameEvent.JOURNAL_REQUESTED:
 			_window = _journal_window
 			_journal_window.open(_story)
+		GameEvent.REGION_MAP_REQUESTED:
+			if not _story.atlas.has_region():
+				return
+			_window = _region_window
+			_region_window.open(_story, _get_slot(request.data.player))
 		GameEvent.INVENTORY_REQUESTED:
 			_window = _inventory_window
 			_inventory_window.open(_story, _get_slot(request.data.player))
@@ -349,6 +360,7 @@ func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
 	var fills_screen := (
 		_window == _journal_window or _window == _growth_window or _window is ShelfWindow
+		or _window == _region_window
 		or _window == _cinematic_window or _window == _ending_window
 	)
 	var is_camping := _is_camping()

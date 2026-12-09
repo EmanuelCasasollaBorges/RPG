@@ -9,7 +9,9 @@ const _EFFECT_FIELDS: Array[String] = [
 	"effects", "effects_off", "on_complete", "on_fail", "on_success", "on_failure", "on_victory",
 	"on_retreat", "on_avoid",
 ]
-const _CONDITION_FIELDS: Array[String] = ["if", "requires", "only", "surprised_if", "free_if"]
+const _CONDITION_FIELDS: Array[String] = [
+	"if", "requires", "only", "surprised_if", "free_if", "known_if"
+]
 ## Condições sobre a ficha de quem age.
 const _CHARACTER_CONDITIONS: Array[String] = [
 	"race", "class", "attribute", "proficient", "can_cast",
@@ -75,6 +77,7 @@ func find_problems(definition: Dictionary) -> Array[String]:
 		_check_check(definition.checks[check_id], "checks > %s" % check_id)
 	_check_rest_places()
 	_check_items()
+	_check_region_map()
 	for collection in CampaignSchema.COLLECTIONS:
 		for id: String in definition[collection]:
 			_check_rules(definition[collection][id], "%s > %s" % [collection, id])
@@ -408,6 +411,65 @@ func _check_quest(quest: Dictionary, path: String) -> void:
 			_report(objective_path, "nenhum efeito 'reveal_objective' revela este objetivo")
 
 
+## Lugares e estradas do mapa da região. Um mapa fica em um só lugar, para o grupo saber onde está.
+func _check_region_map() -> void:
+	var owners: Dictionary[String, String] = {}
+	if _definition.region == null and not _definition.places.is_empty():
+		_report("places", "falta 'region' em campaign.json, com o nome do mapa da região")
+	for place_id: String in _definition.places:
+		var place: Dictionary = _definition.places[place_id]
+		var path := "places > %s" % place_id
+		_check_region_point(place.at, path)
+		if place.map.is_empty() != place.entry.is_empty():
+			_report(path, "'map' e 'entry' vêm juntos: o grupo chega ao mapa por uma entrada")
+		elif not place.map.is_empty():
+			_check_place({"map": place.map, "entry": place.entry}, path)
+		for map_id: String in ([place.map] if not place.map.is_empty() else []) + place.inside:
+			if _check_reference("maps", map_id, path):
+				if owners.has(map_id):
+					_report(path, "o mapa '%s' já é do lugar '%s'" % [map_id, owners[map_id]])
+				owners[map_id] = place_id
+	var pairs: Dictionary[String, String] = {}
+	var events: Dictionary[String, String] = {}
+	for road_id: String in _definition.roads:
+		var road: Dictionary = _definition.roads[road_id]
+		var path := "roads > %s" % road_id
+		for end: String in [road.from, road.to]:
+			if not _definition.places.has(end):
+				_report(path, "não existe o lugar '%s'" % end)
+			elif _definition.places[end].map.is_empty():
+				_report(path, "o lugar '%s' não tem 'map': não dá para chegar a ele" % end)
+		if road.from == road.to:
+			_report(path, "uma estrada liga dois lugares diferentes")
+		var ends := [road.from, road.to]
+		ends.sort()
+		var pair := "/".join(ends)
+		if pairs.has(pair):
+			_report(path, "repete a estrada '%s'" % pairs[pair])
+		pairs[pair] = road_id
+		for point: Array in road.points:
+			_check_region_point(point, path)
+		# A história guarda o que já aconteceu pelo identificador, então ele vale para todas as estradas.
+		for event: Dictionary in road.events:
+			if events.has(event.id):
+				_report(path, "o acontecimento '%s' já existe na estrada '%s'" % [event.id, events[event.id]])
+			events[event.id] = road_id
+	for quest_id: String in _definition.quests:
+		for objective: Dictionary in _definition.quests[quest_id].objectives:
+			if not objective.place.is_empty():
+				_check_reference(
+					"places", objective.place, "quests > %s > %s" % [quest_id, objective.id]
+				)
+
+
+func _check_region_point(point: Array, path: String) -> void:
+	var size := CampaignSchema.REGION_SIZE
+	if point[0] >= size.x or point[1] >= size.y:
+		_report(path, "o ponto [%d, %d] fica fora do mapa da região, de %d por %d" % [
+			point[0], point[1], size.x, size.y
+		])
+
+
 func _check_goal(goal: Dictionary, path: String) -> void:
 	var kind: String = goal.keys()[0]
 	var target: String = goal[kind]
@@ -635,7 +697,7 @@ func _check_rules(value: Variant, path: String) -> void:
 		for field: String in value:
 			var field_path := "%s > %s" % [path, field]
 			if field in _CONDITION_FIELDS:
-				for condition: Dictionary in value[field]:
+				for condition: Dictionary in value[field] if value[field] != null else []:
 					_check_condition(condition, field_path)
 			elif field in _EFFECT_FIELDS:
 				for effect: Dictionary in value[field]:

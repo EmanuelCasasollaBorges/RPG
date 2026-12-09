@@ -35,6 +35,8 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 				return "Q"
 			MenuInput.Command.NEXT:
 				return "E"
+			MenuInput.Command.MAP:
+				return "M"
 		return "Enter"
 	var is_playstation := _is_playstation(device_id)
 	match command:
@@ -52,6 +54,10 @@ static func get_button_name(device_id: int, command: MenuInput.Command) -> Strin
 			return "L1" if is_playstation else "LB"
 		MenuInput.Command.NEXT:
 			return "R1" if is_playstation else "RB"
+		MenuInput.Command.MAP:
+			if not is_playstation:
+				return "Back"
+			return "Create" if _read_name(device_id).to_lower().contains("dualsense") else "Share"
 	return ""
 
 

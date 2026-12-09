@@ -164,6 +164,7 @@ Campos em **negrito** são obrigatórios. Listas obrigatórias precisam de ao me
 | `clock` | Faz o tempo passar: `start`, a hora em que a aventura começa (8, sem ela), e `pace`, os minutos da história a cada minuto de exploração (40, sem ele; 0 para o tempo só passar nos descansos) |
 | `short_rests` | Descansos curtos entre dois longos, de 0 a 9. Sem ele, 2 |
 | `language` | Idioma dos textos e da voz, como `"pt_BR"`. Sem ele, esse mesmo |
+| `region` | O [mapa da região](#mapa-da-região): **`name`** e `features`, os desenhos |
 
 Toda missão pertence a exatamente um capítulo.
 
@@ -281,6 +282,71 @@ vez.
 
 **Magia é um caminho a mais, nunca o único.** Um grupo pode não ter quem conjure: uma campanha cuja missão
 principal dependa de uma magia é recusada.
+
+### Mapa da região
+
+O grupo abre o mapa da região com **M** ou com o botão **Create** (Share no DualShock 4, Back no
+Xbox). Ele mostra, em pergaminho, onde o grupo está, os lugares conhecidos, as estradas entre eles e as
+marcas das missões. O resto fica coberto de névoa. Quem abriu escolhe um lugar com as direções e,
+confirmando duas vezes, o grupo viaja: as horas passam e pode acontecer algo no caminho.
+
+O mapa tem 96 por 54 quadrinhos, contados a partir do canto de cima, à esquerda.
+
+`region`, em `campaign.json`:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`name`** | Nome da região, na fita do mapa |
+| `features` | Desenhos: **`kind`**, **`points`** e `name`. `forest`, `lake`, `marsh` e `fields` são áreas, com os pontos em volta; `river` é uma linha; `mountains` e `hills` põem um símbolo em cada ponto |
+
+`places`, um lugar por item:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`name`** | Identificador e nome |
+| **`kind`** | Desenho: `village`, `town`, `farm`, `forest`, `cave`, `mine`, `ruin`, `tower`, `camp`, `castle`, `shrine` ou `landmark` |
+| **`at`** | Onde fica, como `[20, 30]` |
+| `description` | O que o grupo sabe do lugar |
+| `map` e `entry` | Mapa e entrada por onde o grupo chega. Sem eles, é só um marco no desenho |
+| `inside` | Outros mapas que ficam no lugar, como o interior de uma casa ou os andares de uma mina. Daí o grupo não viaja: primeiro sai para `map` |
+| `known_if` | Quando o lugar aparece. Sem ele, só depois de o grupo estar lá; com `[]`, desde o começo; com condições, quando forem verdade, como depois de alguém contar dele |
+
+Um mapa fica em um só lugar.
+
+`roads`, uma estrada por item, que vale nos dois sentidos:
+
+| Campo | Conteúdo |
+| --- | --- |
+| **`id`**, **`from`**, **`to`** | Identificador e os dois lugares, ambos com `map` |
+| **`hours`** | Horas de viagem, de 1 a 72 |
+| `name` | Nome, como "Estrada do Rio" |
+| `points` | Curvas, de `from` para `to` |
+| `known_if` | Condições para a estrada aparecer, além de os dois lugares serem conhecidos. Serve a atalhos e trilhas secretas |
+| `events` | O que pode acontecer no caminho: **`id`**, **`effects`**, `if` e `chance`, de 1 a 100 (100, sem ela) |
+
+A viagem segue o caminho mais curto pelas estradas conhecidas. Em cada estrada, vale o primeiro
+acontecimento que ainda não aconteceu, com `if` verdadeiro, e que passar no dado; numa viagem, só um.
+Cada acontecimento acontece uma vez só, e o dado de cada tentativa fica gravado: carregar o jogo não muda a
+sorte. Os efeitos são os de sempre, como narrar, anotar, dar uma recompensa ou começar um teste. Um efeito
+`travel` interrompe a viagem e leva o grupo a outro mapa, como uma emboscada na estrada; uma luta precisa
+de um mapa, então combine os dois.
+
+Um objetivo de missão com `place` marca esse lugar no mapa enquanto estiver aberto. A análise de alcance
+conhece as viagens: um lugar só alcançável pela estrada não é um beco.
+
+```json
+{
+  "id": "mill_road", "from": "village", "to": "mill", "hours": 2, "name": "Estrada do Moinho",
+  "points": [[30, 28]],
+  "events": [{
+    "id": "broken_cart", "chance": 50,
+    "effects": [{"narrate": "Uma carroça tombada bloqueia metade da estrada."}, {"check": "cart"}]
+  }]
+}
+```
+
+`demos/region_preview` fotografa o mapa da região de uma campanha, como no começo ou, com `tudo`, com
+todos os lugares visitados.
 
 ### `npcs`
 
@@ -839,6 +905,8 @@ precisa ter. Dados omitidos podem ter qualquer valor.
 | `level_gained` | `player`, `name`, `level` |
 | `item_bought`, `item_sold` | `shop`, `item`, `count`, `price` em cobre, `player` |
 | `dice_rolled` | `request`, `character`, `player`, `purpose`, `expression`, `dice`, `kept`, `rerolled`, `modifier`, `total` |
+| `journey_started` | `from`, `to`, `hours`: o grupo partiu pelo mapa da região |
+| `road_event_happened` | `road`, `road_event` |
 
 `player` começa em 0. `entry` precisa vir com `map`, `objective`, com `quest`, e `choice`, com
 `decision`. `quest_available` só ocorre em missões com `requires`.

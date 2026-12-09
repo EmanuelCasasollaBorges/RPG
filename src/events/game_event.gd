@@ -61,10 +61,13 @@ const BATTLE_CAST := "battle_cast"
 const BATTLE_TALENT_USED := "battle_talent_used"
 const BATTLE_FALLEN := "battle_fallen"
 const BATTLE_ENDED := "battle_ended"
+const JOURNEY_STARTED := "journey_started"
+const ROAD_EVENT_HAPPENED := "road_event_happened"
 
 # Pedidos. O nome sempre termina em `_requested`.
 const EXIT_REQUESTED := "exit_requested"
 const TRAVEL_REQUESTED := "travel_requested"
+const REGION_MAP_REQUESTED := "region_map_requested"
 const DIALOGUE_REQUESTED := "dialogue_requested"
 const READING_REQUESTED := "reading_requested"
 const NARRATION_REQUESTED := "narration_requested"
@@ -200,7 +203,12 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	BATTLE_FALLEN: {"name": TYPE_STRING, "player": TYPE_INT, "is_dead": TYPE_BOOL},
 	# `outcome` é um dos de `Battle`: `victory`, `defeat` ou `retreat`.
 	BATTLE_ENDED: {"encounter": TYPE_STRING, "outcome": TYPE_STRING, "rounds": TYPE_INT},
+	# O grupo parte pelo mapa da região, de um lugar para outro.
+	JOURNEY_STARTED: {"from": TYPE_STRING, "to": TYPE_STRING, "hours": TYPE_INT},
+	ROAD_EVENT_HAPPENED: {"road": TYPE_STRING, "road_event": TYPE_STRING},
 	EXIT_REQUESTED: {"object": TYPE_STRING, "player": TYPE_INT},
+	# O grupo quer abrir o mapa da região.
+	REGION_MAP_REQUESTED: {"player": TYPE_INT},
 	TRAVEL_REQUESTED: {"map": TYPE_STRING, "entry": TYPE_STRING},
 	DIALOGUE_REQUESTED: {"dialogue": TYPE_STRING, "npc": TYPE_STRING, "player": TYPE_INT},
 	READING_REQUESTED: {

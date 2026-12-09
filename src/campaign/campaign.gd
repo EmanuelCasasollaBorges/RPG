@@ -60,6 +60,17 @@ var camps: Dictionary:
 var inns: Dictionary:
 	get:
 		return _definition.inns
+## Lugares e estradas do mapa da região, como no `CampaignSchema`.
+var places: Dictionary:
+	get:
+		return _definition.places
+var roads: Dictionary:
+	get:
+		return _definition.roads
+## Nome e desenhos do mapa da região, ou `null` se a campanha não tiver um.
+var region: Variant:
+	get:
+		return _definition.region
 ## Descansos curtos entre dois longos.
 var short_rests: int:
 	get:

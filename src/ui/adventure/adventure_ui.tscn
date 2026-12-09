@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/cinematic/cinematic_window.tscn" id="21_cinematic"]
 [ext_resource type="PackedScene" path="res://src/ui/cinematic/ending_window.tscn" id="22_ending"]
 [ext_resource type="PackedScene" path="res://src/ui/common/screen_fade.tscn" id="23_fade"]
+[ext_resource type="PackedScene" path="res://src/ui/region/region_window.tscn" id="24_region"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -63,6 +64,9 @@ visible = false
 visible = false
 
 [node name="JournalWindow" parent="." instance=ExtResource("9_journal")]
+visible = false
+
+[node name="RegionWindow" parent="." instance=ExtResource("24_region")]
 visible = false
 
 [node name="NarrationWindow" parent="." instance=ExtResource("11_narration")]
