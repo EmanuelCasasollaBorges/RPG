@@ -295,7 +295,8 @@ legendas, que o `NarrationManager` aplica.
 `NarrationManager` (autoload), `Speech`, `VoiceBook` e `NarrationSchema`
 
 - **Faz:** acha a gravação de um texto, toca uma por vez, guarda a fila e as prioridades, marca em que frase a fala está e
-  pede ao `AudioManager` que abaixe a música. Sem gravação, a fala corre em silêncio, com o tempo de leitura.
+  pede ao `AudioManager` que abaixe a música, esperando ela abaixar antes da primeira sílaba. Sem gravação, a fala corre
+  em silêncio, com o tempo de leitura.
 - **Não faz:** escolher o que narrar, mostrar texto, publicar eventos ou conhecer a `Story`. O mestre não o alcança: quem
   mostra o texto na tela é quem pede a voz.
 

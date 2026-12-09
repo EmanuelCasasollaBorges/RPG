@@ -120,7 +120,7 @@ Para voltar a uma aventura: Continuar aventura, ou Carregar campanha, e cada pes
 - **O som** também fica nas configurações e na pausa: um volume para cada tipo, silenciar tudo e voltar ao padrão.
   Cima e baixo escolhem, esquerda e direita mudam, e a tela diz que música está tocando.
 - **A narração** também: voz do mestre, volume dela, legendas, tamanho da letra e páginas que viram com a voz. Sem voz
-  para ouvir, as legendas sempre aparecem. A campanha de demonstração ainda não tem as gravações.
+  para ouvir, as legendas sempre aparecem. Na campanha de demonstração, o mestre fala todas as narrações.
 
 ## Personagens salvos
 

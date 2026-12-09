@@ -106,9 +106,18 @@ O relógio da fala é o do jogo, não o da placa de som. Se a placa falhar, as l
 | `deep` | -20 dB | -12 dB |
 | `silence` | -60 dB | -24 dB |
 
-A redução vale sobre o volume que o jogador escolheu, desce depressa e volta devagar. A música não para nem recomeça.
-Ela é refeita a cada quadro a partir da fala atual, e nunca guardada: se não há voz tocando, não há redução. Nenhuma
-interrupção pode deixá-la baixa para sempre.
+A redução vale sobre o volume que o jogador escolheu, desce a 60 dB por segundo e volta a 12. A música não para nem
+recomeça. Ela é refeita a cada quadro a partir da fala atual, e nunca guardada: se não há voz tocando, não há redução.
+Nenhuma interrupção pode deixá-la baixa para sempre.
+
+**A primeira sílaba.** Se há música ou ambiente soando, a voz espera eles abaixarem antes de começar, no máximo 0,4 s; a
+fala e a legenda ficam paradas no começo enquanto isso. Sem música para ouvir, ou com ela já baixa, a voz entra na hora.
+Antes, a voz e a redução começavam juntas, e a primeira sílaba de uma tomada chegava a sair só 6 dB acima do fundo.
+Gravada a abertura da campanha no som real do jogo, cada voz agora começa com a música já 12 dB abaixo, depois de
+esperar 0,17 s, e a primeira sílaba fica de 16 a 22 dB acima da música e do ambiente.
+
+**Volume, medido na abertura:** a voz fica em -17,5 LUFS. A música e o ambiente ficam em -25,7 sem voz e em -31,5 durante
+a voz, 14 dB abaixo dela. O conjunto fica em -19 LUFS, com pico de -1,3 dB. A cena tem voz em 55% do tempo.
 
 ## Cenas
 
@@ -221,7 +230,7 @@ O Piper não representa emoções. Os estilos mudam só o que ele faz bem: veloc
 
 Se isso não bastar, o gerador aceita outra tecnologia sem mudar o jogo: a voz é só um conjunto de arquivos.
 
-### Instalada, à espera de quem ouça
+### Instalada e aprovada
 
 Autorizada e instalada em 9 de dezembro de 2026, dentro de `tools/voice`: `piper-tts` 1.9.0 com as dependências
 (184 MB) e a voz `pt_BR-cadu-medium` (63 MB). A soma SHA-256 da voz é
@@ -271,11 +280,19 @@ O tom mediano das 16 amostras é de 134 Hz na voz natural, 125 Hz no grave escol
 volume, sem as pausas, fica entre -20,3 e -19,1 dB, com pico de até -1 dB.
 
 **Para ouvir:** `godot --path . res://demos/voice_samples/voice_samples.tscn`. São os oito estilos, cada um com uma fala
-da campanha e com o mesmo texto, em três graves. A música pode tocar por baixo, abaixando como no jogo, e um eco curto de
-sala de pedra pode ser testado no canal da voz, sem gravar nada nos arquivos.
+da campanha e com o mesmo texto, em três graves. A música pode tocar por baixo, abaixando como no jogo, e o eco do canal
+da voz pode ser desligado para comparar.
 
-**Situação: ninguém ouviu ainda.** As 53 falas só serão gravadas depois da avaliação das amostras. Até lá, o jogo conta
-tudo por escrito.
+**Aprovada em 9 de dezembro de 2026**, na variante grave (tom 0,94), com estes ritmos, pausas e pronúncias, depois de a
+pessoa que desenvolve ouvir as amostras.
+
+**Eco.** O canal `Voice` tem um eco muito discreto, pedido na aprovação: uma sala pequena, com 8% de eco. Os arquivos
+continuam sem eco. Medido no som do jogo com um clique, o eco fica 24 dB abaixo do som direto, e a clareza (a energia dos
+primeiros 50 ms comparada com a do resto) fica em 25 dB; acima de 5 dB já se considera excelente. Em 0,2 s, o eco já está
+55 dB abaixo do som direto. É 3,7 dB mais baixo e mais curto que o eco que foi ouvido nas amostras.
+
+**Gravadas:** as 53 falas da campanha, 6,8 minutos. São 16,9 MB em WAV no repositório e 3,4 MB depois de importadas pelo
+Godot. Cada uma das 94 marcas de legenda cai em silêncio absoluto, e a voz começa no máximo 40 ms depois dela.
 
 ## Gerador
 

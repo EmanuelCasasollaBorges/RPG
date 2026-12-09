@@ -40,7 +40,7 @@ arquivos novos, que ficam com um quinto do tamanho.
 | Gravações da Cadu e do modelo de onde ela foi treinada | Domínio público (CC0) |
 | **Os áudios gerados** | Podem ir no jogo, inclusive à venda. Os créditos citam a voz por cortesia |
 
-Onde cada licença foi conferida: [docs/NARRATION_DESIGN.md](../../docs/NARRATION_DESIGN.md#instalada-à-espera-de-quem-ouça).
+Onde cada licença foi conferida: [docs/NARRATION_DESIGN.md](../../docs/NARRATION_DESIGN.md#instalada-e-aprovada).
 
 Por que esta voz, e o que foi comparado: [docs/NARRATION_DESIGN.md](../../docs/NARRATION_DESIGN.md#a-voz).
 
@@ -71,8 +71,8 @@ godot --path . res://demos/voice_samples/voice_samples.tscn
 ```
 
 Funciona com teclado, controle ou mouse. **Voz** troca o grave, e a amostra que estava tocando recomeça nele. **Música**
-toca a lista de mistério por baixo, abaixando como no jogo. **Eco** põe uma sala de pedra pequena no canal da voz, só
-enquanto o player está aberto. Esc para tudo.
+toca a lista de mistério por baixo, abaixando como no jogo. **Eco** liga e desliga o eco discreto do canal da voz, o
+mesmo do jogo, só enquanto o player está aberto. Esc para tudo.
 
 ## Ajustar
 
