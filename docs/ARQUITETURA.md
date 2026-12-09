@@ -171,6 +171,22 @@ O projeto está em [NARRATION_DESIGN.md](NARRATION_DESIGN.md), e o registro, em
 | Arquivos de voz, feitos antes, fora do jogo | `tools/voice` |
 | Ilustrações, montadas com a arte do jogo | `demos/illustrations` |
 
+### Sprint 11: Legends Unwritten, a primeira grande campanha
+
+O registro está em [SPRINT_11_PROGRESS.md](SPRINT_11_PROGRESS.md), e o formato dos pacotes de campanha, em
+[CAMPAIGN_ARCHITECTURE.md](CAMPAIGN_ARCHITECTURE.md).
+
+| Requisito | Onde fica |
+| --- | --- |
+| Mapas que vêm na pasta da campanha, como texto | `campaign` (`MapLayoutSchema`, formato), `world` (`MapBuilder`, `PropCatalog`) |
+| Variações de criaturas e criaturas do SRD | `creatures`, `data/creatures` |
+| Inimigos que conjuram, rendição | `combat` (`BattleBrain`), `campaign` (formato) |
+| Mapa regional e viagens | `campaign` (`RegionSchema`), `story` (`Atlas`), `ui/region` |
+| Tutorial contextual e assistência por jogador | `tutorial`, `data/tips`, `ui/tutorial` |
+| Armadilhas, dano da história e decisões por voto | `campaign` (formato), `story`, `dialogue`, `ui/adventure` |
+| Nome do jogo e heróis guardados no fim | `ui/main_menu`, `ui/cinematic`, `character_sheet` |
+| A campanha original | `campaigns/` (ver [SPOILERS](SPOILERS/README.md) antes de abrir) |
+
 Fora do escopo atual: mestre por inteligência artificial e rede.
 
 ## Fluxo do jogo
