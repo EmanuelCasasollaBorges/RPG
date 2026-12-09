@@ -34,6 +34,16 @@ func test_four_players_in_many_sessions() -> void:
 	await _play(["warrior", "rogue", "mage", "cleric"], _REAL_DICE, true)
 
 
+func test_each_pair_of_classes_reaches_the_ending() -> void:
+	var classes := ["warrior", "mage", "rogue", "cleric"]
+	for first in classes.size():
+		for second in range(first, classes.size()):
+			var pair := [classes[first], classes[second]]
+			var result := await _play(pair, _REAL_DICE, false)
+			check(result.experience.size() == 2, "dois heróis chegaram ao fim: %s" % [pair])
+			await _clear_table()
+
+
 ## Uma pessoa sai antes do meio e só volta para o final. O herói dela vai junto e recebe tudo.
 func test_someone_misses_the_middle_of_the_story() -> void:
 	await _start([0, 1], _ALWAYS_PASS, "", "human", ["warrior", "mage"])

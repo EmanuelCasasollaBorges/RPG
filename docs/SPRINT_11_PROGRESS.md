@@ -8,16 +8,16 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | 11.0 Preparação e reconhecimento | Pronta |
 | 11.1 A aventura do PDF: procedência e permissões | Pronta. **Impedimento registrado** |
 | 11.2 Mapas declarados pela campanha | Pronta |
-| 11.3 Criaturas, conjuração inimiga e rendição | Planejada |
-| 11.4 Mapa regional e viagens | Planejada |
-| 11.5 Tutorial contextual e assistência por jogador | Planejada |
-| 11.6 Armadilhas, dano da história e decisões do grupo | Planejada |
-| 11.7 Nome do jogo e heróis para outras campanhas | Planejada |
-| 11.8 A campanha original, capítulo por capítulo | Planejada |
-| 11.9 Voz e cenas da campanha | Planejada |
-| 11.10 Balanceamento e simulações | Planejada |
-| 11.11 Documentação de campanhas | Planejada |
-| 11.12 Validação | Planejada |
+| 11.3 Criaturas, conjuração inimiga e rendição | Pronta |
+| 11.4 Mapa regional e viagens | Pronta |
+| 11.5 Tutorial contextual e assistência por jogador | Cartão, diário, pausa, persistência e oito gravações verificados em testes |
+| 11.6 Armadilhas, dano da história e decisões do grupo | Votação e dano de exploração implementados. Armadilhas compostas por dados |
+| 11.7 Nome do jogo e heróis para outras campanhas | Título, slogan e cópia de continuidade implementados |
+| 11.8 Lost Mine of Phandelver (2014), campanha completa | Bloqueada por autorização de adaptação |
+| 11.9 Voz e cenas da campanha | Depende de 11.8 |
+| 11.10 Balanceamento e simulações da campanha | Depende de 11.8 |
+| 11.11 Documentação de campanhas | Arquitetura e guia escritos |
+| 11.12 Validação | Verificação do motor em andamento. Tag depende da conclusão da sprint |
 
 ## 11.0 Preparação e reconhecimento
 
@@ -67,6 +67,22 @@ Se a autorização vier, a aventura do PDF pode virar outro pacote, no mesmo for
 **Para liberar o impedimento** seria preciso uma licença ou permissão escrita da Wizards of the Coast para a adaptação
 digital. A autorização do dono do projeto não basta, porque o direito não é dele.
 
+### Atualização de escopo
+
+O objetivo da etapa 11.8 é a versão integral de Lost Mine of Phandelver do Starter Set de 2014,
+para uso pessoal e local. A opção de campanha original descrita no plano anterior foi retirada
+do escopo. O PDF fica em Downloads, separado do repositório.
+
+O art. 29, III e IV, da Lei 9.610/1998 prevê autorização prévia e expressa para adaptação e
+tradução. O art. 46, II, trata da reprodução privada de pequenos trechos. A licença CC BY 4.0
+aplica-se ao SRD 5.1. A política de fãs consultada trata de conteúdo compartilhado e não
+forneceu autorização específica para converter a aventura completa em um jogo privado.
+Uma permissão do titular precisaria cobrir adaptação digital integral e tradução/narração
+em português, incluindo qualquer texto, mapa ou ilustração oficial que fosse reproduzido.
+[Lei 9.610/1998](https://planalto.gov.br/ccivil_03/leis/l9610.htm) ·
+[SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=1) ·
+[Política de fãs da Wizards](https://company.wizards.com/pt-BR/legal/fancontentpolicy)
+
 ## Plano
 
 As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com testes e um commit.
@@ -88,7 +104,7 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
    história; decisões tomadas pelo grupo inteiro, por voto.
 6. **Nome e continuidade (11.7).** Legends Unwritten na tela inicial e na janela, sem mudar a pasta onde ficam os heróis
    e as aventuras salvas. No fim de uma campanha, o grupo pode guardar os heróis para outra.
-7. **A campanha original (11.8).** Escrita e testada capítulo por capítulo, cada um com commit próprio.
+7. **Lost Mine of Phandelver de 2014 (11.8).** Todos os capítulos, condicionados à autorização para adaptação.
 8. **Voz e cenas (11.9)** com a receita aprovada na Sprint 10, sem mexer nela nem nas 53 falas já gravadas.
 9. **Balanceamento (11.10):** todas as duplas de classes, inclusive repetidas, e grupos de 1 a 4, com dados de verdade.
 10. **Documentação (11.11):** `CAMPAIGN_ARCHITECTURE.md` e `CAMPAIGN_CREATION_GUIDE.md`.
@@ -148,4 +164,29 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - `demos/region_preview` fotografa o mapa da região de uma campanha.
 - A decisão de viajar é de quem abriu o mapa. A votação do grupo, para decisões importantes, fica para 11.6.
 - 9 testes novos. 840 testes, todos passando.
+
+## 11.5 Tutorial contextual
+
+- 33 dicas em português, três níveis de assistência por vaga e Guia no diário.
+- A quinta aba fazia a faixa ultrapassar a área segura do diário em testes de paginação. As abas
+  receberam uma margem horizontal menor no estilo da fita. Os 57 testes selecionados passaram em janela
+  a 720p, com perfil de QA separado.
+- Oito faixas importantes geradas com Piper e `pt_BR-cadu-medium`. O verificador de voz aprovou
+  as oito faixas. Escuta humana continua pendente.
+
+## 11.6 Votação e perigos da exploração
+
+- Nós de diálogo com `group_vote` coletam um voto por vaga presente. A opção com mais votos
+  prevalece e o empate abre nova rodada.
+- Perigos podem combinar regiões, testes e condições existentes para detecção, desarme e disparo.
+  O novo efeito de dano deixa ao menos 1 PV nos heróis de pé e grava o identificador aplicado.
+- Foram verificados em janela empate, nova votação e persistência de dano após carregar.
+
+## 11.7 Identidade e continuidade
+
+- Título e slogan de Legends Unwritten na abertura. A configuração do projeto preserva o
+  diretório de dados anterior de cada sistema.
+- No resumo final, cada jogador pode usar Q ou L1 para guardar uma nova ficha com nível,
+  experiência, talentos e magias aprendidas. Inventário, ferimentos e recursos gastos são da
+  campanha concluída. A ficha original permanece disponível.
 
