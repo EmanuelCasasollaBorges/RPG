@@ -107,7 +107,7 @@ func leave_world() -> void:
 	_flourish = ""
 
 
-## Toca uma lista no lugar da trilha, até `end_flourish` ou um dos eventos de `ends`.
+## Toca uma lista, ou `silence`, no lugar da trilha, até `end_flourish` ou um dos eventos de `ends`.
 func begin_flourish(playlist_id: String, ends: Array = []) -> void:
 	_flourish = playlist_id
 	_flourish_ends = ends
@@ -193,7 +193,10 @@ func _play(sound_id: String, at: Variant) -> void:
 
 
 func _refresh(fade: float) -> void:
-	music.play(_flourish if not _flourish.is_empty() else _choose("music", _scene.setting), fade)
+	if _flourish.is_empty():
+		music.play(_choose("music", _scene.setting), fade)
+	else:
+		music.play("" if _flourish == AudioSchema.SILENCE else _flourish, fade)
 	ambience.play(_choose("ambience", _scene.place), fade)
 	_set_echo(AudioLibrary.find_ambience(ambience.ambience_id).get("echo", 0))
 

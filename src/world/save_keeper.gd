@@ -12,7 +12,7 @@ signal finished(problem: String)
 const _MOMENTS: Array[String] = [
 	GameEvent.QUEST_COMPLETED, GameEvent.ENCOUNTER_RESOLVED, GameEvent.REWARD_GRANTED,
 	GameEvent.MAP_ENTERED, GameEvent.HEROES_RESTED, GameEvent.LEVEL_GAINED, GameEvent.DECISION_MADE,
-	GameEvent.SAVE_REQUESTED,
+	GameEvent.CAMPAIGN_ENDED, GameEvent.SAVE_REQUESTED,
 ]
 ## Espera depois do último acontecimento, em segundos, para um salvamento servir a todos.
 const _SETTLE_TIME := 0.6

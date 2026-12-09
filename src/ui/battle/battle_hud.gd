@@ -49,6 +49,7 @@ var _shows_details := false
 @onready var _log: BattleLog = %BattleLog
 @onready var _announcement: PanelContainer = %Announcement
 @onready var _announcement_label: Label = %AnnouncementLabel
+@onready var _subtitles: SubtitleBox = %SubtitleBox
 
 
 func _ready() -> void:
@@ -80,6 +81,7 @@ func finish() -> void:
 
 
 func close() -> void:
+	NarrationManager.stop(_subtitles.speech)
 	_stop_asking()
 	_menu_input.set_active(false)
 	_tags.clear()
@@ -153,6 +155,15 @@ func announce(text: String, duration := 1.1) -> void:
 	tween.tween_interval(duration)
 	tween.tween_property(_announcement, "modulate:a", 0.0, 0.25)
 	tween.tween_callback(_announcement.hide)
+
+
+## O mestre descreve a cena sem parar a luta.
+func narrate(text: String, voice: Dictionary) -> void:
+	var speech := NarrationManager.say(text, voice)
+	_subtitles.speech = speech
+	await speech.ended
+	if _subtitles.speech == speech:
+		_subtitles.speech = null
 
 
 ## Passa o comando ao jogador da vez. A resposta vem em `command_chosen`.

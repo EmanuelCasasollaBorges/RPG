@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings/narration_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://src/ui/settings/volume_row.gd" id="2_volume"]
+[ext_resource type="Script" path="res://src/ui/cinematic/subtitle_box.gd" id="3_subtitle"]
+
+[node name="NarrationMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 15
+script = ExtResource("1_menu")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.16, 0.7)
+
+[node name="Screen" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_top = 96
+theme_override_constants/margin_bottom = 40
+
+[node name="Center" type="VBoxContainer" parent="Screen"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Screen/Center"]
+custom_minimum_size = Vector2(660, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+theme_type_variation = &"TitledPanel"
+
+[node name="Margin" type="MarginContainer" parent="Screen/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Content" type="VBoxContainer" parent="Screen/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VoiceButton" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="VolumeRow" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Volume"
+script = ExtResource("2_volume")
+
+[node name="AutomaticButton" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="SubtitlesButton" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="SizeButton" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="BackButton" type="Button" parent="Screen/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Voltar"
+
+[node name="Overlay" type="Control" parent="Screen/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleRibbon" type="PanelContainer" parent="Screen/Center/Panel/Overlay"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -68.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"RibbonPanel"
+
+[node name="Title" type="Label" parent="Screen/Center/Panel/Overlay/TitleRibbon"]
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 26
+text = "Narração"
+horizontal_alignment = 1
+
+[node name="Example" type="PanelContainer" parent="Screen/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_subtitle")

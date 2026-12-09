@@ -148,7 +148,7 @@ anchor_right = 0.5
 offset_top = -62.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 14
 
 [node name="QuestsTab" type="PanelContainer" parent="Overlay/Tabs"]
 unique_name_in_owner = true
@@ -156,7 +156,7 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/QuestsTab"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(172, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24
@@ -168,7 +168,7 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/NotesTab"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(172, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24
@@ -180,7 +180,19 @@ layout_mode = 2
 theme_type_variation = &"TintedRibbonPanel"
 
 [node name="Label" type="Label" parent="Overlay/Tabs/ChecksTab"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(172, 0)
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="TalesTab" type="PanelContainer" parent="Overlay/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TintedRibbonPanel"
+
+[node name="Label" type="Label" parent="Overlay/Tabs/TalesTab"]
+custom_minimum_size = Vector2(172, 0)
 layout_mode = 2
 theme_type_variation = &"BannerLabel"
 theme_override_font_sizes/font_size = 24

@@ -60,6 +60,7 @@ func _ready() -> void:
 		return
 
 	_story.campaign = campaign
+	NarrationManager.open(campaign.directory, campaign.language)
 	if saved == null:
 		for slot in PlayerRoster.get_occupied_slots():
 			_story.heroes[slot.index] = slot.sheet.create_copy()
@@ -77,6 +78,11 @@ func _ready() -> void:
 		_resume(saved)
 
 
+## A voz e o que esperava a vez não passam para outra tela nem para outra aventura.
+func _exit_tree() -> void:
+	NarrationManager.close()
+
+
 func _connect_parts() -> void:
 	_party.max_spread = _camera.get_max_spread()
 	_party.spawn(PlayerRoster.get_occupied_slots())
@@ -86,7 +92,10 @@ func _connect_parts() -> void:
 	_magic.setup(_story, _party, _get_objects)
 	_sounds.setup(_story, _party, _camera, _creatures)
 	_camp.setup(_story)
-	_ui.setup(_story, _party, _list_objects, _cast_on_object, _saves.save)
+	_ui.setup(
+		_story, _party, _list_objects, _cast_on_object, _saves.save,
+		func() -> int: return int(_saves.played)
+	)
 	_ui.window_opened.connect(_on_window_opened)
 	_ui.window_closed.connect(_on_window_closed)
 	_ui.pause_requested.connect(_pause_menu.open)
@@ -189,6 +198,13 @@ func _travel(place: Dictionary) -> void:
 ## Revela o mapa aberto e devolve o comando ao grupo.
 func _arrive(place: Dictionary) -> void:
 	GameEvents.publish(GameEvent.MAP_ENTERED, place)
+	if _ui.put_cinematic_first():
+		# A cena vem antes de o mapa aparecer.
+		_ui.is_dark = true
+		_take_control()
+		_ui.is_dark = false
+		_fade.reveal()
+		return
 	await _fade.reveal()
 	_take_control()
 

@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/cinematic/ending_window.gd" id="1_window"]
+[ext_resource type="Theme" path="res://src/ui/ui_theme_large.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/input/menu_input.gd" id="3_input"]
+
+[node name="EndingWindow" type="PanelContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -540.0
+offset_top = 96.0
+offset_right = 540.0
+offset_bottom = 688.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"TitledPanel"
+script = ExtResource("1_window")
+
+[node name="MenuInput" type="Node" parent="."]
+script = ExtResource("3_input")
+
+[node name="Backdrop" type="Control" parent="."]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Backdrop"]
+layout_mode = 1
+offset_left = -2000.0
+offset_top = -2000.0
+offset_right = 4000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0.051, 0.047, 0.086, 0.88)
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkTitleLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
+[node name="Middle" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Heroes" type="HBoxContainer" parent="Content/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Lines" type="VBoxContainer" parent="Content/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Footer" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PageLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="HintLabel" type="Label" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleRibbon" type="PanelContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -68.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"RibbonPanel"
+
+[node name="TitleLabel" type="Label" parent="Overlay/TitleRibbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BannerLabel"
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3

@@ -206,13 +206,15 @@ func resume_adventure(devices: Dictionary[int, int]) -> World:
 	return current_screen() as World
 
 
-## Espera a viagem em curso e passa as narrações que param o grupo, até ele ficar livre.
+## Espera a viagem em curso e passa as narrações e cenas que param o grupo, até ele ficar livre.
 func finish_narrations(world: World) -> void:
 	var ui: AdventureUi = world.get_node("AdventureUi")
-	var window: NarrationWindow = ui.get_node("NarrationWindow")
+	var windows: Array[AdventureWindow] = [
+		ui.get_node("NarrationWindow"), ui.get_node("CinematicWindow"), ui.get_node("EndingWindow"),
+	]
 	var device := PlayerRoster.get_occupied_slots()[0].device_id
 	for _frame in 1200:
-		if window.visible:
+		if windows.any(func(window: AdventureWindow) -> bool: return window.visible):
 			await confirm(device)
 		elif not ui.is_on_hold:
 			break

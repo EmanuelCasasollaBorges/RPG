@@ -23,6 +23,8 @@ var _current: Speech
 var _queue: Array[Speech] = []
 ## Falas sem voz. Só contam o tempo, então não esperam por ninguém.
 var _silent: Array[Speech] = []
+## Falas de um texto que saiu da tela por um tempo, ou que ainda não começaram.
+var _paused: Array[Speech] = []
 ## A fala continua depois do fim do tempo, até o som acabar.
 var _overtime := 0.0
 var _player := AudioStreamPlayer.new()
@@ -66,9 +68,7 @@ func close() -> void:
 
 
 func stop_all() -> void:
-	var speeches: Array[Speech] = _queue + _silent
-	if _current != null:
-		speeches.append(_current)
+	var speeches := _list_all()
 	# Primeiro a fila: senão, a próxima começaria a cada uma que acaba.
 	_queue.clear()
 	for speech in speeches:
@@ -79,29 +79,26 @@ func stop_all() -> void:
 ## Diz um texto, ou espera a vez. `voice` tem os campos de `NarrationSchema.VOICE`, e todos podem
 ## faltar. Pedir de novo um texto que ainda não acabou retorna a mesma fala.
 func say(text: String, voice: Dictionary = {}) -> Speech:
-	for other: Speech in _queue + _silent + ([_current] if _current != null else []):
-		if other.text == text:
-			return other
-	var options := NarrationSchema.DEFAULT_VOICE.merged(voice, true)
-	var speech := _open(text, options) if is_enabled() else null
+	var speech := _find(text)
 	if speech == null:
-		speech = Speech.new(text, Speech.get_reading_time(text))
-		speech.state = Speech.State.SPEAKING
-		_silent.append(speech)
-		return speech
-	speech.priority = NarrationSchema.PRIORITIES.find(options.priority)
-	speech.duck = options.duck
-	_wait_turn(speech)
-	if _current != null and speech.priority > _current.priority:
-		_hand_over()
-	_start_next()
+		speech = _create(text, voice)
+		_wait_turn(speech)
+	return speech
+
+
+## O mesmo, mas a fala só começa com `resume`. Assim se sabe antes quanto ela dura.
+func prepare(text: String, voice: Dictionary = {}) -> Speech:
+	var speech := _find(text)
+	if speech == null:
+		speech = _create(text, voice)
+		speech.state = Speech.State.PAUSED
+		_paused.append(speech)
 	return speech
 
 
 ## Encerra a fala antes do fim. Se ela estava no ar, a próxima da fila começa.
 func stop(speech: Speech) -> void:
 	if speech != null and not speech.is_over():
-		_queue.erase(speech)
 		_end(speech)
 		_start_next()
 
@@ -111,22 +108,20 @@ func pause(speech: Speech) -> void:
 	if speech == null or speech.is_over() or speech.state == Speech.State.PAUSED:
 		return
 	_queue.erase(speech)
+	_silent.erase(speech)
 	if speech == _current:
 		_rewind(speech)
 		_silence()
 	speech.state = Speech.State.PAUSED
+	_paused.append(speech)
 	_start_next()
 
 
 ## A fala continua, do começo da frase em que estava. Se outra estiver no ar, espera a vez dela.
 func resume(speech: Speech) -> void:
-	if speech == null or speech.state != Speech.State.PAUSED:
-		return
-	if not speech.has_voice():
-		speech.state = Speech.State.SPEAKING
-		return
-	_wait_turn(speech)
-	_start_next()
+	if speech != null and speech.state == Speech.State.PAUSED:
+		_paused.erase(speech)
+		_wait_turn(speech)
 
 
 ## Vai para o começo de uma frase, para a frente ou para trás.
@@ -172,10 +167,11 @@ func reload_settings() -> void:
 func _apply_settings() -> void:
 	if not is_enabled():
 		# O que estava sendo dito continua por escrito, do ponto em que está.
-		for speech: Speech in _queue + ([_current] if _current != null else []):
+		for speech in _list_all():
 			speech.stream = null
-			speech.state = Speech.State.SPEAKING
-			_silent.append(speech)
+			if speech == _current or speech in _queue:
+				speech.state = Speech.State.SPEAKING
+				_silent.append(speech)
 		_queue.clear()
 		_silence()
 	settings_changed.emit()
@@ -204,9 +200,46 @@ func _open(text: String, options: Dictionary) -> Speech:
 	return speech
 
 
-## Entra na fila antes das de prioridade menor. Uma que volta de uma pausa vem antes das iguais.
+func _list_all() -> Array[Speech]:
+	var speeches: Array[Speech] = _queue + _silent + _paused
+	if _current != null:
+		speeches.append(_current)
+	return speeches
+
+
+## Fala do texto que ainda não acabou, ou `null`.
+func _find(text: String) -> Speech:
+	for speech in _list_all():
+		if speech.text == text:
+			return speech
+	return null
+
+
+func _create(text: String, voice: Dictionary) -> Speech:
+	var options := NarrationSchema.DEFAULT_VOICE.merged(voice, true)
+	var speech := _open(text, options) if is_enabled() else null
+	if speech == null:
+		return Speech.new(text, Speech.get_reading_time(text))
+	speech.priority = NarrationSchema.PRIORITIES.find(options.priority)
+	speech.duck = options.duck
+	return speech
+
+
+## A fala começa agora, se for só escrita ou mais importante que a atual. Senão, entra na fila.
 func _wait_turn(speech: Speech) -> void:
-	var is_back := speech.state == Speech.State.PAUSED
+	if not speech.has_voice():
+		speech.state = Speech.State.SPEAKING
+		_silent.append(speech)
+		return
+	_put_in_queue(speech)
+	if _current != null and speech.priority > _current.priority:
+		_hand_over()
+	_start_next()
+
+
+## Entra antes das de prioridade menor. Uma que já tinha começado vem antes das iguais.
+func _put_in_queue(speech: Speech) -> void:
+	var is_back := speech.state != Speech.State.WAITING
 	speech.state = Speech.State.WAITING
 	for index in _queue.size():
 		var other := _queue[index]
@@ -216,13 +249,12 @@ func _wait_turn(speech: Speech) -> void:
 	_queue.append(speech)
 
 
-## A fala no ar volta para a frente das iguais, e recomeça da frase em que estava.
+## A fala no ar volta para a fila, e recomeçará da frase em que estava.
 func _hand_over() -> void:
 	var speech := _current
 	_rewind(speech)
 	_silence()
-	speech.state = Speech.State.PAUSED
-	_wait_turn(speech)
+	_put_in_queue(speech)
 
 
 func _start_next() -> void:
@@ -266,7 +298,8 @@ func _rewind(speech: Speech) -> void:
 func _end(speech: Speech) -> void:
 	if speech == _current:
 		_silence()
-	_silent.erase(speech)
+	for speeches: Array[Speech] in [_queue, _silent, _paused]:
+		speeches.erase(speech)
 	speech.state = Speech.State.ENDED
 	speech.ended.emit()
 

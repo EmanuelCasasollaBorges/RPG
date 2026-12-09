@@ -18,6 +18,8 @@ var _guard := 0.0
 var _is_sleeping := false
 var _shown_step := RestSession.Step.CONFIRM
 var _panels: Dictionary[int, RestPanel] = {}
+## Voz do que acontece durante a noite, ou `null`.
+var _speech: Speech
 
 @onready var _shade: ColorRect = %Shade
 @onready var _sleep_label: Label = %SleepLabel
@@ -40,6 +42,7 @@ func open(story: Story, session: RestSession, slots: Array[PlayerSlot]) -> void:
 	_session = session
 	_guard = _GUARD_TIME
 	_is_sleeping = false
+	_speech = null
 	_shown_step = session.step
 	for panel in _panel_box.get_children():
 		_panel_box.remove_child(panel)
@@ -104,6 +107,7 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 		RestSession.Step.NIGHT:
 			if command == MenuInput.Command.CONFIRM:
 				MenuSounds.touch()
+				NarrationManager.stop(_speech)
 				_session.wake_up()
 				if _session.is_interrupted():
 					_close()
@@ -168,6 +172,8 @@ func _show_step() -> void:
 		var title: String = _session.night.title
 		_night_title.text = "No meio da noite" if title.is_empty() else title
 		_night_text.text = _session.night.text
+		if _speech == null:
+			_speech = NarrationManager.say(_session.night.text, _session.night.voice)
 	if _session.step == RestSession.Step.DONE:
 		_info_label.text = _get_ending()
 	if _session.step != _shown_step:
@@ -206,4 +212,5 @@ func _on_slots_changed() -> void:
 
 func _close() -> void:
 	_session.changed.disconnect(_refresh)
+	NarrationManager.stop(_speech)
 	super()

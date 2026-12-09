@@ -17,7 +17,7 @@ static func write(directory: String, lines: Dictionary[String, float], marks := 
 		write_sound(folder.path_join(file), lines[text])
 		index[VoiceBook.get_key(text)] = {
 			"id": "line", "file": file, "duration": int(lines[text] * 1000.0),
-			"marks": marks.get(text, [[0, 0]]),
+			"marks": marks.get(text, []),
 		}
 	write_index(directory, {"format": VoiceBook.FORMAT, "voice": "test", "lines": index})
 

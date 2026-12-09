@@ -739,7 +739,5 @@ static func _create_object(required := {}, optional := {}) -> Dictionary:
 			"effects": [_EFFECTS, []],
 			"spells": [{"list_of": _REACTION, "max": 4}, []],
 			"aura": [_AURA, null],
-			# Com ela, o narrador lê as páginas.
-			"voice": [NarrationSchema.VOICE, null],
 		}.merged(optional),
 	}

@@ -31,6 +31,8 @@ var _fighters: Dictionary[String, Fighter] = {}
 ## Fatos à espera de aparecer na tela.
 var _facts: Array[Dictionary] = []
 var _cursor: Variant = null
+## Encontros que o mestre já descreveu. Uma nova tentativa não os conta de novo.
+var _described: Dictionary[String, bool] = {}
 
 @onready var _grid_view: TacticalGrid = $TacticalGrid
 @onready var _hud: BattleHud = $BattleHud
@@ -108,6 +110,9 @@ func play(
 	})
 	if not is_instant:
 		_hud.announce(encounter.name, 1.3)
+		if not _described.has(encounter.id):
+			_described[encounter.id] = true
+			_hud.narrate(encounter.description, encounter.voice)
 		_sounds.show_alert(_fighters.values())
 		await _take_places()
 	_battle.start()

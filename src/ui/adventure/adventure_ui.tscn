@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/saves/save_notice.tscn" id="18_save"]
 [ext_resource type="PackedScene" path="res://src/ui/rest/camp_window.tscn" id="19_camp"]
 [ext_resource type="PackedScene" path="res://src/ui/rest/rest_window.tscn" id="20_rest"]
+[ext_resource type="PackedScene" path="res://src/ui/cinematic/cinematic_window.tscn" id="21_cinematic"]
+[ext_resource type="PackedScene" path="res://src/ui/cinematic/ending_window.tscn" id="22_ending"]
+[ext_resource type="PackedScene" path="res://src/ui/common/screen_fade.tscn" id="23_fade"]
 
 [node name="AdventureUi" type="CanvasLayer"]
 layer = 3
@@ -88,3 +91,11 @@ visible = false
 
 [node name="RestWindow" parent="." instance=ExtResource("20_rest")]
 visible = false
+
+[node name="CinematicWindow" parent="." instance=ExtResource("21_cinematic")]
+visible = false
+
+[node name="EndingWindow" parent="." instance=ExtResource("22_ending")]
+visible = false
+
+[node name="CinematicFade" parent="." instance=ExtResource("23_fade")]

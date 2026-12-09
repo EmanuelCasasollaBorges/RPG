@@ -4,7 +4,7 @@ extends CanvasLayer
 ##
 ## O que chega com uma janela aberta espera a vez, na ordem. As exceções são a conversa, o diário, a
 ## mochila e o grimório, que só fazem sentido na hora em que o jogador os pede. A janela do acampamento
-## dá a vez a todas as outras e volta depois delas.
+## dá a vez a todas as outras e volta depois delas. O diário dá a vez à narração que mostra de novo.
 
 ## Uma janela abriu e o grupo deve esperar.
 signal window_opened
@@ -20,6 +20,8 @@ var is_on_hold := false:
 		_refresh_overlays()
 		if not value:
 			_open_next()
+## A tela está toda escura: uma cena começa sem apagar o mundo antes.
+var is_dark := false
 
 var _story: Story
 ## Janela aberta, ou `null`.
@@ -35,6 +37,10 @@ var _list_objects: Callable
 var _cast_on_object: Callable
 ## Grava a aventura. Retorna o que impediu, ou vazio.
 var _save: Callable
+## Retorna o tempo de jogo, em segundos.
+var _get_played: Callable
+## Música pedida pela janela aberta, ou vazio para a da cena.
+var _music := ""
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -56,10 +62,13 @@ var _save: Callable
 @onready var _growth_window: GrowthWindow = $GrowthWindow
 @onready var _camp_window: CampWindow = $CampWindow
 @onready var _rest_window: RestWindow = $RestWindow
+@onready var _cinematic_window: CinematicWindow = $CinematicWindow
+@onready var _ending_window: EndingWindow = $EndingWindow
+@onready var _fade: ScreenFade = $CinematicFade
 @onready var _windows: Array[AdventureWindow] = [
 	_dialogue_box, _reading_window, _journal_window, _narration_window, _check_window,
 	_inventory_window, _shop_window, _loot_window, _grimoire_window, _growth_window,
-	_camp_window, _rest_window,
+	_camp_window, _rest_window, _cinematic_window, _ending_window,
 ]
 
 
@@ -68,14 +77,18 @@ func _ready() -> void:
 		window.closed.connect(_on_window_closed)
 		window.pause_requested.connect(pause_requested.emit)
 	_camp_window.rest_requested.connect(_open_rest)
+	_journal_window.replay_requested.connect(_replay)
+	_cinematic_window.music_changed.connect(_refresh_music)
 	GameEvents.published.connect(_on_event_published)
 
 
 func setup(
-	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable, save: Callable
+	story: Story, party: Party, list_objects: Callable, cast_on_object: Callable, save: Callable,
+	get_played: Callable
 ) -> void:
 	_story = story
 	_save = save
+	_get_played = get_played
 	_list_objects = list_objects
 	_cast_on_object = cast_on_object
 	_prompts.setup(party)
@@ -118,6 +131,16 @@ func has_window() -> bool:
 	return _window != null
 
 
+## Passa à frente das outras janelas a cena que esperar a vez. Retorna `false` se não houver.
+func put_cinematic_first() -> bool:
+	for request in _waiting:
+		if _is_cinematic(request):
+			_waiting.erase(request)
+			_waiting.push_front(request)
+			return true
+	return false
+
+
 ## Verdadeiro se outra janela pode abrir agora.
 func _can_open() -> bool:
 	return not is_on_hold and (_window == null or _window == _camp_window)
@@ -155,7 +178,7 @@ func _on_event_published(event: GameEvent) -> void:
 			if _can_open():
 				_open(event)
 		GameEvent.READING_REQUESTED, GameEvent.SHOP_REQUESTED, GameEvent.GROWTH_REQUESTED, \
-		GameEvent.CAMP_STARTED, GameEvent.INN_REQUESTED:
+		GameEvent.CAMP_STARTED, GameEvent.INN_REQUESTED, GameEvent.CAMPAIGN_ENDED:
 			_wait_turn(event)
 		GameEvent.REWARD_GRANTED:
 			if not LootWindow.list_shares(_story, event.data.items).is_empty():
@@ -184,6 +207,13 @@ func _open_next() -> void:
 		_open(_waiting.pop_front())
 
 
+func _is_cinematic(request: GameEvent) -> bool:
+	return (
+		request.type == GameEvent.NARRATION_REQUESTED and not request.data.narration.is_empty()
+		and not _story.campaign.narrations[request.data.narration].shots.is_empty()
+	)
+
+
 ## A janela aberta espera a próxima fechar.
 func _suspend() -> void:
 	_suspended.append(_window)
@@ -202,6 +232,19 @@ func _open_rest(kind: String) -> void:
 	_suspend()
 	_window = _rest_window
 	_rest_window.open(_story, session, PlayerRoster.get_occupied_slots())
+	_refresh_overlays()
+
+
+## Mostra de novo uma narração, e depois volta ao diário.
+func _replay(narration_id: String) -> void:
+	var narration: Dictionary = _story.campaign.narrations[narration_id]
+	_suspend()
+	if narration.shots.is_empty():
+		_window = _narration_window
+		_narration_window.replay(narration)
+	else:
+		_window = _cinematic_window
+		_cinematic_window.open(_story.campaign, narration_id, false, true)
 	_refresh_overlays()
 
 
@@ -258,8 +301,17 @@ func _show(request: GameEvent) -> void:
 			_window = _loot_window
 			_loot_window.open(_story, shares)
 		GameEvent.NARRATION_REQUESTED:
-			_window = _narration_window
-			_narration_window.open(request.data)
+			if _is_cinematic(request):
+				_window = _cinematic_window
+				_cinematic_window.open(_story.campaign, request.data.narration, is_dark)
+			else:
+				_window = _narration_window
+				_narration_window.open(
+					request.data, _story.campaign.narrations.get(request.data.narration, {})
+				)
+		GameEvent.CAMPAIGN_ENDED:
+			_window = _ending_window
+			_ending_window.open(_story, request.data.narration, _get_played.call())
 		GameEvent.CHECK_REQUESTED:
 			var session := _story.open_check(request.data)
 			# Enquanto esperava a vez, o teste pode ter perdido o sentido.
@@ -297,14 +349,38 @@ func _refresh_overlays() -> void:
 	_prompts.visible = not has_window() and not is_on_hold
 	var fills_screen := (
 		_window == _journal_window or _window == _growth_window or _window is ShelfWindow
+		or _window == _cinematic_window or _window == _ending_window
 	)
 	var is_camping := _is_camping()
 	_tracker.visible = not fills_screen and not is_on_hold and not is_camping
 	_notices.visible = not fills_screen and _window != _loot_window and _window != _rest_window
 	# Os avisos escondidos esperam, para ninguém perder nenhum.
 	_notices.process_mode = PROCESS_MODE_INHERIT if _notices.visible else PROCESS_MODE_DISABLED
+	# O nome do lugar espera a cena, que o cobriria.
+	_place_title.process_mode = (
+		PROCESS_MODE_DISABLED if _window == _cinematic_window else PROCESS_MODE_INHERIT
+	)
 	_banner.free_area = CampWindow.BANNER_AREA if is_camping else Rect2()
 	_banner.is_on_hold = not _can_open()
+	_refresh_music()
+
+
+## A música é a da janela aberta, se ela pedir uma. Duas seguidas com a mesma não a recomeçam.
+func _refresh_music() -> void:
+	var music := ""
+	if _window == _narration_window:
+		music = _narration_window.music
+	elif _window == _cinematic_window:
+		music = _cinematic_window.music
+	elif _window == _ending_window:
+		music = _ending_window.music
+	if music == _music:
+		return
+	_music = music
+	if music.is_empty():
+		AudioManager.end_flourish()
+	else:
+		AudioManager.begin_flourish(music)
 
 
 func _open_dialogue(request: Dictionary) -> void:
@@ -333,6 +409,15 @@ func offer_growth() -> void:
 
 
 func _on_window_closed() -> void:
+	if _window == _cinematic_window:
+		# A cena termina no escuro, e o que vier depois aparece dele.
+		is_dark = true
+		_fade.reveal()
+	_open_after_closing()
+	is_dark = false
+
+
+func _open_after_closing() -> void:
 	var closed := _window
 	if closed == _check_window:
 		# Com a janela ainda contada como aberta, o que as consequências pedirem espera a vez.
