@@ -15,5 +15,7 @@
       "is": true
     }
   ],
-  "inside": []
+  "inside": [
+    "m25"
+  ]
 }

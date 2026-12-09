@@ -1,0 +1,52 @@
+{
+  "id": "m27",
+  "name": "Mina Perdida · Galeria Baixa",
+  "layout": "layouts/m27.json",
+  "setting": "cave",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m27_m13",
+      "name": "Mina Perdida",
+      "to": {
+        "map": "m13",
+        "entry": "east"
+      },
+      "id": "to_m27_m13"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m27_m28",
+      "name": "Posto da Mão Aberta",
+      "to": {
+        "map": "m28",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "d_marker",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m27_m28"
+    },
+    {
+      "kind": "sign",
+      "spot": "o41",
+      "name": "Seta dos turnos",
+      "effects": [
+        {
+          "set_flag": "d_marker"
+        }
+      ],
+      "pages": [
+        "A tinta branca foi feita no turno de cima. Atrás da seta alguém pintou a direção contrária com a tinta que só aparece depois de molhada."
+      ],
+      "id": "o41"
+    }
+  ]
+}

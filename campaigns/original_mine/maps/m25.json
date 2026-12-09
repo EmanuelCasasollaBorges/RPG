@@ -1,0 +1,38 @@
+{
+  "id": "m25",
+  "name": "Escada dos Faróis",
+  "layout": "layouts/m25.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m25_m10",
+      "name": "Pórtico do Vento",
+      "to": {
+        "map": "m10",
+        "entry": "east"
+      },
+      "id": "to_m25_m10"
+    },
+    {
+      "kind": "sign",
+      "spot": "o39",
+      "name": "Marca do farol",
+      "effects": [
+        {
+          "set_flag": "c_high_inspected"
+        }
+      ],
+      "pages": [
+        "A lâmina branca aponta para a vertente onde se escondem as casas. A lâmina preta aponta para o leito em que o rio consegue carregar as sobras."
+      ],
+      "id": "o39"
+    },
+    {
+      "kind": "npc",
+      "spot": "n24",
+      "npc": "n24"
+    }
+  ]
+}

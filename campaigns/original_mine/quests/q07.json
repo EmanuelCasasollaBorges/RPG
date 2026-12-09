@@ -1,0 +1,43 @@
+{
+  "id": "q07",
+  "name": "Gente dos dois lados",
+  "description": "Encontre a equipe de retirada e confirme que a passagem para a câmara pode ficar aberta.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Leia as marcas na galeria baixa.",
+      "goal": {
+        "investigate": "o41"
+      },
+      "place": "p13"
+    },
+    {
+      "id": "b",
+      "text": "Libere a passagem no posto de Celina.",
+      "goal": {
+        "activate": "o42"
+      },
+      "place": "p13",
+      "after": [
+        "a"
+      ]
+    }
+  ],
+  "reward": {
+    "items": [
+      {
+        "id": "healing_potion",
+        "count": 2
+      }
+    ]
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_e"
+    },
+    {
+      "start_quest": "q05"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t10",
+  "name": "O peso repartido",
+  "text": "Calcule o intervalo entre as passagens e teste a manivela sem soltar todo o peso.",
+  "skill": "athletics",
+  "difficulty": 13,
+  "success_text": "O grupo encontra uma maneira segura de prosseguir.",
+  "failure_text": "A tentativa falha. Ainda existe outro caminho.",
+  "on_success": [],
+  "on_failure": []
+}

@@ -101,6 +101,25 @@
         }
       ],
       "id": "r11"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m11_m26",
+      "name": "Estação das Comportas",
+      "to": {
+        "map": "m26",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "c_pact",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m11_m26"
     }
   ]
 }

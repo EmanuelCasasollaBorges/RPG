@@ -173,6 +173,25 @@
         "Uma sentinela deixou por escrito o que precisa para abandonar o posto. Quem passa pelo túnel deve confirmar a retirada."
       ],
       "id": "start_s16"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m13_m27",
+      "name": "Mina Perdida · Galeria Baixa",
+      "to": {
+        "map": "m27",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "d_nave",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m13_m27"
     }
   ]
 }

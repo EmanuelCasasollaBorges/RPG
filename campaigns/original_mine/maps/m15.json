@@ -73,6 +73,16 @@
         "Daqui, o barulho da engrenagem parece vir de muito longe."
       ],
       "id": "o31"
+    },
+    {
+      "kind": "lever",
+      "spot": "o43",
+      "name": "Trava de descarga",
+      "toggles": false,
+      "pages": [
+        "O cano pode liberar vapor contra quem se aproxima. A alavanca foi posta fora do seu alcance."
+      ],
+      "id": "o43"
     }
   ]
 }

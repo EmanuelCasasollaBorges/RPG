@@ -1,0 +1,87 @@
+{
+  "id": "n26",
+  "starts": [
+    {
+      "node": "e",
+      "if": [
+        {
+          "flag": "d_crew",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Saíram todos os que tinham direito de sair. Agora temos quatro pessoas à espera de provar que entraram. O relógio só trabalha se houver gente em cada lado da água.",
+      "options": [
+        {
+          "text": "Preparar a passagem em silêncio.",
+          "check": {
+            "id": "t10",
+            "success": "b",
+            "failure": "c"
+          }
+        },
+        {
+          "text": "Pagar a travessia com provisões para quem espera.",
+          "next": "d",
+          "if": [
+            {
+              "gold": 15
+            }
+          ],
+          "effects": [
+            {
+              "pay": 15
+            }
+          ]
+        },
+        {
+          "text": "Assumir o risco e usar o alívio manual.",
+          "next": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Os pesos ficaram quietos. Ponham a mão no cabo, abram pelo lado esquerdo e esperem a ponta da lanterna desaparecer.",
+      "effects": [
+        {
+          "set_flag": "d_crew"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Não dá para atravessar sem o tranco. Venham pelo lado que eu indicar. Quem ficar de pé aponta a luz para o chão.",
+      "effects": [
+        {
+          "damage": 7,
+          "type": "bludgeoning",
+          "id": "h03"
+        },
+        {
+          "set_flag": "d_crew"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "text": "A caravana pode alimentar quem espera na margem. O resto precisa ser feito com a luz que já temos.",
+      "effects": [
+        {
+          "set_flag": "d_crew"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "text": "Agora que sabem da passagem, ninguém vai precisar pedir licença para voltar a usá-la."
+    }
+  ]
+}

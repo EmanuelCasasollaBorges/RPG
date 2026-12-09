@@ -1,0 +1,51 @@
+{
+  "id": "n24",
+  "starts": [
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "c_high_inspected",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "O farol foi desenhado como ordem de evacuação. Do lado de fora, as casas o usam para saber quando mandar visitantes de volta. Leiam a marca antes de acendê-lo."
+    },
+    {
+      "id": "b",
+      "text": "Se abrirem o vidro agora, metade da serra saberá que precisa se preparar. O antigo corpo da guarda lê o mesmo sinal como desafio.",
+      "options": [
+        {
+          "text": "Acender o farol e chamar todas as margens.",
+          "next": "c",
+          "effects": [
+            {
+              "decide": "d06",
+              "as": "a"
+            }
+          ]
+        },
+        {
+          "text": "Poupar a luz e fazer a rota pelas comportas.",
+          "next": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Eu conto os intervalos. Se uma luz pedir resposta, contem como sinal de gente, mesmo que a luz esteja no lugar errado."
+    },
+    {
+      "id": "d",
+      "text": "A estação tem um sino que nunca precisou chamar a serra inteira. A segunda porta fica depois do círculo de água."
+    }
+  ]
+}

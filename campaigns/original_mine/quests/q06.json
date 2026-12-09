@@ -1,0 +1,31 @@
+{
+  "id": "q06",
+  "name": "O aviso pela serra",
+  "description": "Decida como preparar o vale antes de seguir para a alfândega. Tanto a rota alta quanto a estação podem servir.",
+  "objectives": [
+    {
+      "id": "a",
+      "text": "Escolha entre o farol e a estação de serviço.",
+      "goal": {
+        "decide": "d06"
+      },
+      "place": "p10"
+    }
+  ],
+  "reward": {
+    "items": [
+      {
+        "id": "healing_potion"
+      }
+    ]
+  },
+  "kind": "main",
+  "on_complete": [
+    {
+      "set_flag": "phase_d"
+    },
+    {
+      "start_quest": "q04"
+    }
+  ]
+}

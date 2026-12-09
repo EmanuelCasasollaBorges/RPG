@@ -1,0 +1,51 @@
+{
+  "id": "n25",
+  "starts": [
+    {
+      "node": "b",
+      "if": [
+        {
+          "flag": "c_low_inspected",
+          "is": true
+        }
+      ]
+    },
+    {
+      "node": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Se virar a manivela sem ler a regra, o primeiro retorno arranca o piso. Escrevi a nova conta depois de ouvir o braço da roda."
+    },
+    {
+      "id": "b",
+      "text": "Posso guiar as casas baixas pela passagem de serviço. Vocês vão ter menos testemunhas no pátio. Se querem que o vale veja tudo, deixem a estação como está.",
+      "options": [
+        {
+          "text": "Baixar o canal de serviço e proteger a saída.",
+          "next": "c",
+          "effects": [
+            {
+              "decide": "d06",
+              "as": "b"
+            }
+          ]
+        },
+        {
+          "text": "Usar o farol em vez de baixar o canal.",
+          "next": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Tem uma batida curta e duas compridas. Quando ouvirem a curta, deixem quem está do outro lado atravessar primeiro."
+    },
+    {
+      "id": "d",
+      "text": "Subam de volta ao pórtico. A escada mais alta pode ser vista de ambas as margens."
+    }
+  ]
+}

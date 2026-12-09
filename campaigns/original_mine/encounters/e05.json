@@ -42,5 +42,17 @@
   "goal": {
     "survive": 5
   },
-  "defeat_text": "O chão volta a fechar. O grupo pode recuar, reunir recursos e tentar outra abordagem."
+  "defeat_text": "O chão volta a fechar. O grupo pode recuar, reunir recursos e tentar outra abordagem.",
+  "objects": [
+    {
+      "object": "o43",
+      "action": "Abrir a descarga",
+      "damage": "2d6",
+      "type": "fire",
+      "save": "dexterity",
+      "difficulty": 13,
+      "radius": 10,
+      "uses": 1
+    }
+  ]
 }

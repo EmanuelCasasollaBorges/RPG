@@ -1,0 +1,15 @@
+{
+  "id": "a13",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q06"
+  },
+  "title": "O aviso",
+  "text": "A primeira resposta chega da margem baixa. A luz demora a mudar quando alguém está contando as pessoas que ainda faltam.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

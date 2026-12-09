@@ -1,0 +1,38 @@
+{
+  "id": "m26",
+  "name": "Estação das Comportas",
+  "layout": "layouts/m26.json",
+  "setting": "castle",
+  "mood": "tense",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m26_m11",
+      "name": "Cisterna dos Nomes",
+      "to": {
+        "map": "m11",
+        "entry": "east"
+      },
+      "id": "to_m26_m11"
+    },
+    {
+      "kind": "book",
+      "spot": "o40",
+      "name": "Regra do desvio",
+      "effects": [
+        {
+          "set_flag": "c_low_inspected"
+        }
+      ],
+      "pages": [
+        "Três voltas baixam a água no canal de serviço. A quarta volta deixa o Farol sem espelho durante a mudança."
+      ],
+      "id": "o40"
+    },
+    {
+      "kind": "npc",
+      "spot": "n25",
+      "npc": "n25"
+    }
+  ]
+}

@@ -144,11 +144,11 @@
         ]
       },
       {
-        "text": "A estrada lateral voltou a aceitar viajantes. Quem guarda a passagem responde perante os povoados.",
+        "text": "Depois do aviso pela serra, as equipes do alto e da margem baixa combinaram um sinal que ambas podem dar.",
         "if": [
           {
-            "flag": "s18_done",
-            "is": true
+            "decision": "d06",
+            "is": "a"
           }
         ]
       }

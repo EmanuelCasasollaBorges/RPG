@@ -72,6 +72,24 @@
               "set_flag": "e_bypass"
             }
           ]
+        },
+        {
+          "text": "Intimar a guarda diante do sinal público.",
+          "effects": [
+            {
+              "avoid_encounter": "e05"
+            }
+          ],
+          "if": [
+            {
+              "decision": "d06",
+              "is": "a"
+            },
+            {
+              "flag": "s13_stamp",
+              "is": true
+            }
+          ]
         }
       ],
       "group_vote": true

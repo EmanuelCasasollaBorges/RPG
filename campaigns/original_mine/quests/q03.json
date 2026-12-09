@@ -41,10 +41,7 @@
   "kind": "main",
   "on_complete": [
     {
-      "set_flag": "phase_d"
-    },
-    {
-      "start_quest": "q04"
+      "start_quest": "q06"
     }
   ]
 }

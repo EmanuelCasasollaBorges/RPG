@@ -1,0 +1,15 @@
+{
+  "id": "a14",
+  "when": {
+    "event": "quest_completed",
+    "quest": "q07"
+  },
+  "title": "A última pessoa",
+  "text": "Uma lanterna atravessa o vão em círculos pequenos. Só depois de tocar a pedra do outro lado alguém se permite contar em voz alta.",
+  "record": true,
+  "if": [],
+  "effects": [],
+  "voice": {
+    "style": "calm"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "m28",
+  "name": "Posto da Mão Aberta",
+  "layout": "layouts/m28.json",
+  "setting": "house",
+  "mood": "mysterious",
+  "entities": [
+    {
+      "kind": "door",
+      "spot": "to_m28_m27",
+      "name": "Mina Perdida · Galeria Baixa",
+      "to": {
+        "map": "m27",
+        "entry": "east"
+      },
+      "id": "to_m28_m27"
+    },
+    {
+      "kind": "npc",
+      "spot": "n26",
+      "npc": "n26"
+    },
+    {
+      "kind": "lever",
+      "spot": "o42",
+      "name": "Cordão da travessia",
+      "locked": {
+        "if": [
+          {
+            "flag": "d_crew",
+            "is": false
+          }
+        ],
+        "text": "A passagem ainda tem gente esperando. Celina pode orientar vocês."
+      },
+      "pages": [
+        "A última pessoa passa com a luz abaixo da cintura. O grupo consegue ver a outra ponte livre."
+      ],
+      "id": "o42"
+    }
+  ]
+}

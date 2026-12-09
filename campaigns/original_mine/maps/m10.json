@@ -43,6 +43,25 @@
         "Três casas compraram papel, mas somente duas pagaram pela tinta. Atrás dos nomes está marcada uma caixa."
       ],
       "id": "o22"
+    },
+    {
+      "kind": "door",
+      "spot": "to_m10_m25",
+      "name": "Escada dos Faróis",
+      "to": {
+        "map": "m25",
+        "entry": "start"
+      },
+      "locked": {
+        "if": [
+          {
+            "flag": "c_pact",
+            "is": false
+          }
+        ],
+        "text": "O grupo ainda não encontrou uma passagem segura."
+      },
+      "id": "to_m10_m25"
     }
   ]
 }
