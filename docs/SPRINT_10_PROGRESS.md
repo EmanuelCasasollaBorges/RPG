@@ -103,7 +103,7 @@ Tudo sem a voz de verdade. Onde se lê "com apitos", os arquivos foram feitos pe
 
 | O quê | Resultado |
 | --- | --- |
-| Testes do jogo | @@TESTS@@ |
+| Testes do jogo | 809, sem falhas. Eram 767 na `v0.8.0` |
 | Testes do gerador | 17, sem falhas |
 | Campanhas inteiras simuladas, com dados de verdade | 360, sem falhas: 96 com um jogador, 168 com dois, 48 com três e 48 com quatro, nas três dificuldades e nos três finais |
 | Campanha em sete processos do jogo, fechando e abrindo | Com 1, 2 e 4 jogadores, sem falhas |
@@ -115,11 +115,12 @@ Tudo sem a voz de verdade. Onde se lê "com apitos", os arquivos foram feitos pe
 | Memória, com as 11 cenas contadas quatro vezes, com apitos | De 126 a 132 MB, com pico de 141 |
 | Vídeo, no mesmo teste | 126 MB na vila, com pico de 150 nas cenas. Volta ao que era |
 | Janela de verdade | 1280 por 720 e 1920 por 1080 |
-| Cópia limpa do repositório | @@CLONE@@ |
+| Cópia limpa do repositório | Importa e passa nos 809 testes |
 
 ### Defeitos achados e corrigidos
 
 - Uma legenda repetida ficava com a faixa larga demais.
+- O teste dos sons de menu falhava se um pássaro da vila cantasse no mesmo instante. Agora ele ignora o ambiente.
 - Sem relação com esta sprint: um morto-vivo expulso tentava atacar se o clérigo que o expulsou já tivesse caído, e o turno
   terminava com um erro no registro. As simulações acharam, e há um teste novo.
 
@@ -128,8 +129,8 @@ Tudo sem a voz de verdade. Onde se lê "com apitos", os arquivos foram feitos pe
 Na primeira vez, o teste da cópia limpa parou no meio: o Godot caiu na linha que mistura o áudio, com outros quatro testes
 disputando o computador. O relatório do sistema aponta a cópia dos volumes de um som em `AudioServer::_mix_step`. O motor
 apaga os volumes antigos dois quadros depois de trocá-los, supondo que a mistura já terminou. Nos testes acelerados, um
-quadro dura menos de um milissegundo; no jogo, 16. É um defeito do Godot, que o jogo não controla. Repetido com o
-computador livre, o teste passou inteiro.
+quadro dura menos de um milissegundo; no jogo, 16. A explicação vem da leitura do código de máquina, porque a queda não foi
+reproduzida. Com o computador livre, os 809 testes foram até o fim nas duas vezes seguintes.
 
 ### Limitações
 
