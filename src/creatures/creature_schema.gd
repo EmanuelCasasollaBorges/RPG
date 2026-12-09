@@ -8,7 +8,8 @@ const KINDS: Array[String] = ["beast", "giant", "humanoid", "monstrosity", "unde
 const BEHAVIORS: Array[String] = ["aggressive", "defensive", "stealthy", "ranged"]
 ## Traços que o combate conhece.
 const TRAITS: Array[String] = [
-	"aggressive", "keen_senses", "metal_armor", "nimble_escape", "pack_tactics"
+	"aggressive", "keen_senses", "martial_advantage", "metal_armor", "nimble_escape",
+	"pack_tactics", "undead_fortitude",
 ]
 
 const _NAME := {"line": MAX_NAME_LENGTH}
@@ -62,6 +63,27 @@ const _ART := {
 		# Meio da cabeça no quadro virado para a esquerda, para o retrato de um quadrúpede. Sem ele,
 		# o retrato é de frente.
 		"portrait": [{"list_of": {"int": [0, 512]}, "min": 2, "max": 2}, []],
+		# Cor que tinge a folha, em vermelho, verde, azul e, se quiser, opacidade, de 0 a 255. Uma
+		# folha serve a várias criaturas parecidas.
+		"tint": [{"list_of": {"int": [0, 255]}, "min": 3, "max": 4}, []],
+		# Tamanho do desenho, em porcentagem da folha.
+		"scale": [{"int": [50, 250]}, 100],
+	},
+}
+
+## Magias do bloco de estatísticas do SRD, com os números já calculados. `slots` tem os espaços de
+## cada nível, a partir do 1.
+const _SPELLCASTING := {
+	"required": {
+		"attribute": {"choice": Attributes.ALL},
+		"level": {"int": [1, 20]},
+		"difficulty": {"int": [8, 30]},
+		"bonus": _BONUS,
+		"slots": {"list_of": {"int": [0, 9]}, "max": 9},
+	},
+	"optional": {
+		"cantrips": [{"list_of": SchemaReader.ID}, []],
+		"spells": [{"list_of": SchemaReader.ID}, []],
 	},
 }
 
@@ -95,6 +117,7 @@ const CREATURE := {
 		"immunities": [{"list_of": {"choice": Damage.ALL}}, []],
 		"condition_immunities": [{"list_of": {"choice": Conditions.ALL}}, []],
 		"traits": [{"list_of": {"choice": TRAITS}}, []],
+		"spellcasting": [_SPELLCASTING, {}],
 		# Família de sons, de `data/audio/sets`.
 		"sounds": [SchemaReader.ID, ""],
 	},

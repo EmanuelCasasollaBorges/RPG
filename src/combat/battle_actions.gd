@@ -27,6 +27,10 @@ const ACTIONS: Dictionary[String, String] = {
 	"wake": "Acordar",
 }
 
+## Quem pode largar as armas, e com que inteligência.
+const SURRENDERING_KINDS: Array[String] = ["humanoid", "giant"]
+const SURRENDER_INTELLIGENCE := 6
+
 const _NO_ACTION := "Já usou a ação deste turno."
 
 
@@ -47,6 +51,8 @@ static func find_problem(battle: Battle, actor: Combatant, command: Dictionary) 
 			return _find_stand_up_problem(actor)
 		"flee":
 			return _find_flee_problem(battle, actor)
+		"surrender":
+			return find_surrender_problem(battle, actor)
 		"attack":
 			return _find_attack_problem(battle, actor, command)
 		"use_item":
@@ -75,6 +81,10 @@ static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 		"flee":
 			actor.has_left = true
 			battle.tell("left", {"combatant": actor.id})
+		"surrender":
+			actor.has_left = true
+			actor.has_surrendered = true
+			battle.tell("surrendered", {"combatant": actor.id})
 		"attack":
 			var strike := actor.find_strike(command.strike)
 			Arsenal.spend_turn(actor, strike)
@@ -91,6 +101,22 @@ static func run(battle: Battle, actor: Combatant, command: Dictionary) -> void:
 	if ACTIONS.has(command.do):
 		_spend(actor, command)
 		_act(battle, actor, command)
+
+
+## Um inimigo que pensa e perdeu a coragem pode largar as armas no próprio turno. Adaptação digital:
+## o SRD deixa a rendição ao mestre, e aqui ela vale como vitória dos heróis.
+static func find_surrender_problem(battle: Battle, actor: Combatant) -> String:
+	if actor.is_hero() or actor.creature == null:
+		return "Só os inimigos se rendem."
+	if actor.creature.kind not in SURRENDERING_KINDS or actor.creature.get_attribute(
+		Attributes.INTELLIGENCE
+	) < SURRENDER_INTELLIGENCE:
+		return "Não sabe se render."
+	if not actor.is_able():
+		return "Não consegue agir."
+	if not battle.is_routed():
+		return "Ainda tem coragem."
+	return ""
 
 
 ## Quem estava escondido passa a ser visto.

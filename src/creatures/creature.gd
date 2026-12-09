@@ -61,6 +61,10 @@ var experience: int:
 var art: Dictionary:
 	get:
 		return _data.art
+## Magias, como no `CreatureSchema`, ou vazio.
+var spellcasting: Dictionary:
+	get:
+		return _data.spellcasting
 ## Família de sons, ou vazio.
 var sounds: String:
 	get:
@@ -109,6 +113,23 @@ func create_defenses() -> Defenses:
 	defenses.vulnerabilities.assign(_data.vulnerabilities)
 	defenses.immunities.assign(_data.immunities)
 	return defenses
+
+
+func is_caster() -> bool:
+	return not _data.spellcasting.is_empty()
+
+
+## Cor que tinge o desenho. Branco, se não houver.
+func get_tint() -> Color:
+	var tint: Array = art.tint
+	if tint.is_empty():
+		return Color.WHITE
+	return Color8(tint[0], tint[1], tint[2], tint[3] if tint.size() > 3 else 255)
+
+
+## Escala do desenho, com 1 para o tamanho da folha.
+func get_scale() -> float:
+	return art.scale / 100.0
 
 
 func get_sheet_path() -> String:

@@ -7,6 +7,8 @@ extends RefCounted
 
 const CREATURES: Dictionary[String, String] = {
 	"g": "goblin", "w": "wolf", "s": "skeleton", "r": "giant_rat", "b": "bandit", "x": "orc",
+	"h": "hobgoblin", "u": "bugbear", "v": "worg", "d": "dire_wolf", "z": "zombie", "c": "cultist",
+	"a": "acolyte", "f": "cult_fanatic", "k": "thug", "e": "scout", "q": "ogre",
 }
 ## Fatos que não precisam de uma frase no registro: já se veem no mapa ou nos painéis.
 const SILENT_FACTS: Array[String] = [

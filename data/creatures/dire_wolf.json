@@ -1,0 +1,82 @@
+{
+  "id": "dire_wolf",
+  "name": "Lobo atroz",
+  "plural": "Lobos atrozes",
+  "description": "Lobo do tamanho de um cavalo. Caça em matilha e não larga a presa.",
+  "kind": "beast",
+  "size": "large",
+  "armor_class": 14,
+  "hit_points": 37,
+  "hit_dice": "5d10+10",
+  "speed": 50,
+  "attributes": {
+    "strength": 17,
+    "dexterity": 15,
+    "constitution": 15,
+    "intelligence": 3,
+    "wisdom": 12,
+    "charisma": 7
+  },
+  "skills": {
+    "perception": 3,
+    "stealth": 4
+  },
+  "attacks": [
+    {
+      "id": "bite",
+      "art": "bite",
+      "name": "Mordida",
+      "bonus": 5,
+      "damage": "2d6+3",
+      "type": "piercing",
+      "on_hit": {
+        "save": "strength",
+        "difficulty": 13,
+        "condition": "prone"
+      }
+    }
+  ],
+  "traits": [
+    "keen_senses",
+    "pack_tactics"
+  ],
+  "behavior": "aggressive",
+  "challenge": "1",
+  "experience": 200,
+  "sounds": "creature_wolf",
+  "art": {
+    "frame": [
+      64,
+      64
+    ],
+    "feet": 56,
+    "portrait": [
+      12,
+      36
+    ],
+    "walk": [
+      0,
+      5
+    ],
+    "rest": [
+      5,
+      1
+    ],
+    "attack": [
+      6,
+      5
+    ],
+    "fall": [
+      11,
+      4
+    ],
+    "sheet": "wolf",
+    "height": 60,
+    "scale": 145,
+    "tint": [
+      175,
+      175,
+      195
+    ]
+  }
+}

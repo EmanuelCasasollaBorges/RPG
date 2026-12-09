@@ -78,6 +78,8 @@ var readied: Strike
 var death_round := 0
 ## Saiu da luta por vontade própria.
 var has_left := false
+## Largou as armas: saiu da luta, mas foi vencido. Também tem `has_left`.
+var has_surrendered := false
 
 var conditions: Conditions:
 	get:
@@ -132,6 +134,8 @@ static func from_creature(
 	combatant.conditions.immunities.assign(definition.condition_immunities)
 	for attack: Dictionary in definition.attacks:
 		combatant._strikes.append(Strike.from_creature(combatant.name, attack))
+	if definition.is_caster():
+		combatant.magic = CreatureMagic.new(definition)
 	return combatant
 
 

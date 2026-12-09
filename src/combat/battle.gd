@@ -259,6 +259,11 @@ func is_routed() -> bool:
 	return strength <= count * flee_at
 
 
+## Quantos inimigos largaram as armas.
+func count_surrendered() -> int:
+	return get_all().filter(func(one: Combatant) -> bool: return one.has_surrendered).size()
+
+
 ## Experiência dos inimigos vencidos. Quem fugiu também foi vencido.
 func get_experience() -> int:
 	var total := 0

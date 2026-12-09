@@ -407,15 +407,25 @@ func _is_sheltered(cell: Vector2i) -> bool:
 	)
 
 
+func _has_way_out() -> bool:
+	var far := BattleMoves.find_reach(_battle, _actor, _FAR)
+	return far.keys().any(func(cell: Vector2i) -> bool:
+		return far[cell].can_stop and _battle.grid.is_edge(cell, _actor.size)
+	)
+
+
 func _is_cornered() -> bool:
 	return _battle.get_opponents(_actor).any(func(enemy: Combatant) -> bool:
 		return enemy.is_able() and _battle.get_distance(_actor, enemy) <= 5
 	)
 
 
+## Foge pela borda. Quem está encurralado, ou não tem por onde sair, larga as armas se souber.
 func _run_away() -> Dictionary:
 	if _can({"do": "flee"}):
 		return {"do": "flee"}
+	if _can({"do": "surrender"}) and (_is_cornered() or not _has_way_out()):
+		return {"do": "surrender"}
 	if not _actor.is_disengaged and _is_cornered() and _can({"do": "disengage", "bonus": true}):
 		return {"do": "disengage", "bonus": true}
 	var far := BattleMoves.find_reach(_battle, _actor, _FAR)

@@ -41,6 +41,12 @@ static func find_problems(elements: Dictionary) -> Array[String]:
 		for attack_id: String in data.multiattack:
 			if attack_id not in attack_ids:
 				problems.append("%s: 'multiattack' cita '%s', que não existe." % [id, attack_id])
+		for spell_id: String in data.spellcasting.get("cantrips", []) + data.spellcasting.get("spells", []):
+			var spell := SpellCatalog.find(spell_id)
+			if spell == null:
+				problems.append("%s: a magia '%s' não existe." % [id, spell_id])
+			elif spell.level > data.spellcasting.slots.size():
+				problems.append("%s: não há espaço para a magia '%s'." % [id, spell_id])
 		if not ResourceLoader.exists(Creature.new(data).get_sheet_path()):
 			problems.append("%s: não existe a folha '%s'." % [id, data.art.sheet])
 	return problems

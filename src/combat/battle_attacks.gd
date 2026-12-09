@@ -2,6 +2,7 @@ class_name BattleAttacks
 ## Ataques em uma luta: quem pode atacar quem, com que vantagens, e o que acontece.
 
 const NEAR := 5
+const MARTIAL_ADVANTAGE_DICE := "2d6"
 
 
 ## Explica por que o ataque não é possível, ou retorna vazio se for.
@@ -149,7 +150,7 @@ static func resolve_from(
 	)
 	var amount := damage.amount + _roll_sneak_attack(
 		battle, attacker, strike, target, attack.test.get_stance(), is_critical
-	)
+	) + _roll_martial_advantage(battle, attacker, strike, target, is_critical)
 	if is_halved:
 		@warning_ignore("integer_division")
 		amount = amount / 2
@@ -212,6 +213,23 @@ static func _roll_sneak_attack(
 		dice = str(DiceExpression.parse(dice).with_double_dice())
 	BattleTalents.tell_use(battle, attacker, BattleTalents.SNEAK_ATTACK)
 	return BattleEffects.roll_dice(battle, attacker, dice, "Ataque Furtivo")
+
+
+## Vantagem Marcial: uma vez por turno, 2d6 a mais se um aliado capaz de agir estiver ao lado do
+## alvo (SRD, Hobgoblin). Vale para armas, não para magias.
+static func _roll_martial_advantage(
+	battle: Battle, attacker: Combatant, strike: Strike, target: Combatant, is_critical: bool
+) -> int:
+	if not attacker.has_trait("martial_advantage") or not strike.spell.is_empty():
+		return 0
+	if attacker.last_sneak == battle.get_turn_key() or not has_ally_near(battle, attacker, target):
+		return 0
+	attacker.last_sneak = battle.get_turn_key()
+	var dice := MARTIAL_ADVANTAGE_DICE
+	if is_critical:
+		dice = str(DiceExpression.parse(dice).with_double_dice())
+	battle.tell("trait_used", {"combatant": attacker.id, "name": "Vantagem Marcial"})
+	return BattleEffects.roll_dice(battle, attacker, dice, "Vantagem Marcial")
 
 
 ## Um inimigo ao lado atrapalha quem atira, se puder vê-lo e agir.

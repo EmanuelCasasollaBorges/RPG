@@ -9,6 +9,17 @@ const EXPECTED: Dictionary[String, Array] = {
 	"giant_rat": [12, 7, 30, 25, 4, "1d4+2"],
 	"bandit": [12, 11, 30, 25, 3, "1d6+1"],
 	"orc": [13, 15, 30, 100, 5, "1d12+3"],
+	"hobgoblin": [18, 11, 30, 100, 3, "1d8+1"],
+	"bugbear": [16, 27, 30, 200, 4, "2d8+2"],
+	"worg": [13, 26, 50, 100, 5, "2d6+3"],
+	"dire_wolf": [14, 37, 50, 200, 5, "2d6+3"],
+	"zombie": [8, 22, 20, 50, 3, "1d6+1"],
+	"cultist": [12, 9, 30, 25, 3, "1d6+1"],
+	"acolyte": [10, 9, 30, 50, 2, "1d4"],
+	"cult_fanatic": [13, 33, 30, 450, 4, "1d4+2"],
+	"thug": [11, 32, 30, 100, 4, "1d6+2"],
+	"scout": [13, 16, 30, 100, 4, "1d6+2"],
+	"ogre": [11, 59, 40, 450, 6, "2d8+4"],
 }
 
 
@@ -35,16 +46,18 @@ func test_hit_points_are_the_average_of_the_hit_dice() -> void:
 		check(elements[id].hit_points == average, "%s: %d" % [id, average])
 
 
-## Nada no ataque foge da conta: atributo e proficiência.
+## Nada no ataque foge da conta: proficiência e o mesmo atributo, Força ou Destreza, no acerto e no
+## dano. Uma besta usa a Destreza mesmo de quem é mais forte.
 func test_attack_bonuses_come_from_the_attributes() -> void:
 	for id in CreatureCatalog.get_ids():
 		var creature := CreatureCatalog.find(id)
-		var best := maxi(
+		var modifiers := [
 			creature.get_modifier(Attributes.STRENGTH), creature.get_modifier(Attributes.DEXTERITY)
-		)
+		]
 		for attack: Dictionary in creature.attacks:
-			check(attack.bonus == best + 2, "%s: %s" % [id, attack.name])
-			check(DiceExpression.parse(attack.damage).modifier == best, "%s: dano" % id)
+			var modifier := DiceExpression.parse(attack.damage).modifier
+			check(modifier in modifiers, "%s: dano de %s" % [id, attack.name])
+			check(attack.bonus == modifier + 2, "%s: %s" % [id, attack.name])
 
 
 func test_special_defenses() -> void:
@@ -77,7 +90,9 @@ func test_art_has_every_frame() -> void:
 		var shoots := creature.attacks.any(
 			func(attack: Dictionary) -> bool: return not attack.range.is_empty()
 		)
-		check(not shoots or not creature.art.shoot.is_empty() or id == "orc", "%s: tiro" % id)
+		# A folha do orc não tem tiro: ele arremessa com o golpe comum.
+		var has_shot: bool = not creature.art.shoot.is_empty() or creature.art.sheet == "orc"
+		check(not shoots or has_shot, "%s: tiro" % id)
 
 
 ## As camadas de um herói são irmãs, de trás para a frente. Soltas na folha, sem um pai em comum, o

@@ -104,6 +104,13 @@ func take(parts: Array[Damage]) -> int:
 	return total
 
 
+## Quem cai morto de uma vez volta com 1 ponto, como na Fortitude Morta-Viva (SRD, Zumbi).
+func cling_to_life() -> void:
+	if _is_dead and _hit_points == 0 and conditions.exhaustion < Conditions.EXHAUSTED_DEATH:
+		_is_dead = false
+		_hit_points = 1
+
+
 ## Recupera pontos, até o máximo. Quem estava a 0 acorda. Retorna quantos recuperou; os mortos
 ## não recuperam nenhum.
 func heal(amount: int) -> int:

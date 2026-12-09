@@ -1,0 +1,78 @@
+{
+  "id": "ogre",
+  "name": "Ogro",
+  "plural": "Ogros",
+  "description": "Gigante bruto e faminto, forte como um touro e pouco esperto. Um golpe da clava derruba qualquer um.",
+  "kind": "giant",
+  "size": "large",
+  "armor_class": 11,
+  "hit_points": 59,
+  "hit_dice": "7d10+21",
+  "speed": 40,
+  "attributes": {
+    "strength": 19,
+    "dexterity": 8,
+    "constitution": 16,
+    "intelligence": 5,
+    "wisdom": 7,
+    "charisma": 7
+  },
+  "attacks": [
+    {
+      "id": "greatclub",
+      "art": "mace",
+      "name": "Clava grande",
+      "bonus": 6,
+      "damage": "2d8+4",
+      "type": "bludgeoning"
+    },
+    {
+      "id": "javelin",
+      "art": "javelin",
+      "name": "Azagaia",
+      "bonus": 6,
+      "damage": "2d6+4",
+      "type": "piercing",
+      "range": [
+        30,
+        120
+      ],
+      "projectile": "javelin"
+    }
+  ],
+  "behavior": "aggressive",
+  "challenge": "2",
+  "experience": 450,
+  "sounds": "creature_orc",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "fall": [
+      16,
+      6
+    ],
+    "sheet": "orc",
+    "height": 86,
+    "scale": 175,
+    "tint": [
+      195,
+      205,
+      160
+    ]
+  }
+}

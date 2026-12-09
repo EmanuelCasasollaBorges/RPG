@@ -1,0 +1,92 @@
+{
+  "id": "thug",
+  "name": "Capanga",
+  "plural": "Capangas",
+  "description": "Brutamontes pago para intimidar. Bate duas vezes com a maça e nunca briga sozinho.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 11,
+  "hit_points": 32,
+  "hit_dice": "5d8+10",
+  "speed": 30,
+  "attributes": {
+    "strength": 15,
+    "dexterity": 11,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 11
+  },
+  "skills": {
+    "intimidation": 2
+  },
+  "attacks": [
+    {
+      "id": "mace",
+      "art": "mace",
+      "name": "Maça",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "bludgeoning"
+    },
+    {
+      "id": "heavy_crossbow",
+      "art": "crossbow",
+      "name": "Besta pesada",
+      "bonus": 2,
+      "damage": "1d10",
+      "type": "piercing",
+      "range": [
+        100,
+        400
+      ],
+      "projectile": "bolt"
+    }
+  ],
+  "multiattack": [
+    "mace",
+    "mace"
+  ],
+  "traits": [
+    "pack_tactics"
+  ],
+  "behavior": "aggressive",
+  "challenge": "1/2",
+  "experience": 100,
+  "sounds": "creature_bandit",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "bandit",
+    "height": 56,
+    "scale": 110,
+    "tint": [
+      205,
+      175,
+      150
+    ]
+  }
+}

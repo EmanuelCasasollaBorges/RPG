@@ -7,7 +7,7 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | --- | --- |
 | 11.0 Preparação e reconhecimento | Pronta |
 | 11.1 A aventura do PDF: procedência e permissões | Pronta. **Impedimento registrado** |
-| 11.2 Mapas declarados pela campanha | Planejada |
+| 11.2 Mapas declarados pela campanha | Pronta |
 | 11.3 Criaturas, conjuração inimiga e rendição | Planejada |
 | 11.4 Mapa regional e viagens | Planejada |
 | 11.5 Tutorial contextual e assistência por jogador | Planejada |
@@ -94,3 +94,39 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 10. **Documentação (11.11):** `CAMPAIGN_ARCHITECTURE.md` e `CAMPAIGN_CREATION_GUIDE.md`.
 11. **Validação (11.12):** testes, janela de verdade em 720p e 1080p, cópia limpa do repositório e os dados do computador
     conferidos pela soma.
+
+## 11.2 Mapas declarados pela campanha
+
+- Um mapa da campanha pode apontar, em `layout`, para um arquivo da pasta dela, no lugar de `scene`. O arquivo tem uma grade
+  de letras, uma por casa, e três estilos: ao ar livre (casas de 64 pixels, com hora, nuvens e névoa), caverna (paredes de
+  pedra, escura) e interior (casas de 32 pixels, paredes de reboco ou de pedra, piso de madeira, pedra ou terra).
+- As letras dizem grama, trilha, areia, água, ponte, penhasco, rocha, vazio, árvore, árvore seca, pedra e cerca, conforme o
+  estilo. Uma legenda própria do mapa troca o que cada letra quer dizer.
+- Objetos do cenário vêm de um catálogo do jogo, pelo nome: as cenas de `src/world/props`. A campanha continua sem código.
+  Entraram 16 peças novas: três casas, quatro tendas, tronco, estaca, pedra pequena, arbusto, ossos, abóbora e torre em ruínas.
+- O `MapBuilder` monta um `GameMap` igual aos cenários: chão com bordas, trilhas, espuma na margem, ponte com sombra,
+  penhascos com grama em cima e sombra embaixo, paredes de caverna e de casa, colisão, uma volta fechada em torno do mapa,
+  objetos ordenados pela altura, tapetes e tochas embaixo de quem passa, mato espalhado com semente fixa, luz e sons.
+- Tudo é conferido ao abrir a campanha: linhas do mesmo tamanho, letras conhecidas, objetos que existem, pontos dentro do
+  mapa e cada um dos quatro lugares de cada entrada em chão livre. A luta, os passos, a luz e a câmera não precisaram mudar.
+- `demos/map_preview` fotografa os mapas de uma campanha, com entradas e pontos marcados, para conferir sem jogar.
+- O executor de testes ganhou `-- --only=nome`, para rodar só algumas suítes.
+- 6 testes novos. Os 33 de mapas e campanhas passam.
+
+## 11.3 Criaturas
+
+- 11 criaturas novas do SRD 5.1, com os números do livro: hobgoblin, bugbear, worg, lobo atroz, zumbi,
+  cultista, acólito, fanático, capanga, batedor e ogro. O catálogo passou de 6 para 17.
+- Sem arte nova: uma folha serve a várias criaturas, com cor (`tint`) e tamanho (`scale`) próprios. O ogro, o
+  worg e o lobo atroz são grandes e ocupam quatro casas, o que o combate já sabia fazer.
+- Inimigos conjuram: `CreatureMagic` usa a dificuldade, o bônus e os espaços do bloco de estatísticas, e o
+  mesmo `MagicBrain` dos heróis escolhe a magia. Acólito e fanático usam só as magias que o jogo já tem.
+- Dois traços novos, Vantagem Marcial e Fortitude Morta-Viva.
+- Rendição: um humanoide encurralado e sem coragem larga as armas, o que conta como vitória e fica na história
+  (`"is": "surrendered"`), também depois de gravar. Retratos antigos continuam abrindo.
+- `demos/creature_gallery` fotografa o catálogo inteiro.
+- Ficaram de fora o carniçal e o capitão bandido, cujos poderes pediriam regras que o combate ainda não tem.
+  Assim, nenhuma regra muda sem aviso.
+- 10 testes novos e 2 testes antigos de criaturas generalizados (a besta usa a Destreza). 831 testes, todos
+  passando.
+

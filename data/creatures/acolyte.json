@@ -1,0 +1,89 @@
+{
+  "id": "acolyte",
+  "name": "Acólito",
+  "plural": "Acólitos",
+  "description": "Servo de um templo, com fé bastante para curar os aliados e queimar os inimigos com luz.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 10,
+  "hit_points": 9,
+  "hit_dice": "2d8",
+  "speed": 30,
+  "attributes": {
+    "strength": 10,
+    "dexterity": 10,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 11
+  },
+  "skills": {
+    "medicine": 4,
+    "religion": 2
+  },
+  "attacks": [
+    {
+      "id": "club",
+      "art": "mace",
+      "name": "Clava",
+      "bonus": 2,
+      "damage": "1d4",
+      "type": "bludgeoning"
+    }
+  ],
+  "spellcasting": {
+    "attribute": "wisdom",
+    "level": 1,
+    "difficulty": 12,
+    "bonus": 4,
+    "slots": [
+      3
+    ],
+    "cantrips": [
+      "light",
+      "sacred_flame"
+    ],
+    "spells": [
+      "bless",
+      "cure_wounds"
+    ]
+  },
+  "behavior": "defensive",
+  "challenge": "1/4",
+  "experience": 50,
+  "sounds": "creature_bandit",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "bandit",
+    "height": 51,
+    "tint": [
+      200,
+      212,
+      255
+    ]
+  }
+}

@@ -40,6 +40,10 @@ func display(combatant: Combatant, zoom := 2.0) -> void:
 		_visual.ready.connect(
 			_visual.display.bind(combatant.creature, false), CONNECT_ONE_SHOT
 		)
+		# Uma criatura desenhada maior mostra o rosto do mesmo tamanho na moldura.
+		var creature_scale := combatant.creature.get_scale()
+		_center *= creature_scale
+		zoom /= creature_scale
 	_visual.scale = Vector2.ONE * zoom
 	_stage.add_child(_visual)
 	_place()

@@ -209,6 +209,8 @@ func _fight(encounter_id: String) -> void:
 	if not _can_meet(encounter["if"]) or not _facts.has("map/%s" % encounter.map):
 		return
 	_finish_encounter(encounter, "won", encounter.on_victory)
+	if encounter.flee_at > 0:
+		_add("encounter", "%s/surrendered" % encounter_id)
 	if encounter.retreat:
 		_add("encounter", "%s/fled" % encounter_id)
 		_apply(encounter.on_retreat)

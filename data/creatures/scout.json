@@ -1,0 +1,94 @@
+{
+  "id": "scout",
+  "name": "Batedor",
+  "plural": "Batedores",
+  "description": "Caçador e vigia que conhece a mata. Vê de longe e atira duas flechas por vez.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 13,
+  "hit_points": 16,
+  "hit_dice": "3d8+3",
+  "speed": 30,
+  "attributes": {
+    "strength": 11,
+    "dexterity": 14,
+    "constitution": 12,
+    "intelligence": 11,
+    "wisdom": 13,
+    "charisma": 11
+  },
+  "skills": {
+    "nature": 4,
+    "perception": 5,
+    "stealth": 6,
+    "survival": 5
+  },
+  "attacks": [
+    {
+      "id": "shortsword",
+      "art": "sword",
+      "name": "Espada curta",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "piercing"
+    },
+    {
+      "id": "longbow",
+      "art": "bow",
+      "name": "Arco longo",
+      "bonus": 4,
+      "damage": "1d8+2",
+      "type": "piercing",
+      "range": [
+        150,
+        600
+      ],
+      "projectile": "arrow"
+    }
+  ],
+  "multiattack": [
+    "longbow",
+    "longbow"
+  ],
+  "traits": [
+    "keen_senses"
+  ],
+  "behavior": "ranged",
+  "challenge": "1/2",
+  "experience": 100,
+  "sounds": "creature_bandit",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "bandit",
+    "height": 51,
+    "tint": [
+      160,
+      200,
+      145
+    ]
+  }
+}

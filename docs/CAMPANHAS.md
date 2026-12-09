@@ -757,7 +757,7 @@ escrito, marque o teste com `decisive`.
 | `{"proficient": "stealth"}` | Ele é proficiente nessa perícia ou ferramenta |
 | `{"passive": "perception", "min": 14}` | O valor passivo da perícia é ao menos esse: o dele ou, se ninguém age, o melhor do grupo |
 | `{"check": "gate_tracks", "is": "passed"}` | O último resultado do teste foi `passed` ou `failed`, ou ele ainda está `untried` |
-| `{"encounter": "wolves", "is": "over"}` | O encontro está `pending`, `won`, `avoided`, `fled` ou `over`, que é vencido ou evitado |
+| `{"encounter": "wolves", "is": "over"}` | O encontro está `pending`, `won`, `avoided`, `fled` ou `over`, que é vencido ou evitado. `surrendered`: vencido com algum inimigo rendido |
 | `{"rested": "inn_night"}` | O grupo já usou esse [descanso](#descansos) ou já descansou nesse acampamento ou hospedagem. Com `"is": false`, quando não |
 | `{"time": "night"}` | É essa parte do dia: `morning` (6h às 12h), `afternoon` (até 17h), `dusk` (até 20h) ou `night`. Aceita `"is": false` |
 | `{"day": 3}` | Já é o terceiro dia da aventura, ou depois |

@@ -62,6 +62,8 @@ var _ending := ""
 var _regions: Dictionary[String, bool] = {}
 ## Como acabou cada encontro que já aconteceu, entre os `CampaignSchema.ENCOUNTER_OUTCOMES`.
 var _encounters: Dictionary[String, String] = {}
+## Encontros vencidos em que algum inimigo largou as armas.
+var _surrendered: Dictionary[String, bool] = {}
 ## Lugares e momentos em que o grupo já descansou.
 var _rests: Dictionary[String, bool] = {}
 ## Encontro pedido e ainda não resolvido, ou vazio. Só há um de cada vez.
@@ -211,6 +213,8 @@ func can_attempt(check_id: String, player := CheckSession.NOBODY) -> bool:
 
 ## Verdadeiro se o encontro está assim. `state` é um dos `CampaignSchema.ENCOUNTER_STATES`.
 func is_encounter(encounter_id: String, state: String) -> bool:
+	if state == "surrendered":
+		return _surrendered.has(encounter_id)
 	var outcome: String = _encounters.get(encounter_id, "pending")
 	return outcome in ["won", "avoided"] if state == "over" else outcome == state
 
@@ -303,6 +307,7 @@ func save() -> Dictionary:
 		"ending": _ending,
 		"regions": _regions.duplicate(),
 		"encounters": _encounters.duplicate(),
+		"surrendered": _surrendered.duplicate(),
 		"rests": _rests.duplicate(),
 		"resting": resting.to_dict(),
 		"soundscape": soundscape.to_dict(),
@@ -348,6 +353,7 @@ func restore(saved: Dictionary) -> void:
 	_ending = saved.ending
 	_regions.assign(saved.regions)
 	_encounters.assign(saved.encounters)
+	_surrendered.assign(saved.get("surrendered", {}))
 	_rests.assign(saved.rests)
 	resting.load_dict(saved.resting)
 	soundscape.load_dict(saved.soundscape)
@@ -464,11 +470,13 @@ func request_encounter(encounter_id: String) -> bool:
 
 
 ## Encerra o encontro em andamento como `won` ou `fled` e aplica as consequências escritas na
-## campanha.
-func close_encounter(outcome: String) -> void:
+## campanha. `has_surrender` diz que algum inimigo largou as armas.
+func close_encounter(outcome: String, has_surrender := false) -> void:
 	if not _current_encounter.is_empty():
 		var encounter: Dictionary = campaign.encounters[_current_encounter]
 		_current_encounter = ""
+		if has_surrender and outcome == "won":
+			_surrendered[encounter.id] = true
 		_resolve_encounter(
 			encounter, outcome, encounter.on_victory if outcome == "won" else encounter.on_retreat
 		)

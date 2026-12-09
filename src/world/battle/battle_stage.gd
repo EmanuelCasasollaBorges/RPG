@@ -362,6 +362,19 @@ func _show(fact: Dictionary) -> void:
 			fighter.vanish()
 			_hud.remove_fighter(fact.combatant)
 			await _wait(_NOTE_TIME)
+		"surrendered":
+			_hud.float_text(fact.combatant, "Rende-se", FighterTags.NOTE_COLOR, 24)
+			await _wait(_NOTE_TIME)
+			fighter.vanish()
+			_hud.remove_fighter(fact.combatant)
+		"trait_used":
+			_hud.float_text(fact.combatant, fact.name, FighterTags.NOTE_COLOR, 24)
+			await _wait(_NOTE_TIME)
+		"clung":
+			fighter.refresh()
+			_hud.refresh(fighter.combatant)
+			_hud.float_text(fact.combatant, "De pé!", FighterTags.CRITICAL_COLOR, 24)
+			await _wait(_NOTE_TIME)
 		"reinforcements_arrived":
 			await _bring_reinforcements(fact)
 

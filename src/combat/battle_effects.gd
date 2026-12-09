@@ -33,6 +33,7 @@ static func deal(
 	var was_standing := target.vitality.hit_points > 0
 	var failures := target.vitality.death_failures
 	var amount := target.vitality.take(parts)
+	var clings := was_standing and target.vitality.is_dead and _clings(battle, target, parts, amount)
 	battle.tell("damaged", {
 		"combatant": target.id,
 		"source": "" if source == null else source.id,
@@ -45,7 +46,9 @@ static func deal(
 		"hit_points": target.vitality.hit_points,
 		"temporary": target.vitality.temporary_hit_points,
 	})
-	if target.vitality.is_dead:
+	if clings:
+		battle.tell("clung", {"combatant": target.id})
+	elif target.vitality.is_dead:
 		_die(battle, target)
 	elif was_standing and target.vitality.hit_points == 0:
 		_let_go(battle, target)
@@ -58,6 +61,21 @@ static func deal(
 			end(battle, effect)
 		BattleSpells.test_concentration(battle, target, amount)
 	return amount
+
+
+## Fortitude Morta-Viva: um teste de Constituição com dificuldade 5 mais o dano deixa a criatura de
+## pé com 1 ponto, a não ser que o dano seja radiante ou de um acerto crítico (SRD, Zumbi).
+static func _clings(battle: Battle, target: Combatant, parts: Array[Damage], amount: int) -> bool:
+	if not target.has_trait("undead_fortitude"):
+		return false
+	if parts.any(func(part: Damage) -> bool:
+		return part.is_critical or part.type == Damage.RADIANT
+	):
+		return false
+	if not resist(battle, target, Attributes.CONSTITUTION, 5 + amount, "Fortitude Morta-Viva"):
+		return false
+	target.vitality.cling_to_life()
+	return true
 
 
 ## Acaba com alguém sem dano nenhum.

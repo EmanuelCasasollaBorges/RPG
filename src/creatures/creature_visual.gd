@@ -8,6 +8,7 @@ const _SHADOW_COLOR := Color(0.1, 0.12, 0.3, 0.38)
 
 var _art: Dictionary = {}
 var _frame_size := Vector2i.ONE
+var _scale := 1.0
 var _sprite := Sprite2D.new()
 var _shadow := Sprite2D.new()
 
@@ -28,7 +29,13 @@ func _ready() -> void:
 func display(creature: Creature, casts_shadow := true) -> void:
 	_art = creature.art
 	_frame_size = Vector2i(_art.frame[0], _art.frame[1])
+	_scale = creature.get_scale()
 	_shadow.visible = casts_shadow
+	_sprite.scale = Vector2.ONE * _scale
+	_shadow.scale = Vector2(1.0, 0.5) * _scale
+	var tint := creature.get_tint()
+	_sprite.self_modulate = tint
+	_shadow.self_modulate = Color(_SHADOW_COLOR, _SHADOW_COLOR.a * tint.a)
 	for sprite: Sprite2D in [_shadow, _sprite]:
 		sprite.texture = load(creature.get_sheet_path())
 		@warning_ignore("integer_division")
@@ -41,7 +48,7 @@ func display(creature: Creature, casts_shadow := true) -> void:
 
 
 func get_height() -> float:
-	return _art.height
+	return _art.height * _scale
 
 
 func strike(_weapon: String, is_ranged := false) -> float:

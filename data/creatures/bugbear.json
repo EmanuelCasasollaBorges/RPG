@@ -1,0 +1,86 @@
+{
+  "id": "bugbear",
+  "name": "Bugbear",
+  "plural": "Bugbears",
+  "description": "Grande, peludo e silencioso para o tamanho. Espera na sombra e bate com toda a força.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 16,
+  "hit_points": 27,
+  "hit_dice": "5d8+5",
+  "speed": 30,
+  "attributes": {
+    "strength": 15,
+    "dexterity": 14,
+    "constitution": 13,
+    "intelligence": 8,
+    "wisdom": 11,
+    "charisma": 9
+  },
+  "skills": {
+    "stealth": 6,
+    "survival": 2
+  },
+  "attacks": [
+    {
+      "id": "morningstar",
+      "art": "mace",
+      "name": "Maça-estrela",
+      "bonus": 4,
+      "damage": "2d8+2",
+      "type": "piercing"
+    },
+    {
+      "id": "javelin",
+      "art": "javelin",
+      "name": "Azagaia",
+      "bonus": 4,
+      "damage": "1d6+2",
+      "type": "piercing",
+      "range": [
+        30,
+        120
+      ],
+      "projectile": "javelin"
+    }
+  ],
+  "behavior": "stealthy",
+  "challenge": "1",
+  "experience": 200,
+  "sounds": "creature_orc",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "goblin",
+    "height": 62,
+    "scale": 145,
+    "tint": [
+      190,
+      140,
+      95
+    ]
+  }
+}

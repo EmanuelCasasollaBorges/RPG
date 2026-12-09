@@ -125,6 +125,12 @@ static func describe(battle: Battle, fact: Dictionary) -> String:
 			return "%s aparece." % name
 		"left":
 			return "%s foge." % name
+		"surrendered":
+			return "%s larga as armas e se rende." % name
+		"trait_used":
+			return "%s usa %s." % [name, lower_first(fact.name)]
+		"clung":
+			return "%s se levanta outra vez!" % name
 		"feature_used":
 			return "%s usa o cenário: %s." % [name, fact.name]
 		"reinforcements_arrived":

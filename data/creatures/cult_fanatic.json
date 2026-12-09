@@ -1,0 +1,111 @@
+{
+  "id": "cult_fanatic",
+  "name": "Fanático",
+  "plural": "Fanáticos",
+  "description": "Líder de culto que conjura em nome do seu mestre. Paralisa, fere com um toque e luta com punhais.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 13,
+  "hit_points": 33,
+  "hit_dice": "6d8+6",
+  "speed": 30,
+  "attributes": {
+    "strength": 11,
+    "dexterity": 14,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 13,
+    "charisma": 14
+  },
+  "skills": {
+    "deception": 4,
+    "persuasion": 4,
+    "religion": 2
+  },
+  "attacks": [
+    {
+      "id": "dagger",
+      "art": "dagger",
+      "name": "Adaga",
+      "bonus": 4,
+      "damage": "1d4+2",
+      "type": "piercing"
+    },
+    {
+      "id": "thrown_dagger",
+      "art": "dagger",
+      "name": "Adaga arremessada",
+      "bonus": 4,
+      "damage": "1d4+2",
+      "type": "piercing",
+      "range": [
+        20,
+        60
+      ],
+      "projectile": "dagger"
+    }
+  ],
+  "multiattack": [
+    "dagger",
+    "dagger"
+  ],
+  "spellcasting": {
+    "attribute": "wisdom",
+    "level": 4,
+    "difficulty": 11,
+    "bonus": 3,
+    "slots": [
+      4,
+      3
+    ],
+    "cantrips": [
+      "light",
+      "sacred_flame"
+    ],
+    "spells": [
+      "inflict_wounds",
+      "shield_of_faith",
+      "hold_person",
+      "spiritual_weapon"
+    ]
+  },
+  "behavior": "defensive",
+  "challenge": "2",
+  "experience": 450,
+  "sounds": "creature_bandit",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "bandit",
+    "height": 51,
+    "scale": 104,
+    "tint": [
+      150,
+      95,
+      150
+    ]
+  }
+}

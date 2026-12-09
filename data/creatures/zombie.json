@@ -1,0 +1,80 @@
+{
+  "id": "zombie",
+  "name": "Zumbi",
+  "plural": "Zumbis",
+  "description": "Corpo que alguém fez andar de novo. Lento e teimoso: às vezes se levanta depois de cair.",
+  "kind": "undead",
+  "size": "medium",
+  "armor_class": 8,
+  "hit_points": 22,
+  "hit_dice": "3d8+9",
+  "speed": 20,
+  "attributes": {
+    "strength": 13,
+    "dexterity": 6,
+    "constitution": 16,
+    "intelligence": 3,
+    "wisdom": 6,
+    "charisma": 5
+  },
+  "saves": {
+    "wisdom": 0
+  },
+  "attacks": [
+    {
+      "id": "slam",
+      "art": "unarmed",
+      "name": "Pancada",
+      "bonus": 3,
+      "damage": "1d6+1",
+      "type": "bludgeoning"
+    }
+  ],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
+  "traits": [
+    "undead_fortitude"
+  ],
+  "behavior": "aggressive",
+  "challenge": "1/4",
+  "experience": 50,
+  "sounds": "creature_skeleton",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "skeleton",
+    "height": 50,
+    "tint": [
+      150,
+      185,
+      125
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "cultist",
+  "name": "Cultista",
+  "plural": "Cultistas",
+  "description": "Devoto de capuz que jurou servir a um poder sombrio. Sozinho, é pouco; em bando, é perigoso.",
+  "kind": "humanoid",
+  "size": "medium",
+  "armor_class": 12,
+  "hit_points": 9,
+  "hit_dice": "2d8",
+  "speed": 30,
+  "attributes": {
+    "strength": 11,
+    "dexterity": 12,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10
+  },
+  "skills": {
+    "deception": 2,
+    "religion": 2
+  },
+  "attacks": [
+    {
+      "id": "scimitar",
+      "art": "scimitar",
+      "name": "Cimitarra",
+      "bonus": 3,
+      "damage": "1d6+1",
+      "type": "slashing"
+    }
+  ],
+  "behavior": "aggressive",
+  "challenge": "1/8",
+  "experience": 25,
+  "sounds": "creature_bandit",
+  "art": {
+    "frame": [
+      128,
+      128
+    ],
+    "feet": 94,
+    "walk": [
+      0,
+      8
+    ],
+    "rest": [
+      8,
+      2
+    ],
+    "attack": [
+      10,
+      6
+    ],
+    "shoot": [
+      16,
+      8
+    ],
+    "fall": [
+      24,
+      6
+    ],
+    "sheet": "bandit",
+    "height": 51,
+    "tint": [
+      175,
+      135,
+      205
+    ]
+  }
+}

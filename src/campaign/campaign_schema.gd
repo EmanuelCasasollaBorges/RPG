@@ -75,7 +75,10 @@ const CHECK_RETRIES: Array[String] = ["never", "each", "always"]
 const CHECK_STATES: Array[String] = ["untried", "passed", "failed"]
 
 ## `over` reúne `won` e `avoided`: o caminho está livre. Quem fugiu ainda pode encontrá-los de novo.
-const ENCOUNTER_STATES: Array[String] = ["pending", "won", "avoided", "fled", "over"]
+## `surrendered`: vencido com algum inimigo rendido, o que também conta como `won`.
+const ENCOUNTER_STATES: Array[String] = [
+	"pending", "won", "avoided", "fled", "over", "surrendered"
+]
 const ENCOUNTER_OUTCOMES: Array[String] = ["won", "avoided", "fled"]
 ## Tamanhos de grupo previstos em cada quantidade de inimigos, de 1 a 4 heróis.
 const PARTY_SIZES := 4

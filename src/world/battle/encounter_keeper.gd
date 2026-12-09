@@ -129,7 +129,7 @@ func fight(encounter_id: String) -> void:
 				characters[player].visual.display(_story.heroes[player])
 			_story.magic.settle()
 			_is_fighting = false
-			_story.close_encounter(_OUTCOMES[outcome])
+			_story.close_encounter(_OUTCOMES[outcome], battle.count_surrendered() > 0)
 			finished.emit()
 		BattleSummary.RETRY:
 			_restore(encounter_id, saved)

@@ -173,6 +173,32 @@ A força que resta é a soma, entre os inimigos presentes, da parte da vida que 
 cai a `flee_at` vezes a quantidade inicial, o bando foge, o que conta como vitória. Assim, até um inimigo
 sozinho e ferido desiste. É uma regra nossa: no SRD, o mestre decide.
 
+Quem pensa (humanoides e gigantes com Inteligência 6 ou mais) e não tem por onde sair, ou está com um herói
+ao lado, **larga as armas** no próprio turno, com o comando `surrender`: sai da luta, conta como vencido e dá
+a experiência. A campanha fica sabendo pela condição `{"encounter": …, "is": "surrendered"}`. Feras, mortos-
+vivos e gigantes broncos, como o ogro, não se rendem. Também é uma adaptação: no SRD, a rendição é do mestre.
+
+### Criaturas
+
+O catálogo, em `data/creatures`, tem 17 criaturas do SRD 5.1, com os números do livro: bandido, batedor,
+capanga, cultista, acólito, fanático, goblin, hobgoblin, bugbear, orc, ogro, lobo, lobo atroz, worg, rato
+gigante, esqueleto e zumbi. Uma folha de desenho serve a várias, com `tint`, a cor, e `scale`, o tamanho.
+`demos/creature_gallery` fotografa todas lado a lado.
+
+| Traço | Regra |
+| --- | --- |
+| `martial_advantage` | Uma vez por turno, 2d6 a mais com uma arma se um aliado capaz de agir estiver ao lado do alvo |
+| `undead_fortitude` | Ao cair de vez, teste de Constituição contra 5 mais o dano: se passar, fica com 1 ponto. Dano radiante ou crítico não deixa |
+| `pack_tactics`, `nimble_escape`, `keen_senses`, `aggressive`, `metal_armor` | Como antes |
+
+Criaturas com `spellcasting` conjuram como os heróis, pelo mesmo `MagicBrain`, com o nível de conjurador, a
+dificuldade, o bônus e os espaços do bloco de estatísticas (`CreatureMagic`). Os espaços voltam a cada luta.
+Magias sem efeito na luta digital, como Taumaturgia e Santuário, ficam de fora dos blocos do acólito e do
+fanático; Comando também, por não existir no jogo. As que ficam são as do livro.
+
+Ficaram de fora, por enquanto, criaturas cujos poderes o combate ainda não sabe fazer direito: a paralisia do
+carniçal precisaria de novos testes a cada turno, e o Aparar do capitão bandido, de uma reação de inimigo.
+
 ### Equilíbrio da campanha de demonstração
 
 Porcentagem de vitórias em 30 lutas de cada tipo, sem jogadores: o computador comanda os dois lados, com vida,

@@ -1,0 +1,80 @@
+{
+  "id": "worg",
+  "name": "Worg",
+  "plural": "Worgs",
+  "description": "Lobo enorme e cruel, mais esperto do que parece. Derruba a presa com uma mordida.",
+  "kind": "monstrosity",
+  "size": "large",
+  "armor_class": 13,
+  "hit_points": 26,
+  "hit_dice": "4d10+4",
+  "speed": 50,
+  "attributes": {
+    "strength": 16,
+    "dexterity": 13,
+    "constitution": 13,
+    "intelligence": 7,
+    "wisdom": 11,
+    "charisma": 8
+  },
+  "skills": {
+    "perception": 4
+  },
+  "attacks": [
+    {
+      "id": "bite",
+      "art": "bite",
+      "name": "Mordida",
+      "bonus": 5,
+      "damage": "2d6+3",
+      "type": "piercing",
+      "on_hit": {
+        "save": "strength",
+        "difficulty": 13,
+        "condition": "prone"
+      }
+    }
+  ],
+  "traits": [
+    "keen_senses"
+  ],
+  "behavior": "aggressive",
+  "challenge": "1/2",
+  "experience": 100,
+  "sounds": "creature_wolf",
+  "art": {
+    "frame": [
+      64,
+      64
+    ],
+    "feet": 56,
+    "portrait": [
+      12,
+      36
+    ],
+    "walk": [
+      0,
+      5
+    ],
+    "rest": [
+      5,
+      1
+    ],
+    "attack": [
+      6,
+      5
+    ],
+    "fall": [
+      11,
+      4
+    ],
+    "sheet": "wolf",
+    "height": 62,
+    "scale": 150,
+    "tint": [
+      125,
+      115,
+      130
+    ]
+  }
+}
