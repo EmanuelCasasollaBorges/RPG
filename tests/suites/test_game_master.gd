@@ -130,7 +130,8 @@ func test_desk_applies_valid_requests() -> void:
 	])
 	check(problems.is_empty(), "aceito: %s" % [problems])
 	check(_find(GameEvent.NARRATION_REQUESTED) == {
-		"narration": "", "title": "", "text": "Venta.", "wait": false
+		"narration": "", "title": "", "text": "Venta.", "wait": false,
+		"voice": NarrationSchema.DEFAULT_VOICE,
 	}, "com os valores padrão")
 	check(_story.get_quest_state("rescue") == QuestLog.ACTIVE, "missão")
 	check(_story.get_object_state("gate") == "open", "objeto")

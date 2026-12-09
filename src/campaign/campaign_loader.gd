@@ -9,6 +9,8 @@ const _MAIN_FILE := "campaign.json"
 
 ## O que impediu a última leitura, pronto para mostrar a quem escreve a campanha.
 var problems: Array[String] = []
+## O que falta mas não impede de jogar: imagens e gravações.
+var notices: Array[String] = []
 
 var _directory: String
 ## Arquivo de onde veio cada elemento, por `coleção/identificador`.
@@ -20,6 +22,7 @@ func load_from(directory: String) -> Campaign:
 	_directory = directory
 	_sources.clear()
 	problems.clear()
+	notices.clear()
 	if not DirAccess.dir_exists_absolute(directory):
 		problems.append("%s: a pasta não existe." % directory)
 		return null
@@ -31,8 +34,48 @@ func load_from(directory: String) -> Campaign:
 		definition[collection] = _read_collection(collection)
 	# Com dados malformados, conferir as ligações só geraria problemas em cascata.
 	if problems.is_empty():
+		for narration_id: String in definition.narrations:
+			_join_shots(definition.narrations[narration_id])
+	if problems.is_empty():
 		problems = CampaignValidator.new().find_problems(definition)
-	return Campaign.new(definition) if problems.is_empty() else null
+	if not problems.is_empty():
+		return null
+	_find_missing_files(definition, "")
+	return Campaign.new(definition, directory)
+
+
+## O texto de uma cena é o das tomadas. Para o resto do jogo, é uma narração como as outras.
+func _join_shots(narration: Dictionary) -> void:
+	if narration.shots.is_empty():
+		return
+	var path := "narrations > %s" % narration.id
+	if not narration.text.is_empty():
+		problems.append("%s: com 'shots', o texto fica em cada tomada." % path)
+	var texts := PackedStringArray()
+	for shot: Dictionary in narration.shots:
+		if not shot.text.is_empty():
+			texts.append(shot.text)
+	narration.text = "\n\n".join(texts)
+	narration.wait = true
+	if narration.text.length() > CampaignSchema.MAX_NARRATION_LENGTH:
+		problems.append("%s: as tomadas somam %d letras; o máximo é %d." % [
+			path, narration.text.length(), CampaignSchema.MAX_NARRATION_LENGTH
+		])
+
+
+## Anota os arquivos citados que não estão na pasta, onde quer que sejam citados.
+func _find_missing_files(value: Variant, path: String) -> void:
+	if value is Array:
+		for index: int in value.size():
+			_find_missing_files(value[index], "%s[%d]" % [path, index])
+	elif value is Dictionary:
+		for field: String in value:
+			var field_path := field if path.is_empty() else "%s > %s" % [path, field]
+			if (field == "image" or field == "file") and value[field] is String:
+				if not value[field].is_empty() and not ContentFiles.has_file(_directory, value[field]):
+					notices.append("%s: falta o arquivo '%s'." % [field_path, value[field]])
+			else:
+				_find_missing_files(value[field], field_path)
 
 
 func _read_main_file() -> Dictionary:

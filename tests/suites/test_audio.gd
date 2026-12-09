@@ -307,14 +307,14 @@ func test_ducking_never_accumulates_nor_sticks() -> void:
 	var bus := AudioServer.get_bus_index(&"Music")
 	var normal := AudioServer.get_bus_volume_db(bus)
 	for _time in 5:
-		AudioManager.begin_voice()
+		AudioManager.duck("test", {AudioSettings.MUSIC: -12.0})
 	await wait_frames(60)
 	var lowered := AudioServer.get_bus_volume_db(bus)
 	check(is_equal_approx(normal - lowered, 12.0), "cinco pedidos, uma redução: %.2f" % [normal - lowered])
 	get_tree().paused = true
 	await wait_frames(30)
 	check(is_equal_approx(AudioServer.get_bus_volume_db(bus), lowered), "vale só a maior")
-	AudioManager.end_voice()
+	AudioManager.release("test")
 	await wait_frames(90)
 	check(is_equal_approx(normal - AudioServer.get_bus_volume_db(bus), 8.0), "resta a da pausa")
 	get_tree().paused = false

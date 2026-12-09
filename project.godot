@@ -23,6 +23,7 @@ GameEvents="*res://src/events/game_events.gd"
 DisplaySettings="*res://src/settings/display_settings.gd"
 PlayerRoster="*res://src/players/player_roster.gd"
 AudioManager="*res://src/audio/audio_manager.gd"
+NarrationManager="*res://src/narration/narration_manager.gd"
 
 [display]
 

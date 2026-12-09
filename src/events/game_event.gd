@@ -26,6 +26,7 @@ const OBJECTIVE_COMPLETED := "objective_completed"
 const QUEST_COMPLETED := "quest_completed"
 const QUEST_FAILED := "quest_failed"
 const JOURNAL_ENTRY_ADDED := "journal_entry_added"
+const CAMPAIGN_ENDED := "campaign_ended"
 const NARRATION_STARTED := "narration_started"
 const NARRATION_ENDED := "narration_ended"
 const MOOD_CHANGED := "mood_changed"
@@ -111,6 +112,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	QUEST_COMPLETED: {"quest": TYPE_STRING},
 	QUEST_FAILED: {"quest": TYPE_STRING},
 	JOURNAL_ENTRY_ADDED: {"text": TYPE_STRING},
+	# A campanha chegou a um fim, o da narração. O grupo ainda pode explorar.
+	CAMPAIGN_ENDED: {"campaign": TYPE_STRING, "narration": TYPE_STRING},
 	# O texto que está na tela, para quem for ler em voz alta. `narration` é vazio se ele não vier
 	# de uma narração da campanha.
 	NARRATION_STARTED: {"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING},
@@ -203,8 +206,11 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	READING_REQUESTED: {
 		"title": TYPE_STRING, "pages": TYPE_ARRAY, "kind": TYPE_STRING, "player": TYPE_INT
 	},
+	# `voice` tem os campos de `NarrationSchema.VOICE`. Como a narração aparece, se for uma da campanha,
+	# está na definição dela.
 	NARRATION_REQUESTED: {
-		"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL
+		"narration": TYPE_STRING, "title": TYPE_STRING, "text": TYPE_STRING, "wait": TYPE_BOOL,
+		"voice": TYPE_DICTIONARY,
 	},
 	JOURNAL_REQUESTED: {},
 	ENCOUNTER_REQUESTED: {"encounter": TYPE_STRING, "map": TYPE_STRING, "spot": TYPE_STRING},

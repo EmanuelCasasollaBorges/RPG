@@ -28,6 +28,7 @@ func _ready() -> void:
 	SaveStore.directory = _DATA_DIRECTORY.path_join("saves")
 	DisplaySettings.file_path = _DATA_DIRECTORY.path_join("settings.cfg")
 	AudioManager.reload_settings()
+	NarrationManager.reload_settings()
 	# Um controle de verdade ligado no computador não muda os nomes dos botões.
 	InputDevice.reads_names = false
 	# Só os testes da janela de evolução escolhem à mão.
@@ -78,6 +79,8 @@ func _prepare() -> void:
 		get_tree().unload_current_scene()
 		await get_tree().process_frame
 	_clear_data()
+	NarrationManager.close()
+	NarrationManager.reload_settings()
 	PlayerRoster.reset()
 	AudioManager.set_screen("")
 	AudioManager.reload_settings()

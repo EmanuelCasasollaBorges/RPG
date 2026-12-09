@@ -46,7 +46,12 @@ const MAX_TEXT_LENGTH := 400
 const MAX_OPTION_LENGTH := 90
 const MAX_OPTIONS := 5
 const MAX_NARRATION_LENGTH := 1200
-## Climas de uma cena, à espera da trilha sonora.
+const MAX_SHOTS := 12
+const MAX_SUBTITLE_LENGTH := 110
+const MAX_CONSEQUENCES := 12
+## Segue sozinha, com alguém confirmando ou com todos confirmando.
+const NARRATION_ENDS: Array[String] = ["continue", "anyone", "everyone"]
+## Climas de uma cena, que a trilha sonora acompanha.
 const MOODS: Array[String] = ["calm", "cheerful", "mysterious", "tense", "sad", "triumphant"]
 ## Com estes limites, uma missão sempre cabe no diário.
 const MAX_OBJECTIVE_LENGTH := 90
@@ -156,7 +161,7 @@ const _CLOCK := {
 	},
 }
 
-const CAMPAIGN := {
+static var CAMPAIGN := {
 	"required": {
 		"format": Type.COUNT,
 		"id": Type.ID,
@@ -175,6 +180,8 @@ const CAMPAIGN := {
 		"clock": [_CLOCK, null],
 		# Descansos curtos entre dois longos.
 		"short_rests": [{"int": [0, 9]}, 2],
+		# Idioma dos textos, e das vozes que os acompanham.
+		"language": [SchemaReader.LANGUAGE, NarrationSchema.DEFAULT_LANGUAGE],
 	},
 }
 
@@ -309,7 +316,7 @@ const _BATTLE_OBJECT := {
 	},
 }
 
-const _ENCOUNTER := {
+static var _ENCOUNTER := {
 	"required": {
 		"id": Type.ID,
 		"name": Type.NAME,
@@ -321,6 +328,8 @@ const _ENCOUNTER := {
 	"optional": {
 		"when": [Type.EVENT_PATTERN, {}],
 		"if": [_CONDITIONS, []],
+		# Voz da descrição.
+		"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
 		# Os inimigos já aparecem no mapa antes da luta.
 		"visible": [Type.BOOL, true],
 		# Os inimigos estão escondidos e podem pegar o grupo de surpresa.
@@ -383,7 +392,52 @@ const _CHECK := {
 	},
 }
 
-const _NARRATION := {
+## Parte da imagem que a câmera mostra: o centro, em porcentagem, e a aproximação. Com 100, a imagem
+## cobre a tela.
+const _FRAMING := {
+	"required": {},
+	"optional": {
+		"x": [{"int": [0, 100]}, 50], "y": [{"int": [0, 100]}, 50],
+		"zoom": [{"int": [100, 300]}, 100],
+	},
+}
+
+## Uma tomada de uma cena.
+static var _SHOT := {
+	"required": {},
+	"optional": {
+		"image": [{"file": ContentFiles.IMAGES}, ""],
+		"text": [Type.TEXT, ""],
+		"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
+		# Letreiro no meio da tela. `chapter` usa o nome e a descrição de um capítulo.
+		"title": [Type.NAME, ""],
+		"subtitle": [{"line": MAX_SUBTITLE_LENGTH}, ""],
+		"chapter": [Type.ID, ""],
+		# A câmera passa de um enquadramento ao outro. Sem `to`, fica parada.
+		"from": [_FRAMING, {"x": 50, "y": 50, "zoom": 100}],
+		"to": [_FRAMING, null],
+		# Duração mínima, em milissegundos. A voz ou a leitura podem pedir mais.
+		"time": [{"int": [0, 30_000]}, 0],
+		"fade": [{"choice": ["cross", "black", "cut"]}, "cross"],
+		"music": [Type.ID, ""],
+		"sound": [Type.ID, ""],
+	},
+}
+
+## Fim da campanha: o resumo que aparece depois da narração.
+const _CLOSING := {
+	"required": {},
+	"optional": {
+		"title": [Type.NAME, "Fim"],
+		# O que veio do que o grupo fez. Só aparece o que tiver as condições verdadeiras.
+		"consequences": [{"list_of": {
+			"required": {"text": Type.TEXT}, "optional": {"if": [_CONDITIONS, []]},
+		}, "max": MAX_CONSEQUENCES}, []],
+		"credits": [{"list_of": {"line": MAX_SUBTITLE_LENGTH}, "max": 16}, []],
+	},
+}
+
+static var _NARRATION := {
 	"required": {"id": Type.ID, "when": Type.EVENT_PATTERN},
 	"optional": {
 		"if": [_CONDITIONS, []],
@@ -394,6 +448,17 @@ const _NARRATION := {
 		"record": [Type.BOOL, false],
 		"repeat": [Type.BOOL, false],
 		"effects": [_EFFECTS, []],
+		"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
+		# Conta em uma cena, com estas tomadas. O texto é o delas.
+		"shots": [{"list_of": _SHOT, "max": MAX_SHOTS}, []],
+		# Música enquanto ela estiver na tela, ou `silence`. Depois, volta a da cena.
+		"music": [Type.ID, ""],
+		# O grupo pode pular a cena.
+		"skip": [Type.BOOL, true],
+		# O que é preciso para seguir depois do fim. Vazio, uma cena segue sozinha, e uma janela
+		# espera alguém.
+		"then": [{"choice": NARRATION_ENDS}, ""],
+		"closing": [_CLOSING, null],
 	},
 }
 
@@ -433,7 +498,7 @@ const _TALK := {
 }
 
 ## Algo que pode acontecer, uma só vez, durante um descanso longo.
-const _NIGHT := {
+static var _NIGHT := {
 	"required": {"id": Type.ID, "text": Type.NARRATION_TEXT},
 	"optional": {
 		"title": [Type.NAME, ""],
@@ -443,11 +508,12 @@ const _NIGHT := {
 		# Só acontece se o mestre pedir. O do jogo pede depois que as outras noites acabam.
 		"asked": [Type.BOOL, false],
 		"effects": [_EFFECTS, []],
+		"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
 	},
 }
 
 ## Campos comuns aos lugares em que o grupo descansa.
-const _REST_PLACE := {
+static var _REST_PLACE := {
 	# Sem as condições, o lugar recusa o grupo com `closed_text`.
 	"if": [_CONDITIONS, []],
 	"closed_text": [Type.TEXT, "Agora não dá para descansar aqui."],
@@ -582,7 +648,7 @@ const CONDITIONS: Dictionary[String, Dictionary] = {
 }
 
 ## Efeitos, pelo campo que identifica cada um.
-const EFFECTS: Dictionary[String, Dictionary] = {
+static var EFFECTS: Dictionary[String, Dictionary] = {
 	"set_flag": {"required": {"set_flag": Type.ID}, "optional": {}},
 	"clear_flag": {"required": {"clear_flag": Type.ID}, "optional": {}},
 	"start_quest": {"required": {"start_quest": Type.ID}, "optional": {}},
@@ -599,7 +665,10 @@ const EFFECTS: Dictionary[String, Dictionary] = {
 	"journal": {"required": {"journal": Type.TEXT}, "optional": {}},
 	"narrate": {
 		"required": {"narrate": Type.NARRATION_TEXT},
-		"optional": {"title": [Type.NAME, ""], "wait": [Type.BOOL, false]},
+		"optional": {
+			"title": [Type.NAME, ""], "wait": [Type.BOOL, false],
+			"voice": [NarrationSchema.VOICE, NarrationSchema.DEFAULT_VOICE],
+		},
 	},
 	"mood": {"required": {"mood": Type.MOOD}, "optional": {}},
 	# Valem até o grupo mudar de mapa.
@@ -670,5 +739,7 @@ static func _create_object(required := {}, optional := {}) -> Dictionary:
 			"effects": [_EFFECTS, []],
 			"spells": [{"list_of": _REACTION, "max": 4}, []],
 			"aura": [_AURA, null],
+			# Com ela, o narrador lê as páginas.
+			"voice": [NarrationSchema.VOICE, null],
 		}.merged(optional),
 	}

@@ -57,6 +57,8 @@ var _rewards: Array[Dictionary] = []
 var _journal: Array[String] = []
 ## Narrações já contadas e regiões já alcançadas.
 var _told: Dictionary[String, bool] = {}
+## Narração que encerrou a campanha, ou vazio.
+var _ending := ""
 var _regions: Dictionary[String, bool] = {}
 ## Como acabou cada encontro que já aconteceu, entre os `CampaignSchema.ENCOUNTER_OUTCOMES`.
 var _encounters: Dictionary[String, String] = {}
@@ -251,6 +253,7 @@ func get_snapshot() -> Dictionary:
 		"checks": checks,
 		"regions": _regions.keys(),
 		"narrations": _told.keys(),
+		"ending": _ending,
 		"encounters": _encounters.duplicate(),
 		"difficulty": difficulty,
 		"soundscape": soundscape.describe(),
@@ -297,6 +300,7 @@ func save() -> Dictionary:
 		"rewards": _rewards.duplicate(true),
 		"journal": _journal.duplicate(),
 		"told": _told.duplicate(),
+		"ending": _ending,
 		"regions": _regions.duplicate(),
 		"encounters": _encounters.duplicate(),
 		"rests": _rests.duplicate(),
@@ -341,6 +345,7 @@ func restore(saved: Dictionary) -> void:
 	_rewards.assign(saved.rewards.duplicate(true))
 	_journal.assign(saved.journal)
 	_told.assign(saved.told)
+	_ending = saved.ending
 	_regions.assign(saved.regions)
 	_encounters.assign(saved.encounters)
 	_rests.assign(saved.rests)
@@ -403,12 +408,44 @@ func tell(narration_id: String) -> bool:
 	if not narration.text.is_empty():
 		GameEvents.publish(GameEvent.NARRATION_REQUESTED, {
 			"narration": narration_id, "title": narration.title, "text": narration.text,
-			"wait": narration.wait,
+			"wait": narration.wait, "voice": narration.voice,
 		})
 	if narration.record:
 		_write_journal(narration.text)
 	apply(narration.effects)
+	if narration.closing != null and _ending.is_empty():
+		_ending = narration_id
+		GameEvents.publish(GameEvent.CAMPAIGN_ENDED, {
+			"campaign": campaign.id, "narration": narration_id
+		})
 	return true
+
+
+func get_ending() -> String:
+	return _ending
+
+
+## Narrações já contadas que têm texto, na ordem em que a campanha as escreveu.
+func get_told() -> Array[String]:
+	var told: Array[String] = []
+	for narration_id: String in campaign.narrations:
+		var narration: Dictionary = campaign.narrations[narration_id]
+		if has_told(narration_id) and not narration.text.is_empty() and not narration.repeat:
+			told.append(narration_id)
+	return told
+
+
+## Como a campanha terminou, só com dados simples: o que outra campanha precisaria para receber os
+## mesmos heróis. As fichas gravadas no computador não mudam.
+func get_chronicle() -> Dictionary:
+	var quests := {}
+	for quest_id in get_started_quests():
+		quests[quest_id] = get_quest_state(quest_id)
+	return {
+		"campaign": campaign.id, "version": campaign.version, "ending": _ending,
+		"day": clock.get_day(), "decisions": _decisions.duplicate(), "quests": quests,
+		"heroes": heroes.values().map(func(sheet: CharacterSheet) -> Dictionary: return sheet.to_dict()),
+	}
 
 
 ## Pede um encontro. Retorna `false` se ele já foi superado, se há outro em andamento ou se ainda
@@ -762,7 +799,8 @@ func _apply_effect(effect: Dictionary, player: int) -> void:
 		_write_journal(effect.journal)
 	elif effect.has("narrate"):
 		GameEvents.publish(GameEvent.NARRATION_REQUESTED, {
-			"narration": "", "title": effect.title, "text": effect.narrate, "wait": effect.wait
+			"narration": "", "title": effect.title, "text": effect.narrate, "wait": effect.wait,
+			"voice": effect.voice,
 		})
 	elif effect.has("mood"):
 		_change_mood(effect.mood)

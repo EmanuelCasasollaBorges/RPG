@@ -8,7 +8,6 @@ extends Node
 signal volumes_changed
 
 ## Quanto cada canal abaixa, em decibéis.
-const VOICE_DUCK: Dictionary[String, float] = {AudioSettings.MUSIC: -12.0, AudioSettings.AMBIENCE: -6.0}
 const SOUND_DUCK: Dictionary[String, float] = {AudioSettings.MUSIC: -8.0}
 const PAUSE_DUCK: Dictionary[String, float] = {AudioSettings.MUSIC: -8.0}
 
@@ -16,7 +15,6 @@ const _DUCKED_CHANNELS: Array[String] = [AudioSettings.MUSIC, AudioSettings.AMBI
 ## Decibéis por segundo: abaixa depressa e volta devagar.
 const _DUCK_SPEED := 36.0
 const _RETURN_SPEED := 12.0
-const _VOICE_REASON := "voice"
 ## Tempo para o Godot largar os sons que paravam de tocar, em milissegundos.
 const _CLOSE_TIME := 60
 const _NO_SCENE := {
@@ -123,21 +121,12 @@ func end_flourish() -> void:
 
 ## Abaixa canais enquanto `reason` durar. `amounts` tem os decibéis de cada um. Pedir de novo com o
 ## mesmo motivo só troca os valores: nada se acumula.
-func duck(reason: String, amounts: Dictionary[String, float]) -> void:
+func duck(reason: String, amounts: Dictionary) -> void:
 	_ducks[reason] = amounts
 
 
 func release(reason: String) -> void:
 	_ducks.erase(reason)
-
-
-## Alguém começou a falar no canal da narração.
-func begin_voice() -> void:
-	duck(_VOICE_REASON, VOICE_DUCK)
-
-
-func end_voice() -> void:
-	release(_VOICE_REASON)
 
 
 ## Redução que um canal deve ter agora, em decibéis.

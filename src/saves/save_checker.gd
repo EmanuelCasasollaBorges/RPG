@@ -41,6 +41,8 @@ func _check(state: Dictionary) -> void:
 		_require(_campaign.checks.has(entry.check), "o teste", entry.check)
 	for narration_id: String in story.told:
 		_require(_campaign.narrations.has(narration_id), "a narração", narration_id)
+	if not story.ending.is_empty():
+		_require(_campaign.narrations.has(story.ending), "o fim", story.ending)
 	for shop_id: String in story.market:
 		_require(_campaign.shops.has(shop_id), "a loja", shop_id)
 		for item_id: String in story.market[shop_id].counts:

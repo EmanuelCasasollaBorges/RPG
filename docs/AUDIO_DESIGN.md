@@ -63,12 +63,12 @@ distorcer.
 | `Ambience` | Som do lugar | Para e volta de onde parou |
 | `Effects` | Passos, objetos, golpes e magias | Para e volta de onde parou |
 | `Interface` | Menus, dados e avisos | Continua |
-| `Voice` | Narração, na Sprint 10 | Vazio por enquanto |
+| `Voice` | Narração falada | Para e volta de onde parou |
 
 **Redução da música.** `AudioManager.duck(motivo, quanto)` abaixa a música aos poucos, e `release(motivo)` a devolve.
 Cada motivo tem um nome: pedir duas vezes não reduz em dobro, e vale sempre a maior redução. Como não há contagem,
-nenhum pedido esquecido se acumula. Hoje usam isso a pausa e os avisos importantes. A voz da Sprint 10 usará
-`begin_voice()` e `end_voice()`, que também abaixam um pouco o ambiente.
+nenhum pedido esquecido se acumula. Usam isso a pausa, os avisos importantes e a voz do mestre,
+que também abaixa um pouco o ambiente: ver [NARRATION_DESIGN.md](NARRATION_DESIGN.md#música-durante-a-voz).
 
 ## Dados
 

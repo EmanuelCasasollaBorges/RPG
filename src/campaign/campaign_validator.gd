@@ -473,6 +473,64 @@ func _check_narration(narration: Dictionary, path: String) -> void:
 		pending.append_array(_definition.narrations[previous].after)
 	if earlier.has(narration.id):
 		_report(path, "'after' depende da própria narração")
+	_check_telling(narration, path)
+
+
+## Como a narração aparece: a voz, a cena e o encerramento.
+func _check_telling(narration: Dictionary, path: String) -> void:
+	var is_cinematic: bool = not narration.shots.is_empty()
+	if not narration.wait:
+		for field: String in ["music", "then"]:
+			if not narration[field].is_empty():
+				_report(path, "'%s' só vale com 'wait' ou 'shots'" % field)
+		if narration.closing != null:
+			_report(path, "'closing' só vale com 'wait' ou 'shots'")
+	if is_cinematic and narration.repeat:
+		_report(path, "uma cena não pode ter 'repeat'")
+	if not is_cinematic:
+		_check_voice(narration.voice, narration.text, path)
+	_check_sound("music", narration.music, path)
+	for index: int in narration.shots.size():
+		_check_shot(narration.shots[index], "%s > shots[%d]" % [path, index])
+	if narration.closing != null:
+		for consequence: Dictionary in narration.closing.consequences:
+			if consequence["if"].any(_is_about_character):
+				_report(path, "as condições de 'consequences' não podem citar um personagem")
+
+
+func _check_shot(shot: Dictionary, path: String) -> void:
+	if shot.image.is_empty() and shot.text.is_empty() and shot.title.is_empty() and shot.chapter.is_empty():
+		_report(path, "precisa de 'image', 'text', 'title' ou 'chapter'")
+	if not shot.chapter.is_empty():
+		if not shot.title.is_empty() or not shot.subtitle.is_empty():
+			_report(path, "'chapter' já traz o título")
+		if not _definition.chapters.any(func(chapter: Dictionary) -> bool: return chapter.id == shot.chapter):
+			_report(path, "o capítulo '%s' não existe" % shot.chapter)
+	elif shot.title.is_empty() and not shot.subtitle.is_empty():
+		_report(path, "'subtitle' precisa de 'title'")
+	_check_voice(shot.voice, shot.text, path)
+	_check_sound("music", shot.music, path)
+	_check_sound("sound", shot.sound, path)
+
+
+## As legendas de uma gravação própria são o texto inteiro, dividido em partes.
+func _check_voice(voice: Dictionary, text: String, path: String) -> void:
+	if voice.subtitles.is_empty():
+		return
+	if voice.file.is_empty():
+		_report(path, "'subtitles' só vale com 'file': a voz gerada já tem as marcas")
+	var rest := text
+	var previous := -1
+	for subtitle: Dictionary in voice.subtitles:
+		if subtitle.at <= previous:
+			_report(path, "'subtitles' deve estar na ordem em que é dito")
+		previous = subtitle.at
+		if not rest.strip_edges().begins_with(subtitle.text):
+			_report(path, "'subtitles' não segue o texto em '%s'" % subtitle.text)
+			return
+		rest = rest.strip_edges().substr(subtitle.text.length())
+	if not rest.strip_edges().is_empty():
+		_report(path, "'subtitles' não chega ao fim do texto")
 
 
 func _check_check(check: Dictionary, path: String) -> void:

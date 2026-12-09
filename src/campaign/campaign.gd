@@ -71,10 +71,17 @@ var clock: Variant:
 var gold: int:
 	get:
 		return _definition.gold
+## Idioma dos textos, como `pt_BR`.
+var language: String:
+	get:
+		return _definition.language
 ## Conta o peso do que cada um carrega.
 var has_carry_limit: bool:
 	get:
 		return _definition.carry_limit
+
+## Pasta da campanha, de onde vêm as imagens e as vozes.
+var directory: String
 
 var _definition: Dictionary
 var _dialogues: Dictionary[String, Dialogue] = {}
@@ -84,7 +91,8 @@ var _objects: Dictionary[String, Dictionary] = {}
 var _object_maps: Dictionary[String, String] = {}
 
 
-func _init(definition: Dictionary) -> void:
+func _init(definition: Dictionary, source_directory := "") -> void:
+	directory = source_directory
 	_definition = PlainData.copy_read_only(definition)
 	for dialogue_id: String in _definition.dialogues:
 		_dialogues[dialogue_id] = Dialogue.new(_definition.dialogues[dialogue_id])

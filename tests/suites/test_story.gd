@@ -126,12 +126,12 @@ func test_conditions() -> void:
 func test_requests_are_published() -> void:
 	_begin()
 	_story.apply([
-		{"narrate": "Anoitece.", "title": "", "wait": true},
+		{"narrate": "Anoitece.", "title": "", "wait": true, "voice": {}},
 		{"travel": {"map": "village", "entry": "start"}},
 	])
 	_check_events([
 		[GameEvent.NARRATION_REQUESTED, {
-			"narration": "", "title": "", "text": "Anoitece.", "wait": true
+			"narration": "", "title": "", "text": "Anoitece.", "wait": true, "voice": {}
 		}],
 		[GameEvent.TRAVEL_REQUESTED, {"map": "village", "entry": "start"}],
 	])

@@ -10,6 +10,7 @@ extends RefCounted
 ## - `{"maybe": tipo}`, que também aceita `{}`;
 ## - `{"int": [menor, maior]}`, `{"choice": [valores]}`;
 ## - `{"line": letras}`, sem quebra de linha, e `{"text": letras}`;
+## - `{"file": extensões}`, o caminho de um arquivo da mesma pasta, como em `ContentFiles`;
 ## - `{"variant": formatos, "what": nome}`, em que um campo identifica o formato.
 
 const ID := "id"
@@ -20,6 +21,8 @@ const DICE := "dice"
 const STRING := "string"
 ## Um objeto com qualquer conteúdo, que outro módulo confere.
 const RECORD := "record"
+## Um idioma, como `pt_BR`.
+const LANGUAGE := "language"
 
 const _MAX_NUMBER := 1_000_000
 const _MAX_INTEGER := 9_007_199_254_740_992.0
@@ -28,6 +31,7 @@ const _MAX_INTEGER := 9_007_199_254_740_992.0
 var problems: Array[String] = []
 
 var _id_pattern := RegEx.create_from_string("^[a-z][a-z0-9_]*\\z")
+var _language_pattern := RegEx.create_from_string("^[a-z]{2}(_[A-Z]{2})?\\z")
 
 
 ## Retorna o valor pronto para uso. Se houver algum problema, ele entra em `problems` e o
@@ -51,6 +55,9 @@ func read(value: Variant, type: Variant, path: String) -> Variant:
 			if value is not Dictionary:
 				return _report(path, "deve ser um objeto { }")
 			return PlainData.restore_integers(value)
+		LANGUAGE:
+			if value is not String or _language_pattern.search(value) == null:
+				return _report(path, "deve ser um idioma, como \"pt_BR\"")
 	return value
 
 
@@ -69,6 +76,8 @@ func _read_composite(value: Variant, type: Dictionary, path: String) -> Variant:
 		return _read_line(value, type.line, path)
 	if type.has("text"):
 		return _read_text(value, type.text, path)
+	if type.has("file"):
+		return _read_file_path(value, type.file, path)
 	if type.has("variant"):
 		return _read_variant(value, type.variant, type.what, path)
 	return _read_object(value, type, path)
@@ -157,6 +166,13 @@ func _read_text(value: Variant, max_length: int, path: String) -> Variant:
 	if value.length() > max_length:
 		return _report(path, "tem %d letras; o máximo é %d" % [value.length(), max_length])
 	return value
+
+
+func _read_file_path(value: Variant, extensions: Array[String], path: String) -> Variant:
+	if value is not String:
+		return _report(path, "deve ser um texto")
+	var problem := ContentFiles.find_path_problem(value, extensions)
+	return value if problem.is_empty() else _report(path, problem)
 
 
 func _read_count(value: Variant, path: String, limit := _MAX_NUMBER, minimum := 1) -> Variant:
