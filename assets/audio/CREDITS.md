@@ -262,6 +262,19 @@ cruzado com o começo para repetir sem emenda.
   <https://opengameart.org/content/crow-caw>
   Em `nature/crow`.
 
+## Voz do mestre (`campaigns/missing_villager/voice/`)
+
+As 53 falas de O sumiço de Téo foram geradas para o projeto, em 9 de dezembro de 2026, pela ferramenta `tools/voice`.
+
+- **Voz `pt_BR-cadu-medium`**, treinada com gravações doadas em domínio público (CC0) ao conjunto de vozes da Nabu Casa.
+  <https://github.com/OHF-Voice/voice-datasets>
+  O modelo de onde ela foi treinada, `rdh`, também usa gravações CC0: <https://github.com/r-dh/dutch-vl-tts>.
+  O arquivo da voz, que não vai no jogo, está sob MIT: <https://huggingface.co/rhasspy/piper-voices>.
+- **Piper 1.9.0**, da Open Home Foundation, sob GPL-3.0-or-later. Só gera os arquivos e não vai no jogo; a licença do
+  programa não vale para o som que ele faz. <https://github.com/OHF-Voice/piper1-gpl>
+
+Os arquivos gerados podem ser distribuídos com o jogo. O eco da voz é aplicado pelo jogo, no canal `Voice`.
+
 ## Feito para o projeto
 
 `effects/motifs/`, menos `level_up`: frases de harpa compostas para o jogo e geradas por síntese de corda dedilhada.

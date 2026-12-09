@@ -4,8 +4,8 @@ Uma campanha é uma pasta de arquivos JSON, sem código. Pode ficar em qualquer 
 computador; as que vêm com o jogo ficam em `campaigns/`. A referência exata do formato é
 `src/campaign/campaign_schema.gd`.
 
-**Situação atual:** tudo o que está abaixo funciona. A campanha de demonstração ainda não tem as gravações da voz do
-mestre: até lá, o jogo conta tudo por escrito.
+**Situação atual:** tudo o que está abaixo funciona. A campanha de demonstração tem a voz do mestre em todas as 53
+falas.
 
 ## Pasta
 
@@ -663,7 +663,8 @@ Use só imagens que você possa distribuir. As da campanha de demonstração sã
 
 A voz é feita antes, com [tools/voice](../tools/voice/README.md), que acha sozinho o que falta. A campanha não cita os
 arquivos: cada um é achado pelo texto. Se o texto mudar, a voz antiga deixa de valer. Sem voz, ou com um arquivo que não
-abre, o texto aparece do mesmo jeito.
+abre, o texto aparece do mesmo jeito. `voice/<idioma>/pronunciation.json` corrige uma palavra que a voz lê errado, sem
+mudar a legenda.
 
 #### Encerramento
 
