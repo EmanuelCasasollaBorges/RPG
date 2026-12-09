@@ -255,6 +255,28 @@ func test_damaged_copy_is_kept_aside() -> void:
 
 
 ## Arquivo no formato 1, com os atributos de uma ficha real daquela versão.
+func test_continuation_keeps_choices_and_uses_a_new_file() -> void:
+	var original := create_sheet("Íris")
+	original.character_class = CharacterCatalog.find_class("mage")
+	choose_skills(original)
+	check(CharacterStore.save(original) == OK, "ficha de entrada gravada")
+	var hero := Hero.new(original.create_copy())
+	hero.sheet.experience = Progression.get_experience_for(5)
+	hero.grow_alone()
+	var copy := hero.create_continuation()
+	check(CharacterStore.save(copy) == OK, "ficha de continuação gravada")
+	var sheets := CharacterStore.load_all()
+	check(sheets.size() == 2 and original.id != copy.id, "a cópia não substitui a entrada")
+	var restored := sheets.filter(func(sheet: CharacterSheet) -> bool: return sheet.id == copy.id)
+	if restored.is_empty():
+		return
+	var next := Hero.new(restored[0])
+	check(next.sheet.level == 5 and next.get_next_level() == 0, "nível e evolução preservados")
+	check(next.sheet.growth.to_dict() == hero.sheet.growth.to_dict(), "escolhas de evolução preservadas")
+	check(next.magic.book == hero.magic.book, "grimório preservado")
+	check(next.vitality.hit_points == next.vitality.max_hit_points, "começa com os recursos restaurados")
+
+
 func _write_old_file() -> String:
 	var path := CharacterStore.directory.path_join("old-1.json")
 	FileAccess.open(path, FileAccess.WRITE).store_string("""{

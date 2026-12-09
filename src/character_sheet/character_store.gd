@@ -7,6 +7,11 @@ class_name CharacterStore
 ## Pasta das fichas. Os testes usam outra para não tocar nos personagens do jogador.
 static var directory := "user://characters"
 
+const _CONTINUATION := {
+	"required": {"growth": SaveFormat._GROWTH, "magic": SaveFormat._MAGIC},
+	"optional": {},
+}
+
 
 ## Fichas salvas, em ordem alfabética. Se uma tiver arquivos de várias versões, vale o mais novo que
 ## puder ser lido. Arquivos inválidos são ignorados, mas mantidos.
@@ -20,7 +25,7 @@ static func load_all() -> Array[CharacterSheet]:
 		if file_name.get_extension() != "json":
 			continue
 		var data := _read_file(directory.path_join(file_name))
-		var sheet := CharacterSheet.from_dict(data)
+		var sheet := _read_sheet(data)
 		if sheet == null:
 			push_warning("Personagem ignorado, arquivo inválido: %s" % file_name)
 		elif data.version > versions.get(sheet.id, 0):
@@ -50,7 +55,10 @@ static func save(sheet: CharacterSheet) -> Error:
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(sheet.to_dict(), "\t"))
+	var data := sheet.to_dict()
+	if not sheet.continuation.is_empty():
+		data.continuation = sheet.continuation
+	file.store_string(JSON.stringify(data, "\t"))
 	error = file.get_error()
 	file.close()
 	if error != OK:
@@ -65,12 +73,26 @@ static func _get_path(id: String) -> String:
 ## Um arquivo que não pôde ser lido muda de nome, em vez de ser substituído: alguém pode
 ## recuperá-lo.
 static func _keep_damaged_file(path: String) -> Error:
-	if not FileAccess.file_exists(path) or CharacterSheet.from_dict(_read_file(path)) != null:
+	if not FileAccess.file_exists(path) or _read_sheet(_read_file(path)) != null:
 		return OK
 	var number := 1
 	while FileAccess.file_exists("%s.damaged%d" % [path, number]):
 		number += 1
 	return DirAccess.rename_absolute(path, "%s.damaged%d" % [path, number])
+
+
+static func _read_sheet(data: Dictionary) -> CharacterSheet:
+	var sheet := CharacterSheet.from_dict(data)
+	if sheet == null or not data.has("continuation"):
+		return sheet
+	var reader := SchemaReader.new()
+	var profile: Variant = reader.read(data.continuation, _CONTINUATION, "continuation")
+	if not reader.problems.is_empty():
+		return null
+	sheet.continuation = profile
+	sheet.growth.load_dict(profile.growth)
+	sheet.hit_points = sheet.get_max_hit_points()
+	return sheet
 
 
 ## Conteúdo do arquivo, ou vazio se ele não for um objeto JSON.

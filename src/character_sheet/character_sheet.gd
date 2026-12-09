@@ -26,6 +26,8 @@ var equipment := Equipment.create(CharacterCatalog.CLASSES[0].starting_equipment
 var level := 1
 ## Experiência total. Não muda o nível sozinha: quem sobe de nível é o `Hero`.
 var experience := 0
+## Escolhas permanentes de um herói que concluiu uma aventura.
+var continuation: Dictionary = {}
 ## O que ganhou com os níveis. Também é da partida.
 var growth := Growth.new()
 ## Pontos de vida atuais, de 0 ao máximo.
@@ -283,6 +285,7 @@ func create_copy() -> CharacterSheet:
 		copy.appearance.set_choice(option, appearance.get_choice(option))
 	copy.level = level
 	copy.experience = experience
+	copy.continuation = continuation.duplicate(true)
 	copy.growth = growth.create_copy()
 	copy._base_attributes = _base_attributes.duplicate()
 	copy._skills = _skills.duplicate()

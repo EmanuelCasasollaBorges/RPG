@@ -10,7 +10,10 @@ config_version=5
 
 [application]
 
-config/name="RPG 2D"
+config/name="Legends Unwritten"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/RPG 2D"
+config/custom_user_dir_name.linux="godot/app_userdata/RPG 2D"
 config/description="RPG 2D medieval cooperativo local para até quatro jogadores."
 run/main_scene="res://src/ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

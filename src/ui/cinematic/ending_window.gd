@@ -21,6 +21,8 @@ var _page := 0
 var _guard := 0.0
 ## Quem já confirmou a última página.
 var _votes := GroupVote.new()
+var _story: Story
+var _exports: Dictionary[int, String] = {}
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _name_label: Label = %NameLabel
@@ -31,6 +33,8 @@ var _votes := GroupVote.new()
 
 ## `played` é o tempo de jogo, em segundos.
 func open(story: Story, narration_id: String, played: int) -> void:
+	_story = story
+	_exports.clear()
 	var narration: Dictionary = story.campaign.narrations[narration_id]
 	music = narration.music
 	_show_title(_title_label, narration.closing.title)
@@ -72,6 +76,9 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 	if _guard > 0.0:
 		return
 	match command:
+		MenuInput.Command.PREVIOUS:
+			if _page == 0:
+				_export_hero(slot)
 		MenuInput.Command.LEFT, MenuInput.Command.UP:
 			_turn_to(_page - 1)
 		MenuInput.Command.RIGHT, MenuInput.Command.DOWN:
@@ -86,12 +93,43 @@ func _execute_for(slot: PlayerSlot, command: MenuInput.Command) -> void:
 
 
 func _get_hint(confirm: String) -> String:
+	var hint := _get_navigation_hint(confirm)
+	if _page == 0 and _votes.is_empty() and _can_export():
+		hint += " · %s: guardar meu herói" % _get_button_names(MenuInput.Command.PREVIOUS)
+	return hint
+
+
+func _get_navigation_hint(confirm: String) -> String:
 	if not _is_last_page():
 		return "%s: próxima página" % confirm
 	if _votes.is_empty():
 		var is_for_all := GroupVote.list_voters().size() > 1
 		return ("%s, todos: voltar ao mundo" if is_for_all else "%s: voltar ao mundo") % confirm
 	return _votes.describe_missing()
+
+
+func _can_export() -> bool:
+	for player in _story.heroes:
+		if not _exports.has(player) and _story.get_hero(player).get_next_level() == 0:
+			return true
+	return false
+
+
+func _export_hero(slot: PlayerSlot) -> void:
+	var player := slot.index
+	if not _story.heroes.has(player) or _exports.has(player):
+		return
+	var hero := _story.get_hero(player)
+	if hero.get_next_level() > 0:
+		_hint_label.text = "Conclua a evolução do herói antes de guardar a ficha."
+		return
+	var copy := hero.create_continuation()
+	var error := CharacterStore.save(copy)
+	if error == OK:
+		_exports[player] = copy.id
+		_hint_label.text = "Ficha de %s guardada em Meus personagens." % copy.character_name
+	else:
+		_hint_label.text = "Não foi possível guardar a ficha. Tente novamente."
 
 
 func _on_slots_changed() -> void:

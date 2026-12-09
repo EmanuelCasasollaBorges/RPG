@@ -1,4 +1,4 @@
-# RPG 2D
+# Legends Unwritten
 
 RPG 2D medieval cooperativo local, para até quatro jogadores na mesma tela,
 inspirado em RPG de mesa. Feito em Godot 4 com GDScript.

@@ -37,10 +37,26 @@ func _init(hero_sheet: CharacterSheet) -> void:
 	sheet = hero_sheet
 	vitality = Vitality.for_sheet(sheet)
 	magic = Spellcasting.new(sheet)
+	if not sheet.continuation.is_empty():
+		magic.load_dict(sheet.continuation.magic)
+		_grown_level = sheet.level
 	talent_uses = TalentUses.new(sheet)
 	for item_id in sheet.character_class.starting_items:
 		pack.add(item_id, sheet.character_class.starting_items[item_id])
 	_refresh_gear()
+
+
+## Ficha para outra campanha. Recursos e tesouros pertencem à aventura concluída.
+func create_continuation() -> CharacterSheet:
+	var copy := sheet.create_copy()
+	copy.id = ""
+	copy.hit_points = copy.get_max_hit_points()
+	var known_magic := magic.to_dict()
+	known_magic.spent = []
+	known_magic.concentration = {}
+	known_magic.can_change = true
+	copy.continuation = {"growth": copy.growth.to_dict(), "magic": known_magic}
+	return copy
 
 
 ## Nível cujos ganhos esperam por ele, ou 0 se não houver. Os do primeiro vêm no começo da aventura.
