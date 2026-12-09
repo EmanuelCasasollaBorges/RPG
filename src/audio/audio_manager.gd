@@ -13,8 +13,10 @@ const PAUSE_DUCK: Dictionary[String, float] = {AudioSettings.MUSIC: -8.0}
 
 const _DUCKED_CHANNELS: Array[String] = [AudioSettings.MUSIC, AudioSettings.AMBIENCE]
 ## Decibéis por segundo: abaixa depressa e volta devagar.
-const _DUCK_SPEED := 36.0
+const _DUCK_SPEED := 60.0
 const _RETURN_SPEED := 12.0
+## Diferença, em decibéis, que já conta como redução feita.
+const _DUCK_TOLERANCE := 0.5
 ## Tempo para o Godot largar os sons que paravam de tocar, em milissegundos.
 const _CLOSE_TIME := 60
 const _NO_SCENE := {
@@ -129,6 +131,15 @@ func release(reason: String) -> void:
 	_ducks.erase(reason)
 
 
+## Verdadeiro enquanto a música ou o ambiente, se estiverem soando, ainda não abaixaram o pedido.
+func is_lowering() -> bool:
+	for channel in _DUCKED_CHANNELS:
+		var level: float = _duck_levels.get(channel, 0.0)
+		if level > get_duck(channel) + _DUCK_TOLERANCE and _is_sounding(channel):
+			return true
+	return false
+
+
 ## Redução que um canal deve ter agora, em decibéis.
 func get_duck(channel: String) -> float:
 	var lowest := 0.0
@@ -226,6 +237,14 @@ func _apply_volume(channel: String) -> void:
 		bus, volume == 0 or (channel == AudioSettings.MASTER and _is_muted)
 	)
 	AudioServer.set_bus_volume_linear(bus, level * db_to_linear(_duck_levels.get(channel, 0.0)))
+
+
+func _is_sounding(channel: String) -> bool:
+	if _is_muted or _volumes[AudioSettings.MASTER] == 0 or _volumes[channel] == 0:
+		return false
+	if channel == AudioSettings.MUSIC:
+		return music.is_sounding()
+	return not ambience.get_playing_beds().is_empty()
 
 
 func _keep_settings() -> void:

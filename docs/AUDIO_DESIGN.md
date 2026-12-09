@@ -67,8 +67,10 @@ distorcer.
 
 **Redução da música.** `AudioManager.duck(motivo, quanto)` abaixa a música aos poucos, e `release(motivo)` a devolve.
 Cada motivo tem um nome: pedir duas vezes não reduz em dobro, e vale sempre a maior redução. Como não há contagem,
-nenhum pedido esquecido se acumula. Usam isso a pausa, os avisos importantes e a voz do mestre,
-que também abaixa um pouco o ambiente: ver [NARRATION_DESIGN.md](NARRATION_DESIGN.md#música-durante-a-voz).
+nenhum pedido esquecido se acumula. Desce a 60 dB por segundo e volta a 12. Usam isso a pausa, os avisos importantes e a
+voz do mestre, que também abaixa um pouco o ambiente e espera a redução antes de começar:
+ver [NARRATION_DESIGN.md](NARRATION_DESIGN.md#música-durante-a-voz). `is_lowering()` diz se a música ou o ambiente, soando,
+ainda estão descendo.
 
 ## Dados
 

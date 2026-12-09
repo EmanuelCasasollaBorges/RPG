@@ -194,6 +194,46 @@ func test_music_lowers_and_always_returns() -> void:
 	check(not silent.has_voice() and AudioManager.get_duck(music) == 0.0, "sem voz, nada abaixa")
 
 
+func test_first_syllable_waits_for_the_music() -> void:
+	_begin({_SHORT: 1.0, _OTHER: 1.0})
+	AudioManager.set_screen("menu")
+	# A faixa abre em segundo plano, no tempo do relógio.
+	for _frame in 3000:
+		if AudioManager.music.is_sounding():
+			break
+		await get_tree().process_frame
+		OS.delay_msec(1)
+	check(AudioManager.music.is_sounding(), "a música toca")
+	# A fala do teste anterior pode ter deixado a música ainda subindo.
+	for _frame in 120:
+		if AudioManager._duck_levels.values().all(func(level: float) -> bool: return level == 0.0):
+			break
+		await wait_frames(1)
+	var bus := AudioServer.get_bus_index(&"Music")
+	var normal := AudioServer.get_bus_volume_db(bus)
+	var speech := NarrationManager.say(_SHORT)
+	await wait_frames(2)
+	check(not NarrationManager._player.playing and speech.position == 0.0, "a voz espera, e a legenda")
+	var frames := 2
+	while not NarrationManager._player.playing and frames < 60:
+		await wait_frames(1)
+		frames += 1
+	check(frames <= 24, "no máximo 0,4 s: %d quadros" % frames)
+	var lowered := normal - AudioServer.get_bus_volume_db(bus)
+	check(lowered > 11.4, "a primeira sílaba já sai com a música baixa: %.1f dB" % lowered)
+	NarrationManager.stop(speech)
+	var next := NarrationManager.say(_OTHER)
+	check(NarrationManager._player.playing, "com a música ainda baixa, a seguinte não espera")
+	NarrationManager.stop(next)
+	AudioManager.set_volume(AudioSettings.MUSIC, 0)
+	AudioManager.set_volume(AudioSettings.AMBIENCE, 0)
+	await wait_frames(60)
+	var unheard := NarrationManager.say(_SHORT)
+	check(NarrationManager._player.playing, "sem música para ouvir, também não")
+	NarrationManager.stop(unheard)
+	AudioManager.reload_settings()
+
+
 func test_voice_respects_the_volumes() -> void:
 	_begin({_LONG: 4.0})
 	var speech := NarrationManager.say(_LONG)

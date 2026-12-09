@@ -11,6 +11,9 @@ const _TAIL := 1.0
 ## Atraso do relógio do jogo em relação ao som que já merece correção. Acontece se a tela travar.
 const _MAX_LAG := 0.15
 const _DUCK_REASON := "voice"
+## Quanto a voz espera, no máximo, a música e o ambiente abaixarem, em segundos. Sem isso, a primeira
+## sílaba sairia por baixo da música.
+const _MAX_LEAD := 0.4
 
 var _directory := ""
 var _language := NarrationSchema.DEFAULT_LANGUAGE
@@ -27,6 +30,8 @@ var _silent: Array[Speech] = []
 var _paused: Array[Speech] = []
 ## A fala continua depois do fim do tempo, até o som acabar.
 var _overtime := 0.0
+## Tempo que a fala no ar já esperou a música abaixar, ou -1 se ela já está soando.
+var _lead := -1.0
 var _player := AudioStreamPlayer.new()
 
 
@@ -268,10 +273,14 @@ func _start_next() -> void:
 func _play(speech: Speech) -> void:
 	_overtime = 0.0
 	_player.stream = speech.stream
-	_player.play(speech.position)
+	_refresh_duck()
+	_lead = 0.0 if AudioManager.is_lowering() else -1.0
+	if _lead < 0.0:
+		_player.play(speech.position)
 
 
 func _silence() -> void:
+	_lead = -1.0
 	_player.stop()
 	_player.stream = null
 	_current = null
@@ -280,6 +289,13 @@ func _silence() -> void:
 ## O relógio é o do jogo. O som só o corrige se a tela travou e ficou para trás.
 func _follow_voice(delta: float) -> void:
 	var speech := _current
+	if _lead >= 0.0:
+		# A fala e a legenda ficam paradas no começo até a música abaixar.
+		_lead += delta
+		if AudioManager.is_lowering() and _lead < _MAX_LEAD:
+			return
+		_lead = -1.0
+		_player.play(speech.position)
 	speech.position += delta
 	if _player.playing and _player.get_playback_position() > speech.position + _MAX_LAG:
 		speech.position = _player.get_playback_position()
