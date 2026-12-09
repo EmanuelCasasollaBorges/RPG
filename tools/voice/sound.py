@@ -21,6 +21,13 @@ _FADE = 0.005
 _BLOCK = 0.05
 _GATE = 0.018  # -35 dB
 _MIN_LOUDNESS = -32.0
+# Pausas dentro da frase: blocos de 10 ms, abaixo de um décimo do volume típico da fala.
+_PAUSE_BLOCK = 0.01
+_PAUSE_LEVEL = 0.1
+_MIN_PAUSE = 0.15
+# Quão longe do lugar esperado a pausa de um sinal pode estar: a parte da fala ou o tempo, o maior.
+_PAUSE_SHARE = 0.15
+_PAUSE_REACH = 0.25
 
 
 class SoundError(Exception):
@@ -43,6 +50,63 @@ def join(sentences, pauses, rate, loudness):
         samples.extend(array.array("h", bytes(2 * int(rate * pause / 1000))))
     _level(samples, rate, loudness)
     return samples, starts
+
+
+def widen_pauses(samples, rate, wanted, places):
+    """Alonga as pausas que a voz já faz dentro de uma frase, nas vírgulas e nos dois-pontos.
+
+    `wanted` tem o silêncio mínimo de cada sinal, em milissegundos, e `places`, onde ele deve cair,
+    de 0 a 1 entre o começo e o fim da fala. Cada sinal fica com a maior pausa perto do seu lugar.
+    Um sinal sem pausa clara fica como a voz o fez: alongar o silêncio de um "t" no meio da palavra
+    soaria como defeito. A entonação continua a da frase inteira. Retorna as amostras e quantas
+    pausas foram alongadas.
+    """
+    if not any(wanted):
+        return samples, 0
+    size = max(1, int(rate * _PAUSE_BLOCK))
+    levels = [
+        math.sqrt(sum(sample * sample for sample in samples[start:start + size]) / size)
+        for start in range(0, len(samples) - size + 1, size)
+    ]
+    voiced = sorted(level for level in levels if level > _SILENCE * MAX_SAMPLE)
+    if not voiced:
+        return samples, 0
+    limit = voiced[len(voiced) // 2] * _PAUSE_LEVEL
+    spoken = [index for index, level in enumerate(levels) if level >= limit]
+    first_block, last_block = spoken[0], spoken[-1]
+    pauses = []
+    first = None
+    for index in range(first_block, last_block + 1):
+        if levels[index] < limit:
+            first = index if first is None else first
+        elif first is not None:
+            if (index - first) * _PAUSE_BLOCK >= _MIN_PAUSE:
+                pauses.append((first, index - first))
+            first = None
+    span = last_block - first_block
+    reach = max(_PAUSE_REACH / _PAUSE_BLOCK, span * _PAUSE_SHARE)
+    inserts = []
+    used = -1
+    for pause, place in zip(wanted, places):
+        center = first_block + span * place
+        near = [
+            (count, number) for number, (start, count) in enumerate(pauses)
+            if number > used and abs(start + count / 2 - center) <= reach
+        ]
+        if not near:
+            continue
+        count, used = max(near)
+        missing = int(rate * pause / 1000) - count * size
+        if missing > 0:
+            inserts.append(((pauses[used][0] + count // 2) * size, missing))
+    result = array.array("h")
+    cursor = 0
+    for middle, missing in inserts:
+        result.extend(samples[cursor:middle])
+        result.extend(array.array("h", bytes(2 * missing)))
+        cursor = middle
+    result.extend(samples[cursor:])
+    return result, len(inserts)
 
 
 def write(path, samples, rate):

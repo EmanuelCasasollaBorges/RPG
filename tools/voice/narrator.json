@@ -6,18 +6,34 @@
       "tone": 0.94,
       "loudness": -19.0,
       "defaults": {
-        "speed": 0.94, "variation": 0.6, "rhythm": 0.75, "tone": 1.0,
-        "sentence_pause": 480, "paragraph_pause": 900, "end_pause": 250
+        "speed": 0.87, "variation": 0.5, "rhythm": 0.4, "tone": 1.0,
+        "comma_pause": 0, "colon_pause": 0,
+        "sentence_pause": 560, "paragraph_pause": 1000, "end_pause": 300
       },
       "styles": {
-        "calm": {},
-        "mystery": {"speed": 0.88, "sentence_pause": 650, "paragraph_pause": 1100},
-        "suspense": {"speed": 0.84, "variation": 0.45, "sentence_pause": 850, "paragraph_pause": 1300},
-        "danger": {"speed": 1.06, "variation": 0.75, "sentence_pause": 260, "paragraph_pause": 550},
-        "discovery": {"variation": 0.75, "sentence_pause": 520},
-        "victory": {"speed": 1.0, "variation": 0.8, "sentence_pause": 400, "tone": 1.02},
-        "tragedy": {"speed": 0.82, "variation": 0.5, "tone": 0.97, "sentence_pause": 800, "paragraph_pause": 1300},
-        "ending": {"speed": 0.88, "sentence_pause": 700, "paragraph_pause": 1300, "end_pause": 500}
+        "calm": {"colon_pause": 450},
+        "mystery": {
+          "speed": 0.82, "variation": 0.45, "comma_pause": 380, "colon_pause": 600,
+          "sentence_pause": 750, "paragraph_pause": 1200
+        },
+        "suspense": {
+          "speed": 0.78, "variation": 0.4, "rhythm": 0.35, "comma_pause": 480, "colon_pause": 800,
+          "sentence_pause": 950, "paragraph_pause": 1400
+        },
+        "danger": {
+          "speed": 0.95, "variation": 0.6, "rhythm": 0.45, "sentence_pause": 340,
+          "paragraph_pause": 650
+        },
+        "discovery": {"speed": 0.88, "variation": 0.6, "comma_pause": 300, "colon_pause": 550},
+        "victory": {"speed": 0.92, "variation": 0.65, "tone": 1.02, "sentence_pause": 480},
+        "tragedy": {
+          "speed": 0.76, "variation": 0.4, "rhythm": 0.35, "tone": 0.97, "comma_pause": 450,
+          "colon_pause": 700, "sentence_pause": 900, "paragraph_pause": 1400
+        },
+        "ending": {
+          "speed": 0.8, "comma_pause": 360, "colon_pause": 600, "sentence_pause": 800,
+          "paragraph_pause": 1400, "end_pause": 600
+        }
       }
     }
   }

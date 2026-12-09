@@ -1,0 +1,20 @@
+{
+  "shared": "A estrada sobe a serra entre pinheiros velhos. Lá no alto, onde a trilha termina, uma luz pequena acende: primeiro uma, depois outra.",
+  "tones": [
+    {"id": "natural", "name": "Natural", "tone": 1.0},
+    {"id": "grave", "name": "Grave", "tone": 0.94},
+    {"id": "mais_grave", "name": "Mais grave", "tone": 0.89}
+  ],
+  "campaigns": {
+    "missing_villager": {
+      "calm": "narrations/first_dusk",
+      "mystery": "narrations/opening/2",
+      "suspense": "narrations/cave_arrival",
+      "danger": "encounters/basket_rats",
+      "discovery": "narrations/glade_noticed",
+      "victory": "narrations/village_return",
+      "tragedy": "narrations/decision_take/1",
+      "ending": "narrations/ending_keep/3"
+    }
+  }
+}

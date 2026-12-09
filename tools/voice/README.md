@@ -10,7 +10,7 @@ cd tools/voice
 python3 narrator.py status      # o que falta, o que mudou e o que sobra
 python3 narrator.py generate    # grava só o que falta ou mudou
 python3 narrator.py check       # confere duração, volume, formato e marcas de cada arquivo
-python3 narrator.py sample      # um exemplo de cada estilo, em samples/, para ouvir antes de decidir
+python3 narrator.py sample      # amostras dos oito estilos, em três graves, para ouvir antes de gravar
 ```
 
 Sem dizer a campanha, vale para todas as de `campaigns`. Para uma só, ou de outra pasta:
@@ -30,13 +30,17 @@ python3 -m venv .venv
 cd ../.. && godot --headless --path . --import
 ```
 
-São cerca de 100 MB de programa e 63 MB de voz. A última linha faz o Godot importar os arquivos novos, que ficam com um
-quinto do tamanho.
+São 184 MB de programa e 63 MB de voz, instalados em 9 de dezembro de 2026. A última linha faz o Godot importar os
+arquivos novos, que ficam com um quinto do tamanho.
 
 | Parte | Licença |
 | --- | --- |
-| Piper (`piper-tts`) | GPL-3.0-or-later. Vale para o programa, que não vai no jogo |
-| Voz `pt_BR-cadu-medium` | Gravações e treino em domínio público (CC0) |
+| Piper (`piper-tts`) e eSpeak NG | GPL-3.0-or-later. Vale para o programa, que não vai no jogo |
+| Arquivo da voz `pt_BR-cadu-medium` | MIT, do repositório das vozes. Também não vai no jogo |
+| Gravações da Cadu e do modelo de onde ela foi treinada | Domínio público (CC0) |
+| **Os áudios gerados** | Podem ir no jogo, inclusive à venda. Os créditos citam a voz por cortesia |
+
+Onde cada licença foi conferida: [docs/NARRATION_DESIGN.md](../../docs/NARRATION_DESIGN.md#instalada-à-espera-de-quem-ouça).
 
 Por que esta voz, e o que foi comparado: [docs/NARRATION_DESIGN.md](../../docs/NARRATION_DESIGN.md#a-voz).
 
@@ -57,6 +61,19 @@ Por que esta voz, e o que foi comparado: [docs/NARRATION_DESIGN.md](../../docs/N
 `--only narrations/opening` limita às falas que começam assim. `--report arquivo.txt` guarda o relatório. O programa
 termina com código 1 se houver algum problema.
 
+## Ouvir as amostras
+
+`narrator.py sample` grava, em `samples/<voz>/<campanha>/`, cada estilo dizendo uma fala da campanha e o mesmo texto, em
+três graves: 48 arquivos e um `samples.json`. As falas e os graves ficam em `sample_lines.json`. Para tocar:
+
+```sh
+godot --path . res://demos/voice_samples/voice_samples.tscn
+```
+
+Funciona com teclado, controle ou mouse. **Voz** troca o grave, e a amostra que estava tocando recomeça nele. **Música**
+toca a lista de mistério por baixo, abaixando como no jogo. **Eco** põe uma sala de pedra pequena no canal da voz, só
+enquanto o player está aberto. Esc para tudo.
+
 ## Ajustar
 
 `narrator.json` tem a voz de cada idioma e o que cada estilo significa:
@@ -65,12 +82,18 @@ termina com código 1 se houver algum problema.
 | --- | --- |
 | `speed` | Velocidade da fala. 1 é a da voz original |
 | `tone` | Tom. Menos que 1 é mais grave, no mesmo ritmo. O da voz e o do estilo se multiplicam |
-| `variation`, `rhythm` | Quanto a entonação e a duração das sílabas variam |
+| `variation`, `rhythm` | Quanto a entonação e a duração das sílabas variam. A ficha da voz recomenda 0,5 e 0,333 |
+| `comma_pause`, `colon_pause` | Pausa mínima nas vírgulas e nos dois-pontos, em milissegundos. 0 deixa a da voz |
 | `sentence_pause`, `paragraph_pause`, `end_pause` | Silêncios, em milissegundos |
 | `loudness` | Volume da voz, em decibéis, sem contar as pausas |
 
-Para uma palavra lida errado, crie `voice/<idioma>/pronunciation.json` na campanha: `{"Téo": "Téu"}`. Só a voz muda. A
-legenda continua como foi escrita.
+Para uma palavra lida errado, crie `voice/<idioma>/pronunciation.json` na campanha: `{"sopa": "sópa"}`. Só a voz muda.
+A legenda continua como foi escrita. Quando um acento não basta, escreva os fonemas: `{"ruivo": "[[ xˈuɪvʊ ]]"}`. Para
+ver como a voz lê uma palavra:
+
+```sh
+.venv/bin/python -c "from piper_tts import PiperVoice as V; print(V.load('models/pt_BR-cadu-medium.onnx').phonemize('ruivo'))"
+```
 
 Para comparar outra voz já baixada: `narrator.py sample --model pt_BR-jeff-medium`.
 

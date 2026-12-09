@@ -221,7 +221,61 @@ O Piper não representa emoções. Os estilos mudam só o que ele faz bem: veloc
 
 Se isso não bastar, o gerador aceita outra tecnologia sem mudar o jogo: a voz é só um conjunto de arquivos.
 
-**Situação: à espera de autorização para instalar.** Até lá, o jogo conta tudo por escrito.
+### Instalada, à espera de quem ouça
+
+Autorizada e instalada em 9 de dezembro de 2026, dentro de `tools/voice`: `piper-tts` 1.9.0 com as dependências
+(184 MB) e a voz `pt_BR-cadu-medium` (63 MB). A soma SHA-256 da voz é
+`d5a662e3f606d5a49dd29ba9ce90c304ae45dd9543f8b0c773bcb0de282499de`.
+
+**Licenças, conferidas na origem:**
+
+| Parte | Licença | Onde está escrito |
+| --- | --- | --- |
+| Gravações da voz Cadu | CC0, domínio público | README do repositório `OHF-Voice/voice-datasets` |
+| Modelo base `rdh`, de onde a Cadu foi treinada | Treinado com gravações CC0 | Ficha do modelo e licença do repositório `r-dh/dutch-vl-tts` |
+| Arquivos das vozes do Piper | MIT | Repositório `rhasspy/piper-voices` |
+| Piper e o eSpeak NG que vem com ele | GPL-3.0-or-later | Pacote `piper-tts` |
+
+**Os áudios gerados podem ir no jogo**, inclusive à venda, sem pagar nem pedir licença. A GPL vale para o programa, e
+nenhuma parte dele vai no som. A MIT vale para o arquivo da voz, que também não vai no jogo. As gravações e o treino são
+de domínio público. O repositório das gravações pede que o citem, e os créditos citam. As gravações são de uma pessoa
+real, que as doou em domínio público para vozes sintéticas. A voz não imita ator nem pessoa conhecida. Esta é a leitura
+das licenças, não um parecer jurídico.
+
+**Pronúncia.** As palavras dos 53 textos foram conferidas pelos fonemas que a voz recebe. O eSpeak NG lê com o fechado
+"come", "some", "sopa" e "solta", e lê "ru-í-vo". `campaigns/missing_villager/voice/pt_BR/pronunciation.json` as corrige,
+a última com os fonemas escritos à mão. Os nomes da campanha saem certos: Téo soa "Téu".
+
+**Pausas.** Dentro de uma frase, o Piper já para nas vírgulas, de 100 a 450 ms, e decide sozinho quanto. Repetir o sinal
+não alonga nada. Por isso o gerador procura no som a pausa de cada vírgula ou dois-pontos e a estica até o mínimo do
+estilo, sem mudar a entonação, que é a da frase inteira. Cada sinal fica com a maior pausa clara, de 150 ms ou mais, perto
+de onde deveria cair. Sem uma pausa clara, fica como a voz a fez: esticar o silêncio de um "t" no meio da palavra soaria
+como defeito. Nas amostras, 95 de 102 pausas pedidas foram esticadas.
+
+**Valores.** O ruído e o ritmo seguem os recomendados na ficha da voz (0,5 e 0,333), com pouca variação por estilo. A
+velocidade fica entre 0,76 e 0,95. Somada ao tom de 0,94, a voz é gerada no máximo 1,21 vez mais lenta que a original;
+acima de 1,25, começa a arrastar.
+
+| Estilo | Sílabas por segundo, com as pausas | Pausa na vírgula | Nos dois-pontos | Entre frases |
+| --- | --- | --- | --- | --- |
+| `calm` | 4,6 a 4,8 | A da voz | 450 ms | 560 ms |
+| `mystery` | 4,2 a 4,4 | 380 ms | 600 ms | 750 ms |
+| `suspense` | 3,1 a 3,9 | 480 ms | 800 ms | 950 ms |
+| `danger` | 5,1 a 5,8 | A da voz | A da voz | 340 ms |
+| `discovery` | 4,6 a 5,1 | 300 ms | 550 ms | 560 ms |
+| `victory` | 5,0 a 5,1 | A da voz | A da voz | 480 ms |
+| `tragedy` | 3,4 a 3,9 | 450 ms | 700 ms | 900 ms |
+| `ending` | 4,2 | 360 ms | 600 ms | 800 ms |
+
+O tom mediano das 16 amostras é de 134 Hz na voz natural, 125 Hz no grave escolhido e 119 Hz no mais grave. O
+volume, sem as pausas, fica entre -20,3 e -19,1 dB, com pico de até -1 dB.
+
+**Para ouvir:** `godot --path . res://demos/voice_samples/voice_samples.tscn`. São os oito estilos, cada um com uma fala
+da campanha e com o mesmo texto, em três graves. A música pode tocar por baixo, abaixando como no jogo, e um eco curto de
+sala de pedra pode ser testado no canal da voz, sem gravar nada nos arquivos.
+
+**Situação: ninguém ouviu ainda.** As 53 falas só serão gravadas depois da avaliação das amostras. Até lá, o jogo conta
+tudo por escrito.
 
 ## Gerador
 

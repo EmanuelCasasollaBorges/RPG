@@ -4,7 +4,7 @@
     python3 narrator.py status             o que falta, o que mudou e o que sobra
     python3 narrator.py generate           gera só o que falta ou mudou
     python3 narrator.py check              confere cada arquivo do índice
-    python3 narrator.py sample             um exemplo de cada estilo, para ouvir
+    python3 narrator.py sample             amostras dos estilos, para ouvir e comparar
 
 Sem dizer a campanha, vale para todas as de `campaigns`. Ver README.md.
 """
@@ -24,8 +24,11 @@ import voice_index
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CAMPAIGNS = os.path.join(_HERE, "..", "..", "campaigns")
 _SETTINGS = (
-    "speed", "variation", "rhythm", "tone", "sentence_pause", "paragraph_pause", "end_pause"
+    "speed", "variation", "rhythm", "tone", "comma_pause", "colon_pause", "sentence_pause",
+    "paragraph_pause", "end_pause",
 )
+# Sinais que pedem uma pausa dentro da frase, e a opção que diz quanto.
+_CLAUSE_MARKS = {",": "comma_pause", ":": "colon_pause", ";": "colon_pause", "—": "colon_pause"}
 
 READY = "pronta"
 MISSING = "sem voz"
@@ -49,6 +52,8 @@ class Voice:
             self._config["engine"] = engine
         self._models = models
         self._engine = None
+        # Pausas pedidas dentro das frases e pausas alongadas.
+        self.clauses = [0, 0]
         if self._config.get("engine") not in engines.ENGINES:
             raise ConfigError("%s: tecnologia desconhecida" % language)
         for style in campaign_texts.STYLES:
@@ -61,34 +66,46 @@ class Voice:
         engine = self._config["engine"]
         return "%s %s" % (engine, self._config["model"]) if engine != "beep" else engine
 
+    def get_tone(self):
+        return self._config["tone"]
+
     def get_settings(self, style):
         if style not in self._config["styles"]:
             raise ConfigError("%s: estilo '%s' desconhecido" % (self.language, style))
         return {**self._config["defaults"], **self._config["styles"][style]}
 
-    def get_recipe(self, style, sentences):
+    def get_recipe(self, style, sentences, tone=None):
         """Muda quando qualquer coisa que se ouve muda."""
         parts = [
-            self.name, self._config["tone"], self._config["loudness"], self.get_settings(style),
-            sentences,
+            self.name, self._config["tone"] if tone is None else tone, self._config["loudness"],
+            self.get_settings(style), sentences,
         ]
         content = json.dumps(parts, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
 
-    def say(self, text, style, sentences):
+    def say(self, text, style, sentences, tone=None):
         """Fala uma frase por vez, para saber onde cada uma começa. Retorna som, frequência e
-        marcas."""
+        marcas. `tone` troca o grave da voz, para comparar."""
         if self._engine is None:
             self._engine = engines.ENGINES[self._config["engine"]](self._config, self._models)
         settings = self.get_settings(style)
         # Tocado mais devagar, o som fica mais grave. A fala é gerada mais depressa na mesma medida,
         # e o ritmo continua o pedido.
-        tone = self._config["tone"] * settings["tone"]
+        tone = (self._config["tone"] if tone is None else tone) * settings["tone"]
         spoken = dict(settings, speed=settings["speed"] / tone)
         parts = []
         rate = 0
         for sentence in sentences:
             samples, rate = self._engine.say(sentence, spoken)
+            # O som ainda vai ficar mais lento: a pausa é pedida mais curta na mesma medida.
+            clauses = find_clauses(sentence)
+            wanted = [settings[option] * tone for option, _place in clauses]
+            if any(wanted):
+                samples, widened = sound.widen_pauses(
+                    samples, rate, wanted, [place for _option, place in clauses]
+                )
+                self.clauses[0] += sum(pause > 0 for pause in wanted)
+                self.clauses[1] += widened
             parts.append(samples)
         rate = round(rate * tone)
         letters = campaign_texts.split_sentences(text)
@@ -200,7 +217,22 @@ class Job:
     def _pronounce(self, sentence):
         for word, spoken in self._words.items():
             sentence = re.sub(r"(?<!\w)%s(?!\w)" % re.escape(word), lambda _: spoken, sentence)
-        return sentence
+        # Fonemas escritos à mão perdem a pontuação que vem logo depois: ela entra no bloco.
+        return re.sub(r"\s*\]\]\s*([,;:.!?]+)", r"\1 ]]", sentence)
+
+
+def find_clauses(sentence):
+    """Cada pausa pedida dentro da frase: a opção que diz quanto e onde ela cai, de 0 a 1, contando
+    as letras. A pontuação do fim não conta."""
+    inner = sentence.rstrip(" .!?…\"'”»]")
+    total = max(1, sum(letter.isalnum() for letter in sentence))
+    clauses = []
+    letters = 0
+    for mark in inner:
+        letters += mark.isalnum()
+        if mark in _CLAUSE_MARKS:
+            clauses.append((_CLAUSE_MARKS[mark], letters / total))
+    return clauses
 
 
 def _list_pauses(text, letters, settings):
@@ -292,19 +324,60 @@ def run_check(job, options, report):
 
 
 def run_sample(job, options, report):
-    os.makedirs(options.out, exist_ok=True)
+    """Amostras para comparar: cada estilo diz uma fala da campanha e o mesmo texto, em cada grave
+    de `sample_lines.json`. `demos/voice_samples` as toca com a música e as legendas do jogo."""
+    with open(options.lines, encoding="utf-8") as file:
+        choice = json.load(file)
+    campaign = os.path.basename(os.path.normpath(job.campaign))
+    picked = choice.get("campaigns", {}).get(campaign, {})
+    folder = os.path.join(
+        options.out, re.sub(r"[^A-Za-z0-9]+", "_", job.voice.name).strip("_"), campaign
+    )
+    os.makedirs(folder, exist_ok=True)
+    lines = {line.id: line for line in job.lines}
+    samples = []
     for style in campaign_texts.STYLES:
-        lines = [line for line in job.lines if line.style == style and len(line.text) <= 260]
-        if not lines:
-            report.say("  %s: a campanha não usa." % style)
-            continue
-        line = max(lines, key=lambda one: len(one.text))
-        name = "%s_%s.wav" % (re.sub(r"[^A-Za-z0-9]+", "_", job.voice.name), style)
-        samples, rate, _marks = job.voice.say(
-            line.text, style, job.get_sentences(line.text)
-        )
-        sound.write(os.path.join(options.out, name), samples, rate)
-        report.say("  %s: %s" % (name, line.id))
+        line = lines.get(picked.get(style, ""))
+        if line is None:
+            fitting = [one for one in job.lines if one.style == style and len(one.text) <= 260]
+            line = max(fitting, key=lambda one: len(one.text)) if fitting else None
+        texts = [("campaign", line.id, line.text)] if line else []
+        for kind, line_id, text in texts + [("shared", "", choice["shared"])]:
+            sentences = job.get_sentences(text)
+            files = {}
+            for tone in choice["tones"]:
+                sound_samples, rate, marks = job.voice.say(text, style, sentences, tone["tone"])
+                name = "%s_%s_%s.wav" % (style, kind, tone["id"])
+                sound.write(os.path.join(folder, name), sound_samples, rate)
+                files[tone["id"]] = {
+                    "file": name, "duration": round(len(sound_samples) * 1000 / rate),
+                    "subtitles": _list_subtitles(text, marks),
+                }
+            samples.append({
+                "style": style, "kind": kind, "line": line_id, "text": text, "files": files,
+            })
+            report.say("  %s, %s: %s" % (style, kind, line_id or "mesmo texto"))
+    tones = [tone["tone"] for tone in choice["tones"]]
+    voice_tone = job.voice.get_tone()
+    default = choice["tones"][min(range(len(tones)), key=lambda i: abs(tones[i] - voice_tone))]
+    content = {
+        "format": 1, "voice": job.voice.name, "campaign": campaign, "tones": choice["tones"],
+        "default_tone": default["id"], "samples": samples,
+    }
+    with open(os.path.join(folder, "samples.json"), "w", encoding="utf-8") as file:
+        json.dump(content, file, ensure_ascii=False, indent=1)
+    asked, widened = job.voice.clauses
+    report.say("Amostras: %d arquivos em %s." % (len(samples) * len(tones), folder))
+    report.say("Pausas pedidas dentro das frases: %d. Alongadas: %d." % (asked, widened))
+
+
+def _list_subtitles(text, marks):
+    """O começo de cada frase, como uma campanha escreve as legendas de uma gravação própria."""
+    starts = [mark[1] for mark in marks] + [len(text)]
+    return [
+        {"at": mark[0], "text": text[start:end].strip()}
+        for mark, start, end in zip(marks, starts, starts[1:])
+    ]
 
 
 class Report:
@@ -342,6 +415,9 @@ def main(arguments=None):
     parser.add_argument("--model", help="outra voz, para comparar com `sample`")
     parser.add_argument("--engine", choices=list(engines.ENGINES), help="outra tecnologia")
     parser.add_argument("--out", default=os.path.join(_HERE, "samples"), help="pasta dos exemplos")
+    parser.add_argument(
+        "--lines", default=os.path.join(_HERE, "sample_lines.json"), help="o que as amostras dizem"
+    )
     options = parser.parse_args(arguments)
     if options.model and options.command != "sample":
         parser.error("--model só vale com `sample`; a voz do jogo fica em narrator.json")

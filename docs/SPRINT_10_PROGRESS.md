@@ -5,13 +5,13 @@ Registro de cada etapa. O projeto está em [NARRATION_DESIGN.md](NARRATION_DESIG
 | Etapa | Situação |
 | --- | --- |
 | 10.0 Preparação | Pronta |
-| 10.1 Tecnologia de voz | Pesquisa pronta. Instalação à espera de autorização |
-| 10.2 Identidade do narrador | Definida. Falta ouvir |
+| 10.1 Tecnologia de voz | Piper 1.9 e a voz Cadu instalados, com autorização. Licenças conferidas |
+| 10.2 Identidade do narrador | Amostras dos oito estilos prontas. **À espera de avaliação** |
 | 10.3 Motor de narração | Pronta |
 | 10.4 Trilha sonora | Pronta |
 | 10.5 Narração contextual | Pronta, por escrito |
 | 10.6 Campanhas independentes | Pronta |
-| 10.7 Gerador de voz | Pronto, testado com apitos. Falta rodar com a voz |
+| 10.7 Gerador de voz | Pronto, com a voz de verdade nas amostras. Falta gravar as 53 falas |
 | 10.8 Cenas | Pronta |
 | 10.9 Introduções e encerramentos | Pronta |
 | 10.10 Legendas e acessibilidade | Pronta |
@@ -21,7 +21,8 @@ Registro de cada etapa. O projeto está em [NARRATION_DESIGN.md](NARRATION_DESIG
 | 10.14 Configurações | Pronta |
 | 10.15 Validação | Feita sem a voz. A dela fica para quando existir |
 
-**A sprint não está concluída.** Enquanto a voz não for gerada e ouvida, a tag `v0.9.0` não é criada.
+**A sprint não está concluída.** As 53 falas só serão gravadas depois que as amostras forem ouvidas e aprovadas. Até
+lá, a tag `v0.9.0` não é criada.
 
 ## 10.0 Preparação
 
@@ -35,15 +36,15 @@ Registro de cada etapa. O projeto está em [NARRATION_DESIGN.md](NARRATION_DESIG
 Três tecnologias comparadas pelas páginas dos projetos, com licenças, vozes e tamanhos. A recomendada é o Piper 1.9, com
 a voz Cadu. As amostras publicadas foram medidas, não ouvidas.
 
-**Bloqueio:** nenhum programa de voz está instalado, e instalar um precisa de autorização. São dois itens, em uma pasta
-separada do sistema:
+A instalação foi autorizada em 9 de dezembro de 2026 e fica dentro de `tools/voice`, fora do Git:
 
 | O quê | Tamanho |
 | --- | --- |
-| `piper-tts` 1.9 e as dependências dele, do PyPI | Cerca de 100 MB |
-| Voz `pt_BR-cadu-medium`, do repositório do projeto | 63 MB |
+| `piper-tts` 1.9.0 e as dependências dele, do PyPI, em `.venv` | 184 MB |
+| Voz `pt_BR-cadu-medium`, baixada pelo próprio Piper, em `models` | 63 MB |
 
-O resto da sprint não depende disso.
+As licenças foram conferidas nas fontes: gravações e modelo base em CC0, arquivos das vozes em MIT, programa em GPL.
+Os áudios gerados podem ir no jogo. Detalhes em [NARRATION_DESIGN.md](NARRATION_DESIGN.md#instalada-à-espera-de-quem-ouça).
 
 Ao lado do gerador, em `tools/voice/samples/piper`, fora do Git, ficaram as amostras que o projeto do Piper publica de
 quatro vozes do Brasil: Cadu, Jeff, Faber e Edresson. Dizem outro texto, sem os estilos do jogo, e servem para uma
@@ -53,6 +54,23 @@ primeira impressão.
 
 Masculina, grave, madura e calma. Oito estilos, que mudam ritmo, pausas, variação e um pouco do tom: o que o Piper faz bem.
 Emoção de verdade ele não faz, e o documento diz isso. Nenhuma voz imita alguém conhecido.
+
+### Amostras para avaliação
+
+- **Pronúncia:** as palavras dos 53 textos foram conferidas pelos fonemas. Cinco saíam erradas ("come", "some", "sopa",
+  "solta" e "ruivo") e foram corrigidas no arquivo de pronúncia da campanha. As legendas não mudam.
+- **Pausas:** o gerador estica a pausa que a voz já faz em cada vírgula e dois-pontos, até o mínimo do estilo, sem
+  mudar a entonação. Quando não acha uma pausa clara, não mexe.
+- **Ritmo:** a ficha da voz recomenda ruído 0,5 e ritmo 0,333; eu usava 0,6 e 0,75, e passei a seguir a ficha. Medida a
+  primeira rodada, a voz falava 5,6 a 6,4 sílabas por segundo fora das pausas, rápido para um narrador. Os estilos
+  ficaram cerca de 6% mais lentos, sem passar do ponto em que a voz arrasta.
+- **Amostras:** 48 arquivos, 18 MB, fora do Git. Os oito estilos dizem uma fala da campanha e o mesmo texto, em três
+  graves. Volume entre -20,3 e -19,1 dB. Feitas em 13 segundos.
+- **Player:** `demos/voice_samples`, com teclado, controle ou mouse. Toca pelo caminho do jogo, com a legenda e a música
+  abaixando, e testa um eco de sala de pedra sem mexer nos arquivos.
+- **Testes:** o gerador passou de 17 para 19 testes, que passam no Python 3.9 e no 3.13. O player tem 4 testes no Godot.
+
+Nenhuma pessoa ouviu as amostras. Tudo acima foi medido por programa.
 
 ## 10.3 e 10.4 Motor e trilha
 
@@ -134,8 +152,9 @@ reproduzida. Com o computador livre, os 809 testes foram até o fim nas duas vez
 
 ### Limitações
 
-- **A voz não existe ainda.** Nenhuma pessoa ouviu nada, nem as amostras publicadas.
-- Os estilos foram escolhidos no papel. Velocidade, pausas e tom devem mudar depois de ouvir.
+- **A voz ainda não foi ouvida.** Há amostras, mas as 53 falas da campanha não foram gravadas.
+- Os estilos foram ajustados por medidas. Velocidade, pausas e tom podem mudar depois de ouvir.
+- O Piper não faz emoção. Os estilos mudam ritmo, pausas, variação e tom.
 - Dentro de uma frase longa, dividida em duas legendas, a passagem é estimada pelas letras.
 - Sem marcas, as legendas de uma gravação própria são estimadas.
 - As ilustrações são cenas do jogo enquadradas, sem rostos de perto.
@@ -144,8 +163,8 @@ reproduzida. Com o computador livre, os 809 testes foram até o fim nas duas vez
 
 ### Para terminar a sprint
 
-1. Autorizar a instalação do Piper e da voz, ou escolher outra.
-2. `narrator.py sample`, ouvir os oito estilos e ajustar `narrator.json`.
-3. `narrator.py generate`, `check` e a importação do Godot.
+1. ~~Autorizar a instalação do Piper e da voz.~~ Feito.
+2. ~~`narrator.py sample`.~~ Feito. Falta ouvir os oito estilos e ajustar `narrator.json`.
+3. Depois da aprovação: `narrator.py generate`, `check` e a importação do Godot.
 4. Jogar a campanha ouvindo, medir de novo e atualizar os créditos com a voz.
 5. Só então, a tag `v0.9.0`.
