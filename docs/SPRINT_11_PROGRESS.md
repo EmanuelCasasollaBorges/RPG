@@ -13,9 +13,9 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | 11.5 Tutorial contextual e assistência por jogador | Cartão, diário, pausa, persistência e oito gravações verificados em testes |
 | 11.6 Armadilhas, dano da história e decisões do grupo | Votação e dano de exploração implementados. Armadilhas compostas por dados |
 | 11.7 Nome do jogo e heróis para outras campanhas | Título, slogan e cópia de continuidade implementados |
-| 11.8 Lost Mine of Phandelver (2014), campanha completa | Bloqueada por autorização de adaptação |
-| 11.9 Voz e cenas da campanha | Depende de 11.8 |
-| 11.10 Balanceamento e simulações da campanha | Depende de 11.8 |
+| 11.8 Legends Unwritten — A Mina Perdida | Cinco capítulos jogáveis, campanha original autorizada |
+| 11.9 Voz e cenas da campanha | 38 faixas em português e três ilustrações inéditas |
+| 11.10 Balanceamento e simulações da campanha | Percursos, arenas e salvamento testados |
 | 11.11 Documentação de campanhas | Arquitetura e guia escritos |
 | 11.12 Validação | Motor verificado. Campanha completa e avaliação com equipamento físico pendentes |
 
@@ -69,9 +69,9 @@ digital. A autorização do dono do projeto não basta, porque o direito não é
 
 ### Atualização de escopo
 
-O objetivo da etapa 11.8 é a versão integral de Lost Mine of Phandelver do Starter Set de 2014,
-para uso pessoal e local. A opção de campanha original descrita no plano anterior foi retirada
-do escopo. O PDF fica em Downloads, separado do repositório.
+O jogador autorizou expressamente a criação de **Legends Unwritten — A Mina Perdida** como
+campanha inédita. A decisão anterior sobre os direitos de Lost Mine of Phandelver fica como
+registro de procedência. O PDF fica em Downloads, separado do repositório.
 
 O art. 29, III a V, da Lei 9.610/1998 prevê autorização prévia e expressa para adaptação,
 tradução e inclusão em fonograma ou produção audiovisual. O art. 46, II, trata da reprodução
@@ -106,7 +106,7 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
    história; decisões tomadas pelo grupo inteiro, por voto.
 6. **Nome e continuidade (11.7).** Legends Unwritten na tela inicial e na janela, sem mudar a pasta onde ficam os heróis
    e as aventuras salvas. No fim de uma campanha, o grupo pode guardar os heróis para outra.
-7. **Lost Mine of Phandelver de 2014 (11.8).** Todos os capítulos, condicionados à autorização para adaptação.
+7. **A Mina Perdida (11.8).** Pacote original completo, com desafios e ramificações próprios.
 8. **Voz e cenas (11.9)** com a receita aprovada na Sprint 10, sem mexer nela nem nas 53 falas já gravadas.
 9. **Balanceamento (11.10):** todas as duplas de classes, inclusive repetidas, e grupos de 1 a 4, com dados de verdade.
 10. **Documentação (11.11):** `CAMPAIGN_ARCHITECTURE.md` e `CAMPAIGN_CREATION_GUIDE.md`.
@@ -200,6 +200,23 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - [Arquitetura de campanhas](CAMPAIGN_ARCHITECTURE.md) cobre carregamento, validação e persistência.
 - [Guia de criação](CAMPAIGN_CREATION_GUIDE.md) descreve mapas, progressão, decisões e recursos
   de um pacote local.
+
+## 11.8–11.10 A Mina Perdida
+
+- Pacote independente em `campaigns/original_mine`, com 5 capítulos, 24 mapas, 16 pontos de
+  viagem regional, 23 NPCs, 23 missões, 15 encontros, 9 testes de perícia, 6 itens próprios,
+  armadilhas, comércio e descanso. As missões principais garantem o avanço até o quinto
+  nível em qualquer composição, inclusive pela rota sem combate obrigatório.
+- As 38 falas em português usam Piper 1.9 e Cadu grave. Três ilustrações de ambiente foram
+  geradas para as cinematográficas. As faixas entram no pacote e o executável é independente
+  do sintetizador. A biblioteca e as 53 faixas existentes permanecem disponíveis.
+- Foram simulados 13 grupos até o encerramento, com avanço, impedimentos, falha de teste,
+  alternativa a combate, retirada, carregamento, escolhas diferentes e verificação de
+  recompensa única. A matriz de 39 combates nas arenas reais obteve 38 vitórias com dados
+  de distribuição normal, sementes fixas e a IA do jogo. O teste de janela inicial também
+  abre e grava uma partida com dois controles simulados.
+- A duração de 15 a 25 horas é uma meta de ritmo. As simulações automáticas não medem o
+  tempo de uma dupla jogando e explorando pela primeira vez.
 
 ## 11.12 Verificação independente da campanha
 

@@ -1,5 +1,8 @@
 # Legends Unwritten
 
+**A Mina Perdida** é uma campanha original de cinco capítulos, disponível em **Nova campanha**
+para grupos de um a quatro jogadores. A campanha e suas vozes acompanham o jogo e rodam localmente.
+
 RPG 2D medieval cooperativo local, para até quatro jogadores na mesma tela,
 inspirado em RPG de mesa. Feito em Godot 4 com GDScript.
 
