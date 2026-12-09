@@ -17,7 +17,7 @@ spoiler fica em [SPOILERS/](SPOILERS/README.md), que quem vai jogar não deve ab
 | 11.9 Voz e cenas da campanha | 40 faixas em português e três ilustrações inéditas |
 | 11.10 Balanceamento e simulações da campanha | Percursos, arenas e salvamento testados |
 | 11.11 Documentação de campanhas | Arquitetura e guia escritos |
-| 11.12 Validação | Motor verificado. Campanha completa e avaliação com equipamento físico pendentes |
+| 11.12 Validação | 856 testes passaram. Versão local `v0.10.0`. Avaliação física e duração em sessão humana pendentes |
 
 ## 11.0 Preparação e reconhecimento
 
@@ -195,12 +195,6 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
   experiência, talentos e magias aprendidas. Inventário, ferimentos e recursos gastos são da
   campanha concluída. A ficha original permanece disponível.
 
-## 11.11 Documentação
-
-- [Arquitetura de campanhas](CAMPAIGN_ARCHITECTURE.md) cobre carregamento, validação e persistência.
-- [Guia de criação](CAMPAIGN_CREATION_GUIDE.md) descreve mapas, progressão, decisões e recursos
-  de um pacote local.
-
 ## 11.8–11.10 A Mina Perdida
 
 - Pacote independente em `campaigns/original_mine`, com 5 capítulos, 28 mapas, 16 pontos de
@@ -218,6 +212,12 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
 - A duração de 15 a 25 horas é uma meta de ritmo. As simulações automáticas não medem o
   tempo de uma dupla jogando e explorando pela primeira vez.
 
+## 11.11 Documentação
+
+- [Arquitetura de campanhas](CAMPAIGN_ARCHITECTURE.md) cobre carregamento, validação e persistência.
+- [Guia de criação](CAMPAIGN_CREATION_GUIDE.md) descreve mapas, progressão, decisões e recursos
+  de um pacote local.
+
 ## 11.12 Verificação independente da campanha
 
 - A matriz de simulações percorre as 10 duplas possíveis na demonstração, inclusive classes
@@ -231,8 +231,12 @@ As etapas seguem a ordem em que dependem uma da outra. Cada uma termina com test
   registrou avisos e erros de limpeza de recursos ao encerrar a suíte.
 - Após a correção visual do cartão, os 57 testes selecionados de tutorial, diário, diálogo
   e história passaram novamente no clone, com a rede bloqueada.
-- Uma amostra de 120 quadros da vila de teste com dois heróis registrou cerca de 121 FPS e
-  116 MiB de memória estática do Godot em 720p, e 121 FPS e 119 MiB em 1080p. É uma amostra
-  curta de exploração em janela. A distância real de leitura, o áudio ouvido e a TV com
+- Com A Mina Perdida instalada, foram executados 856 testes em um clone local importado
+  sem Piper, com a rede bloqueada e um perfil de salvamento exclusivo. A suíte terminou com
+  zero falhas e zero erros contados. Os avisos de limpeza ao encerrar ainda aparecem.
+- Nas janelas de A Mina Perdida, a abertura, o primeiro mapa e o mapa regional abriram em
+  1280×720 e 1920×1080. Uma amostra de 120 quadros com dois heróis registrou 120 FPS em
+  ambas as resoluções, com 127 e 140 MiB de memória estática, respectivamente. Esse resultado
+  mede a exploração inicial em janela. A leitura à distância, a escuta humana e a TV com
   controles PlayStation físicos continuam pendentes.
 

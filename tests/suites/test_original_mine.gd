@@ -213,8 +213,8 @@ func _close() -> void:
 func _record(event: GameEvent) -> void:
 	if event.type == GameEvent.CHECK_REQUESTED:
 		_requests[event.data.check] = event.data
-	elif event.type == GameEvent.TRAVEL_REQUESTED:
-		_destination = event.data
+	elif event.type == GameEvent.EXIT_REQUESTED:
+		_destination = _story.campaign.find_object(event.data.object).to
 
 
 func _arrive(map_id: String) -> void:
