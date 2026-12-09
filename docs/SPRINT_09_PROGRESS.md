@@ -17,7 +17,7 @@ Registro de cada etapa. O projeto está em [AUDIO_DESIGN.md](AUDIO_DESIGN.md).
 | 09.10 Mestre | Pronta |
 | 09.11 Configurações | Pronta |
 | 09.12 O sumiço de Téo | Pronta |
-| 09.13 Validação | Em andamento |
+| 09.13 Validação | Pronta |
 
 ## 09.0 Preparação
 
@@ -83,3 +83,70 @@ Só campos de som foram acrescentados. Nenhuma fala, missão, encontro ou final 
 | Casa de Téo, depois do fim | A música da vila, no lugar da triste |
 
 O sino não existia na seleção. Foi feito por síntese, com as parciais de um sino de igreja.
+
+## 09.13 Validação
+
+| O que foi conferido | Resultado |
+| --- | --- |
+| Todos os testes | 767, sem falhas |
+| Campanha inteira com dados de verdade, grupos de 1 a 4 | 360 partidas (96, 168, 48 e 48), sem falhas |
+| Um processo do jogo por etapa, com 1, 2 e 4 jogadores | Sem falhas |
+| Jogo encerrado à força em momentos ao acaso | 20 vezes, sempre reabriu |
+| Dois terços dos arquivos de som apagados, cortados ou trocados por lixo | A campanha termina do mesmo jeito, com avisos no registro |
+| Seis voltas pelos cinco mapas | De 118 a 124 MB, pico de 133 MB, sem crescer, 7 tocadores |
+| Personagens e aventura salvos no computador | Abrem em uma cópia, e os originais não mudaram |
+| Janela de verdade, em 720p e 1080p | Tela de som legível, dentro da área segura |
+| Clone limpo | Importa e passa em todos os testes |
+
+### Equilíbrio
+
+O Godot grava o áudio que o jogo toca de verdade. Uma volta de quatro minutos e meio foi gravada inteira e de novo com
+um canal por vez, e medida em LUFS. Na primeira medida o ambiente ficava 12 dB abaixo da música, e a fogueira quase
+sumia. O ambiente subiu de 3 a 6 dB, e a música do acampamento desceu 3.
+
+| Cena | Tudo | Ambiente | Pico |
+| --- | --- | --- | --- |
+| Vila | -27,0 | -34,6 | -10,4 dB |
+| Taverna | -26,8 | -31,4 | -12,6 dB |
+| Floresta | -24,8 | -33,6 | -11,2 dB |
+| Caverna | -24,8 | -33,4 | -9,7 dB |
+| Acampamento | -25,8 | -31,7 | -8,5 dB |
+| Luta com o chefe | -23,8 | -32,3 | -5,0 dB |
+
+### Tamanho
+
+`assets/audio` tem 178 MB: 121 de música, 30 de efeitos e 27 de ambientes.
+
+### Para ouvir e avaliar
+
+**Ninguém ouviu a seleção.** Ela foi feita por medidas, descrições e avaliações do público, e a reprodução foi conferida
+por programa. Falta o ouvido de quem joga: a tela de som diz que música está tocando, e trocar uma é mudar uma linha em
+`data/audio/playlists/playlists.json`.
+
+| Momento | Músicas |
+| --- | --- |
+| Menu principal | Soliloquy (Matthew Pablo); Winds Of Stories (HorrorPen) |
+| Criação de personagens | The Field Of Dreams (pauliuw); The Bard's Tale (RandomMind) |
+| Vila de dia | Market Day (RandomMind); Woodland Fantasy (Matthew Pablo) |
+| Vila à noite | Night Town (Amacnaughton); Angevin B (Kevin MacLeod) |
+| Taverna | The Old Tower Inn (RandomMind); Minstrel Dance (RandomMind); King's Feast (RandomMind) |
+| Floresta | The Secret Within the Woods (Hitctrl); Exploration (RandomMind) |
+| Mistério | Lord of the Land (Kevin MacLeod); Cave Theme (Brandon75689) |
+| Caverna | The Cavern of Wonders (Hitctrl); The Cave (Hitctrl) |
+| Momentos tristes | Death Is Just Another Path (Otto Halmén) |
+| Estrada | Exploration (RandomMind); Woodland Fantasy (Matthew Pablo) |
+| Castelo | Angevin B (Kevin MacLeod); Lord of the Land (Kevin MacLeod) |
+| Acampamento | Midnight Tale (Kevin MacLeod); Teller of the Tales (Kevin MacLeod) |
+| Luta | Battle (RandomMind); Battle Theme A (cynicmusic) |
+| Luta importante | Dark Descent (Matthew Pablo); Fantasy Armies (Alexandr Zhelanov) |
+| Chefe | Colossal Boss Battle Theme (Matthew Pablo) |
+| Vitória | Victory Theme (RandomMind) |
+| Derrota | Defeat Theme (RandomMind) |
+| Triunfo | Fantasy Orchestral Theme (Joth); Rejoicing (RandomMind) |
+
+### Limites conhecidos
+
+- O volume foi medido, mas não em uma TV, que costuma perder os graves.
+- Os controles dos testes são simulados.
+- Ao fechar o jogo, o Godot às vezes avisa no registro que um som ainda estava aberto. Nada se perde.
+- As listas têm de uma a três músicas. Em uma noite longa, elas se repetem.

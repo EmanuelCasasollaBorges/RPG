@@ -203,7 +203,7 @@ mudar uma linha em `data/audio/playlists`.
 | Conteúdo | Nível de referência |
 | --- | --- |
 | Música | -20 LUFS |
-| Ambiente | Entre -34 e -38 LUFS |
+| Ambiente | Entre -31 e -36 LUFS, na mistura do jogo |
 | Golpes e magias | Entre -20 e -24 LUFS, no momento mais forte |
 | Passos | Cerca de -36 LUFS |
 | Menus | Entre -32 e -36 LUFS |
