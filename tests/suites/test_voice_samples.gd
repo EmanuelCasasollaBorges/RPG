@@ -57,10 +57,11 @@ func test_music_and_echo_leave_with_the_player() -> void:
 	var player := await _open(_write_samples())
 	var bus := AudioServer.get_bus_index(AudioSchema.BUSES[AudioSettings.VOICE])
 	var effects := AudioServer.get_bus_effect_count(bus)
+	check(player.has_echo() and AudioServer.get_bus_effect(bus, 0) is AudioEffectReverb, "o eco do jogo")
 	player.toggle_echo()
-	check(player.has_echo() and AudioServer.get_bus_effect_count(bus) == effects + 1, "eco na voz")
+	check(not player.has_echo() and not AudioServer.is_bus_effect_enabled(bus, 0), "desligado")
 	player.toggle_echo()
-	check(AudioServer.get_bus_effect_count(bus) == effects, "e sai")
+	check(player.has_echo(), "e de novo")
 	player.toggle_echo()
 	player.toggle_music()
 	await wait_frames(3)
@@ -68,7 +69,8 @@ func test_music_and_echo_leave_with_the_player() -> void:
 	check(AudioManager.music.track_id in playlist, "música de mistério por baixo")
 	player.queue_free()
 	await wait_frames(3)
-	check(AudioServer.get_bus_effect_count(bus) == effects, "o eco não fica no jogo")
+	check(AudioServer.get_bus_effect_count(bus) == effects, "nenhum efeito a mais")
+	check(AudioServer.is_bus_effect_enabled(bus, 0), "o eco do jogo volta como estava")
 	check(AudioManager.music.track_id not in playlist, "nem a música")
 
 

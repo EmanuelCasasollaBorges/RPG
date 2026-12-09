@@ -38,8 +38,8 @@ var _speech: Speech
 var _sequence: Array[Dictionary] = []
 var _wait := 0.0
 var _has_music := false
-## Eco colocado no canal da voz, ou `null`.
-var _echo: AudioEffectReverb
+## Se o eco da voz estava ligado antes de o player mexer nele, ou `null`.
+var _echo_was_on: Variant = null
 var _sample_buttons: Dictionary[Button, Dictionary] = {}
 var _tone_button := Button.new()
 var _music_button := Button.new()
@@ -65,7 +65,8 @@ func _exit_tree() -> void:
 	NarrationManager.close()
 	if _has_music:
 		AudioManager.end_flourish()
-	_remove_echo()
+	if _echo_was_on != null:
+		AudioServer.set_bus_effect_enabled(_get_voice_bus(), 0, _echo_was_on)
 
 
 func _process(delta: float) -> void:
@@ -129,26 +130,17 @@ func toggle_music() -> void:
 	_refresh()
 
 
+## Liga ou desliga o eco discreto do canal da voz, o mesmo do jogo. Ao sair, ele volta como estava.
 func toggle_echo() -> void:
-	if _echo != null:
-		_remove_echo()
-	else:
-		# Uma sala de pedra pequena: o eco é curto e baixo, para não embolar as palavras.
-		_echo = AudioEffectReverb.new()
-		_echo.predelay_msec = 30.0
-		_echo.predelay_feedback = 0.1
-		_echo.room_size = 0.45
-		_echo.damping = 0.6
-		_echo.spread = 0.5
-		_echo.hipass = 0.25
-		_echo.dry = 1.0
-		_echo.wet = 0.12
-		AudioServer.add_bus_effect(_get_voice_bus(), _echo)
+	var bus := _get_voice_bus()
+	if _echo_was_on == null:
+		_echo_was_on = AudioServer.is_bus_effect_enabled(bus, 0)
+	AudioServer.set_bus_effect_enabled(bus, 0, not has_echo())
 	_refresh()
 
 
 func has_echo() -> bool:
-	return _echo != null
+	return AudioServer.is_bus_effect_enabled(_get_voice_bus(), 0)
 
 
 func get_subtitle() -> String:
@@ -323,7 +315,7 @@ func _refresh() -> void:
 		).replace(".", ",")
 	_tone_button.text = "Voz: %s" % _tones[_tone].name
 	_music_button.text = "Música: %s" % ("ligada" if _has_music else "desligada")
-	_echo_button.text = "Eco: %s" % ("sala de pedra" if _echo != null else "desligado")
+	_echo_button.text = "Eco: %s" % ("discreto" if has_echo() else "desligado")
 	if _sample.is_empty():
 		_text.text = "Escolha uma amostra. Voz troca o grave; quem estiver falando recomeça."
 	else:
@@ -347,14 +339,3 @@ func _set_up_button(button: Button) -> void:
 
 func _get_voice_bus() -> int:
 	return AudioServer.get_bus_index(AudioSchema.BUSES[AudioSettings.VOICE])
-
-
-func _remove_echo() -> void:
-	if _echo == null:
-		return
-	var bus := _get_voice_bus()
-	for index in AudioServer.get_bus_effect_count(bus):
-		if AudioServer.get_bus_effect(bus, index) == _echo:
-			AudioServer.remove_bus_effect(bus, index)
-			break
-	_echo = null

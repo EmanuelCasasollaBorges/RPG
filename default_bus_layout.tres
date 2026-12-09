@@ -13,6 +13,17 @@ spread = 0.9
 hipass = 0.15
 wet = 0.2
 
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_voice"]
+resource_name = "VoiceRoom"
+predelay_msec = 30.0
+predelay_feedback = 0.08
+room_size = 0.4
+damping = 0.65
+spread = 0.45
+hipass = 0.3
+dry = 1.0
+wet = 0.08
+
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_j3pel")
 bus/0/effect/0/enabled = true
@@ -48,3 +59,5 @@ bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 0.0
 bus/5/send = &"Master"
+bus/5/effect/0/effect = SubResource("AudioEffectReverb_voice")
+bus/5/effect/0/enabled = true
