@@ -1,21 +1,25 @@
 class_name JournalWindow
 extends AdventureWindow
-## Diário do grupo: as missões, com os objetivos, as anotações, os testes, o que o mestre já narrou e o
-## guia, com as dicas do jogo. Qualquer um folheia.
+## Diário do grupo: a jornada até aqui, as missões, com os objetivos, as anotações, os testes, o que o
+## mestre já narrou e o guia, com as dicas do jogo. Qualquer um folheia.
 ##
 ## Um item com muito texto ocupa várias páginas, e descer passa por todas antes do próximo.
 
 ## O grupo quer ver e ouvir de novo uma narração.
 signal replay_requested(narration_id: String)
+## O grupo quer ouvir o mestre contar o que aconteceu até agora.
+signal recap_requested
 
-enum Tab { QUESTS, NOTES, CHECKS, TALES, GUIDE }
+enum Tab { JOURNEY, QUESTS, NOTES, CHECKS, TALES, GUIDE }
 
 const _ROW_SCENE := preload("res://src/ui/common/menu_row.tscn")
 const _TAB_NAMES: Dictionary[Tab, String] = {
-	Tab.QUESTS: "Missões", Tab.NOTES: "Anotações", Tab.CHECKS: "Testes", Tab.TALES: "Narrações",
+	Tab.JOURNEY: "Nossa Jornada", Tab.QUESTS: "Missões", Tab.NOTES: "Anotações",
+	Tab.CHECKS: "Testes", Tab.TALES: "Narrações",
 	Tab.GUIDE: "Guia",
 }
 const _EMPTY_TEXTS: Dictionary[Tab, String] = {
+	Tab.JOURNEY: "A jornada mal começou.",
 	Tab.QUESTS: "O grupo ainda não aceitou nenhuma missão.",
 	Tab.NOTES: "Nada anotado ainda.",
 	Tab.CHECKS: "Ninguém rolou os dados ainda.",
@@ -57,7 +61,8 @@ var _cursors: Dictionary[Tab, int] = {}
 @onready var _quests_page: Control = %QuestsPage
 @onready var _notes_page: Control = %NotesPage
 @onready var _tab_ribbons: Dictionary[Tab, PanelContainer] = {
-	Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab, Tab.CHECKS: %ChecksTab, Tab.TALES: %TalesTab,
+	Tab.JOURNEY: %JourneyTab, Tab.QUESTS: %QuestsTab, Tab.NOTES: %NotesTab, Tab.CHECKS: %ChecksTab,
+	Tab.TALES: %TalesTab,
 	Tab.GUIDE: %GuideTab,
 }
 @onready var _row_box: VBoxContainer = %Rows
@@ -101,13 +106,16 @@ func open(story: Story) -> void:
 	for note in story.get_journal():
 		notes.push_front([note, _NOTE_STYLE])
 	_pages = {
+		Tab.JOURNEY: _split(Journey.list_lines(story), _note_box),
 		Tab.QUESTS: quest_pages,
 		Tab.NOTES: _split(notes, _note_box),
 		Tab.CHECKS: _split(_list_check_lines(), _note_box),
 		Tab.TALES: tale_pages,
 		Tab.GUIDE: guide_pages,
 	}
-	_cursors = {Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0, Tab.TALES: 0, Tab.GUIDE: 0}
+	_cursors = {
+		Tab.JOURNEY: 0, Tab.QUESTS: 0, Tab.NOTES: 0, Tab.CHECKS: 0, Tab.TALES: 0, Tab.GUIDE: 0
+	}
 	_time_label.text = "" if story.campaign.clock == null else TimeTexts.get_moment(story.clock)
 	_show_tab(Tab.QUESTS)
 	_show_for(null)
@@ -130,6 +138,13 @@ func _execute(command: MenuInput.Command) -> void:
 		MenuInput.Command.CONFIRM:
 			if _has_tale():
 				replay_requested.emit(_pages[_tab][_cursors[_tab]].entry_id)
+			elif _tab == Tab.JOURNEY:
+				recap_requested.emit()
+			elif _can_track():
+				_story.track_quest(_pages[_tab][_cursors[_tab]].entry_id)
+				MenuSounds.touch()
+				_show_page(_cursors[_tab])
+				_refresh_player()
 			else:
 				_close()
 		MenuInput.Command.BACK, MenuInput.Command.JOURNAL:
@@ -141,7 +156,26 @@ func _get_hint(confirm: String) -> String:
 		return "Direções: folhear    %s: contar de novo    %s: fechar" % [
 			confirm, _get_button_names(MenuInput.Command.JOURNAL)
 		]
+	if _tab == Tab.JOURNEY:
+		return "Direções: folhear    %s: O que aconteceu até agora?    %s: fechar" % [
+			confirm, _get_button_names(MenuInput.Command.JOURNAL)
+		]
+	if _can_track():
+		return "Direções: folhear    %s: acompanhar esta missão    %s: fechar" % [
+			confirm, _get_button_names(MenuInput.Command.JOURNAL)
+		]
 	return "Direções: folhear    %s: fechar" % confirm
+
+
+## Verdadeiro se a missão aberta está em andamento e não é a acompanhada.
+func _can_track() -> bool:
+	if _tab != Tab.QUESTS or _pages[_tab].is_empty():
+		return false
+	var quest_id: String = _pages[_tab][_cursors[_tab]].entry_id
+	return (
+		_story.get_quest_state(quest_id) == QuestLog.ACTIVE
+		and _story.guide.get_tracked_quest() != quest_id
+	)
 
 
 func _has_tale() -> bool:
@@ -183,6 +217,8 @@ func _show_page(index: int) -> void:
 			QuestTexts.get_kind_name(quest),
 			QuestTexts.get_state_name(_story.get_quest_state(quest.id)).to_lower(),
 		]
+		if _story.guide.get_tracked_quest() == quest.id:
+			_state_label.text += " · acompanhada"
 	elif _tab == Tab.TALES:
 		var narration: Dictionary = _story.campaign.narrations[page.entry_id]
 		_name_label.text = "O Mestre" if narration.title.is_empty() else narration.title

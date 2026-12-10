@@ -164,7 +164,17 @@ const _CHAPTER := {
 	"required": {
 		"id": Type.ID, "name": Type.NAME, "description": Type.TEXT, "quests": _IDS
 	},
-	"optional": {},
+	# O que o capítulo foi, contado depois que acaba, na recapitulação do mestre.
+	"optional": {"recap": [Type.TEXT, ""]},
+}
+
+## Frases da recapitulação: cada escolha de cada decisão e as que ligam as partes.
+const _RECAPS := {
+	"required": {},
+	"optional": {
+		"decisions": [{"map_of": {"map_of": Type.TEXT}}, {}],
+		"texts": [{"map_of": Type.TEXT}, {}],
+	},
 }
 
 ## Com ele, o tempo passa enquanto o grupo explora, e os mapas ao ar livre seguem a hora.
@@ -198,6 +208,7 @@ static var CAMPAIGN := {
 		"short_rests": [{"int": [0, 9]}, 2],
 		# Idioma dos textos, e das vozes que os acompanham.
 		"language": [SchemaReader.LANGUAGE, NarrationSchema.DEFAULT_LANGUAGE],
+		"recaps": [_RECAPS, {"decisions": {}, "texts": {}}],
 		"region": [_REGION, null],
 	},
 }
@@ -351,6 +362,8 @@ const _QUEST := {
 		"reward": [_REWARD, null],
 		"on_complete": [_EFFECTS, []],
 		"on_fail": [_EFFECTS, []],
+		# O que o grupo viveu nela, contado depois que acaba.
+		"recap": [Type.TEXT, ""],
 	},
 }
 

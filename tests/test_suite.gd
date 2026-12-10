@@ -168,6 +168,8 @@ func open_adventure(devices: Array[int]) -> World:
 
 ## Abre a aventura diretamente, com um personagem pronto por dispositivo.
 func start_adventure(devices: Array[int]) -> World:
+	# Só o teste da confirmação compartilhada a liga: os outros conversam como um jogador só.
+	DialogueBox.shares_pages = false
 	for device in devices:
 		PlayerRoster.claim(device)
 	for slot in PlayerRoster.get_occupied_slots():

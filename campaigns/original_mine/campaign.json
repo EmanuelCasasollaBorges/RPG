@@ -28,7 +28,8 @@
         "s20",
         "s21",
         "s22"
-      ]
+      ],
+      "recap": "No vale das eiras, seguimos a água desde a praça de Vilar até a comporta, e entendemos que a medição do vale não falhava por acaso."
     },
     {
       "id": "c02",
@@ -45,7 +46,8 @@
         "s24",
         "s25",
         "s26"
-      ]
+      ],
+      "recap": "No Vau das Três Pedras, juntamos registros e testemunhas, e o preço de atravessar deixou de ser um mistério."
     },
     {
       "id": "c03",
@@ -61,7 +63,8 @@
         "s27",
         "s28",
         "s29"
-      ]
+      ],
+      "recap": "Acima das nuvens, seguimos os marcos da serra e reconstruímos um acordo que as terras altas tinham esquecido."
     },
     {
       "id": "c04",
@@ -79,7 +82,8 @@
         "s31",
         "s32",
         "s33"
-      ]
+      ],
+      "recap": "Sob a serra, encontramos a entrada da mina e preparamos a descida, com gente dos dois lados da passagem."
     },
     {
       "id": "c05",
@@ -89,7 +93,8 @@
         "q05",
         "s12",
         "s34"
-      ]
+      ],
+      "recap": "De volta à superfície, levamos a jornada até as últimas consequências."
     }
   ],
   "region": {
@@ -241,5 +246,55 @@
         ]
       }
     ]
+  },
+  "recaps": {
+    "decisions": {
+      "d01": {
+        "a": "Pedimos a Orun que protegesse as saídas.",
+        "b": "Pedimos a Orun que segurasse a corrente."
+      },
+      "d02": {
+        "a": "Soltamos o rio no leito largo.",
+        "b": "Entregamos a medição às três vilas."
+      },
+      "d03": {
+        "a": "Com Nara, conservamos a medição junto do rio.",
+        "b": "Com Nara, escolhemos a sombra do marco ao meio-dia como referência."
+      },
+      "d04": {
+        "a": "Com Firmino, criamos uma vigia pública para as duas margens.",
+        "b": "Com Firmino, retiramos as placas de cobrança e deixamos a ponte livre."
+      },
+      "d05": {
+        "a": "Com Madalena, decidimos fazer um degrau público para as duas casas.",
+        "b": "Com Madalena, dividimos a pedra para garantir acessos separados."
+      },
+      "d06": {
+        "a": "Acendemos o farol e chamamos todas as margens.",
+        "b": "Baixamos o canal de serviço para proteger a saída."
+      },
+      "d07": {
+        "a": "Entregamos metade da colheita, mas guardamos a lista como prova.",
+        "b": "Escondemos a colheita no celeiro da capela."
+      },
+      "d08": {
+        "a": "Quebramos a tábua e libertamos Orun.",
+        "b": "Devolvemos uma sílaba a cada vila."
+      },
+      "d09": {
+        "a": "O capitão Brás reconheceu a letra das próprias ordens e baixou a guarda.",
+        "b": "O capitão Brás chamou os guardas, e a conversa terminou nas espadas."
+      }
+    },
+    "texts": {
+      "intro": "Até aqui, a nossa jornada foi assim.",
+      "choices": "E houve escolhas que mudaram o caminho.",
+      "now": "E agora, é isto que nos espera.",
+      "start": "A jornada mal começou. Ainda há tudo por viver.",
+      "here": "É aqui mesmo. Olhem com atenção ao redor.",
+      "investigate": "O que procuram está por perto, mas nem tudo está à vista. Examinem o lugar com calma e conversem com quem estiver aqui.",
+      "idle": "Não há nenhuma missão em andamento. Conversem com as pessoas do lugar: alguém sempre precisa de ajuda.",
+      "lost": "Parece que o grupo se perdeu. Peçam ajuda ao mestre no menu de pausa, ou sigam a seta da saída marcada."
+    }
   }
 }

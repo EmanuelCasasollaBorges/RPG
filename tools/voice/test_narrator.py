@@ -66,6 +66,27 @@ class NarratorTest(unittest.TestCase):
         self.assertEqual([line.style for line in lines][:2], ["mystery", "calm"])
         self.assertEqual(notices, [])
 
+    def test_each_npc_speaks_with_its_own_voice(self):
+        self.write("npcs/n1.json", {"id": "n1", "name": "Bia", "dialogue": "bia"})
+        self.write("dialogues/bia.json", {"id": "bia", "nodes": [{"id": "a", "text": "Bom dia."}]})
+        self.write("quests/q1.json", {"id": "q1", "description": "Ache a ponte.", "objectives": []})
+        without, _notices = campaign_texts.read_campaign(self.campaign)
+        self.assertNotIn("dialogues/bia/a", [line.id for line in without], "sem elenco, só o mestre")
+        cast = {"n1": {"tone": 1.2, "speed": 1.1}, "default": {"tone": 1.0}}
+        lines, _notices = campaign_texts.read_campaign(self.campaign, cast)
+        voices = {line.id: line.cast for line in lines}
+        self.assertEqual(voices["dialogues/bia/a"], cast["n1"])
+        self.assertIsNone(voices["quests/q1"], "o mestre explica a missão")
+        self.assertIsNone(voices["dialogues/ana/narrate1"], "o mestre narra o efeito")
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "narrator.json"),
+                  encoding="utf-8") as file:
+            config = json.load(file)["voices"]["pt_BR"]
+        voice = narrator.Voice("pt_BR", config, "", "beep")
+        sentences = ["Bom dia."]
+        plain = voice.get_recipe("calm", sentences)
+        self.assertNotEqual(plain, voice.get_recipe("calm", sentences, 1.2, 1.1))
+        self.assertEqual(plain, voice.get_recipe("calm", sentences, None, 1.0), "o mestre não muda")
+
     def test_same_text_with_two_styles_is_noticed(self):
         self.write("narrations/more.json", {
             "id": "more", "text": "Lobos na trilha.", "voice": {"style": "danger"}

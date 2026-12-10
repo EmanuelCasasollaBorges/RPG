@@ -107,6 +107,12 @@ func _connect_parts() -> void:
 	_encounters.get_stage().get_hud().pause_requested.connect(_pause_menu.open)
 	_encounters.get_summary().pause_requested.connect(_pause_menu.open)
 	_pause_menu.difficulty_changed.connect(_update_difficulty.unbind(1))
+	_pause_menu.help_requested.connect(_ui.show_help)
+	_pause_menu.recap_requested.connect(_ui.show_recap)
+	var marks := GuideMarks.new()
+	marks.name = "GuideMarks"
+	add_child(marks)
+	marks.setup(_story, _party, func() -> Dictionary: return _entities)
 	_day.setup(_story, func() -> bool: return not _is_busy())
 	_day.darkness_changed.connect(_on_darkness_changed)
 	GameEvents.published.connect(_on_event_published)
@@ -149,6 +155,9 @@ func _resume(saved: SavedAdventure) -> void:
 		if entity is MapRegion:
 			entity.is_quiet = false
 	_take_control()
+	# Na tela, o mestre oferece contar o que já aconteceu. Os testes rodam sem tela.
+	if DisplayServer.get_name() != "headless":
+		_ui.offer_recap()
 
 
 ## Explica por que não se pode gravar agora, ou retorna vazio. Só em repouso a partida inteira está na

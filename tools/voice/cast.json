@@ -1,0 +1,143 @@
+{
+ "about": "Grave (tone) e ritmo (speed) de quem fala em cada campanha. Só os NPCs: o mestre fica em narrator.json.",
+ "campaigns": {
+  "original_mine": {
+   "default": {
+    "tone": 1.0,
+    "speed": 1.0
+   },
+   "n01": {
+    "tone": 1.15,
+    "speed": 1.0
+   },
+   "n02": {
+    "tone": 1.1,
+    "speed": 1.04
+   },
+   "n03": {
+    "tone": 1.19,
+    "speed": 0.96
+   },
+   "n04": {
+    "tone": 0.8,
+    "speed": 0.86
+   },
+   "n05": {
+    "tone": 1.26,
+    "speed": 1.08
+   },
+   "n06": {
+    "tone": 0.97,
+    "speed": 0.95
+   },
+   "n07": {
+    "tone": 1.11,
+    "speed": 0.95
+   },
+   "n08": {
+    "tone": 1.17,
+    "speed": 1.03
+   },
+   "n09": {
+    "tone": 1.25,
+    "speed": 1.06
+   },
+   "n10": {
+    "tone": 0.92,
+    "speed": 1.04
+   },
+   "n11": {
+    "tone": 1.2,
+    "speed": 0.97
+   },
+   "n12": {
+    "tone": 1.0,
+    "speed": 0.97
+   },
+   "n13": {
+    "tone": 1.09,
+    "speed": 1.02
+   },
+   "n14": {
+    "tone": 1.14,
+    "speed": 0.9
+   },
+   "n15": {
+    "tone": 1.06,
+    "speed": 1.05
+   },
+   "n16": {
+    "tone": 1.04,
+    "speed": 1.08
+   },
+   "n17": {
+    "tone": 1.16,
+    "speed": 1.0
+   },
+   "n18": {
+    "tone": 1.07,
+    "speed": 1.03
+   },
+   "n19": {
+    "tone": 1.12,
+    "speed": 0.98
+   },
+   "n20": {
+    "tone": 1.01,
+    "speed": 0.98
+   },
+   "n21": {
+    "tone": 1.13,
+    "speed": 1.03
+   },
+   "n22": {
+    "tone": 1.21,
+    "speed": 0.94
+   },
+   "n23": {
+    "tone": 0.86,
+    "speed": 0.96
+   },
+   "n24": {
+    "tone": 1.1,
+    "speed": 1.05
+   },
+   "n25": {
+    "tone": 0.95,
+    "speed": 0.92
+   },
+   "n26": {
+    "tone": 1.18,
+    "speed": 0.99
+   },
+   "n27": {
+    "tone": 1.02,
+    "speed": 1.06
+   },
+   "n28": {
+    "tone": 1.27,
+    "speed": 1.1
+   },
+   "n29": {
+    "tone": 0.85,
+    "speed": 1.0
+   },
+   "n30": {
+    "tone": 1.15,
+    "speed": 0.93
+   },
+   "n31": {
+    "tone": 0.88,
+    "speed": 1.05
+   },
+   "n32": {
+    "tone": 1.17,
+    "speed": 1.02
+   },
+   "n33": {
+    "tone": 0.89,
+    "speed": 0.98
+   }
+  }
+ }
+}

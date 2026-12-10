@@ -224,6 +224,20 @@
     "text": "O diário guarda as missões, as anotações, as rolagens, as narrações e estas dicas, na aba Guia. Qualquer um pode folhear."
   },
   {
+    "id": "quest_guide",
+    "title": "Para onde ir",
+    "level": "game",
+    "important": true,
+    "text": "O canto da tela mostra a missão acompanhada e onde procurar. Um losango dourado marca quem vocês procuram, e uma seta marca a saída certa. Perdidos? Na pausa, peçam ajuda ao mestre."
+  },
+  {
+    "id": "journey",
+    "title": "Nossa Jornada",
+    "level": "game",
+    "important": true,
+    "text": "No diário, Nossa Jornada guarda o que vocês já viveram, quem conheceram e as escolhas feitas. Lá, o mestre conta o que aconteceu até agora. Em Missões, escolham qual acompanhar."
+  },
+  {
     "id": "region_map",
     "title": "O mapa da região",
     "level": "game",

@@ -13,6 +13,11 @@ signal window_closed
 ## Alguém pediu pausa com uma janela aberta, que recebe os botões no lugar do menu.
 signal pause_requested
 
+## Tempo sem avanço depois do qual o acompanhamento destaca o caminho, e depois o mestre lembra o
+## objetivo em voz alta, uma vez por objetivo.
+const LOST_TIME := 150.0
+const HINT_TIME := 300.0
+
 ## Durante uma viagem, nenhuma janela abre. O que for pedido espera.
 var is_on_hold := false:
 	set(value):
@@ -41,6 +46,10 @@ var _save: Callable
 var _get_played: Callable
 ## Música pedida pela janela aberta, ou vazio para a da cena.
 var _music := ""
+## Segundos de exploração sem nenhum avanço, e o objetivo de que o mestre já lembrou sozinho.
+var _idle := 0.0
+var _hinted := ""
+var _confirm_box: ConfirmBox = preload("res://src/ui/common/confirm_box.tscn").instantiate()
 
 @onready var _prompts: InteractionPrompts = $InteractionPrompts
 @onready var _waiting_notice: WaitingNotice = $WaitingNotice
@@ -79,6 +88,8 @@ func _ready() -> void:
 		window.pause_requested.connect(pause_requested.emit)
 	_camp_window.rest_requested.connect(_open_rest)
 	_journal_window.replay_requested.connect(_replay)
+	_journal_window.recap_requested.connect(show_recap)
+	add_child(_confirm_box)
 	_cinematic_window.music_changed.connect(_refresh_music)
 	GameEvents.published.connect(_on_event_published)
 
@@ -134,7 +145,72 @@ func _find_presser(event: InputEvent, button: JoyButton, keys: Array[Key]) -> Pl
 
 
 func has_window() -> bool:
-	return _window != null
+	return _window != null or _confirm_box.visible
+
+
+func _process(delta: float) -> void:
+	if _story == null or has_window() or is_on_hold or _is_camping():
+		return
+	_idle += delta
+	_tracker.is_lost = _idle >= LOST_TIME
+	if _idle < HINT_TIME:
+		return
+	var objectives := _story.guide.list_objectives()
+	var key := "" if objectives.is_empty() else "%s/%s" % [_story.guide.get_tracked_quest(), objectives[0].id]
+	if key != _hinted:
+		_hinted = key
+		var parts := Journey.list_help_parts(_story)
+		parts.append(_story.campaign.recaps.texts.get("lost", ""))
+		for part in parts:
+			if not part.is_empty():
+				_banner.announce({"narration": "", "title": "Dica do mestre", "text": part, "voice": {}, "wait": false})
+	_idle = LOST_TIME
+
+
+## O grupo avançou: as dicas de quem está perdido recomeçam a contar.
+func _note_progress() -> void:
+	_idle = 0.0
+	_tracker.is_lost = false
+
+
+## O mestre conta várias falas seguidas numa janela. Uma janela aberta, como o diário, espera.
+func tell(title: String, parts: Array[String]) -> void:
+	if parts.is_empty():
+		return
+	var had_window := _window != null
+	if had_window:
+		_suspend()
+	_window = _narration_window
+	_narration_window.tell(title, parts)
+	_refresh_overlays()
+	if not had_window:
+		window_opened.emit()
+
+
+## "O que aconteceu até agora?": só o que o grupo já viveu.
+func show_recap() -> void:
+	tell("Nossa jornada até aqui", Journey.list_recap_parts(_story))
+
+
+## O mestre diz o objetivo acompanhado, onde ele fica e por onde seguir. Nunca a solução.
+func show_help() -> void:
+	_note_progress()
+	tell("Ajuda do mestre", Journey.list_help_parts(_story))
+
+
+## Na volta a uma aventura já começada, oferece ouvir o que aconteceu. Retorna depois da resposta.
+func offer_recap() -> void:
+	if _story.get_started_quests().is_empty():
+		return
+	window_opened.emit()
+	var accepts := await _confirm_box.ask(
+		"Bem-vindos de volta!", "Querem ouvir o mestre contar o que aconteceu até agora?",
+		"Ouvir a recapitulação", "Seguir jogando"
+	)
+	if accepts:
+		show_recap()
+	else:
+		window_closed.emit()
 
 
 ## A dica fica no alto, à direita: só a conversa, que ocupa o pé da tela, a deixa aparecer.
@@ -181,6 +257,27 @@ func show_missing(missing: Array[PlayerSlot]) -> void:
 
 
 func _on_event_published(event: GameEvent) -> void:
+	match event.type:
+		GameEvent.QUEST_STARTED, GameEvent.OBJECTIVE_COMPLETED, GameEvent.MAP_ENTERED, \
+		GameEvent.DIALOGUE_STARTED, GameEvent.ADVENTURE_RESUMED:
+			_note_progress()
+	match event.type:
+		GameEvent.QUEST_STARTED:
+			# O mestre explica a missão nova assim que o grupo estiver livre.
+			var quest := _story.campaign.find_quest(event.data.quest)
+			_banner.announce({
+				"narration": "", "title": "Nova missão: %s" % quest.name, "text": quest.description,
+				"voice": {}, "wait": false,
+			})
+		GameEvent.DECISION_MADE:
+			var text: String = _story.campaign.recaps.decisions.get(event.data.decision, {}).get(
+				event.data.choice, ""
+			)
+			if not text.is_empty():
+				_banner.announce({
+					"narration": "", "title": "Uma escolha do grupo", "text": text, "voice": {},
+					"wait": false,
+				})
 	match event.type:
 		GameEvent.MAP_ENTERED, GameEvent.ADVENTURE_RESUMED:
 			_place_title.announce(_story.campaign.maps[event.data.map].name)
@@ -408,7 +505,30 @@ func _open_dialogue(request: Dictionary) -> void:
 		_story.heroes[slot.index]
 	)
 	runner.start()
-	_dialogue_box.open(runner, campaign.create_npc_sheet(request.npc), slot)
+	_dialogue_box.open(
+		runner, campaign.create_npc_sheet(request.npc), slot, _is_story_npc(request.npc)
+	)
+
+
+## Verdadeiro se a conversa com o NPC importa à história: ele é procurado por uma missão em
+## andamento ou a conversa dele começa missões e decisões. As outras são rotina, de um jogador só.
+func _is_story_npc(npc_id: String) -> bool:
+	for quest_id in _story.guide.list_active_quests():
+		for objective in _story.get_open_objectives(quest_id):
+			if QuestGoal.is_about_talking(objective, npc_id):
+				return true
+			if objective.goal.has("decide") and _story.guide.find_mark(objective).get("npc", "") == npc_id:
+				return true
+	var dialogue := _story.campaign.find_dialogue(_story.campaign.npcs[npc_id].dialogue)
+	for node: Dictionary in dialogue.list_nodes():
+		for option: Dictionary in node.options:
+			for effect: Dictionary in option.effects:
+				if effect.has("start_quest") or effect.has("decide"):
+					return true
+		for effect: Dictionary in node.effects:
+			if effect.has("start_quest") or effect.has("decide"):
+				return true
+	return false
 
 
 ## Vaga de quem responde ao pedido: a de quem o provocou ou, sem ninguém, a do primeiro jogador.

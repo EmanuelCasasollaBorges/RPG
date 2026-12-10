@@ -17,7 +17,8 @@ var _narration: Dictionary
 ## O que encerra a última página, entre os `CampaignSchema.NARRATION_ENDS`.
 var _then := ""
 var _is_replay := false
-var _voice: PageVoice
+## Um `PageVoice` ou, numa fala em partes, um `PartsVoice`.
+var _voice: Variant
 var _pages: Array[String] = []
 var _page := 0
 var _guard := 0.0
@@ -51,15 +52,35 @@ func replay(definition: Dictionary) -> void:
 	_is_replay = true
 
 
-func _begin(narration: Dictionary, definition: Dictionary) -> void:
+## O mestre conta várias falas seguidas, cada uma com a sua voz, como a recapitulação. A história
+## não fica sabendo.
+func tell(title: String, parts: Array[String]) -> void:
+	var part_pages: Array[Array] = []
+	_pages = []
+	for part in parts:
+		var pages := TextPages.split(part, _text_label, _LINES_PER_PAGE)
+		part_pages.append(pages)
+		_pages.append_array(pages)
+	_begin(
+		{"narration": "", "title": title, "text": "\n\n".join(parts), "voice": {}}, {},
+		PartsVoice.new(parts, part_pages)
+	)
+	_then = ""
+	_is_replay = true
+
+
+func _begin(narration: Dictionary, definition: Dictionary, parts_voice: PartsVoice = null) -> void:
 	_narration = narration
 	music = definition.get("music", "")
 	_votes.clear()
 	_last_time = 0.0
 	_title_ribbon.visible = not narration.title.is_empty()
 	_show_title(_title_label, narration.title)
-	_pages = TextPages.split(narration.text, _text_label, _LINES_PER_PAGE)
-	_voice = PageVoice.new(narration.text, _pages, narration.voice)
+	if parts_voice == null:
+		_pages = TextPages.split(narration.text, _text_label, _LINES_PER_PAGE)
+		_voice = PageVoice.new(narration.text, _pages, narration.voice)
+	else:
+		_voice = parts_voice
 	_page = 0
 	_show_page(0)
 	_show_for(null)

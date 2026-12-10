@@ -3,6 +3,10 @@ extends CanvasLayer
 ## Menu de pausa da aventura, aberto com Esc ou com o Start de um jogador.
 
 signal difficulty_changed(difficulty: String)
+## O grupo quer que o mestre diga o objetivo e por onde seguir.
+signal help_requested
+## O grupo quer ouvir o que aconteceu até agora.
+signal recap_requested
 
 ## Explica por que não dá para salvar agora, ou retorna vazio.
 var _find_save_problem: Callable
@@ -31,8 +35,24 @@ func _ready() -> void:
 	%SoundButton.pressed.connect(_sound_menu.open)
 	%NarrationButton.pressed.connect(_narration_menu.open)
 	%TipsButton.pressed.connect(func() -> void: _tips_menu.open(_story))
+	_add_button("Ajuda do mestre", help_requested.emit, 1)
+	_add_button("O que aconteceu até agora?", recap_requested.emit, 2)
 	MenuSounds.watch($Center, [_resume_button])
 	hide()
+
+
+## Um botão como o de continuar, que fecha o menu antes de pedir.
+func _add_button(title: String, request: Callable, position: int) -> void:
+	var button: Button = _resume_button.duplicate(Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS)
+	button.unique_name_in_owner = false
+	button.name = title.validate_node_name()
+	button.text = title
+	_resume_button.get_parent().add_child(button)
+	_resume_button.get_parent().move_child(button, _resume_button.get_index() + position)
+	button.pressed.connect(func() -> void:
+		close()
+		request.call()
+	)
 
 
 func setup(

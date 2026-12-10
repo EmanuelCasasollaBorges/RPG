@@ -32,6 +32,10 @@ var magic := PartyMagic.new(get_party)
 var market := Market.new(self)
 ## Mapa da região: lugares conhecidos, estradas e viagens.
 var atlas := Atlas.new(self)
+## Para onde ir: o lugar dos objetivos e a saída que leva até eles.
+var guide := QuestGuide.new(self)
+## Missão que o grupo escolheu acompanhar, ou vazio para a principal mais recente.
+var tracked_quest := ""
 ## As dicas de cada jogador.
 var tutorial := Tutorial.new()
 var clock := Clock.new()
@@ -59,6 +63,8 @@ var _objects := ObjectLog.new()
 ## Tudo o que o grupo já recebeu, para nada ser entregue duas vezes.
 var _rewards: Array[Dictionary] = []
 var _journal: Array[String] = []
+## NPCs com quem o grupo já conversou.
+var _met: Dictionary[String, bool] = {}
 ## Narrações já contadas e regiões já alcançadas.
 var _told: Dictionary[String, bool] = {}
 ## Narração que encerrou a campanha, ou vazio.
@@ -145,6 +151,49 @@ func get_open_objectives(quest_id: String) -> Array[Dictionary]:
 
 func is_objective_done(quest_id: String, objective_id: String) -> bool:
 	return _quests.is_objective_done(quest_id, objective_id)
+
+
+## Passa a acompanhar a missão, se ela estiver em andamento.
+func track_quest(quest_id: String) -> void:
+	if get_quest_state(quest_id) == QuestLog.ACTIVE and tracked_quest != quest_id:
+		tracked_quest = quest_id
+		GameEvents.publish(GameEvent.QUEST_TRACKED, {"quest": quest_id})
+
+
+## NPCs com quem o grupo já conversou, na ordem da campanha.
+func get_met_npcs() -> Array[String]:
+	var met: Array[String] = []
+	for npc_id: String in campaign.npcs:
+		if _met.has(npc_id):
+			met.append(npc_id)
+	return met
+
+
+## Pistas e livros já examinados, na ordem dos mapas.
+func get_discoveries() -> Array[String]:
+	var found: Array[String] = []
+	for object_id in campaign.get_object_ids():
+		var object := campaign.find_object(object_id)
+		if object.kind in ["clue", "book"]:
+			if get_object_state(object_id) == CampaignSchema.OBJECT_STATES[object.kind][1]:
+				found.append(object_id)
+	return found
+
+
+## Decisões tomadas, como pares de decisão e escolha, na ordem em que a campanha as lista.
+func get_decisions() -> Dictionary[String, String]:
+	return _decisions.duplicate()
+
+
+## Quem os objetivos de conversa já concluídos mostram que o grupo conhece.
+func _infer_met() -> Dictionary:
+	var met := {}
+	for quest_id: String in campaign.get_quest_ids():
+		for objective: Dictionary in campaign.find_quest(quest_id).objectives:
+			for kind: String in ["talk", "return"]:
+				if objective.goal.has(kind) and _quests.is_objective_done(quest_id, objective.id):
+					met[objective.goal[kind]] = true
+	return met
 
 
 ## Anotações do diário, da mais antiga para a mais nova.
@@ -309,6 +358,8 @@ func save() -> Dictionary:
 		"objects": _objects.to_dict(),
 		"rewards": _rewards.duplicate(true),
 		"journal": _journal.duplicate(),
+		"met": _met.duplicate(),
+		"tracked": tracked_quest,
 		"told": _told.duplicate(),
 		"ending": _ending,
 		"regions": _regions.duplicate(),
@@ -359,6 +410,11 @@ func restore(saved: Dictionary) -> void:
 	_rewards.assign(saved.rewards.duplicate(true))
 	_journal.assign(saved.journal)
 	_told.assign(saved.told)
+	# Um retrato de antes da jornada conhece quem o grupo procurou nas missões.
+	var met: Dictionary = saved.get("met", {})
+	_met.assign(met if not met.is_empty() else _infer_met())
+	var tracked: Variant = saved.get("tracked", "")
+	tracked_quest = tracked if tracked is String and campaign.find_quest(tracked) != null else ""
 	_ending = saved.ending
 	_regions.assign(saved.regions)
 	_encounters.assign(saved.encounters)
@@ -1144,6 +1200,7 @@ func _get_id(element: Dictionary) -> String:
 ## a notificação não cobrir a conversa.
 func _update_conversation_goals(event: GameEvent) -> void:
 	if event.type == GameEvent.DIALOGUE_STARTED:
+		_met[event.data.npc] = true
 		_conversation_goals = _find_objectives(QuestGoal.is_about_talking.bind(event.data.npc))
 	elif event.type == GameEvent.DIALOGUE_ENDED:
 		var pairs := _conversation_goals

@@ -21,6 +21,8 @@ const FLAG_CHANGED := "flag_changed"
 const DECISION_MADE := "decision_made"
 const QUEST_AVAILABLE := "quest_available"
 const QUEST_STARTED := "quest_started"
+## O grupo escolheu no diário a missão que o acompanhamento mostra.
+const QUEST_TRACKED := "quest_tracked"
 const OBJECTIVE_REVEALED := "objective_revealed"
 const OBJECTIVE_COMPLETED := "objective_completed"
 const QUEST_COMPLETED := "quest_completed"
@@ -112,6 +114,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	DECISION_MADE: {"decision": TYPE_STRING, "choice": TYPE_STRING},
 	QUEST_AVAILABLE: {"quest": TYPE_STRING},
 	QUEST_STARTED: {"quest": TYPE_STRING},
+	QUEST_TRACKED: {"quest": TYPE_STRING},
 	OBJECTIVE_REVEALED: {"quest": TYPE_STRING, "objective": TYPE_STRING},
 	OBJECTIVE_COMPLETED: {"quest": TYPE_STRING, "objective": TYPE_STRING},
 	QUEST_COMPLETED: {"quest": TYPE_STRING},

@@ -74,21 +74,25 @@ class Voice:
             raise ConfigError("%s: estilo '%s' desconhecido" % (self.language, style))
         return {**self._config["defaults"], **self._config["styles"][style]}
 
-    def get_recipe(self, style, sentences, tone=None):
+    def get_recipe(self, style, sentences, tone=None, speed=1.0):
         """Muda quando qualquer coisa que se ouve muda."""
         parts = [
             self.name, self._config["tone"] if tone is None else tone, self._config["loudness"],
             self.get_settings(style), sentences,
         ]
+        # A voz do mestre não tem `speed`: as receitas antigas continuam valendo.
+        if speed != 1.0:
+            parts.append(speed)
         content = json.dumps(parts, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
 
-    def say(self, text, style, sentences, tone=None):
+    def say(self, text, style, sentences, tone=None, speed=1.0):
         """Fala uma frase por vez, para saber onde cada uma começa. Retorna som, frequência e
-        marcas. `tone` troca o grave da voz, para comparar."""
+        marcas. `tone` troca o grave da voz, e `speed` o ritmo: assim falam os NPCs."""
         if self._engine is None:
             self._engine = engines.ENGINES[self._config["engine"]](self._config, self._models)
-        settings = self.get_settings(style)
+        settings = dict(self.get_settings(style))
+        settings["speed"] *= speed
         # Tocado mais devagar, o som fica mais grave. A fala é gerada mais depressa na mesma medida,
         # e o ritmo continua o pedido.
         tone = (self._config["tone"] if tone is None else tone) * settings["tone"]
@@ -134,7 +138,9 @@ class Job:
             return CHANGED if entry is None and line.id in self._old_ids else MISSING
         if not self.index.is_untouched(entry):
             return EDITED
-        recipe = self.voice.get_recipe(line.style, self.get_sentences(line.text))
+        recipe = self.voice.get_recipe(
+            line.style, self.get_sentences(line.text), *_get_cast(line)
+        )
         return READY if entry.get("recipe") == recipe else OUTDATED
 
     def generate(self, line):
@@ -146,7 +152,7 @@ class Job:
         if os.path.exists(path) and (known is None or known["file"] != name):
             raise sound.SoundError("já existe um %s que não está no índice" % name)
         sentences = self.get_sentences(line.text)
-        samples, rate, marks = self.voice.say(line.text, line.style, sentences)
+        samples, rate, marks = self.voice.say(line.text, line.style, sentences, *_get_cast(line))
         problems = sound.find_problems(samples, rate, line.text)
         if problems:
             raise sound.SoundError("; ".join(problems))
@@ -155,7 +161,7 @@ class Job:
         self.index.lines[key] = {
             "id": line.id, "file": name, "duration": round(len(samples) * 1000 / rate),
             "marks": marks, "style": line.style,
-            "recipe": self.voice.get_recipe(line.style, sentences),
+            "recipe": self.voice.get_recipe(line.style, sentences, *_get_cast(line)),
             "sum": voice_index.get_sum(path),
         }
         self.index.save(self.voice.name)
@@ -221,6 +227,24 @@ class Job:
         return re.sub(r"\s*\]\]\s*([,;:.!?]+)", r"\1 ]]", sentence)
 
 
+def _get_cast(line):
+    """Grave e ritmo de quem fala. O mestre usa os de narrator.json."""
+    if not line.cast:
+        return None, 1.0
+    return line.cast.get("tone"), line.cast.get("speed", 1.0)
+
+
+def _read_cast(campaign):
+    """Vozes dos NPCs da campanha, em cast.json."""
+    path = os.path.join(_HERE, "cast.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as file:
+        cast = json.load(file)
+    name = os.path.basename(os.path.normpath(campaign))
+    return cast.get("campaigns", {}).get(name, {})
+
+
 def find_clauses(sentence):
     """Cada pausa pedida dentro da frase: a opção que diz quanto e onde ela cai, de 0 a 1, contando
     as letras. A pontuação do fim não conta."""
@@ -261,7 +285,7 @@ def _read_pronunciation(folder):
 
 def open_jobs(campaign, config, models, engine=None):
     """Retorna um trabalho por idioma da campanha, e os avisos."""
-    lines, notices = campaign_texts.read_campaign(campaign)
+    lines, notices = campaign_texts.read_campaign(campaign, _read_cast(campaign))
     jobs = []
     for language in sorted({line.language for line in lines}):
         if language not in config["voices"]:

@@ -177,6 +177,9 @@ const _STORY := {
 	"optional": {
 		"rewards": [{"list_of": _REWARD}, []],
 		"journal": [_NAMES, []],
+		# NPCs com quem o grupo conversou e a missão acompanhada. Vieram depois do formato 1.
+		"met": [_MARKS, {}],
+		"tracked": [_STRING, ""],
 		"rolls": [{"list_of": _ROLL}, []],
 		"soundscape": [{"map_of": _STRING, "keys": CampaignSchema.SOUND_KINDS}, {}],
 		"ending": [_STRING, ""],

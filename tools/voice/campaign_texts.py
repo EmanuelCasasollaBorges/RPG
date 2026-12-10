@@ -17,17 +17,21 @@ class CampaignError(Exception):
 
 
 class Line:
-    """Um texto falado: de onde vem, em que idioma e com que estilo."""
+    """Um texto falado: de onde vem, em que idioma, com que estilo e, se não for o mestre, quem fala
+    (`cast`, com `tone` e `speed`)."""
 
-    def __init__(self, line_id, text, language, style):
+    def __init__(self, line_id, text, language, style, cast=None):
         self.id = line_id
         self.text = text
         self.language = language
         self.style = style
+        self.cast = cast
 
 
-def read_campaign(directory):
-    """Retorna as falas, na ordem dos arquivos, e os avisos. Um texto repetido é uma fala só."""
+def read_campaign(directory, cast=None):
+    """Retorna as falas, na ordem dos arquivos, e os avisos. Um texto repetido é uma fala só.
+    `cast` liga cada NPC à sua voz; quem não está nele fala com `cast["default"]`."""
+    cast = cast or {}
     tips_path = os.path.join(directory, "tips.json")
     if not os.path.isfile(os.path.join(directory, "campaign.json")) and os.path.isfile(tips_path):
         collector = _Collector(DEFAULT_LANGUAGE)
@@ -52,12 +56,69 @@ def read_campaign(directory):
             for night in place.get("nights", []):
                 path = "%s/%s/%s" % (collection, place.get("id"), night.get("id"))
                 collector.add(path, night.get("text"), night.get("voice"))
+    # Com elenco em cast.json, as conversas e o que o mestre lê também têm voz.
+    if cast:
+        _add_cast_texts(collector, directory, main, cast)
     # O efeito `narrate` pode estar dentro de qualquer coisa.
     for collection in sorted(os.listdir(directory)):
         if os.path.isdir(os.path.join(directory, collection)) and collection != "voice":
             for element in _read_collection(directory, collection):
                 collector.add_effects("%s/%s" % (collection, element.get("id")), element)
     return collector.lines, collector.notices
+
+
+def _add_cast_texts(collector, directory, main, cast):
+    """Conversas, cada uma na voz do NPC, e o que o mestre lê, explica e recapitula."""
+    # As conversas, cada uma na voz do seu NPC.
+    speakers = {
+        npc.get("dialogue"): npc.get("id") for npc in _read_collection(directory, "npcs")
+    }
+    for dialogue in _read_collection(directory, "dialogues"):
+        npc_id = speakers.get(dialogue.get("id"), dialogue.get("id"))
+        voice = cast.get(npc_id, cast.get("default"))
+        for node in dialogue.get("nodes", []):
+            path = "dialogues/%s/%s" % (dialogue.get("id"), node.get("id"))
+            collector.add(path, node.get("text"), None, voice)
+    # O que o mestre lê: placas, pistas e livros, os objetivos e o que já aconteceu.
+    for game_map in _read_collection(directory, "maps"):
+        for entity in game_map.get("entities", []):
+            style = "discovery" if entity.get("kind") in ("clue", "book") else DEFAULT_STYLE
+            for index, page in enumerate(entity.get("pages") or []):
+                text = page if isinstance(page, str) else (page or {}).get("text")
+                path = "maps/%s/%s/%d" % (game_map.get("id"), entity.get("id"), index + 1)
+                collector.add(path, text, {"style": style})
+    for quest in _read_collection(directory, "quests"):
+        path = "quests/%s" % quest.get("id")
+        collector.add(path, quest.get("description"), None)
+        collector.add(path + "/recap", quest.get("recap"), None)
+        for objective in quest.get("objectives", []):
+            collector.add("%s/%s" % (path, objective.get("id")), objective.get("text"), None)
+    for chapter in main.get("chapters", []):
+        collector.add("chapters/%s" % chapter.get("id"), chapter.get("recap"), None)
+    for decision, choices in sorted(main.get("recaps", {}).get("decisions", {}).items()):
+        for choice, text in sorted(choices.items()):
+            collector.add("decisions/%s/%s" % (decision, choice), text, None)
+    for name, text in sorted(main.get("recaps", {}).get("texts", {}).items()):
+        collector.add("recaps/%s" % name, text, None)
+    # O caminho que a ajuda do mestre indica. As mesmas frases de `QuestGuide.speak_map`.
+    places = _read_collection(directory, "places")
+    for game_map in _read_collection(directory, "maps"):
+        map_name = game_map.get("name", "")
+        place_name = next((
+            place.get("name") for place in places
+            if place.get("map") == game_map.get("id") or game_map.get("id") in place.get("inside", [])
+        ), map_name)
+        spoken = (
+            "Procurem em %s." % map_name if place_name == map_name
+            else "Procurem em %s, em %s." % (map_name, place_name)
+        )
+        collector.add("ways/%s" % game_map.get("id"), spoken, None)
+        for entity in game_map.get("entities", []):
+            if entity.get("kind") == "door" and entity.get("name"):
+                collector.add(
+                    "ways/%s/%s" % (game_map.get("id"), entity.get("id")),
+                    "Sigam pela saída para %s." % entity["name"], None,
+                )
 
 
 def split_sentences(text):
@@ -86,13 +147,14 @@ class _Collector:
         self._language = language
         self._known = {}
 
-    def add(self, path, text, voice):
+    def add(self, path, text, voice, cast=None):
         voice = voice or {}
         # Com gravação própria, ou calada de propósito, não há o que gerar.
-        if not text or voice.get("off") or voice.get("file"):
+        if not isinstance(text, str) or not text or voice.get("off") or voice.get("file"):
             return
         line = Line(
-            path, text, voice.get("language") or self._language, voice.get("style", DEFAULT_STYLE)
+            path, text, voice.get("language") or self._language, voice.get("style", DEFAULT_STYLE),
+            cast,
         )
         known = self._known.get((line.language, text))
         if known is None:

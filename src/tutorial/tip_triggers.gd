@@ -17,7 +17,9 @@ static func list(event: GameEvent, story: Story) -> Array[String]:
 			var dialogue := story.campaign.find_dialogue(data.npc)
 			return _list_dialogue(dialogue.list_nodes() if dialogue != null else [])
 		GameEvent.QUEST_STARTED:
-			return ["journal"]
+			return ["journal", "quest_guide"]
+		GameEvent.QUEST_COMPLETED:
+			return ["journey"]
 		GameEvent.REWARD_GRANTED:
 			return ["inventory"]
 		GameEvent.REST_ADVISED:

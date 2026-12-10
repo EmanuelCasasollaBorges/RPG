@@ -31,6 +31,10 @@ var start: Dictionary:
 var chapters: Array:
 	get:
 		return _definition.chapters
+## Frases da recapitulação do mestre: `decisions` e `texts`.
+var recaps: Dictionary:
+	get:
+		return _definition.recaps
 
 # Elementos por identificador. Os campos de cada um estão no `CampaignSchema`.
 var maps: Dictionary:
@@ -223,6 +227,11 @@ func find_object(object_id: String) -> Dictionary:
 
 func get_object_ids() -> Array[String]:
 	return _objects.keys()
+
+
+## Verdadeiro se há um objeto, uma porta ou uma região com o identificador em algum mapa.
+func has_entity(entity_id: String) -> bool:
+	return _object_maps.has(entity_id)
 
 
 ## Mapa em que o objeto ou a região está.

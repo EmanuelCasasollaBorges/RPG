@@ -11,6 +11,10 @@ var name: String:
 var description: String:
 	get:
 		return _definition.description
+## O que o grupo viveu nela, para a recapitulação. Pode ser vazio.
+var recap: String:
+	get:
+		return _definition.recap
 ## Verdadeiro se faz parte da história principal.
 var is_main: bool:
 	get:
